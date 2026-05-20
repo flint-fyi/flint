@@ -10,9 +10,12 @@ describe(selectNonConflictingChanges, () => {
 	it("skips empty change sets", () => {
 		const replaceFirst = { range: { begin: 0, end: 1 }, text: "a" };
 
-		expect(selectNonConflictingChanges([[], [replaceFirst]])).toEqual([
-			replaceFirst,
-		]);
+		expect(
+			selectNonConflictingChanges([
+				{ patches: [] },
+				{ patches: [replaceFirst] },
+			]),
+		).toEqual([replaceFirst]);
 	});
 
 	it("orders the selected changes from the start of the text to its end", () => {
@@ -23,9 +26,9 @@ describe(selectNonConflictingChanges, () => {
 
 		expect(
 			selectNonConflictingChanges([
-				[insertLast, replaceThird],
-				[replaceSecond],
-				[insertFirst],
+				{ patches: [insertLast, replaceThird] },
+				{ patches: [replaceSecond] },
+				{ patches: [insertFirst] },
 			]),
 		).toEqual([insertFirst, replaceSecond, replaceThird, insertLast]);
 	});
@@ -36,7 +39,10 @@ describe(selectNonConflictingChanges, () => {
 		const replaceMiddle = { range: { begin: 5, end: 6 }, text: "c" };
 
 		expect(
-			selectNonConflictingChanges([[replaceMiddle], [insertLast, insertFirst]]),
+			selectNonConflictingChanges([
+				{ patches: [replaceMiddle] },
+				{ patches: [insertLast, insertFirst] },
+			]),
 		).toEqual([insertFirst, insertLast]);
 	});
 });

@@ -14,6 +14,7 @@ export interface FileSystemWatcher {
 }
 
 export interface LinterHost extends FileSystemWatcher {
+	fileType(pathAbsolute: string): Promise<"directory" | "file" | undefined>;
 	fileTypeSync(pathAbsolute: string): "directory" | "file" | undefined;
 	getCurrentDirectory(): string;
 	getFileTouchTime(filePath: string): Promise<number | undefined>;
@@ -33,6 +34,10 @@ export interface LinterHost extends FileSystemWatcher {
 	readDirectorySync(directoryPathAbsolute: string): LinterHostDirectoryEntry[];
 	readFile(filePathAbsolute: string): Promise<string | undefined>;
 	readFileSync(filePathAbsolute: string): string | undefined;
+	renameFile(
+		filePathAbsolute: string,
+		target: string,
+	): Promise<boolean | undefined>;
 	writeFile(filePathAbsolute: string, content: string): Promise<void>;
 	writeFileSync(filePathAbsolute: string, content: string): void;
 }

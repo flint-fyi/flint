@@ -1,17 +1,21 @@
-import type { FileChange } from "../types/changes.ts";
+import type { FileChangeset } from "../types/changes.ts";
 import { selectNonConflictingChanges } from "./selectNonConflictingChanges.ts";
 
 export function applyChangesToText(
-	changeSets: FileChange[][],
+	changeSets: FileChangeset[],
 	text: string,
-): string {
+): { newPath: string | undefined; updatedFileContent: string | undefined } {
 	let updatedText = "";
 	let position = 0;
 
-	for (const change of selectNonConflictingChanges(changeSets)) {
-		updatedText += text.slice(position, change.range.begin) + change.text;
-		position = change.range.end;
+	const { newPath, patches } = selectNonConflictingChanges(changeSets);
+
+	if (patches !== undefined) {
+		for (const patch of patches) {
+			updatedText += text.slice(position, patch.range.begin) + patch.text;
+			position = patch.range.end;
+		}
 	}
 
-	return updatedText + text.slice(position);
+	return { newPath, updatedFileContent: updatedText + text.slice(position) };
 }
