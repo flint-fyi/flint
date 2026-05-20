@@ -1,21 +1,20 @@
 import { CachedFactory } from "cached-factory";
 
-import type { FileChange } from "../types/changes.ts";
+import type { FileChangeset } from "../types/changes.ts";
 import type { FileResults } from "../types/linting.ts";
 import type { FileReport } from "../types/reports.ts";
-import { flatten } from "../utils/arrays.ts";
 import { createReportSuggestionKey } from "./createReportSuggestionKey.ts";
 import { resolveChange } from "./resolveChange.ts";
 
 export function resolveChangesByFile(
 	filesResults: Map<string, FileResults>,
 	requestedSuggestions: Set<string>,
-): [string, FileChange[][]][] {
-	const changeSetsByFile = new CachedFactory<string, FileChange[][]>(() => []);
+): [filePath: string, changeset: FileChangeset[]][] {
+	const changeSetsByFile = new CachedFactory<string, FileChangeset[]>(() => []);
 
 	function collectReportFix(absoluteFilePath: string, report: FileReport) {
 		if (report.fix?.length) {
-			changeSetsByFile.get(absoluteFilePath).push(report.fix);
+			changeSetsByFile.get(absoluteFilePath).push({ patches: report.fix });
 		}
 	}
 
@@ -29,10 +28,10 @@ export function resolveChangesByFile(
 				const resolved = resolveChange(suggestion, absoluteFilePath);
 
 				for (const [filePath, changes] of Map.groupBy(
-					flatten(resolved),
+					resolved.patches.flat(),
 					(change) => change.filePath,
 				)) {
-					changeSetsByFile.get(filePath).push(changes);
+					changeSetsByFile.get(filePath).push({ patches: changes });
 				}
 			}
 		}

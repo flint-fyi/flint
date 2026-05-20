@@ -1,29 +1,37 @@
-import type { FileChange } from "../types/changes.ts";
+import type { FileChange, FileChangeset } from "../types/changes.ts";
 
-type ChangeSet = [FileChange, ...FileChange[]];
+type PatchSet = [FileChange, ...FileChange[]];
 
 export function selectNonConflictingChanges(
-	changeSets: FileChange[][],
-): FileChange[] {
+	changeSets: FileChangeset[],
+): FileChangeset {
 	const orderedChangeSets = changeSets
-		.map((changes) => changes.toSorted(compareChanges))
+		.map((changes) => {
+			if (!changes.patches) {
+				return changes;
+			}
+
+			changes.patches.sort(compareChanges);
+
+			return changes;
+		})
 		.filter(isChangeSetWithoutOverlaps)
-		.toSorted((a, b) => compareChanges(a[0], b[0]));
+		.toSorted((a, b) => compareChanges(a.patches[0], b.patches[0]));
 	const selected: FileChange[] = [];
 	let lastEnd = -Infinity;
 
 	for (const changeSet of orderedChangeSets) {
-		if (changeSet[0].range.begin <= lastEnd) {
+		if (changeSet.patches[0].range.begin <= lastEnd) {
 			continue;
 		}
 
-		for (const change of changeSet) {
+		for (const change of changeSet.patches) {
 			selected.push(change);
 			lastEnd = change.range.end;
 		}
 	}
 
-	return selected;
+	return { patches: selected };
 }
 
 function compareChanges(a: FileChange, b: FileChange): number {
@@ -31,20 +39,22 @@ function compareChanges(a: FileChange, b: FileChange): number {
 }
 
 function isChangeSetWithoutOverlaps(
-	changes: FileChange[],
-): changes is ChangeSet {
-	if (!changes.length) {
+	changes: FileChangeset,
+): changes is FileChangeset & { patches: PatchSet } {
+	const patches = changes.patches;
+
+	if (!patches?.length) {
 		return false;
 	}
 
 	let previousEnd = -Infinity;
 
-	for (const change of changes) {
-		if (change.range.begin < previousEnd) {
+	for (const patch of patches) {
+		if (patch.range.begin < previousEnd) {
 			return false;
 		}
 
-		previousEnd = change.range.end;
+		previousEnd = patch.range.end;
 	}
 
 	return true;

@@ -184,6 +184,20 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 	}
 
 	return {
+		async fileType(pathAbsolute) {
+			try {
+				const stat = await fs.promises.stat(pathAbsolute);
+				if (stat.isDirectory()) {
+					return "directory";
+				}
+				if (stat.isFile()) {
+					return "file";
+				}
+			} catch {
+				// Fall through to undefined.
+			}
+			return;
+		},
 		fileTypeSync(pathAbsolute) {
 			const stat = fs.statSync(pathAbsolute, { throwIfNoEntry: false });
 			if (stat?.isDirectory()) {
@@ -276,6 +290,9 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			} catch {
 				return;
 			}
+		},
+		async renameFile(filePathAbsolute, target) {
+			await fs.promises.rename(filePathAbsolute, target);
 		},
 		watchDirectorySync(directoryPathAbsolute, callback, options) {
 			directoryPathAbsolute = normalizePath(directoryPathAbsolute);

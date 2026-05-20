@@ -27,8 +27,7 @@
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
-		"@flint.fyi/yaml-language": "workspace:^",
-		"pathe": "catalog:prod"
+		"@flint.fyi/yaml-language": "workspace:^"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
