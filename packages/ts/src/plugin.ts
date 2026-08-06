@@ -118,6 +118,7 @@ import globalAssignments from "./rules/globalAssignments.ts";
 import globalObjectCalls from "./rules/globalObjectCalls.ts";
 import globalThisAliases from "./rules/globalThisAliases.ts";
 import impliedEvals from "./rules/impliedEvals.ts";
+import importCycles from "./rules/importCycles.ts";
 import importedNamespaceDynamicAccesses from "./rules/importedNamespaceDynamicAccesses.ts";
 import importEmptyBlocks from "./rules/importEmptyBlocks.ts";
 import importTypeSideEffects from "./rules/importTypeSideEffects.ts";
@@ -432,6 +433,7 @@ export const ts = createPlugin({
 		globalObjectCalls,
 		globalThisAliases,
 		impliedEvals,
+		importCycles,
 		importedNamespaceDynamicAccesses,
 		importEmptyBlocks,
 		importTypeSideEffects,
