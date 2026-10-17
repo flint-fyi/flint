@@ -336,8 +336,8 @@ function createTestProject({
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: root });
 	host.vfsUpsertFile(aPath, "a1");
 	host.vfsUpsertFile(bPath, "b1");
-	host.vfsUpsertFile("flint.config.ts", "");
-	host.vfsUpsertFile("package.json", "{}");
+	host.vfsUpsertFile(`${root}/flint.config.ts`, "");
+	host.vfsUpsertFile(`${root}/package.json`, "{}");
 	const visitedFilePaths: string[] = [];
 	const visitedSourceTexts: string[] = [];
 	const watchedFileEvents: LinterHostFileWatcherEvent[] = [];
@@ -423,6 +423,7 @@ function createTestProject({
 		},
 	});
 	const configDefinition: ProcessedConfigDefinition = {
+		cacheLocation: "/cache/flint.json",
 		filePath: "flint.config.ts",
 		use: [
 			{
