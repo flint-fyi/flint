@@ -30,6 +30,7 @@ function createFileResults(message: string) {
 				text: message,
 			},
 		],
+		missingDependencies: new Set<string>(),
 		reports: [],
 	};
 }
@@ -55,7 +56,10 @@ async function flushQueuedWork() {
 
 const mocks = vi.hoisted(() => {
 	const callbacks = new Map<string, (params?: unknown) => unknown>();
-	const lintPasses: Map<string, FileResults>[][] = [];
+	const lintPasses: Map<
+		string,
+		FileResults & { missingDependencies: Set<string> }
+	>[][] = [];
 	const lintChangedFiles = vi.fn(async function (
 		this: { storedResults: Map<string, FileResults> },
 		_filePaths: Iterable<string>,
