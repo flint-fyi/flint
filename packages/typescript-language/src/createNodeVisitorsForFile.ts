@@ -9,7 +9,6 @@ import {
 
 import type { TypeScriptNodesByName, TypeScriptNodeVisitors } from "./nodes.ts";
 import { NodeSyntaxKinds } from "./nodeSyntaxKinds.ts";
-import type { TypeScriptFileServices } from "./types/services.ts";
 
 /**
  * All visitor subscriptions for a file, along with the callback to run on them.
@@ -51,15 +50,10 @@ type NodeVisitorSubscriptionsByKind = Partial<
  * Given all rule visitors for a file, collects them into a single {@link NodeVisitorsForFile}.
  */
 export function createNodeVisitorsForFile(
-	fileVisitors: readonly FileVisitors<
-		TypeScriptNodeVisitors,
-		TypeScriptFileServices
-	>[],
+	fileVisitors: readonly FileVisitors<TypeScriptNodeVisitors>[],
 ): NodeVisitorsForFile | undefined {
-	const grouped = groupFileVisitors<
-		CheckedNodesByKind<TypeScriptNodesByName>,
-		TypeScriptFileServices
-	>(fileVisitors);
+	const grouped =
+		groupFileVisitors<CheckedNodesByKind<TypeScriptNodesByName>>(fileVisitors);
 	const enter = grouped.enter && createSubscriptionsByKind(grouped.enter);
 	const exit = grouped.exit && createSubscriptionsByKind(grouped.exit);
 

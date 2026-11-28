@@ -155,6 +155,7 @@ export type {
 	RuleReport,
 } from "./types/reports.ts";
 export type {
+	AddFileVisitors,
 	AnyRule,
 	AnyRuleDefinition,
 	BoundRuleRuntime,

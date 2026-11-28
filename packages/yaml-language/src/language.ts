@@ -40,10 +40,7 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 			};
 		},
 		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				YamlNodesByName,
-				YamlFileServices
-			>(fileVisitors);
+			const { enter, exit } = groupFileVisitors<YamlNodesByName>(fileVisitors);
 
 			visit(file.services.root, {
 				enter(node) {
