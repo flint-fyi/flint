@@ -4,7 +4,11 @@ import { debugForFile } from "debug-for-file";
 import type { LinterHost } from "../types/host.ts";
 import type { LanguageBase, LanguageFile } from "../types/languages.ts";
 import type { FileReport } from "../types/reports.ts";
-import type { AnyRule, BoundRuleRuntime } from "../types/rules.ts";
+import type {
+	AddFileVisitors,
+	AnyRule,
+	BoundRuleRuntime,
+} from "../types/rules.ts";
 import { processRuleReport } from "./processRuleReport.ts";
 import type { LanguageAndFile } from "./types.ts";
 
@@ -18,7 +22,7 @@ interface RuleState {
 }
 
 interface VisitingRuleState {
-	addFileVisitors: NonNullable<BoundRuleRuntime["addFileVisitors"]>;
+	addFileVisitors: AddFileVisitors;
 	optionsByFilePath: Map<string, object>;
 }
 

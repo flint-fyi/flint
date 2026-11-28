@@ -3,7 +3,7 @@ import type { CommentDirective } from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
 import type { FileReport } from "./reports.ts";
-import type { Rule, RuleAbout, RuleDefinition, RuleVisitors } from "./rules.ts";
+import type { Rule, RuleAbout, RuleDefinition } from "./rules.ts";
 import type { AnyOptionalSchema } from "./shapes.ts";
 
 export type LanguageCreateRule<AstNodesByName, FileServices extends object> = <
@@ -30,18 +30,11 @@ export interface FileAboutData {
 }
 
 /**
- * One rule's visitors for a file, along with the services they'll be given.
- * Each rule's services add its own options to the file's services,
- * so they're passed together to `use` rather than exposed under one type.
+ * One rule's visitors for a file, already bound to the services they'll be given.
  */
-export type FileVisitors<AstNodesByName, FileServices extends object> = <
-	Result,
->(
-	use: <VisitorServices extends FileServices>(
-		services: VisitorServices,
-		visitors: RuleVisitors<AstNodesByName, VisitorServices>,
-	) => Result,
-) => Result;
+export type FileVisitors<AstNodesByName> = {
+	[Kind in keyof AstNodesByName]?: (node: AstNodesByName[Kind]) => void;
+};
 
 /**
  * A language, as used by the linter and its rules.

@@ -49,16 +49,18 @@ export interface PluginRuleAbout<
 }
 
 /**
+ * Adds a rule's visitors to a file of its language, for the file's next `runFileVisitors`.
+ * @param file A file created by the rule's language.
+ * @param options The rule's options for the file, before parsing.
+ */
+export type AddFileVisitors = (file: LanguageFile, options: unknown) => void;
+
+/**
  * A rule's runtime with its visitors bound to the rule's language,
  * so they can only be given that language's files.
  */
 export interface BoundRuleRuntime {
-	/**
-	 * Adds this rule's visitors to a file of its language, for the file's next `runFileVisitors`.
-	 * @param file A file created by the rule's language.
-	 * @param options The rule's options for the file, before parsing.
-	 */
-	addFileVisitors?: (file: LanguageFile, options: unknown) => void;
+	addFileVisitors?: AddFileVisitors;
 	dependencies?: string[];
 	teardown?: RuleTeardown;
 }
