@@ -74,10 +74,8 @@ describe(runRules, () => {
 			createFileFactory: createMarkerFileFactory,
 			runFileVisitors(file, fileVisitors) {
 				runFileVisitors(file, fileVisitors);
-				for (const useFileVisitors of fileVisitors) {
-					useFileVisitors((services, visitors) => {
-						visitors.Node?.(file.about.sourceText, services);
-					});
+				for (const visitors of fileVisitors) {
+					visitors.Node?.(file.about.sourceText);
 				}
 			},
 		});
@@ -197,10 +195,8 @@ describe(runRules, () => {
 			about: { name: "test" },
 			createFileFactory: createMarkerFileFactory,
 			runFileVisitors(file, fileVisitors) {
-				for (const useFileVisitors of fileVisitors) {
-					useFileVisitors((services, visitors) => {
-						visitors.Node?.(file.about.sourceText, services);
-					});
+				for (const visitors of fileVisitors) {
+					visitors.Node?.(file.about.sourceText);
 				}
 			},
 		});

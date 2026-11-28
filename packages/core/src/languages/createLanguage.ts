@@ -12,7 +12,12 @@ import type {
 	LanguageFile,
 	LanguageFileDefinition,
 } from "../types/languages.ts";
-import type { Rule, RuleAbout, RuleDefinition } from "../types/rules.ts";
+import type {
+	Rule,
+	RuleAbout,
+	RuleDefinition,
+	RuleVisitors,
+} from "../types/rules.ts";
 import type { AnyOptionalSchema } from "../types/shapes.ts";
 import { makeDisposable } from "./makeDisposable.ts";
 
@@ -23,7 +28,7 @@ const log = debugForFile(import.meta.url);
  */
 interface FileState<AstNodesByName, FileServices extends object> {
 	definition: LanguageFileDefinition<FileServices>;
-	fileVisitors: FileVisitors<AstNodesByName, FileServices>[];
+	fileVisitors: FileVisitors<AstNodesByName>[];
 }
 
 export function createLanguage<
@@ -99,7 +104,7 @@ export function createLanguage<
 								...state.definition.services,
 							};
 
-							state.fileVisitors.push((use) => use(services, visitors));
+							state.fileVisitors.push(bindVisitors(visitors, services));
 						},
 					};
 				},
@@ -173,4 +178,22 @@ export function createLanguage<
 	};
 
 	return language;
+}
+
+function bindVisitors<AstNodesByName, Services extends object>(
+	visitors: RuleVisitors<AstNodesByName, Services>,
+	services: Services,
+): FileVisitors<AstNodesByName> {
+	const bound: FileVisitors<AstNodesByName> = {};
+
+	for (const key in visitors) {
+		const visitor = visitors[key];
+		if (visitor) {
+			bound[key] = (node) => {
+				visitor(node, services);
+			};
+		}
+	}
+
+	return bound;
 }

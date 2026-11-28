@@ -42,10 +42,7 @@ type VolarLanguageFileDefinition =
 		__volarServices: {
 			getLanguageReports(currentDirectory: string): LanguageReports;
 			runVisitors(
-				fileVisitors: readonly FileVisitors<
-					TypeScriptNodeVisitors,
-					TypeScriptFileServices
-				>[],
+				fileVisitors: readonly FileVisitors<TypeScriptNodeVisitors>[],
 			): void;
 		};
 	};

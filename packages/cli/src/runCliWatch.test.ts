@@ -363,10 +363,8 @@ function createTestProject({
 		about: { name: "Test" },
 		createFileFactory,
 		runFileVisitors(file, fileVisitors) {
-			for (const useFileVisitors of fileVisitors) {
-				useFileVisitors((services, visitors) => {
-					visitors.file?.(file.about, services);
-				});
+			for (const visitors of fileVisitors) {
+				visitors.file?.(file.about);
 			}
 		},
 	});
