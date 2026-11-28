@@ -1,7 +1,7 @@
 import { parse } from "@humanwhocodes/momoa";
 import { describe, expect, it, vi } from "vitest";
 
-import { createVFSLinterHost } from "@flint.fyi/core";
+import { createVFSLinterHost, RuleCreator } from "@flint.fyi/core";
 
 import { jsonLanguage } from "./language.ts";
 
@@ -27,16 +27,23 @@ describe("jsonLanguage", () => {
 		expect(file.getLanguageReports?.(host)).toEqual([]);
 	});
 
-	it("reports a parse error as a syntax report without visiting nodes", () => {
+	it("reports a parse error as a syntax report without visiting nodes", async () => {
 		const { file, host } = createFile(`{"a":,}`);
 		const visitor = vi.fn();
 
-		file.runFileVisitors([
-			{
-				services: file.services,
-				visitors: new Proxy({}, { get: () => visitor }),
-			},
-		]);
+		const rule = new RuleCreator({
+			docs: () => "https://example.com",
+			pluginId: "test",
+			presets: [],
+		}).createRule(jsonLanguage, {
+			about: { description: "", id: "test" },
+			messages: {},
+			setup: () => ({ visitors: new Proxy({}, { get: () => visitor }) }),
+		});
+		const runtime = await rule.setup({ host, report: vi.fn() });
+
+		runtime?.addFileVisitors?.(file, {});
+		file.runFileVisitors();
 
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{

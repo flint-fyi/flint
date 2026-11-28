@@ -19,11 +19,11 @@ export const textLanguage: Language<TextNodes, TextFileServices> =
 						runFileVisitors: ({ enter }) => {
 							const { sourceText } = data;
 
-							for (const { services, visitor } of getFileVisitorSubscriptions(
+							for (const subscription of getFileVisitorSubscriptions(
 								enter,
 								"file",
 							) ?? []) {
-								visitor(sourceText, services);
+								subscription(sourceText);
 							}
 
 							const lineSubscriptions = getFileVisitorSubscriptions(
@@ -35,8 +35,8 @@ export const textLanguage: Language<TextNodes, TextFileServices> =
 							}
 
 							for (const line of sourceText.split(/\r\n|\n|\r/)) {
-								for (const { services, visitor } of lineSubscriptions) {
-									visitor(line, services);
+								for (const subscription of lineSubscriptions) {
+									subscription(line);
 								}
 							}
 						},

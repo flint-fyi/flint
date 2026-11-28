@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
+import { RuleCreator } from "../rules/RuleCreator.ts";
 import { createLanguage } from "./createLanguage.ts";
 
 describe(createLanguage, () => {
-	it("does not run a file's visitors when no rule has visitors", () => {
+	it("does not run a file's visitors when no rule has visitors", async () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/" });
 		const runFileVisitors = vi.fn();
 		const language = createLanguage<{ node: object }>({
@@ -19,7 +20,19 @@ describe(createLanguage, () => {
 			sourceText: "",
 		});
 
-		file.runFileVisitors([{ services: {}, visitors: {} }]);
+		const rule = new RuleCreator({
+			docs: () => "https://example.com",
+			pluginId: "test",
+			presets: [],
+		}).createRule(language, {
+			about: { description: "", id: "test" },
+			messages: {},
+			setup: () => ({ visitors: {} }),
+		});
+		const runtime = await rule.setup({ host, report: vi.fn() });
+
+		runtime?.addFileVisitors?.(file, {});
+		file.runFileVisitors();
 
 		expect(runFileVisitors).not.toHaveBeenCalled();
 	});

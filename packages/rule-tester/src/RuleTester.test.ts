@@ -392,11 +392,11 @@ function createTestSetups({
 						getLanguageReports(about, host),
 				}),
 				runFileVisitors({ enter }): void {
-					for (const { services, visitor } of getFileVisitorSubscriptions(
+					for (const subscription of getFileVisitorSubscriptions(
 						enter,
 						"text",
 					) ?? []) {
-						visitor(about.sourceText, services);
+						subscription(about.sourceText);
 					}
 				},
 				services: {},

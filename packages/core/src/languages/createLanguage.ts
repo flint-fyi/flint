@@ -1,16 +1,30 @@
+import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
 
+import { parseOptions } from "../running/parseOptions.ts";
 import type {
 	FileAboutData,
 	FileVisitors,
 	Language,
+	LanguageCreateRule,
 	LanguageDefinition,
 	LanguageFile,
+	LanguageFileDefinition,
 } from "../types/languages.ts";
+import type { Rule, RuleAbout, RuleDefinition } from "../types/rules.ts";
+import type { AnyOptionalSchema } from "../types/shapes.ts";
 import { groupFileVisitors } from "./groupFileVisitors.ts";
 import { makeDisposable } from "./makeDisposable.ts";
 
 const log = debugForFile(import.meta.url);
+
+/**
+ * A file this language created, along with the visitors rules have added for it.
+ */
+interface FileState<AstNodesByName, FileServices extends object> {
+	definition: LanguageFileDefinition<AstNodesByName, FileServices>;
+	fileVisitors: FileVisitors<AstNodesByName, FileServices>[];
+}
 
 export function createLanguage<
 	AstNodesByName,
@@ -18,6 +32,78 @@ export function createLanguage<
 >(
 	languageDefinition: LanguageDefinition<AstNodesByName, FileServices>,
 ): Language<AstNodesByName, FileServices> {
+	// Rules find their typed file state here, since the linter only passes them a LanguageFile.
+	const fileStates = new WeakMap<
+		LanguageFile,
+		FileState<AstNodesByName, FileServices>
+	>();
+
+	function createRuleWithServices<Extra extends object>(
+		noExtraServices: Partial<Extra>,
+	): LanguageCreateRule<AstNodesByName, FileServices & Partial<Extra>> {
+		return function createRule<
+			const About extends RuleAbout,
+			const MessageId extends string,
+			OptionsSchema extends AnyOptionalSchema | undefined = undefined,
+		>(
+			ruleDefinition: RuleDefinition<
+				About,
+				AstNodesByName,
+				FileServices & Partial<Extra>,
+				MessageId,
+				OptionsSchema
+			>,
+		): Rule<About, MessageId, OptionsSchema> {
+			return {
+				about: ruleDefinition.about,
+				language,
+				messages: ruleDefinition.messages,
+				...(ruleDefinition.options && { options: ruleDefinition.options }),
+
+				async setup(context) {
+					const runtime = await ruleDefinition.setup(context);
+					if (!runtime) {
+						return;
+					}
+
+					const { visitors, ...rest } = runtime;
+					if (!visitors) {
+						return rest;
+					}
+
+					const schema = ruleDefinition.options;
+					const parsedOptionsByOptions =
+						schema &&
+						new CachedFactory((options: unknown) =>
+							parseOptions<OptionsSchema>(schema, options),
+						);
+
+					return {
+						...rest,
+						addFileVisitors(file, options) {
+							const state = fileStates.get(file);
+							if (!state) {
+								throw new Error(
+									`Rule "${ruleDefinition.about.id}" was given a file not created by the ${languageDefinition.about.name} language.`,
+								);
+							}
+
+							const services = {
+								options: parsedOptionsByOptions
+									? parsedOptionsByOptions.get(options)
+									: parseOptions<OptionsSchema>(undefined, options),
+								...noExtraServices,
+								...state.definition.services,
+							};
+
+							state.fileVisitors.push((use) => use(services, visitors));
+						},
+					};
+				},
+			};
+		};
+	}
+
 	const language: Language<AstNodesByName, FileServices> = {
 		about: languageDefinition.about,
 		...(languageDefinition.orderFilePaths && {
@@ -34,27 +120,37 @@ export function createLanguage<
 
 			const fileFactory = {
 				...fileFactoryDefinition,
-				createFile: (data: FileAboutData): LanguageFile<FileServices> => {
-					const file = fileFactoryDefinition.createFile(data);
-
-					return {
-						...makeDisposable(file),
-						runFileVisitors: (fileVisitors) => {
-							const visitors = groupFileVisitors(
-								// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
-								// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).
-								fileVisitors as readonly FileVisitors<
-									AstNodesByName,
-									FileServices
-								>[],
-							);
-							if (!visitors.enter && !visitors.exit) {
+				createFile: (data: FileAboutData) => {
+					const definition = fileFactoryDefinition.createFile(data);
+					const state: FileState<AstNodesByName, FileServices> = {
+						definition,
+						fileVisitors: [],
+					};
+					const file: LanguageFile = {
+						...makeDisposable(definition),
+						runFileVisitors: () => {
+							if (!state.fileVisitors.length) {
 								return;
 							}
 
-							file.runFileVisitors(visitors);
+							log(
+								"Running %d rules on file path %s",
+								state.fileVisitors.length,
+								data.filePath,
+							);
+
+							const visitors = groupFileVisitors(state.fileVisitors);
+							state.fileVisitors = [];
+
+							if (visitors.enter || visitors.exit) {
+								definition.runFileVisitors(visitors);
+							}
 						},
 					};
+
+					fileStates.set(file, state);
+
+					return file;
 				},
 			};
 
@@ -63,10 +159,14 @@ export function createLanguage<
 			return fileFactory;
 		},
 
-		createRule(ruleDefinition) {
+		createRule: createRuleWithServices({}),
+
+		extendServices<Extra extends object>() {
+			const noExtraServices: Partial<Extra> = {};
+
 			return {
-				...ruleDefinition,
-				language,
+				...language,
+				createRule: createRuleWithServices(noExtraServices),
 			};
 		},
 	};
