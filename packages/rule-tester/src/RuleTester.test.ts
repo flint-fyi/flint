@@ -402,10 +402,8 @@ function createTestSetups({
 		}),
 		...(getLanguageReports && { getLanguageReports }),
 		runFileVisitors(file, fileVisitors): void {
-			for (const useFileVisitors of fileVisitors) {
-				useFileVisitors((services, visitors) => {
-					visitors.text?.(file.about.sourceText, services);
-				});
+			for (const visitors of fileVisitors) {
+				visitors.text?.(file.about.sourceText);
 			}
 		},
 	});
