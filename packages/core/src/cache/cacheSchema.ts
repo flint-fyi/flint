@@ -100,7 +100,6 @@ const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	dependencies: dependencyPathsSchema.exactOptional(),
 	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
-	missingDependencies: dependencyPathsSchema.exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),
 	timestamp: z.number(),
 });
