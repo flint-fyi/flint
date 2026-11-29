@@ -18,7 +18,10 @@ import type {
 	RuleDefinition,
 	RuleVisitors,
 } from "../types/rules.ts";
-import type { AnyOptionalSchema } from "../types/shapes.ts";
+import type {
+	AnyOptionalSchema,
+	InferredOutputObject,
+} from "../types/shapes.ts";
 import { makeDisposable } from "./makeDisposable.ts";
 
 const log = debugForFile(import.meta.url);
@@ -29,6 +32,18 @@ const log = debugForFile(import.meta.url);
 interface FileState<AstNodesByName, FileServices extends object> {
 	definition: LanguageFileDefinition<FileServices>;
 	fileVisitors: FileVisitors<AstNodesByName>[];
+
+	/**
+	 * Points each added rule's bound visitors at that rule's services for this file.
+	 */
+	useServices: (() => void)[];
+}
+
+/**
+ * The services a rule's bound visitors pass to its visitors, for the file being visited.
+ */
+interface ServicesSlot<Services> {
+	services: Services;
 }
 
 export function createLanguage<
@@ -49,6 +64,10 @@ export function createLanguage<
 	function createRuleWithServices<Extra extends object>(
 		noExtraServices: Partial<Extra>,
 	): LanguageCreateRule<AstNodesByName, FileServices & Partial<Extra>> {
+		type VisitorServices<OptionsSchema extends AnyOptionalSchema | undefined> =
+			FileServices &
+				Partial<Extra> & { options: InferredOutputObject<OptionsSchema> };
+
 		return function createRule<
 			const About extends RuleAbout,
 			const MessageId extends string,
@@ -85,6 +104,20 @@ export function createLanguage<
 						new CachedFactory((options: unknown) =>
 							parseOptions<OptionsSchema>(schema, options),
 						);
+					const createServices = (
+						definition: LanguageFileDefinition<FileServices>,
+						options: unknown,
+					): VisitorServices<OptionsSchema> => ({
+						options: parsedOptionsByOptions
+							? parsedOptionsByOptions.get(options)
+							: parseOptions<OptionsSchema>(undefined, options),
+						...noExtraServices,
+						...definition.services,
+					});
+
+					// Visitors are bound once, on the first file, to a slot each file fills before it's visited.
+					let slot: ServicesSlot<VisitorServices<OptionsSchema>> | undefined;
+					let boundVisitors: FileVisitors<AstNodesByName> | undefined;
 
 					return {
 						...rest,
@@ -96,15 +129,14 @@ export function createLanguage<
 								);
 							}
 
-							const services = {
-								options: parsedOptionsByOptions
-									? parsedOptionsByOptions.get(options)
-									: parseOptions<OptionsSchema>(undefined, options),
-								...noExtraServices,
-								...state.definition.services,
-							};
+							const services = createServices(state.definition, options);
+							const ruleSlot = (slot ??= { services });
+							boundVisitors ??= bindVisitors(visitors, ruleSlot);
 
-							state.fileVisitors.push(bindVisitors(visitors, services));
+							state.fileVisitors.push(boundVisitors);
+							state.useServices.push(() => {
+								ruleSlot.services = services;
+							});
 						},
 					};
 				},
@@ -133,6 +165,7 @@ export function createLanguage<
 					const state: FileState<AstNodesByName, FileServices> = {
 						definition,
 						fileVisitors: [],
+						useServices: [],
 					};
 					const file: LanguageFile = {
 						...makeDisposable(definition),
@@ -149,8 +182,13 @@ export function createLanguage<
 								return;
 							}
 
+							for (const useServices of state.useServices) {
+								useServices();
+							}
+
 							runFileVisitors(definition, state.fileVisitors);
 							state.fileVisitors = [];
+							state.useServices = [];
 						},
 					};
 
@@ -182,7 +220,7 @@ export function createLanguage<
 
 function bindVisitors<AstNodesByName, Services extends object>(
 	visitors: RuleVisitors<AstNodesByName, Services>,
-	services: Services,
+	slot: ServicesSlot<Services>,
 ): FileVisitors<AstNodesByName> {
 	const bound: FileVisitors<AstNodesByName> = {};
 
@@ -190,7 +228,7 @@ function bindVisitors<AstNodesByName, Services extends object>(
 		const visitor = visitors[key];
 		if (visitor) {
 			bound[key] = (node) => {
-				visitor(node, services);
+				visitor(node, slot.services);
 			};
 		}
 	}
