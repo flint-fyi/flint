@@ -1,3 +1,5 @@
+import { WeakCachedFactory } from "cached-factory";
+
 import type { FileVisitors } from "../types/languages.ts";
 import type { WithExitKeys } from "../types/visitors.ts";
 
@@ -30,7 +32,38 @@ export interface SubscriptionsByName<NodesByName> {
 	readonly subscriptions: Map<string, FileVisitorSubscription<never>[]>;
 }
 
+interface VisitorEntry {
+	group: VisitorPhase;
+	name: string;
+	visitor: FileVisitorSubscription<never>;
+}
+
+type VisitorPhase = "enter" | "exit";
+
 const exitSuffix = ":exit";
+
+// Rules bind their visitors once, so each visitors object is grouped the same way for every file.
+const visitorEntries = new WeakCachedFactory<object, readonly VisitorEntry[]>(
+	(visitors) => {
+		const entries: VisitorEntry[] = [];
+
+		// Each visitor's node type depends on its key, which only runFileVisitorSubscriptions recovers.
+		for (const [key, visitor] of Object.entries(
+			visitors as Record<string, FileVisitorSubscription<never> | undefined>,
+		)) {
+			if (visitor) {
+				entries.push({
+					...(key.endsWith(exitSuffix)
+						? { group: "exit", name: key.slice(0, -exitSuffix.length) }
+						: { group: "enter", name: key }),
+					visitor,
+				});
+			}
+		}
+
+		return entries;
+	},
+);
 
 export function groupFileVisitors<NodesByName>(
 	fileVisitors: readonly FileVisitors<WithExitKeys<NodesByName>>[],
@@ -39,23 +72,14 @@ export function groupFileVisitors<NodesByName>(
 	const exit = new Map<string, FileVisitorSubscription<never>[]>();
 
 	for (const visitors of fileVisitors) {
-		// Each visitor's node type depends on its key, which only runFileVisitorSubscriptions recovers.
-		for (const [key, visitor] of Object.entries(
-			visitors as Record<string, FileVisitorSubscription<never> | undefined>,
-		)) {
-			if (!visitor) {
-				continue;
-			}
-
-			const [group, name] = key.endsWith(exitSuffix)
-				? [exit, key.slice(0, -exitSuffix.length)]
-				: [enter, key];
-			const subscriptions = group.get(name);
+		for (const entry of visitorEntries.get(visitors)) {
+			const group = entry.group === "enter" ? enter : exit;
+			const subscriptions = group.get(entry.name);
 
 			if (subscriptions) {
-				subscriptions.push(visitor);
+				subscriptions.push(entry.visitor);
 			} else {
-				group.set(name, [visitor]);
+				group.set(entry.name, [entry.visitor]);
 			}
 		}
 	}
