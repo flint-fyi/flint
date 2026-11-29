@@ -3,11 +3,10 @@ import z from "zod/v4";
 
 import { nullThrows } from "@flint.fyi/utils";
 
+import packageJson from "../../package.json" with { type: "json" };
 import type { CacheStorage } from "../types/cache.ts";
 import { jsonCodec } from "../utils/codecs.ts";
 import { cacheStorageSchemaObject } from "./cacheSchema.ts";
-
-const cacheVersion = 1;
 
 interface InternTable<Value> {
 	getId: (value: Value) => number;
@@ -17,9 +16,9 @@ interface InternTable<Value> {
 interface StoredCache {
 	configs: StoredConfig[];
 	files: StoredFile[];
+	flintCoreVersion: string;
 	pathLists: StoredPathList[];
 	paths: StoredPath[];
-	version: typeof cacheVersion;
 }
 
 type StoredConfig = [path: number, timestamp: number];
@@ -125,9 +124,9 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 				z.record(z.string(), z.unknown()).exactOptional(),
 			]),
 		),
+		flintCoreVersion: z.literal(packageJson.version),
 		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
-		version: z.literal(cacheVersion),
 	})
 	.refine(hasValidReferences, "Invalid cached table reference or prefix.");
 
@@ -232,6 +231,7 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 				return entry;
 			},
 		),
+		flintCoreVersion: packageJson.version,
 		pathLists: sortedPathLists.map(({ pathIds }, index): StoredPathList => {
 			const sharedLength = countSharedPrefix(
 				sortedPathLists[index - 1]?.pathIds ?? [],
@@ -246,7 +246,6 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			);
 			return [sharedLength, path.slice(sharedLength)];
 		}),
-		version: cacheVersion,
 	};
 }
 

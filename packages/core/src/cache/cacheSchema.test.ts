@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import z from "zod/v4";
 
+import packageJson from "../../package.json" with { type: "json" };
 import type { CacheStorage } from "../types/cache.ts";
 import { cacheStorageSchema } from "./cacheFormat.ts";
 import { cacheStorageSchemaObject } from "./cacheSchema.ts";
@@ -343,8 +344,8 @@ describe("cacheStorageSchema", () => {
 	});
 
 	it.each([
-		{ version: undefined },
-		{ version: 2 },
+		{ flintCoreVersion: undefined },
+		{ flintCoreVersion: "0.0.0" },
 		{ paths: [[1, "a.ts"]] },
 		{ pathLists: [[1, []]] },
 		{ pathLists: [[0, [1]]] },
@@ -357,9 +358,9 @@ describe("cacheStorageSchema", () => {
 			const stored = {
 				configs: [],
 				files: [[0, 123, -1]],
+				flintCoreVersion: packageJson.version,
 				pathLists: [[0, []]],
 				paths: [[0, "a.ts"]],
-				version: 1,
 			};
 			expect(cacheStorageSchema.decode(JSON.stringify(stored))).toEqual({
 				configs: {},
