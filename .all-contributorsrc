@@ -396,6 +396,15 @@
       "contributions": [
         "code"
       ]
+    },
+    {
+      "login": "ziadtaham",
+      "name": "Ziad Taha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/138917054?v=4",
+      "profile": "https://ziadtaham.github.io/ziad-taha-portfolio",
+      "contributions": [
+        "code"
+      ]
     }
   ],
   "contributorsPerLine": 7,
