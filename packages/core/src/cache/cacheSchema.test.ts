@@ -41,7 +41,7 @@ describe("cacheStorageSchema decoding", () => {
 	it("rejects cache missing configs", () => {
 		const invalidCache = {
 			files: [],
-			groups: [],
+			pathLists: [],
 			paths: [],
 		};
 
@@ -56,7 +56,7 @@ describe("cacheStorageSchema decoding", () => {
 	it("rejects cache missing files", () => {
 		const invalidCache = {
 			configs: [],
-			groups: [],
+			pathLists: [],
 			paths: [],
 		};
 
@@ -328,11 +328,6 @@ describe("cacheStorageSchema", () => {
 					timestamp: 6,
 				},
 				"empty.ts": { dependencies: [], timestamp: 5 },
-				"missing.ts": {
-					dependencies: ["/shared/a.ts"],
-					missingDependencies: ["/shared/a.ts", "/shared/missing.ts"],
-					timestamp: 7,
-				},
 			},
 		};
 		const encoded = cacheStorageSchema.encode(cache);
@@ -351,19 +346,18 @@ describe("cacheStorageSchema", () => {
 		{ version: undefined },
 		{ version: 2 },
 		{ paths: [[1, "a.ts"]] },
-		{ groups: [[1, []]] },
-		{ groups: [[0, [1]]] },
-		{ files: [[0, 123, -1]] },
-		{ files: [[1, 123, -1, -1]] },
-		{ files: [[0, 123, 1, -1]] },
-		{ files: [[0, 123, -1, 1]] },
+		{ pathLists: [[1, []]] },
+		{ pathLists: [[0, [1]]] },
+		{ files: [[0, 123]] },
+		{ files: [[1, 123, -1]] },
+		{ files: [[0, 123, 1]] },
 	])(
 		"rejects invalid versions, table references and prefixes: %j",
 		(invalid) => {
 			const stored = {
 				configs: [],
-				files: [[0, 123, -1, -1]],
-				groups: [[0, []]],
+				files: [[0, 123, -1]],
+				pathLists: [[0, []]],
 				paths: [[0, "a.ts"]],
 				version: 1,
 			};

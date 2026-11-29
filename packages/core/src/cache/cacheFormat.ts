@@ -9,10 +9,15 @@ import { cacheStorageSchemaObject } from "./cacheSchema.ts";
 
 const cacheVersion = 1;
 
+interface InternTable<Value> {
+	getId: (value: Value) => number;
+	values: Value[];
+}
+
 interface StoredCache {
 	configs: StoredConfig[];
 	files: StoredFile[];
-	groups: StoredGroup[];
+	pathLists: StoredPathList[];
 	paths: StoredPath[];
 	version: typeof cacheVersion;
 }
@@ -22,20 +27,70 @@ type StoredConfig = [path: number, timestamp: number];
 type StoredFile = [
 	path: number,
 	timestamp: number,
-	dependencyGroup: number,
-	missingDependencyGroup: number,
+	dependenciesPathList: number,
 	metadata?: Record<string, unknown>,
 ];
 
-type StoredGroup = [prefix: number, suffix: number[]];
-
 type StoredPath = [prefix: number, suffix: string];
+
+type StoredPathList = [prefix: number, suffix: number[]];
+
+function compareNumberArrays(
+	first: readonly number[],
+	second: readonly number[],
+): number {
+	const sharedLength = countSharedPrefix(first, second);
+	if (sharedLength === first.length || sharedLength === second.length) {
+		return first.length - second.length;
+	}
+
+	return (
+		nullThrows(first[sharedLength], "First value exists") -
+		nullThrows(second[sharedLength], "Second value exists")
+	);
+}
+
+function countSharedPrefix<Item>(
+	first: ArrayLike<Item>,
+	second: ArrayLike<Item>,
+): number {
+	const maximum = Math.min(first.length, second.length);
+	let length = 0;
+	while (length < maximum && first[length] === second[length]) {
+		length++;
+	}
+	return length;
+}
+
+/** Stores each distinct value once, giving it an id in first-seen order. */
+function createInternTable<Value>(
+	getKey: (value: Value) => string,
+): InternTable<Value> {
+	const values: Value[] = [];
+	const keyToId = new Map<string, number>();
+
+	return {
+		getId: (value) => {
+			const key = getKey(value);
+			const existingId = keyToId.get(key);
+			if (existingId !== undefined) {
+				return existingId;
+			}
+
+			const newId = values.length;
+			values.push(value);
+			keyToId.set(key, newId);
+			return newId;
+		},
+		values,
+	};
+}
 
 function hasValidReferences(stored: StoredCache): boolean {
 	const isPath = (reference: number): boolean =>
 		reference < stored.paths.length;
-	const isGroup = (reference: number): boolean =>
-		reference < stored.groups.length;
+	const isPathList = (reference: number): boolean =>
+		reference < stored.pathLists.length;
 	let previousLength = 0;
 	for (const [prefix, suffix] of stored.paths) {
 		if (prefix > previousLength) {
@@ -44,7 +99,7 @@ function hasValidReferences(stored: StoredCache): boolean {
 		previousLength = prefix + suffix.length;
 	}
 	previousLength = 0;
-	for (const [prefix, references] of stored.groups) {
+	for (const [prefix, references] of stored.pathLists) {
 		if (prefix > previousLength || !references.every(isPath)) {
 			return false;
 		}
@@ -53,8 +108,7 @@ function hasValidReferences(stored: StoredCache): boolean {
 	return (
 		stored.configs.every(([path]) => isPath(path)) &&
 		stored.files.every(
-			([path, , dependencies, missingDependencies]) =>
-				isPath(path) && isGroup(dependencies) && isGroup(missingDependencies),
+			([path, , dependencies]) => isPath(path) && isPathList(dependencies),
 		)
 	);
 }
@@ -68,17 +122,16 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 				referenceSchema,
 				z.number(),
 				z.int().min(-1),
-				z.int().min(-1),
 				z.record(z.string(), z.unknown()).exactOptional(),
 			]),
 		),
-		groups: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
+		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
 		version: z.literal(cacheVersion),
 	})
 	.refine(hasValidReferences, "Invalid cached table reference or prefix.");
 
-/** Paths and dependency groups share prefixes with the preceding table entry. */
+/** Paths and path lists share prefixes with the preceding table entry. */
 function decodeCacheStorage(stored: StoredCache): CacheStorage {
 	const paths: string[] = [];
 	let previousPath = "";
@@ -86,18 +139,17 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 		previousPath = previousPath.slice(0, prefix) + suffix;
 		paths.push(previousPath);
 	}
-	const groups: string[][] = [];
-	let previousGroup: string[] = [];
-	for (const [prefix, suffix] of stored.groups) {
-		const group = previousGroup
+	const pathLists: string[][] = [];
+	let previousPathList: string[] = [];
+	for (const [prefix, suffix] of stored.pathLists) {
+		previousPathList = previousPathList
 			.slice(0, prefix)
 			.concat(
 				suffix.map((reference) =>
 					nullThrows(paths[reference], "Cached path exists"),
 				),
 			);
-		groups.push(group);
-		previousGroup = group;
+		pathLists.push(previousPathList);
 	}
 	return {
 		configs: Object.fromEntries(
@@ -107,133 +159,93 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 			]),
 		),
 		files: Object.fromEntries(
-			stored.files.map(
-				([path, timestamp, dependencies, missingDependencies, metadata]) => [
-					nullThrows(paths[path], "Cached file path exists"),
-					{
-						...metadata,
-						...(dependencies !== -1 && {
-							dependencies: nullThrows(
-								groups[dependencies],
-								"Cached dependencies exist",
-							),
-						}),
-						...(missingDependencies !== -1 && {
-							missingDependencies: nullThrows(
-								groups[missingDependencies],
-								"Cached missing dependencies exist",
-							),
-						}),
-						timestamp,
-					},
-				],
-			),
+			stored.files.map(([path, timestamp, dependencies, metadata]) => [
+				nullThrows(paths[path], "Cached file path exists"),
+				{
+					...metadata,
+					...(dependencies !== -1 && {
+						dependencies: nullThrows(
+							pathLists[dependencies],
+							"Cached dependencies exist",
+						),
+					}),
+					timestamp,
+				},
+			]),
 		),
 	};
 }
 
 function encodeCacheStorage(storage: CacheStorage): StoredCache {
-	const paths: string[] = [];
-	const pathIds = new Map<string, number>();
-	const groups: number[][] = [[]];
-	const groupIds = new Map<string, number>([["", 0]]);
-
-	function getPathId(path: string): number {
-		let id = pathIds.get(path);
-		if (id === undefined) {
-			id = paths.length;
-			paths.push(path);
-			pathIds.set(path, id);
-		}
-		return id;
-	}
-
-	function getGroupId(dependencies: readonly string[] | undefined): number {
-		if (!dependencies) {
-			return -1;
-		}
-		const references = dependencies.map(getPathId);
-		const key = references.join(",");
-		let id = groupIds.get(key);
-		if (id === undefined) {
-			id = groups.length;
-			groups.push(references);
-			groupIds.set(key, id);
-		}
-		return id;
-	}
+	const pathTable = createInternTable((path: string) => path);
+	const pathListTable = createInternTable((pathIds: number[]) =>
+		pathIds.join(","),
+	);
 
 	const files = Object.entries(storage.files).map(
-		([path, { dependencies, missingDependencies, timestamp, ...metadata }]) => {
-			const entry: StoredFile = [
-				getPathId(path),
+		([path, { dependencies, timestamp, ...metadata }]) => {
+			const pathId = pathTable.getId(path);
+			return {
+				dependenciesPathListId: dependencies
+					? pathListTable.getId(dependencies.map(pathTable.getId))
+					: -1,
+				metadata,
+				pathId,
 				timestamp,
-				getGroupId(dependencies),
-				getGroupId(missingDependencies),
-			];
-			if (Object.keys(metadata).length) {
-				entry.push(metadata);
-			}
-			return entry;
+			};
 		},
 	);
 	const configs = Object.entries(storage.configs).map(
-		([path, timestamp]): StoredConfig => [getPathId(path), timestamp],
+		([path, timestamp]): StoredConfig => [pathTable.getId(path), timestamp],
 	);
-	const ordered = groups
-		.map((values, id) => ({ id, values }))
-		.toSorted((first, second) => {
-			for (
-				let index = 0;
-				index < Math.min(first.values.length, second.values.length);
-				index++
-			) {
-				const difference =
-					nullThrows(first.values[index], "Group path exists") -
-					nullThrows(second.values[index], "Group path exists");
-				if (difference) {
-					return difference;
-				}
-			}
-			return first.values.length - second.values.length;
-		});
-	const orderedIds = new Map(ordered.map(({ id }, index) => [id, index]));
-	const getOrderedId = (id: number): number =>
-		id === -1 ? -1 : nullThrows(orderedIds.get(id), "Dependency group exists");
-	for (const file of files) {
-		file[2] = getOrderedId(file[2]);
-		file[3] = getOrderedId(file[3]);
-	}
-	let previousGroup: number[] = [];
-	const storedGroups = ordered.map(({ values }): StoredGroup => {
-		let prefix = 0;
-		while (
-			prefix < Math.min(previousGroup.length, values.length) &&
-			previousGroup[prefix] === values[prefix]
-		) {
-			prefix++;
-		}
-		previousGroup = values;
-		return [prefix, values.slice(prefix)];
-	});
-	let previousPath = "";
-	const storedPaths = paths.map((path): StoredPath => {
-		let prefix = 0;
-		while (
-			prefix < Math.min(previousPath.length, path.length) &&
-			previousPath[prefix] === path[prefix]
-		) {
-			prefix++;
-		}
-		const entry: StoredPath = [prefix, path.slice(prefix)];
-		previousPath = path;
-		return entry;
-	});
+
+	// Sorting path lists lets each one share a longer prefix with the one before it.
+	const sortedPathLists = pathListTable.values
+		.map((pathIds, pathListId) => ({ pathIds, pathListId }))
+		.toSorted((first, second) =>
+			compareNumberArrays(first.pathIds, second.pathIds),
+		);
+	const sortedIndexByPathListId = new Map(
+		sortedPathLists.map(({ pathListId }, sortedIndex) => [
+			pathListId,
+			sortedIndex,
+		]),
+	);
+
 	return {
 		configs,
-		files,
-		groups: storedGroups,
-		paths: storedPaths,
+		files: files.map(
+			({ dependenciesPathListId, metadata, pathId, timestamp }): StoredFile => {
+				const entry: StoredFile = [
+					pathId,
+					timestamp,
+					dependenciesPathListId === -1
+						? -1
+						: nullThrows(
+								sortedIndexByPathListId.get(dependenciesPathListId),
+								"Path list exists",
+							),
+				];
+				if (Object.keys(metadata).length) {
+					entry.push(metadata);
+				}
+				return entry;
+			},
+		),
+		pathLists: sortedPathLists.map(({ pathIds }, index): StoredPathList => {
+			const sharedLength = countSharedPrefix(
+				sortedPathLists[index - 1]?.pathIds ?? [],
+				pathIds,
+			);
+			return [sharedLength, pathIds.slice(sharedLength)];
+		}),
+		paths: pathTable.values.map((path, index): StoredPath => {
+			const sharedLength = countSharedPrefix(
+				pathTable.values[index - 1] ?? "",
+				path,
+			);
+			return [sharedLength, path.slice(sharedLength)];
+		}),
 		version: cacheVersion,
 	};
 }
