@@ -146,7 +146,7 @@ catalogs:
     zod: ^4.5.4
 
   peer:
-    typescript: ^6.0.3
+    typescript: ^6.0.2
     vitest: ">=0.30.0"
 
   site:
