@@ -1,3 +1,5 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./blobReadingMethods.ts";
 import { ruleTester } from "./ruleTester.ts";
 
@@ -90,5 +92,26 @@ declare class Response {
 }
 await new Response(blob).text();
 		`,
+		{
+			code: `
+declare const blob: unknown;
+await new Response(blob).text();
+`,
+			files: {
+				...createRuleTesterTSConfig({
+					module: "preserve",
+					types: [],
+				}),
+				"globals.d.ts": `
+declare global {
+	class Response {
+		constructor(blob: unknown);
+		text(): Promise<void>;
+	}
+}
+export {};
+`,
+			},
+		},
 	],
 });
