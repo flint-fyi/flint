@@ -269,8 +269,8 @@ catalogs:
       specifier: 10.12.1
       version: 10.12.1
     eslint-plugin-yml:
-      specifier: 3.10.0
-      version: 3.10.0
+      specifier: 3.10.1
+      version: 3.10.1
     markdownlint:
       specifier: 0.42.2
       version: 0.42.2
@@ -378,8 +378,8 @@ catalogs:
       specifier: 80.0.0
       version: 80.0.0
     eslint-plugin-yml:
-      specifier: 3.10.0
-      version: 3.10.0
+      specifier: 3.10.1
+      version: 3.10.1
     execa:
       specifier: 10.2.1
       version: 10.2.1
@@ -766,7 +766,7 @@ importers:
         version: 80.0.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)
       eslint-plugin-yml:
         specifier: catalog:dev
-        version: 3.10.0(eslint@10.15.0)
+        version: 3.10.1(eslint@10.15.0)
       flint:
         specifier: workspace:^
         version: link:packages/flint
@@ -1718,7 +1718,7 @@ importers:
         version: 10.12.1(@typescript-eslint/parser@8.74.0)(eslint@10.15.0)(vue-eslint-parser@10.4.2)
       eslint-plugin-yml:
         specifier: catalog:comparisons
-        version: 3.10.0(eslint@10.15.0)
+        version: 3.10.1(eslint@10.15.0)
       markdownlint:
         specifier: catalog:comparisons
         version: 0.42.2(supports-color@10.2.2)
@@ -5671,8 +5671,8 @@ packages:
       '@typescript-eslint/parser':
         optional: true
 
-  eslint-plugin-yml@3.10.0:
-    resolution: {integrity: sha512-9Qfg0JMZ0YUPa/m6FwWhzKFDwXf/oGnM+EvTzRkM72UccHuzCFk/L77R6qtABZ/As/UJVvx1lYYcbwgO+gcioA==}
+  eslint-plugin-yml@3.10.1:
+    resolution: {integrity: sha512-Do/D1QCIbyJLu25LnC6JU7GS/PdUxuXEi0Hk2wcK+BTiFL9EbGp1zy3/sdJCDDQUD58ZC/nI2ypbk/rrNYuC6g==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24.0.0}
     peerDependencies:
       eslint: '>=9.38.0'
@@ -11988,7 +11988,7 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.15.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261127.1)
 
-  eslint-plugin-yml@3.10.0(eslint@10.15.0):
+  eslint-plugin-yml@3.10.1(eslint@10.15.0):
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3

@@ -38,7 +38,7 @@ catalogs:
     eslint-plugin-perfectionist: 5.14.0
     eslint-plugin-regexp: 3.3.3
     eslint-plugin-unicorn: 80.0.0
-    eslint-plugin-yml: 3.10.0
+    eslint-plugin-yml: 3.10.1
     execa: 10.2.1
     jiti: 2.7.0
     knip: 6.48.0
@@ -88,7 +88,7 @@ catalogs:
     eslint-plugin-svelte: 3.24.1
     eslint-plugin-unicorn: 80.0.0
     eslint-plugin-vue: 10.12.1
-    eslint-plugin-yml: 3.10.0
+    eslint-plugin-yml: 3.10.1
     markdownlint: 0.42.2
     oxlint: 1.95.0
     typescript-eslint: 8.74.0
