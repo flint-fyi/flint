@@ -51,7 +51,7 @@ jobs:
           - macos-latest
           - ubuntu-latest
           - windows-latest
-        node-version: [26.1.0, 26.13.1]
+        node-version: [26.1.0, 26.14.0]
         include:
           - os: macos-latest
             node-version: 26.1.0
