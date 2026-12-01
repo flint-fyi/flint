@@ -171,7 +171,7 @@ catalogs:
     react-dom: 19.3.1
     remark-add-twoslash: 0.0.1
     remark-custom-heading-id: 2.0.0
-    sharp: 0.35.5
+    sharp: 0.35.6
     starlight-blog: 0.31.0
     starlight-links-validator: 0.27.1
     starlight-package-managers: 0.13.1
