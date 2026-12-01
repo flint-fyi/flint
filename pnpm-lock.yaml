@@ -218,8 +218,8 @@ catalogs:
       specifier: 10.16.0
       version: 10.16.0
     eslint-plugin-astro:
-      specifier: 3.2.2
-      version: 3.2.2
+      specifier: 3.2.3
+      version: 3.2.3
     eslint-plugin-eslint-plugin:
       specifier: 7.6.2
       version: 7.6.2
@@ -1667,7 +1667,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-astro:
         specifier: catalog:comparisons
-        version: 3.2.2(@typescript-eslint/parser@8.74.0)(eslint-plugin-jsx-a11y@6.10.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript-eslint@8.74.0)
+        version: 3.2.3(@typescript-eslint/parser@8.74.0)(eslint-plugin-jsx-a11y@6.10.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript-eslint@8.74.0)
       eslint-plugin-eslint-plugin:
         specifier: catalog:comparisons
         version: 7.6.2(eslint@10.16.0)
@@ -5512,8 +5512,8 @@ packages:
       eslint-import-resolver-webpack:
         optional: true
 
-  eslint-plugin-astro@3.2.2:
-    resolution: {integrity: sha512-ZsrlDNiYxUEz5YMM8z2YM/e44+0KOW4nxPkmeJPt4sIzyXhkEFLWcRSpU0oS9Rf7sl4wuf1pAC7CHNRb1lttCg==}
+  eslint-plugin-astro@3.2.3:
+    resolution: {integrity: sha512-EFbhFGlJ5zKnw+Pt1o3WZPKBKHj0p3ugOFXzY0MfiyxLahy8ITeZ8wyfOwL8UBrE0MtVZkO5jMe0eeCaVQtDEg==}
     engines: {node: ^22.22.3 || ^24.16.0 || >=26.3.0}
     peerDependencies:
       '@typescript-eslint/parser': '>=8.61.0'
@@ -11704,7 +11704,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-astro@3.2.2(@typescript-eslint/parser@8.74.0)(eslint-plugin-jsx-a11y@6.10.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript-eslint@8.74.0):
+  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.74.0)(eslint-plugin-jsx-a11y@6.10.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript-eslint@8.74.0):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0)
       '@jridgewell/sourcemap-codec': 1.6.0
