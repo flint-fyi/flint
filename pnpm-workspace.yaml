@@ -193,6 +193,9 @@ overrides:
 
 peerDependencyRules:
   allowedVersions:
+    "@ec-ts/twoslash-vue>typescript": "6"
+    "@ec-ts/twoslash>typescript": "6"
+    "@ec-ts/vfs>typescript": "6"
     "@ianvs/prettier-plugin-sort-imports>@prettier/plugin-oxc": 0.2.4
     "@konami-emoji-blast/astro>astro": "7"
     eslint-plugin-import>eslint: "10"
@@ -201,7 +204,7 @@ peerDependencyRules:
     eslint-plugin-solid>eslint: "10"
     expressive-code-twoslash>@expressive-code/core: "0.44"
     expressive-code-twoslash>expressive-code: "0.44"
-    typescript: "6"
+    expressive-code-twoslash>typescript: "6"
 
 permissions:
   simple-git-hooks@2.14.0:
