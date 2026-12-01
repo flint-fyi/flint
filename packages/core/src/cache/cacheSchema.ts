@@ -91,13 +91,8 @@ const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 	text: z.string(),
 });
 
-const dependencyPathsSchema = z.custom<readonly string[]>(
-	(value) =>
-		Array.isArray(value) && value.every((path) => typeof path === "string"),
-);
-
 const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
-	dependencies: dependencyPathsSchema.exactOptional(),
+	dependencies: z.array(z.string()).exactOptional(),
 	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),

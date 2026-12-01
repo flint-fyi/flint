@@ -7,7 +7,7 @@ export interface CacheStorage {
 }
 
 export interface FileCacheImpacts {
-	dependencies?: readonly string[];
+	dependencies?: string[];
 }
 
 export interface FileCacheStorage extends FileCacheImpacts {
