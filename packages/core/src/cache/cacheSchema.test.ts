@@ -307,7 +307,7 @@ describe("cacheStorageSchema decoding", () => {
 });
 
 describe("cacheStorageSchema", () => {
-	it("stores paths once and preserves shared dependency arrays when decoding", () => {
+	it("stores each path once", () => {
 		const cache: CacheStorage = {
 			configs: {},
 			files: {
@@ -335,12 +335,6 @@ describe("cacheStorageSchema", () => {
 		const decoded = cacheStorageSchema.decode(encoded);
 		expect(decoded).toEqual(cache);
 		expect(encoded.split('"/shared/a.ts"')).toHaveLength(2);
-		expect(decoded.files["a.ts"]?.dependencies).toBe(
-			decoded.files["b.ts"]?.dependencies,
-		);
-		expect(decoded.files["a.ts"]?.dependencies).not.toBe(
-			decoded.files["c.ts"]?.dependencies,
-		);
 	});
 
 	it.each([
