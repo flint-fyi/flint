@@ -36,7 +36,7 @@ const LINT_DEBOUNCE_MS = 250;
 const CONFIG_RELOAD_QUERY_PARAMETER = "flintLspCacheBust";
 
 export function startServer(): void {
-	const connection = createConnection(process.stdin, process.stdout);
+	const connection = createConnection();
 	const documents = new TextDocuments(TextDocument);
 	const pendingFilePaths = new Set<string>();
 	const storedResults = new Map<
@@ -197,7 +197,10 @@ export function startServer(): void {
 
 		connection.console.info(`Flint LSP loaded config: ${configFileName}`);
 
-		for (const filePath of getOpenDocumentVersions().keys()) {
+		for (const filePath of [
+			...getOpenDocumentVersions().keys(),
+			...storedResults.keys(),
+		]) {
 			pendingFilePaths.add(filePath);
 		}
 	}

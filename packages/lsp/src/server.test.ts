@@ -100,7 +100,10 @@ const mocks = vi.hoisted(() => {
 		validateConfigDefinition: vi.fn<() => string | undefined>(),
 	};
 
-	return state;
+	return {
+		...state,
+		createConnection: vi.fn(() => state.connection),
+	};
 });
 
 vi.mock("@flint.fyi/core", async (importOriginal) => {
@@ -125,7 +128,7 @@ vi.mock("@flint.fyi/core/node", () => ({
 
 vi.mock("vscode-languageserver/node.js", async (importOriginal) => ({
 	...(await importOriginal<typeof LanguageServer>()),
-	createConnection: () => mocks.connection,
+	createConnection: mocks.createConnection,
 }));
 
 function callback(name: string) {
@@ -381,7 +384,12 @@ describe(startServer, () => {
 		mocks.lintPasses.push(
 			[new Map([[filePath, createFileResults("opened")]])],
 			[new Map([[closedFilePath, createFileResults("changed on disk")]])],
-			[new Map([[filePath, createFileResults("rebuilt")]])],
+			[
+				new Map([
+					[closedFilePath, createFileResults("rebuilt on disk")],
+					[filePath, createFileResults("rebuilt")],
+				]),
+			],
 		);
 
 		await startInitializedServer();
@@ -415,7 +423,7 @@ describe(startServer, () => {
 			mocks.lintChangedFiles.mock.calls.map(([filePaths]) =>
 				Array.from(filePaths),
 			),
-		).toEqual([[filePath], [closedFilePath], [filePath]]);
+		).toEqual([[filePath], [closedFilePath], [filePath, closedFilePath]]);
 		expect(
 			mocks.connection.sendDiagnostics.mock.calls.map(
 				([{ diagnostics, uri }]) => [uri, diagnostics.length],
@@ -423,8 +431,8 @@ describe(startServer, () => {
 		).toEqual([
 			[pathToFileURL(filePath).href, 1],
 			[pathToFileURL(closedFilePath).href, 1],
+			[pathToFileURL(closedFilePath).href, 1],
 			[pathToFileURL(filePath).href, 1],
-			[pathToFileURL(closedFilePath).href, 0],
 		]);
 	});
 
@@ -611,6 +619,37 @@ describe(startServer, () => {
 
 		expect(mocks.connection.sendDiagnostics).toHaveBeenCalledExactlyOnceWith({
 			diagnostics: [],
+			uri: pathToFileURL(filePath).href,
+		});
+	});
+
+	it("reads its transport from the command line so console output reaches the client log", async () => {
+		await startInitializedServer();
+
+		expect(mocks.createConnection).toHaveBeenCalledExactlyOnceWith();
+	});
+
+	it("keeps diagnostics for files that are not open across rebuilds", async () => {
+		const filePath = normalizePath(path.join(workspaceRoot, "src/closed.ts"));
+
+		mocks.lintPasses.push(
+			[new Map([[filePath, createFileResults("changed on disk")]])],
+			[new Map([[filePath, createFileResults("still there")]])],
+		);
+
+		await startInitializedServer();
+		changeWatchedFile(filePath);
+		await flushQueuedWork();
+		mocks.connection.sendDiagnostics.mockClear();
+
+		changeWatchedFile(path.join(workspaceRoot, "flint.config.mjs"));
+		await flushQueuedWork();
+
+		expect(Array.from(mocks.lintChangedFiles.mock.lastCall?.[0] ?? [])).toEqual(
+			[filePath],
+		);
+		expect(mocks.connection.sendDiagnostics).toHaveBeenCalledExactlyOnceWith({
+			diagnostics: [expect.objectContaining({ message: "still there" })],
 			uri: pathToFileURL(filePath).href,
 		});
 	});
