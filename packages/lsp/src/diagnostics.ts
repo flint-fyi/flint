@@ -32,15 +32,15 @@ export function mapFileResultsToDiagnostics(
 	return [
 		...fileResults.reports.map(mapReportToDiagnostic),
 		...fileResults.languageReports.map((report) =>
-			mapLanguageReport(report, document),
+			mapLanguageReportToDiagnostic(report, document),
 		),
 	];
 }
 
-function mapLanguageReport(
+function mapLanguageReportToDiagnostic(
 	report: LanguageReport,
 	document: TextDocument | undefined,
-) {
+): Diagnostic {
 	const range =
 		report.range && document
 			? Range.create(
@@ -58,7 +58,7 @@ function mapLanguageReport(
 	};
 }
 
-function mapReportToDiagnostic(report: FileReport) {
+function mapReportToDiagnostic(report: FileReport): Diagnostic {
 	return {
 		...(report.about.url && {
 			codeDescription: { href: report.about.url },
