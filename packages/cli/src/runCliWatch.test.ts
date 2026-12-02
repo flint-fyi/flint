@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	createLanguage,
 	createVFSLinterHost,
+	getFileVisitorSubscriptions,
 	maximumFixIterations,
 	RuleCreator,
 	type FileAboutData,
-	type FileVisitors,
+	type GroupedFileVisitors,
 	type LinterHost,
 	type LinterHostFileWatcherEvent,
 	type ProcessedConfigDefinition,
@@ -355,11 +356,14 @@ function createTestProject({
 			createFile(data: FileAboutData) {
 				return {
 					about: data,
-					runFileVisitors: (
-						fileVisitors: readonly FileVisitors<TestNodes, object>[],
-					) => {
-						for (const { services, visitors } of fileVisitors) {
-							visitors.file?.(data, services);
+					runFileVisitors: ({
+						enter,
+					}: GroupedFileVisitors<TestNodes, object>) => {
+						for (const { services, visitor } of getFileVisitorSubscriptions(
+							enter,
+							"file",
+						) ?? []) {
+							visitor(data, services);
 						}
 					},
 					services: {},

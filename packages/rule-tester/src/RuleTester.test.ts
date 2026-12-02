@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
 	createLanguage,
+	getFileVisitorSubscriptions,
 	RuleCreator,
 	type FileAboutData,
 	type LanguageReports,
@@ -404,9 +405,12 @@ function createTestSetups({
 					getLanguageReports: (host: LinterHost) =>
 						getLanguageReports(about, host),
 				}),
-				runFileVisitors(fileVisitors): void {
-					for (const { services, visitors } of fileVisitors) {
-						visitors.text?.(about.sourceText, services);
+				runFileVisitors({ enter }): void {
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						visitor(about.sourceText, services);
 					}
 				},
 				services: {},

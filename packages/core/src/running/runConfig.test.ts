@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import { runConfig } from "./runConfig.ts";
 
@@ -23,9 +24,12 @@ describe(runConfig, () => {
 			createFileFactory: () => ({
 				createFile: (about) => ({
 					about,
-					runFileVisitors(fileVisitors): void {
-						for (const { services, visitors } of fileVisitors) {
-							visitors.text?.(about.sourceText, services);
+					runFileVisitors({ enter }): void {
+						for (const { services, visitor } of getFileVisitorSubscriptions(
+							enter,
+							"text",
+						) ?? []) {
+							visitor(about.sourceText, services);
 						}
 					},
 					services: {},
@@ -72,10 +76,13 @@ describe(runConfig, () => {
 							dependencies: [],
 							isGlobalDependency: about.filePath === globalPath,
 						}),
-						runFileVisitors(fileVisitors): void {
+						runFileVisitors({ enter }): void {
 							visited.push(about.filePath);
-							for (const { services, visitors } of fileVisitors) {
-								visitors.text?.(about.sourceText, services);
+							for (const { services, visitor } of getFileVisitorSubscriptions(
+								enter,
+								"text",
+							) ?? []) {
+								visitor(about.sourceText, services);
 							}
 						},
 						services: {},

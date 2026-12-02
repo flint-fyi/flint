@@ -37,6 +37,7 @@ export { withRepositoryRoot } from "./host/withRepositoryRoot.ts";
 export { createLanguage } from "./languages/createLanguage.ts";
 export {
 	type FileVisitorSubscription,
+	getFileVisitorSubscriptions,
 	type GroupedFileVisitors,
 	groupFileVisitors,
 	type NodesKeyedByType,
