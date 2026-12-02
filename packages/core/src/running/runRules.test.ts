@@ -3,11 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import z from "zod/v4";
 
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { LinterHost } from "../types/host.ts";
 import type {
 	FileAboutData,
-	FileVisitors,
 	Language,
 	LanguageFile,
 } from "../types/languages.ts";
@@ -60,15 +63,15 @@ function createMarkerFileFactory(onRunFileVisitors?: () => void) {
 
 			return {
 				about,
-				runFileVisitors: (
-					fileVisitors: readonly FileVisitors<
-						{ Node: string },
-						{ marker: string }
-					>[],
-				) => {
+				runFileVisitors: ({
+					enter,
+				}: GroupedFileVisitors<{ Node: string }, { marker: string }>) => {
 					onRunFileVisitors?.();
-					for (const { services, visitors } of fileVisitors) {
-						visitors.Node?.(about.sourceText, services);
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"Node",
+					) ?? []) {
+						visitor(about.sourceText, services);
 					}
 				},
 				services: { marker: sourceText },
