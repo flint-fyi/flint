@@ -44,6 +44,13 @@ export function createLanguage<
 				language,
 			};
 		},
+
+		getLanguageReports(file, host) {
+			return [
+				...(file.languageReports ?? []),
+				...(languageDefinition.getLanguageReports?.(file, host) ?? []),
+			];
+		},
 	};
 
 	return language;
