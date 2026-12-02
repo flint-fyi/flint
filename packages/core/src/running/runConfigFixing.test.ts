@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cacheStorageSchema } from "../cache/cacheFormat.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { Fix } from "../types/changes.ts";
 import type { LanguageReport } from "../types/languages.ts";
@@ -30,10 +31,13 @@ const language = createLanguage<{ text: string }>({
 			about,
 			adjustReportRange,
 			getLanguageReports,
-			runFileVisitors(fileVisitors): void {
+			runFileVisitors({ enter }): void {
 				visit();
-				for (const { services, visitors } of fileVisitors) {
-					visitors.text?.(about.sourceText, services);
+				for (const { services, visitor } of getFileVisitorSubscriptions(
+					enter,
+					"text",
+				) ?? []) {
+					visitor(about.sourceText, services);
 				}
 			},
 			services: {},

@@ -3,13 +3,12 @@ import { parse, type Root } from "yaml-unist-parser";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
 
 import { parseDirectivesFromYamlFile } from "./directives/parseDirectivesFromYamlFile.ts";
-import type { YamlNodesByName, YamlNodeVisitors } from "./nodes.ts";
+import type { YamlNodeVisitors } from "./nodes.ts";
 
 export interface YamlFileServices {
 	filePath: string;
@@ -30,12 +29,7 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 					return {
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
-						runFileVisitors: (fileVisitors) => {
-							const { enter, exit } = groupFileVisitors<
-								YamlNodesByName,
-								YamlFileServices
-							>(fileVisitors);
-
+						runFileVisitors: ({ enter, exit }) => {
 							visit(root, {
 								enter(node) {
 									if (enter) {
