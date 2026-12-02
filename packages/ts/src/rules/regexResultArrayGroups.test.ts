@@ -15,7 +15,7 @@ while (match = regex.exec("text")) {
 const regex = /a(?<foo>b)c/;
 let match;
 while (match = regex.exec("text")) {
-    const value = match.groups.foo;
+    const value = match.groups!.foo;
 }
 `,
 			snapshot: `
@@ -24,7 +24,7 @@ let match;
 while (match = regex.exec("text")) {
     const value = match[1];
                         ~~
-                        Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+                        Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
 		},
@@ -40,7 +40,7 @@ while (match = regex.exec("text")) {
 const regex = /a(?<foo>b)c/;
 let match;
 while (match = regex.exec("text")) {
-    const value = match?.groups.foo;
+    const value = match?.groups!.foo;
 }
 `,
 			snapshot: `
@@ -49,7 +49,7 @@ let match;
 while (match = regex.exec("text")) {
     const value = match?.[1];
                           ~~
-                          Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+                          Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
 		},
@@ -65,7 +65,7 @@ while (match = regex.exec("text")) {
 const regex = /a(?<foo>b)c/;
 let match;
 while (match = regex.exec("text")) {
-    const value = match?.groups.foo;
+    const value = match?.groups!.foo;
 }
 `,
 			snapshot: `
@@ -74,7 +74,7 @@ let match;
 while (match = regex.exec("text")) {
     const value = match?.[(1)];
                           ~~~~
-                          Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+                          Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
 		},
@@ -92,7 +92,7 @@ const regex = /(a)(?<bar>b)c/;
 let match;
 while (match = regex.exec("text")) {
     const first = match[1];
-    const second = match.groups.bar;
+    const second = match.groups!.bar;
 }
 `,
 			snapshot: `
@@ -102,7 +102,7 @@ while (match = regex.exec("text")) {
     const first = match[1];
     const second = match[2];
                          ~~
-                         Use \`.groups.bar\` instead of numeric index for the named capturing group 'bar'.
+                         Use \`.groups!.bar\` instead of numeric index for the named capturing group 'bar'.
 }
 `,
 		},
@@ -129,13 +129,13 @@ const value = result[1];
 `,
 			output: `
 const result = "text".match(/a(?<foo>b)c/)!;
-const value = result.groups.foo;
+const value = result.groups!.foo;
 `,
 			snapshot: `
 const result = "text".match(/a(?<foo>b)c/)!;
 const value = result[1];
                      ~~
-                     Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+                     Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 `,
 		},
 		{
@@ -145,13 +145,13 @@ match[1];
 `,
 			output: `
 const match = /(?<foo>test)/u.exec("text")!;
-match.groups.foo;
+match.groups!.foo;
 `,
 			snapshot: `
 const match = /(?<foo>test)/u.exec("text")!;
 match[1];
       ~~
-      Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+      Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 `,
 		},
 		{
@@ -159,12 +159,12 @@ match[1];
 /(?<bar>test)/u.exec("text")?.[1];
 `,
 			output: `
-/(?<bar>test)/u.exec("text")?.groups.bar;
+/(?<bar>test)/u.exec("text")?.groups!.bar;
 `,
 			snapshot: `
 /(?<bar>test)/u.exec("text")?.[1];
                                ~~
-                               Use \`.groups.bar\` instead of numeric index for the named capturing group 'bar'.
+                               Use \`.groups!.bar\` instead of numeric index for the named capturing group 'bar'.
 `,
 		},
 		{
@@ -174,13 +174,13 @@ match?.[1];
 `,
 			output: `
 const match = /(?<baz>test)/u.exec("text");
-match?.groups.baz;
+match?.groups!.baz;
 `,
 			snapshot: `
 const match = /(?<baz>test)/u.exec("text");
 match?.[1];
         ~~
-        Use \`.groups.baz\` instead of numeric index for the named capturing group 'baz'.
+        Use \`.groups!.baz\` instead of numeric index for the named capturing group 'baz'.
 `,
 		},
 		{
@@ -193,7 +193,7 @@ if (match) {
 			output: `
 const match = /(?<foo>test)/u.exec("text");
 if (match) {
-    match.groups.foo;
+    match.groups!.foo;
 }
 `,
 			snapshot: `
@@ -201,7 +201,7 @@ const match = /(?<foo>test)/u.exec("text");
 if (match) {
     match[1];
           ~~
-          Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
+          Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
 		},
@@ -215,7 +215,7 @@ match
 			output: `
 const match = /(?<bar>test)/u.exec("text");
 match
-    ? match.groups.bar
+    ? match.groups!.bar
     : null;
 `,
 			snapshot: `
@@ -223,7 +223,7 @@ const match = /(?<bar>test)/u.exec("text");
 match
     ? match[1]
             ~~
-            Use \`.groups.bar\` instead of numeric index for the named capturing group 'bar'.
+            Use \`.groups!.bar\` instead of numeric index for the named capturing group 'bar'.
     : null;
 `,
 		},
@@ -234,13 +234,13 @@ match && match[1];
 `,
 			output: `
 const match = /(?<baz>test)/u.exec("text");
-match && match.groups.baz;
+match && match.groups!.baz;
 `,
 			snapshot: `
 const match = /(?<baz>test)/u.exec("text");
 match && match[1];
                ~~
-               Use \`.groups.baz\` instead of numeric index for the named capturing group 'baz'.
+               Use \`.groups!.baz\` instead of numeric index for the named capturing group 'baz'.
 `,
 		},
 		{
@@ -255,7 +255,7 @@ if (!match) {
 const match = /(?<qux>test)/u.exec("text");
 if (!match) {
 } else {
-    match.groups.qux;
+    match.groups!.qux;
 }
 `,
 			snapshot: `
@@ -264,7 +264,7 @@ if (!match) {
 } else {
     match[1];
           ~~
-          Use \`.groups.qux\` instead of numeric index for the named capturing group 'qux'.
+          Use \`.groups!.qux\` instead of numeric index for the named capturing group 'qux'.
 }
 `,
 		},
