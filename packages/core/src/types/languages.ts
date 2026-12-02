@@ -78,20 +78,8 @@ export interface LanguageDefinition<
 	about: LanguageAbout;
 	createFileFactory(
 		host: LinterHost,
-	): LanguageFileFactoryDefinition<FileServices>;
-	getFileCacheImpacts?: (
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	) => LanguageFileCacheImpacts;
-	getLanguageReports?: (
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	) => LanguageReports;
+	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
 	orderFilePaths?: (filePaths: readonly string[], host: LinterHost) => string[];
-	runFileVisitors: (
-		file: LanguageFile<FileServices>,
-		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
-	) => void;
 }
 
 export interface LanguageFileCacheImpacts {
@@ -116,13 +104,21 @@ export type LanguageFile<FileServices extends object> = Disposable &
 	LanguageFileMembers;
 
 /**
- * A language's members for one file, bound by the language that created the file.
+ * A file's members for linting it, with rule visitors erased so any file fits.
  */
-export interface LanguageFileMembers {
+export type LanguageFileMembers = LanguageFileMembersDefinition<object, object>;
+
+/**
+ * A file's members for linting it, as provided by its language's file factory.
+ */
+export interface LanguageFileMembersDefinition<
+	AstNodesByName,
+	FileServices extends object,
+> {
 	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
 	getLanguageReports?: (host: LinterHost) => LanguageReports;
 	runFileVisitors: (
-		fileVisitors: readonly FileVisitors<object, object>[],
+		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
 	) => void;
 }
 
@@ -152,8 +148,12 @@ export interface LanguageFileBase<FileServices extends object> {
 /**
  * Internal definition of prepared information about a file to be linted.
  */
-export type LanguageFileDefinition<FileServices extends object> =
-	LanguageFileBase<FileServices> & Partial<Disposable>;
+export type LanguageFileDefinition<
+	AstNodesByName,
+	FileServices extends object,
+> = LanguageFileBase<FileServices> &
+	LanguageFileMembersDefinition<AstNodesByName, FileServices> &
+	Partial<Disposable>;
 
 /**
  * Internal definition of how to create prepared information about files to be linted.
@@ -163,7 +163,10 @@ export type LanguageFileDefinition<FileServices extends object> =
  * than {@link LanguageFile}s (which are always disposable).
  */
 export interface LanguageFileFactoryDefinition<
+	AstNodesByName,
 	FileServices extends object,
 > extends Partial<Disposable> {
-	createFile(data: FileAboutData): LanguageFileDefinition<FileServices>;
+	createFile(
+		data: FileAboutData,
+	): LanguageFileDefinition<AstNodesByName, FileServices>;
 }

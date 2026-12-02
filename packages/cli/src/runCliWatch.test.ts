@@ -8,6 +8,7 @@ import {
 	maximumFixIterations,
 	RuleCreator,
 	type FileAboutData,
+	type FileVisitors,
 	type LinterHost,
 	type LinterHostFileWatcherEvent,
 	type ProcessedConfigDefinition,
@@ -354,6 +355,13 @@ function createTestProject({
 			createFile(data: FileAboutData) {
 				return {
 					about: data,
+					runFileVisitors: (
+						fileVisitors: readonly FileVisitors<TestNodes, object>[],
+					) => {
+						for (const { services, visitors } of fileVisitors) {
+							visitors.file?.(data, services);
+						}
+					},
 					services: {},
 				};
 			},
@@ -362,11 +370,6 @@ function createTestProject({
 	const language = createLanguage<TestNodes>({
 		about: { name: "Test" },
 		createFileFactory,
-		runFileVisitors(file, fileVisitors) {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.file?.(file.about, services);
-			}
-		},
 	});
 	const rule = new RuleCreator({
 		docs: (ruleId) => `https://example.com/${ruleId}`,

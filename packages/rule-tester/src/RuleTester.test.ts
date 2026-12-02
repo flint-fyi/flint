@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	createLanguage,
 	RuleCreator,
-	type AnyLanguageFile,
+	type FileAboutData,
 	type LanguageReports,
 	type LinterHost,
 	type RuleReport,
@@ -192,9 +192,9 @@ Another language report.`,
 		"roots virtual files at / with defaults: %s",
 		async (withDefaults) => {
 			const getLanguageReports = vi.fn(
-				(file: AnyLanguageFile, host: LinterHost) => {
+				(about: FileAboutData, host: LinterHost) => {
 					expect(host.getCurrentDirectory()).toBe("/");
-					expect(file.about.filePathAbsolute).toBe("/src/file.ts");
+					expect(about.filePathAbsolute).toBe("/src/file.ts");
 					expect(host.readFileSync("/src/file.ts")).toBe("abc");
 					expect(host.readFileSync("/dictionary.json")).toBe("case");
 					expect(host.readFileSync("/default.json")).toBe(
@@ -363,7 +363,7 @@ Another language report.`,
 interface TestSetupOptions {
 	assertNoLanguageReports?: boolean;
 	getLanguageReports?: (
-		file: AnyLanguageFile,
+		about: FileAboutData,
 		host: LinterHost,
 	) => LanguageReports;
 	it?: TesterSetupIt;
@@ -398,14 +398,20 @@ function createTestSetups({
 	const language = createLanguage<{ text: string }>({
 		about: { name: "Test" },
 		createFileFactory: () => ({
-			createFile: (about) => ({ about, services: {} }),
+			createFile: (about) => ({
+				about,
+				...(getLanguageReports && {
+					getLanguageReports: (host: LinterHost) =>
+						getLanguageReports(about, host),
+				}),
+				runFileVisitors(fileVisitors): void {
+					for (const { services, visitors } of fileVisitors) {
+						visitors.text?.(about.sourceText, services);
+					}
+				},
+				services: {},
+			}),
 		}),
-		...(getLanguageReports && { getLanguageReports }),
-		runFileVisitors(file, fileVisitors): void {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.text?.(file.about.sourceText, services);
-			}
-		},
 	});
 	const rule = new RuleCreator({
 		docs: () => "https://example.com",
