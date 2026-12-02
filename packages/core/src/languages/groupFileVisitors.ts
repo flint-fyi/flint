@@ -1,23 +1,19 @@
 import { WeakCachedFactory } from "cached-factory";
 
 import type { FileVisitors } from "../types/languages.ts";
-import type { RuleVisitor } from "../types/rules.ts";
 import type { WithExitKeys } from "../types/visitors.ts";
 
 /**
- * One rule's visitor for a node kind, along with the services it'll be given.
+ * One rule's visitor for a node kind, bound to the services it'll be given.
  */
-export interface FileVisitorSubscription<Node, Services extends object> {
-	services: Services;
-	visitor: RuleVisitor<Node, Services>;
-}
+export type FileVisitorSubscription<Node> = (node: Node) => void;
 
 /**
  * All rules' visitors for a file, grouped by node kind for a single AST walk.
  */
-export interface GroupedFileVisitors<NodesByName, Services extends object> {
-	enter: SubscriptionsByName<NodesByName, Services> | undefined;
-	exit: SubscriptionsByName<NodesByName, Services> | undefined;
+export interface GroupedFileVisitors<NodesByName> {
+	enter: SubscriptionsByName<NodesByName> | undefined;
+	exit: SubscriptionsByName<NodesByName> | undefined;
 }
 
 /**
@@ -31,37 +27,35 @@ export type NodesKeyedByType<NodesByName> = {
  * Subscriptions grouped by node name.
  * Read them with {@link runFileVisitorSubscriptions}, which looks them up by `node.type`.
  */
-export interface SubscriptionsByName<NodesByName, Services extends object> {
+export interface SubscriptionsByName<NodesByName> {
 	readonly nodesByName?: NodesByName;
-	readonly subscriptions: Map<
-		string,
-		FileVisitorSubscription<never, Services>[]
-	>;
+	readonly subscriptions: Map<string, FileVisitorSubscription<never>[]>;
 }
 
 interface VisitorEntry {
+	group: VisitorPhase;
 	name: string;
-	phase: VisitorPhase;
-	visitor: RuleVisitor<never, never>;
+	visitor: FileVisitorSubscription<never>;
 }
 
 type VisitorPhase = "enter" | "exit";
 
 const exitSuffix = ":exit";
 
+// Rules bind their visitors once, so each visitors object is grouped the same way for every file.
 const visitorEntries = new WeakCachedFactory<object, readonly VisitorEntry[]>(
 	(visitors) => {
 		const entries: VisitorEntry[] = [];
 
 		// Each visitor's node type depends on its key, which only runFileVisitorSubscriptions recovers.
 		for (const [key, visitor] of Object.entries(
-			visitors as Record<string, RuleVisitor<never, never> | undefined>,
+			visitors as Record<string, FileVisitorSubscription<never> | undefined>,
 		)) {
 			if (visitor) {
 				entries.push({
 					...(key.endsWith(exitSuffix)
-						? { name: key.slice(0, -exitSuffix.length), phase: "exit" }
-						: { name: key, phase: "enter" }),
+						? { group: "exit", name: key.slice(0, -exitSuffix.length) }
+						: { group: "enter", name: key }),
 					visitor,
 				});
 			}
@@ -71,26 +65,21 @@ const visitorEntries = new WeakCachedFactory<object, readonly VisitorEntry[]>(
 	},
 );
 
-export function groupFileVisitors<NodesByName, Services extends object>(
-	fileVisitors: readonly FileVisitors<WithExitKeys<NodesByName>, Services>[],
-): GroupedFileVisitors<NodesByName, Services> {
-	const enter = new Map<string, FileVisitorSubscription<never, Services>[]>();
-	const exit = new Map<string, FileVisitorSubscription<never, Services>[]>();
+export function groupFileVisitors<NodesByName>(
+	fileVisitors: readonly FileVisitors<WithExitKeys<NodesByName>>[],
+): GroupedFileVisitors<NodesByName> {
+	const enter = new Map<string, FileVisitorSubscription<never>[]>();
+	const exit = new Map<string, FileVisitorSubscription<never>[]>();
 
-	for (const { services, visitors } of fileVisitors) {
+	for (const visitors of fileVisitors) {
 		for (const entry of visitorEntries.get(visitors)) {
-			const group = entry.phase === "enter" ? enter : exit;
-			const subscription = {
-				services,
-				// visitorEntries is cached per visitors object, so it can't carry the Services these visitors were typed with.
-				visitor: entry.visitor as RuleVisitor<never, Services>,
-			};
+			const group = entry.group === "enter" ? enter : exit;
 			const subscriptions = group.get(entry.name);
 
 			if (subscriptions) {
-				subscriptions.push(subscription);
+				subscriptions.push(entry.visitor);
 			} else {
-				group.set(entry.name, [subscription]);
+				group.set(entry.name, [entry.visitor]);
 			}
 		}
 	}
@@ -103,9 +92,8 @@ export function groupFileVisitors<NodesByName, Services extends object>(
 
 export function runFileVisitorSubscriptions<
 	NodesByName extends NodesKeyedByType<NodesByName>,
-	Services extends object,
 >(
-	subscriptionsByName: SubscriptionsByName<NodesByName, Services>,
+	subscriptionsByName: SubscriptionsByName<NodesByName>,
 	node: NodesByName[keyof NodesByName],
 ): void {
 	// keyof NodesByName may include numbers and symbols, but node types are always strings.
@@ -118,10 +106,9 @@ export function runFileVisitorSubscriptions<
 
 	// Subscriptions under node.type were registered for NodesByName[node.type],
 	// and NodesKeyedByType makes that the only node type with this type key.
-	for (const { services, visitor } of subscriptions as FileVisitorSubscription<
-		typeof node,
-		Services
+	for (const subscription of subscriptions as FileVisitorSubscription<
+		typeof node
 	>[]) {
-		visitor(node, services);
+		subscription(node);
 	}
 }

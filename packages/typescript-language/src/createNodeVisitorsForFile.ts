@@ -4,13 +4,11 @@ import {
 	groupFileVisitors,
 	type FileVisitors,
 	type FileVisitorSubscription,
-	type RuleVisitor,
 	type SubscriptionsByName,
 } from "@flint.fyi/core";
 
 import type { TypeScriptNodesByName, TypeScriptNodeVisitors } from "./nodes.ts";
 import { NodeSyntaxKinds } from "./nodeSyntaxKinds.ts";
-import type { TypeScriptFileServices } from "./types/services.ts";
 
 /**
  * All visitor subscriptions for a file, along with the callback to run on them.
@@ -24,10 +22,7 @@ export interface NodeVisitorsForFile {
 /**
  * For each node, the visitor subscriptions that will run when that node is visited.
  */
-export type NodeVisitorSubscriptions = FileVisitorSubscription<
-	never,
-	TypeScriptFileServices
->[];
+export type NodeVisitorSubscriptions = FileVisitorSubscription<never>[];
 
 /**
  * Each entry's `kind` must be the SyntaxKind of the same name.
@@ -55,15 +50,10 @@ type NodeVisitorSubscriptionsByKind = Partial<
  * Given all rule visitors for a file, collects them into a single {@link NodeVisitorsForFile}.
  */
 export function createNodeVisitorsForFile(
-	fileVisitors: readonly FileVisitors<
-		TypeScriptNodeVisitors,
-		TypeScriptFileServices
-	>[],
+	fileVisitors: readonly FileVisitors<TypeScriptNodeVisitors>[],
 ): NodeVisitorsForFile | undefined {
-	const grouped = groupFileVisitors<
-		CheckedNodesByKind<TypeScriptNodesByName>,
-		TypeScriptFileServices
-	>(fileVisitors);
+	const grouped =
+		groupFileVisitors<CheckedNodesByKind<TypeScriptNodesByName>>(fileVisitors);
 	const enter = grouped.enter && createSubscriptionsByKind(grouped.enter);
 	const exit = grouped.exit && createSubscriptionsByKind(grouped.exit);
 
@@ -119,13 +109,13 @@ export function runNodeVisitorSubscriptions(
 ): void {
 	// Subscriptions are looked up by node.kind, and CheckedNodesByKind ensures each name's AST type has that kind,
 	// but typescript's Node isn't a union that TypeScript can narrow by kind.
-	for (const { services, visitor } of subscriptions) {
-		(visitor as RuleVisitor<Node, TypeScriptFileServices>)(node, services);
+	for (const subscription of subscriptions) {
+		(subscription as FileVisitorSubscription<Node>)(node);
 	}
 }
 
 function createSubscriptionsByKind(
-	group: SubscriptionsByName<TypeScriptNodesByName, TypeScriptFileServices>,
+	group: SubscriptionsByName<TypeScriptNodesByName>,
 ): NodeVisitorSubscriptionsByKind {
 	const byKind = Object.create(null) as NodeVisitorSubscriptionsByKind;
 
