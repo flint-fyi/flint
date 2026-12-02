@@ -38,7 +38,7 @@ jobs:
   octoguide:
     runs-on: ubuntu-slim
     steps:
-      - uses: OctoGuide/bot@0.33.2
+      - uses: OctoGuide/bot@0.33.3
         with:
           config: strict
           github-token: ${{ secrets.GITHUB_TOKEN }}
