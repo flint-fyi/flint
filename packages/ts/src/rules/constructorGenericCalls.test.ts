@@ -8,7 +8,7 @@ ruleTester.describe(rule, {
 const value: Map<string, number> = new Map();
 `,
 			output: `
-const value: Map = new Map<string, number>();
+const value = new Map<string, number>();
 `,
 			snapshot: `
 const value: Map<string, number> = new Map();
@@ -23,7 +23,7 @@ const value: Map<string, number> = new Map();
 `,
 			output: `
 // comment with < and >
-const value: Map = new Map<string, number>();
+const value = new Map<string, number>();
 `,
 			snapshot: `
 // comment with < and >
@@ -37,7 +37,7 @@ const value: Map<string, number> = new Map();
 const value: Map<string, number> = new Map(); // a < b > c
 `,
 			output: `
-const value: Map = new Map<string, number>(); // a < b > c
+const value = new Map<string, number>(); // a < b > c
 `,
 			snapshot: `
 const value: Map<string, number> = new Map(); // a < b > c
@@ -50,7 +50,7 @@ const value: Map<string, number> = new Map(); // a < b > c
 const value: Set<string> = new Set();
 `,
 			output: `
-const value: Set = new Set<string>();
+const value = new Set<string>();
 `,
 			snapshot: `
 const value: Set<string> = new Set();
@@ -63,7 +63,7 @@ const value: Set<string> = new Set();
 const value: Array<number> = new Array();
 `,
 			output: `
-const value: Array = new Array<number>();
+const value = new Array<number>();
 `,
 			snapshot: `
 const value: Array<number> = new Array();
@@ -76,7 +76,7 @@ const value: Array<number> = new Array();
 const value: Promise<string> = new Promise((resolve) => resolve("test"));
 `,
 			output: `
-const value: Promise = new Promise<string>((resolve) => resolve("test"));
+const value = new Promise<string>((resolve) => resolve("test"));
 `,
 			snapshot: `
 const value: Promise<string> = new Promise((resolve) => resolve("test"));
@@ -93,7 +93,7 @@ const value: MyClass<string, number> = new MyClass();
 			output: `
 class MyClass<First = unknown, Second = unknown> {}
 
-const value: MyClass = new MyClass<string, number>();
+const value = new MyClass<string, number>();
 `,
 			snapshot: `
 class MyClass<First = unknown, Second = unknown> {}
@@ -111,7 +111,7 @@ class Example {
 `,
 			output: `
 class Example {
-    property: Map = new Map<string, number>();
+    property = new Map<string, number>();
 }
 `,
 			snapshot: `
@@ -124,6 +124,25 @@ class Example {
 		},
 		{
 			code: `
+class Example {
+    property?: Map<string, number> = new Map();
+}
+`,
+			output: `
+class Example {
+    property? = new Map<string, number>();
+}
+`,
+			snapshot: `
+class Example {
+    property?: Map<string, number> = new Map();
+                  ~~~~~~~~~~~~~~~~
+                  Prefer specifying the type argument on the constructor call instead of the type annotation.
+}
+`,
+		},
+		{
+			code: `
 class Foo<Value = unknown> {}
 
 const value: Foo<string> = new Foo;
@@ -131,7 +150,7 @@ const value: Foo<string> = new Foo;
 			output: `
 class Foo<Value = unknown> {}
 
-const value: Foo = new Foo<string>();
+const value = new Foo<string>();
 `,
 			snapshot: `
 class Foo<Value = unknown> {}
