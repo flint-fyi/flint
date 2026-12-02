@@ -22,8 +22,8 @@ import {
 describe(RuleTester, () => {
 	it("asserts that test cases contain no language reports", async () => {
 		const getLanguageReports = vi.fn(() => [
-			{ text: "A language report." },
-			{ text: "Another language report." },
+			{ kind: "semantic" as const, text: "A language report." },
+			{ kind: "syntax" as const, text: "Another language report." },
 		]);
 
 		await expect(createTestSetup({ getLanguageReports })()).rejects.toThrow(

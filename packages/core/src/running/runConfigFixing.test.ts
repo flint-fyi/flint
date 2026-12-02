@@ -121,7 +121,9 @@ describe(runConfigFixing, () => {
 	it.each([10, 11])(
 		"verifies final contents after ten writes when convergence needs %d writes",
 		async (limit) => {
-			getLanguageReports.mockReturnValue([{ text: "Language report" }]);
+			getLanguageReports.mockReturnValue([
+				{ kind: "semantic", text: "Language report" },
+			]);
 			const fixingHost = createVFSLinterHost({
 				caseSensitive: true,
 				cwd: "/root",
@@ -189,7 +191,7 @@ describe(runConfigFixing, () => {
 			expect(fixingHost.readFileSync(filePath)).toBe("10");
 			expect(results.changed).toEqual(new Set([filePath]));
 			expect(results.allFileResults.get(filePath)?.languageReports).toEqual(
-				limit === 10 ? [] : [{ text: "Language report" }],
+				limit === 10 ? [] : [{ kind: "semantic", text: "Language report" }],
 			);
 			expect(
 				results.allFileResults

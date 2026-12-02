@@ -61,10 +61,20 @@ export interface LanguageAbout {
 
 export interface LanguageReport {
 	code?: string;
+	kind: LanguageReportKind;
+
 	range?: CharacterReportRange;
 	source?: string;
 	text: string;
 }
+
+/**
+ * Whether a language report comes from parsing the source text (`"syntax"`)
+ * or from later analysis such as type checking (`"semantic"`).
+ * TypeScript reports some grammar errors from its checker rather than its parser,
+ * such as `const a;` (TS1155) or a top-level `return` (TS1108), so those are `"semantic"`.
+ */
+export type LanguageReportKind = "semantic" | "syntax";
 
 export type LanguageReports = LanguageReport[];
 

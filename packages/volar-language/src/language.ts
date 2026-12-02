@@ -391,6 +391,9 @@ setVolarCreateFile((data, program, sourceFile) => {
 		directives: collected.directives,
 		getLanguageReports(host) {
 			const currentDirectory = host.getCurrentDirectory();
+			const syntacticDiagnostics = new Set<ts.Diagnostic>(
+				program.getSyntacticDiagnostics(sourceFile),
+			);
 			return [
 				...getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
 					convertTypeScriptDiagnosticToLanguageReport(
@@ -408,6 +411,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 								: diagnostic.file,
 						},
 						currentDirectory,
+						syntacticDiagnostics.has(diagnostic) ? "syntax" : "semantic",
 					),
 				),
 				...(getLanguageReports?.(currentDirectory) ?? []),
