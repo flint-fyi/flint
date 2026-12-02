@@ -66,7 +66,7 @@ export function finalizeFileResults(
 			}
 		}
 
-		if (!skipLanguageReports && file.getLanguageReports) {
+		if (!skipLanguageReports) {
 			log(
 				"Retrieving %s language reports for file %s",
 				language.about.name,

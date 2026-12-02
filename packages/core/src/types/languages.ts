@@ -120,7 +120,7 @@ export type LanguageFile<FileServices extends object> = Disposable &
  */
 export interface LanguageFileMembers {
 	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
-	getLanguageReports?: (host: LinterHost) => LanguageReports;
+	getLanguageReports: (host: LinterHost) => LanguageReports;
 	runFileVisitors: (
 		fileVisitors: readonly FileVisitors<object, object>[],
 	) => void;
@@ -145,6 +145,12 @@ export interface LanguageFileBase<FileServices extends object> {
 		kind: "change" | "report",
 	) => CharacterReportRange | null;
 	directives?: CommentDirective[];
+
+	/**
+	 * Language reports found while creating the file, such as parse errors.
+	 */
+	languageReports?: LanguageReports;
+
 	reports?: FileReport[];
 	services: FileServices;
 }
