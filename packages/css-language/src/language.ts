@@ -31,28 +31,28 @@ export const cssLanguage: Language<CssNodeVisitors, CssFileServices> =
 
 					return {
 						about: data,
+						runFileVisitors: (fileVisitors) => {
+							const { enter, exit } = groupFileVisitors<
+								CssNodesByName,
+								CssFileServices
+							>(fileVisitors);
+
+							walk(root, {
+								...(enter && {
+									enter: (node: CssNode) => {
+										runFileVisitorSubscriptions(enter, node);
+									},
+								}),
+								...(exit && {
+									leave: (node: CssNode) => {
+										runFileVisitorSubscriptions(exit, node);
+									},
+								}),
+							});
+						},
 						services: { root, sourceText: data.sourceText },
 					};
 				},
 			};
-		},
-		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				CssNodesByName,
-				CssFileServices
-			>(fileVisitors);
-
-			walk(file.services.root, {
-				...(enter && {
-					enter: (node: CssNode) => {
-						runFileVisitorSubscriptions(enter, node);
-					},
-				}),
-				...(exit && {
-					leave: (node: CssNode) => {
-						runFileVisitorSubscriptions(exit, node);
-					},
-				}),
-			});
 		},
 	});

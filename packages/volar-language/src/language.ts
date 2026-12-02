@@ -315,84 +315,59 @@ setVolarCreateFile((data, program, sourceFile) => {
 	const collected = directivesCollector.collect();
 
 	return {
-		__volarServices: {
-			runVisitors(fileVisitors) {
-				const visitors = createNodeVisitorsForFile(fileVisitors);
-				if (!visitors) {
-					return;
-				}
+		runFileVisitors(fileVisitors) {
+			const visitors = createNodeVisitorsForFile(fileVisitors);
+			if (!visitors) {
+				return;
+			}
 
-				const { enter, exit, visit } = visitors;
-				let lastMappingIdx = 0;
+			const { enter, exit, visit } = visitors;
+			let lastMappingIdx = 0;
 
-				const sourceFileEnter = enter?.[SyntaxKind.SourceFile];
-				if (sourceFileEnter !== undefined) {
-					runNodeVisitorSubscriptions(sourceFileEnter, sourceFile);
-				}
+			const sourceFileEnter = enter?.[SyntaxKind.SourceFile];
+			if (sourceFileEnter !== undefined) {
+				runNodeVisitorSubscriptions(sourceFileEnter, sourceFile);
+			}
 
-				// Visit only statements that have a mapping to the source code
-				// to avoid doing extra work
-				Statements: for (const statement of sourceFile.statements) {
-					while (true) {
-						const currentMapping = sortedMappings[lastMappingIdx];
-						if (currentMapping == null) {
-							break Statements;
-						}
-						const currentMappingOffset = nullThrows(
-							currentMapping.generatedOffsets[0],
-							"Expected mapping to have at least one generated offset",
-						);
-						const currentMappingLength = nullThrows(
-							currentMapping.generatedLengths?.[0] ?? currentMapping.lengths[0],
-							"Expected mapping to have at least one length",
-						);
-						if (
-							currentMappingLength === 0 ||
-							statement.pos >= currentMappingOffset + currentMappingLength
-						) {
-							lastMappingIdx++;
-							continue;
-						}
-						if (statement.end <= currentMappingOffset) {
-							continue Statements;
-						}
-						break;
+			// Visit only statements that have a mapping to the source code
+			// to avoid doing extra work
+			Statements: for (const statement of sourceFile.statements) {
+				while (true) {
+					const currentMapping = sortedMappings[lastMappingIdx];
+					if (currentMapping == null) {
+						break Statements;
 					}
-
-					visit(statement);
+					const currentMappingOffset = nullThrows(
+						currentMapping.generatedOffsets[0],
+						"Expected mapping to have at least one generated offset",
+					);
+					const currentMappingLength = nullThrows(
+						currentMapping.generatedLengths?.[0] ?? currentMapping.lengths[0],
+						"Expected mapping to have at least one length",
+					);
+					if (
+						currentMappingLength === 0 ||
+						statement.pos >= currentMappingOffset + currentMappingLength
+					) {
+						lastMappingIdx++;
+						continue;
+					}
+					if (statement.end <= currentMappingOffset) {
+						continue Statements;
+					}
+					break;
 				}
-				visit(sourceFile.endOfFileToken);
 
-				const sourceFileExit = exit?.[SyntaxKind.SourceFile];
-				if (sourceFileExit !== undefined) {
-					runNodeVisitorSubscriptions(sourceFileExit, sourceFile);
-				}
-			},
-			// TODO: cache
-			getLanguageReports(currentDirectory) {
-				return [
-					...getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
-						convertTypeScriptDiagnosticToLanguageReport(
-							{
-								...diagnostic,
-								// Volar only patches diagnostic.file.text with the original source when the
-								// generated code has a leading offset (a length-preserving in-place swap).
-								// We set preventLeadingOffset, so we supply the source text ourselves.
-								// https://github.com/volarjs/volar.js/blob/4a9d25d797d08d9c149bebf0f52ac5e172f4757d/packages/typescript/lib/node/transform.ts#L96-L107
-								file: diagnostic.file
-									? {
-											fileName: diagnostic.file.fileName,
-											text: sourceText,
-										}
-									: diagnostic.file,
-							},
-							currentDirectory,
-						),
-					),
-					...(getLanguageReports?.(currentDirectory) ?? []),
-				];
-			},
+				visit(statement);
+			}
+			visit(sourceFile.endOfFileToken);
+
+			const sourceFileExit = exit?.[SyntaxKind.SourceFile];
+			if (sourceFileExit !== undefined) {
+				runNodeVisitorSubscriptions(sourceFileExit, sourceFile);
+			}
 		},
+		// TODO: cache
 		about: {
 			...data,
 			sourceText,
@@ -414,7 +389,30 @@ setVolarCreateFile((data, program, sourceFile) => {
 				: null;
 		},
 		directives: collected.directives,
-		language: typescriptLanguage,
+		getLanguageReports(host) {
+			const currentDirectory = host.getCurrentDirectory();
+			return [
+				...getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
+					convertTypeScriptDiagnosticToLanguageReport(
+						{
+							...diagnostic,
+							// Volar only patches diagnostic.file.text with the original source when the
+							// generated code has a leading offset (a length-preserving in-place swap).
+							// We set preventLeadingOffset, so we supply the source text ourselves.
+							// https://github.com/volarjs/volar.js/blob/4a9d25d797d08d9c149bebf0f52ac5e172f4757d/packages/typescript/lib/node/transform.ts#L96-L107
+							file: diagnostic.file
+								? {
+										fileName: diagnostic.file.fileName,
+										text: sourceText,
+									}
+								: diagnostic.file,
+						},
+						currentDirectory,
+					),
+				),
+				...(getLanguageReports?.(currentDirectory) ?? []),
+			];
+		},
 
 		reports: [...collected.reports, ...(reports ?? [])],
 		services: {
@@ -444,11 +442,6 @@ export function createVolarBasedLanguage<FileServices extends object>(
 				name: "Volar.js-based language",
 			},
 			createFileFactory() {
-				throw new FlintAssertionError(
-					"Volar.js based language should never be called directly",
-				);
-			},
-			runFileVisitors() {
 				throw new FlintAssertionError(
 					"Volar.js based language should never be called directly",
 				);

@@ -7,6 +7,7 @@ import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { LinterHost } from "../types/host.ts";
 import type {
 	FileAboutData,
+	FileVisitors,
 	Language,
 	LanguageFile,
 } from "../types/languages.ts";
@@ -48,20 +49,38 @@ function createFile(
 /**
  * Creates file factories whose files use their source text as their marker service.
  */
-function createMarkerFileFactory() {
-	return {
-		createFile: ({ filePath, sourceText }: FileAboutData) => ({
-			about: { filePath, filePathAbsolute: filePath, sourceText: "node" },
-			services: { marker: sourceText },
-		}),
-	};
+function createMarkerFileFactory(onRunFileVisitors?: () => void) {
+	return () => ({
+		createFile: ({ filePath, sourceText }: FileAboutData) => {
+			const about = {
+				filePath,
+				filePathAbsolute: filePath,
+				sourceText: "node",
+			};
+
+			return {
+				about,
+				runFileVisitors: (
+					fileVisitors: readonly FileVisitors<
+						{ Node: string },
+						{ marker: string }
+					>[],
+				) => {
+					onRunFileVisitors?.();
+					for (const { services, visitors } of fileVisitors) {
+						visitors.Node?.(about.sourceText, services);
+					}
+				},
+				services: { marker: sourceText },
+			};
+		},
+	});
 }
 
 function createStubLanguage() {
 	return createLanguage({
 		about: { name: "stub" },
 		createFileFactory: vi.fn(),
-		runFileVisitors: vi.fn(),
 	});
 }
 
@@ -71,13 +90,7 @@ describe(runRules, () => {
 		const runFileVisitors = vi.fn();
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors(file, fileVisitors) {
-				runFileVisitors(file, fileVisitors);
-				for (const { services, visitors } of fileVisitors) {
-					visitors.Node?.(file.about.sourceText, services);
-				}
-			},
+			createFileFactory: createMarkerFileFactory(runFileVisitors),
 		});
 		const firstFile = createFile(language, "/first.ts", "first");
 		const filteredFile = createFile(
@@ -140,10 +153,9 @@ describe(runRules, () => {
 			messages,
 			setup: vi.fn(),
 		});
-		const otherLanguage = createLanguage({
+		const otherLanguage = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "other" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors: vi.fn(),
+			createFileFactory: createMarkerFileFactory(),
 		});
 		const options = {};
 		const languageFilesByFilePath = new Map<string, LanguageAndFile[]>([
@@ -193,12 +205,7 @@ describe(runRules, () => {
 	it("uses each file's current source text for report coordinates across runs", async () => {
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors(file, fileVisitors) {
-				for (const { services, visitors } of fileVisitors) {
-					visitors.Node?.(file.about.sourceText, services);
-				}
-			},
+			createFileFactory: createMarkerFileFactory(),
 		});
 		const rule = ruleCreator.createRule(language, {
 			about: { description: "", id: "coordinates" },

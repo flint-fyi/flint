@@ -26,15 +26,19 @@ const fixes: Fix[] = [
 const language = createLanguage<{ text: string }>({
 	about: { name: "test" },
 	createFileFactory: () => ({
-		createFile: (about) => ({ about, adjustReportRange, services: {} }),
+		createFile: (about) => ({
+			about,
+			adjustReportRange,
+			getLanguageReports,
+			runFileVisitors(fileVisitors): void {
+				visit();
+				for (const { services, visitors } of fileVisitors) {
+					visitors.text?.(about.sourceText, services);
+				}
+			},
+			services: {},
+		}),
 	}),
-	getLanguageReports,
-	runFileVisitors(file, fileVisitors): void {
-		visit();
-		for (const { services, visitors } of fileVisitors) {
-			visitors.text?.(file.about.sourceText, services);
-		}
-	},
 });
 const ruleCreator = new RuleCreator({
 	docs: (ruleId) => `https://example.com/${ruleId}`,

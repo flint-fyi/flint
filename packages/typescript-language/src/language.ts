@@ -6,10 +6,8 @@ import { getPreEmitDiagnostics, type Program } from "typescript";
 import {
 	createLanguage,
 	type FileAboutData,
-	type FileVisitors,
 	type Language,
 	type LanguageFileDefinition,
-	type LanguageReports,
 } from "@flint.fyi/core";
 import { assert, nullThrows } from "@flint.fyi/utils";
 
@@ -31,24 +29,12 @@ interface GlobalLanguageState {
 	packageVersion: string;
 	volarCreateFile: null | VolarCreateFile;
 }
+
 type VolarCreateFile = (
 	data: FileAboutData,
 	program: Program,
 	sourceFile: AST.SourceFile,
-) => VolarLanguageFileDefinition;
-
-type VolarLanguageFileDefinition =
-	LanguageFileDefinition<TypeScriptFileServices> & {
-		__volarServices: {
-			getLanguageReports(currentDirectory: string): LanguageReports;
-			runVisitors(
-				fileVisitors: readonly FileVisitors<
-					TypeScriptNodeVisitors,
-					TypeScriptFileServices
-				>[],
-			): void;
-		};
-	};
+) => LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices>;
 
 const stateSymbol = Symbol.for("@flint.fyi/typescript-language/state");
 
@@ -87,7 +73,9 @@ export const typescriptLanguage: Language<
 		});
 		const openClientFilePaths = new Set<string>();
 
-		function createFile(data: FileAboutData) {
+		function createFile(
+			data: FileAboutData,
+		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
 			log("Opening client file:", data.filePathAbsolute);
 			service.openClientFile(data.filePathAbsolute, data.sourceText);
 			openClientFilePaths.add(data.filePathAbsolute);
@@ -115,16 +103,29 @@ export const typescriptLanguage: Language<
 
 			const fileExtension = extname(data.filePathAbsolute);
 			if (typeScriptCoreSupportedExtensions.has(fileExtension)) {
+				const services: TypeScriptFileServices = {
+					program,
+					sourceFile: sourceFile as AST.SourceFile,
+					// ew, I don't like this. the ts -> AST type story is not great
+					typeChecker: program.getTypeChecker() as unknown as Checker,
+				};
+
 				return {
-					...parseDirectivesFromTypeScriptFile(sourceFile as AST.SourceFile),
+					...parseDirectivesFromTypeScriptFile(services.sourceFile),
 					about: data,
-					language: typescriptLanguage,
-					services: {
-						program,
-						sourceFile: sourceFile as AST.SourceFile,
-						// ew, I don't like this. the ts -> AST type story is not great
-						typeChecker: program.getTypeChecker() as unknown as Checker,
+					getFileCacheImpacts: (host) =>
+						getTypeScriptFileCacheImpacts(services, host),
+					getLanguageReports: (host) =>
+						getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
+							convertTypeScriptDiagnosticToLanguageReport(
+								diagnostic,
+								host.getCurrentDirectory(),
+							),
+						),
+					runFileVisitors: (fileVisitors) => {
+						createNodeVisitorsForFile(fileVisitors)?.visit(services.sourceFile);
 					},
+					services,
 					[Symbol.dispose]() {
 						if (openClientFilePaths.delete(data.filePathAbsolute)) {
 							service.closeClientFile(data.filePathAbsolute);
@@ -145,6 +146,8 @@ export const typescriptLanguage: Language<
 
 			return {
 				...volarFile,
+				getFileCacheImpacts: (host) =>
+					getTypeScriptFileCacheImpacts(volarFile.services, host),
 				[Symbol.dispose]() {
 					volarFile[Symbol.dispose]?.();
 					if (openClientFilePaths.delete(data.filePathAbsolute)) {
@@ -165,32 +168,7 @@ export const typescriptLanguage: Language<
 		};
 	},
 
-	getFileCacheImpacts: getTypeScriptFileCacheImpacts,
-	getLanguageReports(file, host) {
-		const currentDirectory = host.getCurrentDirectory();
-		if ("__volarServices" in file) {
-			return (
-				file as VolarLanguageFileDefinition
-			).__volarServices.getLanguageReports(currentDirectory);
-		}
-		return getPreEmitDiagnostics(
-			file.services.program,
-			file.services.sourceFile,
-		).map((diagnostic) =>
-			convertTypeScriptDiagnosticToLanguageReport(diagnostic, currentDirectory),
-		);
-	},
 	orderFilePaths: orderTypeScriptFilePaths,
-	runFileVisitors(file, fileVisitors) {
-		if ("__volarServices" in file) {
-			(file as VolarLanguageFileDefinition).__volarServices.runVisitors(
-				fileVisitors,
-			);
-			return;
-		}
-
-		createNodeVisitorsForFile(fileVisitors)?.visit(file.services.sourceFile);
-	},
 });
 
 const typeScriptCoreSupportedExtensions: ReadonlySet<string> = new Set([
