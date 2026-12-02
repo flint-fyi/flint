@@ -82,6 +82,7 @@ function parseYaml({ filePath, sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					kind: "syntax",
 					range: { begin: start.offset, end: end.offset },
 					source: "yaml",
 					text: `${filePath}:${start.line}:${start.column} - ${error.message}`,

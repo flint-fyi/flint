@@ -18,11 +18,12 @@ describe(mapFileResultsToDiagnostics, () => {
 			languageReports: [
 				{
 					code: "TS2322",
+					kind: "semantic",
 					range: { begin: 22, end: 23 },
 					source: "typescript",
 					text: "Type 'number' is not assignable to type 'string'.",
 				},
-				{ text: "Unexpected token." },
+				{ kind: "syntax", text: "Unexpected token." },
 			],
 			reports: [
 				{

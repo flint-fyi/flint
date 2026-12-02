@@ -127,6 +127,7 @@ export type {
 	LanguageFileFactoryDefinition,
 	LanguageFileMembers,
 	LanguageReport,
+	LanguageReportKind,
 	LanguageReports,
 } from "./types/languages.ts";
 export type {

@@ -57,10 +57,10 @@ describe(LintSession, () => {
 
 		expect(Array.from(results.keys())).toEqual([aPath]);
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 		expect(session.storedResults.get(bPath)?.languageReports).toEqual([
-			{ text: "b1" },
+			{ kind: "semantic", text: "b1" },
 		]);
 	});
 
@@ -76,7 +76,7 @@ describe(LintSession, () => {
 
 		expect(lintedFileNames(results)).toEqual(new Set(["a.txt"]));
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 	});
 
@@ -399,7 +399,9 @@ async function createTestProject({
 					isGlobalDependency:
 						invalidatingFileNames?.has(path.basename(data.filePath)) ?? false,
 				}),
-				getLanguageReports: () => [{ text: data.sourceText }],
+				getLanguageReports: () => [
+					{ kind: "semantic" as const, text: data.sourceText },
+				],
 				runFileVisitors: (
 					fileVisitors: readonly FileVisitors<TestNodes, TestServices>[],
 				) => {

@@ -18,6 +18,7 @@ export function vueParsingErrorsToLanguageReports(
 		}
 		return {
 			code,
+			kind: "syntax",
 			source: "vue",
 			text: `${fileName}${loc} - ${code}: ${error.name} - ${error.message}`,
 			...("code" in error &&

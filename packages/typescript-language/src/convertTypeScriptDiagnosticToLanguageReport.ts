@@ -10,6 +10,7 @@ import {
 	getColumnAndLineOfPosition,
 	getPositionOfColumnAndLine,
 	type LanguageReport,
+	type LanguageReportKind,
 	type SourceFileWithLineMapAndFileName,
 } from "@flint.fyi/core";
 
@@ -27,9 +28,11 @@ export interface TSDiagnosticRelatedInformation {
 export function convertTypeScriptDiagnosticToLanguageReport(
 	diagnostic: TSDiagnostic,
 	currentDirectory: string,
+	kind: LanguageReportKind,
 ): LanguageReport {
 	return {
 		code: `TS${diagnostic.code}`,
+		kind,
 		source: "typescript",
 		text: formatReport(diagnostic, currentDirectory),
 		...(diagnostic.file !== undefined &&
