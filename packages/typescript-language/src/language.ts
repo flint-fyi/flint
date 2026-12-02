@@ -1,7 +1,11 @@
 import { createProjectService } from "@typescript-eslint/project-service";
 import { debugForFile } from "debug-for-file";
 import { extname } from "pathe";
-import { getPreEmitDiagnostics, type Program } from "typescript";
+import {
+	getPreEmitDiagnostics,
+	type Diagnostic,
+	type Program,
+} from "typescript";
 
 import {
 	createLanguage,
@@ -173,11 +177,16 @@ export const typescriptLanguage: Language<
 				file as VolarLanguageFileDefinition
 			).__volarServices.getLanguageReports(currentDirectory);
 		}
-		return getPreEmitDiagnostics(
-			file.services.program,
-			file.services.sourceFile,
-		).map((diagnostic) =>
-			convertTypeScriptDiagnosticToLanguageReport(diagnostic, currentDirectory),
+		const { program, sourceFile } = file.services;
+		const syntacticDiagnostics = new Set<Diagnostic>(
+			program.getSyntacticDiagnostics(sourceFile),
+		);
+		return getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
+			convertTypeScriptDiagnosticToLanguageReport(
+				diagnostic,
+				currentDirectory,
+				syntacticDiagnostics.has(diagnostic) ? "syntax" : "semantic",
+			),
 		);
 	},
 	orderFilePaths: orderTypeScriptFilePaths,

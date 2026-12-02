@@ -24,6 +24,7 @@ function createFileResults(message: string) {
 		dependencies: new Set<string>(),
 		languageReports: [
 			{
+				kind: "semantic" as const,
 				range: { begin: 0, end: 5 },
 				source: "typescript",
 				text: message,
