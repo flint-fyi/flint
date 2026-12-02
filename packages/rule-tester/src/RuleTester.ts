@@ -14,6 +14,7 @@ import {
 	type AnyOptionalSchema,
 	type AnyRule,
 	type InferredInputObject,
+	type LanguageReport,
 	type LanguageReports,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -22,6 +23,7 @@ import {
 	createDiskBackedLinterHost,
 	isFileSystemCaseSensitive,
 } from "@flint.fyi/core/node";
+import { normalizePath } from "@flint.fyi/utils";
 
 import { createOutput } from "./createOutput.ts";
 import { createReportSnapshot } from "./createReportSnapshot.ts";
@@ -166,6 +168,37 @@ export class RuleTester {
 		});
 	}
 
+	#assertTextHasNoLanguageReports(
+		rule: AnyRule,
+		fileName: string,
+		sourceText: string,
+		description: string,
+		kind?: LanguageReport["kind"],
+	): void {
+		if (!this.#testerOptions.assertNoLanguageReports) {
+			return;
+		}
+
+		const filePathAbsolute = normalizePath(
+			resolve(this.#linterHost.getCurrentDirectory(), fileName),
+		);
+		this.#linterHost.vfsUpsertFile(filePathAbsolute, sourceText);
+		using file = this.#fileFactories.get(rule.language).createFile({
+			filePath: fileName,
+			filePathAbsolute,
+			sourceText,
+		});
+		const languageReports = file.getLanguageReports(this.#linterHost);
+		assertNoLanguageReports(
+			kind
+				? languageReports.filter(
+						(languageReport) => languageReport.kind === kind,
+					)
+				: languageReports,
+			description,
+		);
+	}
+
 	#itInvalidCase<OptionsSchema extends AnyOptionalSchema | undefined>(
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCase: InvalidTestCase<InferredInputObject<OptionsSchema>>,
@@ -206,6 +239,27 @@ export class RuleTester {
 				this.#linterHost.getCurrentDirectory(),
 			);
 			assert.deepStrictEqual(actualSuggestions, testCase.suggestions);
+
+			if (actualOutput !== undefined) {
+				this.#assertTextHasNoLanguageReports(
+					rule,
+					testCaseNormalized.fileName,
+					actualOutput,
+					"the fixed `output`",
+				);
+			}
+
+			for (const suggestion of actualSuggestions ?? []) {
+				if ("updated" in suggestion) {
+					this.#assertTextHasNoLanguageReports(
+						rule,
+						testCaseNormalized.fileName,
+						suggestion.updated,
+						`the "${suggestion.id}" suggestion`,
+						"syntax",
+					);
+				}
+			}
 		});
 	}
 
@@ -315,12 +369,15 @@ function assertNoDuplicateTestCase(
 	seenTestCases.push(duplicateProperties);
 }
 
-function assertNoLanguageReports(languageReports: LanguageReports) {
+function assertNoLanguageReports(
+	languageReports: LanguageReports,
+	description?: string,
+): void {
 	// TODO (#2842): Surface each report's structured source
 	if (languageReports.length) {
 		assert.fail(
 			[
-				`Expected no language reports, but found ${languageReports.length}:`,
+				`Expected no language reports${description ? ` in ${description}` : ""}, but found ${languageReports.length}:`,
 				...languageReports.map((languageReport) => languageReport.text),
 			].join("\n\n"),
 		);
