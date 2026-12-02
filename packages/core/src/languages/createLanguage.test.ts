@@ -11,11 +11,13 @@ describe(createLanguage, () => {
 			createFileFactory: () => ({
 				createFile: (about) => ({
 					about,
-					languageReports: [{ text: "From the file." }],
+					languageReports: [{ kind: "syntax", text: "From the file." }],
 					services: {},
 				}),
 			}),
-			getLanguageReports: () => [{ text: "From the definition." }],
+			getLanguageReports: () => [
+				{ kind: "semantic", text: "From the definition." },
+			],
 			runFileVisitors: vi.fn(),
 		});
 		using file = language.createFileFactory(host).createFile({
@@ -25,8 +27,8 @@ describe(createLanguage, () => {
 		});
 
 		expect(language.getLanguageReports(file, host)).toEqual([
-			{ text: "From the file." },
-			{ text: "From the definition." },
+			{ kind: "syntax", text: "From the file." },
+			{ kind: "semantic", text: "From the definition." },
 		]);
 	});
 });

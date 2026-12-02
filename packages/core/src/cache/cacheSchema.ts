@@ -87,6 +87,7 @@ const fileReportSchema: z.ZodType<FileReport> = z.object({
 
 const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 	code: z.string().exactOptional(),
+	kind: z.enum(["semantic", "syntax"]),
 	range: characterReportRangeSchema.exactOptional(),
 	source: z.string().exactOptional(),
 	text: z.string(),

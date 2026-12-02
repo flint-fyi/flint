@@ -27,9 +27,11 @@ export interface TSDiagnosticRelatedInformation {
 export function convertTypeScriptDiagnosticToLanguageReport(
 	diagnostic: TSDiagnostic,
 	currentDirectory: string,
+	kind: LanguageReport["kind"],
 ): LanguageReport {
 	return {
 		code: `TS${diagnostic.code}`,
+		kind,
 		source: "typescript",
 		text: formatReport(diagnostic, currentDirectory),
 		...(diagnostic.file !== undefined &&

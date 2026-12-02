@@ -97,6 +97,7 @@ function parseJson({ filePath, sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					kind: "syntax",
 					range: { begin: error.offset, end: error.offset },
 					source: "json",
 					text: `${filePath}:${error.line}:${error.column} - ${error.message}`,
