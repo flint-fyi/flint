@@ -8,7 +8,7 @@
 <p align="center">
 	<!-- prettier-ignore-start -->
 	<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-	<a href="#contributors" target="_blank"><img alt="👪 All Contributors: 38" src="https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-38-21bb42.svg" /></a>
+	<a href="#contributors" target="_blank"><img alt="👪 All Contributors: 39" src="https://img.shields.io/badge/%F0%9F%91%AA_all_contributors-39-21bb42.svg" /></a>
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 	<!-- prettier-ignore-end -->
 	<a href="https://github.com/flint-fyi/flint/blob/main/LICENSE.md" target="_blank"><img alt="📝 License: MIT" src="https://img.shields.io/badge/%F0%9F%93%9D_license-MIT-21bb42.svg" /></a>
@@ -99,6 +99,7 @@ Thanks! ❤️‍🔥
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Vamsi-2581"><img src="https://avatars.githubusercontent.com/u/245859299?v=4&size=100" width="100px" height="100px" alt="Vamsi-2581"/><br /><sub><b>Vamsi-2581</b></sub></a><br /><a href="#ideas-Vamsi-2581" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/hieuvu0611"><img src="https://avatars.githubusercontent.com/u/162115380?v=4&size=100" width="100px" height="100px" alt="watermelon"/><br /><sub><b>watermelon</b></sub></a><br /><a href="https://github.com/flint-fyi/flint/commits?author=hieuvu0611" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Yonava"><img src="https://avatars.githubusercontent.com/u/76519301?v=4&size=100" width="100px" height="100px" alt="Yona Alexander Voss-Andreae"/><br /><sub><b>Yona Alexander Voss-Andreae</b></sub></a><br /><a href="https://github.com/flint-fyi/flint/commits?author=yonava" title="Code">💻</a> <a href="https://github.com/flint-fyi/flint/commits?author=yonava" title="Documentation">📖</a> <a href="https://github.com/flint-fyi/flint/issues?q=author%3Ayonava" title="Bug reports">🐛</a> <a href="https://github.com/flint-fyi/flint/commits?author=yonava" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://ziadtaham.github.io/ziad-taha-portfolio"><img src="https://avatars.githubusercontent.com/u/138917054?v=4&size=100" width="100px" height="100px" alt="Ziad Taha"/><br /><sub><b>Ziad Taha</b></sub></a><br /><a href="https://github.com/flint-fyi/flint/commits?author=ziadtaham" title="Code">💻</a></td>
     </tr>
