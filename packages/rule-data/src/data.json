@@ -37278,6 +37278,19 @@
 	},
 	{
 		"flint": {
+			"name": "deprecatedHtmlElements",
+			"plugin": "vue",
+			"status": "skipped"
+		},
+		"eslint": [
+			{
+				"name": "vue/no-deprecated-html-elements",
+				"url": "https://eslint.vuejs.org/rules/no-deprecated-html-elements.html"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "deprecatedInlineTemplates",
 			"plugin": "vue",
 			"status": "skipped"
