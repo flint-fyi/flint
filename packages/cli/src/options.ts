@@ -7,6 +7,7 @@ export interface OptionsValues {
 	"fix-suggestions"?: string[];
 	help?: boolean;
 	interactive?: boolean;
+	lsp?: boolean;
 	presenter?: string;
 	"skip-formatting"?: boolean;
 	"skip-language-reports"?: boolean;
@@ -32,6 +33,9 @@ export const options: ParseArgsOptionsConfig = {
 		type: "boolean",
 	},
 	interactive: {
+		type: "boolean",
+	},
+	lsp: {
 		type: "boolean",
 	},
 	presenter: {

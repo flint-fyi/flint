@@ -19,9 +19,6 @@
 		".": "./src/index.ts",
 		"./package.json": "./package.json"
 	},
-	"bin": {
-		"flint-lsp": "./src/bin/index.ts"
-	},
 	"files": [
 		"dist/"
 	],
@@ -45,9 +42,6 @@
 	},
 	"publishConfig": {
 		"access": "public",
-		"bin": {
-			"flint-lsp": "./dist/bin/index.mjs"
-		},
 		"exports": {
 			".": "./dist/index.mjs",
 			"./package.json": "./package.json"

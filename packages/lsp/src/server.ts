@@ -1,4 +1,5 @@
 import path from "node:path";
+import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 
 import { TextDocument } from "vscode-languageserver-textdocument";
@@ -35,8 +36,23 @@ import { uriToFilePath } from "./uriToFilePath.ts";
 const LINT_DEBOUNCE_MS = 250;
 const CONFIG_RELOAD_QUERY_PARAMETER = "flintLspCacheBust";
 
-export function startServer(): void {
-	const connection = createConnection();
+export async function startServer(): Promise<void> {
+	await import("@flint.fyi/ts-patch/install-patch");
+
+	// The protocol writes through the original stdout writer
+	// because process.stdout.write is redirected to stderr below,
+	// which keeps console output from configs and plugins out of the protocol stream.
+	const writeToStdout = process.stdout.write.bind(process.stdout);
+	const connection = createConnection(
+		process.stdin,
+		new Writable({
+			write(chunk: Buffer, _encoding, callback) {
+				writeToStdout(chunk, callback);
+			},
+		}),
+	);
+	process.stdout.write = process.stderr.write.bind(process.stderr);
+
 	const documents = new TextDocuments(TextDocument);
 	const pendingFilePaths = new Set<string>();
 	const storedResults = new Map<

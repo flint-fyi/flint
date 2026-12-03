@@ -42,6 +42,11 @@ export async function runCli(
 			"    Whether to run Flint with an interactive 'one file at a time' viewer.",
 		);
 		console.log("");
+		console.log("  --lsp");
+		console.log(
+			"    Starts the Flint language server for editors, communicating over stdin and stdout.",
+		);
+		console.log("");
 		console.log("  --presenter <brief|detailed>");
 		console.log(
 			"    Which 'presenter' to output results using: brief (default) or detailed.",
@@ -71,6 +76,12 @@ export async function runCli(
 
 	if (values.version) {
 		console.log(packageVersion);
+		return 0;
+	}
+
+	if (values.lsp) {
+		const { startServer } = await import("@flint.fyi/lsp");
+		await startServer();
 		return 0;
 	}
 

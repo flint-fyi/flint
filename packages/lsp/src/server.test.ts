@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -122,6 +123,8 @@ vi.mock("@flint.fyi/core", async (importOriginal) => {
 	};
 });
 
+vi.mock("@flint.fyi/ts-patch/install-patch", () => ({}));
+
 vi.mock("@flint.fyi/core/node", () => ({
 	createDiskBackedLinterHost: vi.fn(),
 }));
@@ -162,6 +165,7 @@ function openDocument(filePath: string, text = "value") {
 }
 
 describe(startServer, () => {
+	const originalStdoutWrite = process.stdout.write.bind(process.stdout);
 	let workspaceRoot: string;
 
 	beforeEach(() => {
@@ -177,6 +181,8 @@ describe(startServer, () => {
 
 	afterEach(() => {
 		rmSync(workspaceRoot, { force: true, recursive: true });
+		process.stdout.write = originalStdoutWrite;
+		vi.restoreAllMocks();
 		vi.useRealTimers();
 	});
 
@@ -192,7 +198,7 @@ describe(startServer, () => {
 	async function startInitializedServer(
 		initializeParams: unknown = createWorkspaceInitializeParams(),
 	) {
-		startServer();
+		await startServer();
 		callback("initialize")(initializeParams);
 		callback("initialized")();
 		await flushQueuedWork();
@@ -213,7 +219,7 @@ describe(startServer, () => {
 		async (_description, params) => {
 			const filePath = "/workspace/src/file.ts";
 
-			startServer();
+			await startServer();
 			openDocument(filePath);
 			closeDocument(filePath);
 			callback("initialize")({ capabilities: {}, ...params });
@@ -623,10 +629,19 @@ describe(startServer, () => {
 		});
 	});
 
-	it("reads its transport from the command line so console output reaches the client log", async () => {
-		await startInitializedServer();
+	it("serves the protocol over stdio and moves other stdout output to stderr", async () => {
+		const writeToStderr = vi
+			.spyOn(process.stderr, "write")
+			.mockReturnValue(true);
 
-		expect(mocks.createConnection).toHaveBeenCalledExactlyOnceWith();
+		await startInitializedServer();
+		process.stdout.write("stray output");
+
+		expect(mocks.createConnection).toHaveBeenCalledExactlyOnceWith(
+			process.stdin,
+			expect.any(Writable),
+		);
+		expect(writeToStderr).toHaveBeenCalledWith("stray output");
 	});
 
 	it("keeps diagnostics for files that are not open across rebuilds", async () => {
