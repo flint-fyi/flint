@@ -87,7 +87,7 @@ catalogs:
     eslint-plugin-solid: 0.20.1
     eslint-plugin-svelte: 3.24.1
     eslint-plugin-unicorn: 80.0.0
-    eslint-plugin-vue: 10.12.1
+    eslint-plugin-vue: 10.13.0
     eslint-plugin-yml: 3.10.1
     markdownlint: 0.42.2
     oxlint: 1.95.0
