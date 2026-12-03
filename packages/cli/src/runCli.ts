@@ -80,7 +80,6 @@ export async function runCli(
 	}
 
 	if (values.lsp) {
-		await import("@flint.fyi/ts-patch/install-patch");
 		const { startServer } = await import("@flint.fyi/lsp");
 		startServer();
 		return 0;
