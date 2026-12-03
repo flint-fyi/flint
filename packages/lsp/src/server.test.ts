@@ -128,8 +128,6 @@ vi.mock("@flint.fyi/core", async (importOriginal) => {
 	};
 });
 
-vi.mock("@flint.fyi/ts-patch/install-patch", () => ({}));
-
 vi.mock("@flint.fyi/core/node", () => ({
 	createDiskBackedLinterHost: vi.fn(),
 }));
@@ -203,7 +201,7 @@ describe(startServer, () => {
 	async function startInitializedServer(
 		initializeParams: unknown = createWorkspaceInitializeParams(),
 	) {
-		await startServer();
+		startServer();
 		callback("initialize")(initializeParams);
 		callback("initialized")();
 		await flushQueuedWork();
@@ -224,7 +222,7 @@ describe(startServer, () => {
 		async (_description, params) => {
 			const filePath = "/workspace/src/file.ts";
 
-			await startServer();
+			startServer();
 			openDocument(filePath);
 			closeDocument(filePath);
 			callback("initialize")({ capabilities: {}, ...params });

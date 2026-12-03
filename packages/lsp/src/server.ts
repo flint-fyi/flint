@@ -36,9 +36,7 @@ import { uriToFilePath } from "./uriToFilePath.ts";
 const LINT_DEBOUNCE_MS = 250;
 const CONFIG_RELOAD_QUERY_PARAMETER = "flintLspCacheBust";
 
-export async function startServer(): Promise<void> {
-	await import("@flint.fyi/ts-patch/install-patch");
-
+export function startServer(): void {
 	// The protocol writes through the original stdout writer
 	// because process.stdout.write is redirected to stderr below,
 	// which keeps console output from configs and plugins out of the protocol stream.

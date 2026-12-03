@@ -15,6 +15,8 @@ vi.mock("@flint.fyi/core/node", () => ({
 	})),
 }));
 
+vi.mock("@flint.fyi/ts-patch/install-patch", () => ({}));
+
 vi.mock("@flint.fyi/lsp", () => ({
 	startServer: vi.fn(),
 }));
