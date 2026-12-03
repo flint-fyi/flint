@@ -7,6 +7,9 @@ export function declarationIncludesGlobal(
 	const sourceFile = declaration.getSourceFile();
 	return (
 		program.isSourceFileDefaultLibrary(sourceFile) ||
-		/\/lib\.[^/]*\.d\.ts$/.test(sourceFile.fileName)
+		/\/lib\.[^/]*\.d\.ts$/.test(sourceFile.fileName) ||
+		/(?:^|\/)node_modules\/(?:@types\/node|undici-types)\//.test(
+			sourceFile.fileName,
+		)
 	);
 }
