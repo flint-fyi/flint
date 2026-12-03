@@ -103,7 +103,12 @@ const mocks = vi.hoisted(() => {
 
 	return {
 		...state,
-		createConnection: vi.fn(() => state.connection),
+		createConnection: vi.fn<
+			(
+				input: NodeJS.ReadableStream,
+				output: Writable,
+			) => typeof state.connection
+		>(() => state.connection),
 	};
 });
 
@@ -630,18 +635,27 @@ describe(startServer, () => {
 	});
 
 	it("serves the protocol over stdio and moves other stdout output to stderr", async () => {
+		const writeToStdout = vi
+			.spyOn(process.stdout, "write")
+			.mockReturnValue(true);
 		const writeToStderr = vi
 			.spyOn(process.stderr, "write")
 			.mockReturnValue(true);
 
 		await startInitializedServer();
 		process.stdout.write("stray output");
+		const [, output] = mocks.createConnection.mock.lastCall ?? [];
+		output?.write("protocol message");
 
 		expect(mocks.createConnection).toHaveBeenCalledExactlyOnceWith(
 			process.stdin,
 			expect.any(Writable),
 		);
-		expect(writeToStderr).toHaveBeenCalledWith("stray output");
+		expect(writeToStdout).toHaveBeenCalledExactlyOnceWith(
+			Buffer.from("protocol message"),
+			expect.any(Function),
+		);
+		expect(writeToStderr).toHaveBeenCalledExactlyOnceWith("stray output");
 	});
 
 	it("keeps diagnostics for files that are not open across rebuilds", async () => {
