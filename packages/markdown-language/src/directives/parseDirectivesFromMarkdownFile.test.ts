@@ -13,11 +13,11 @@ describe(parseDirectivesFromMarkdownFile, () => {
 			sourceText,
 		);
 
-		expect(actual.directives).toEqual([
-			expect.objectContaining({
+		expect(actual.directives).toMatchObject([
+			{
 				selections: ["md/headingIncrements"],
 				type: "disable-next-line",
-			}),
+			},
 		]);
 	});
 });

@@ -10,11 +10,11 @@ describe(parseDirectivesFromYamlFile, () => {
 
 		const actual = parseDirectivesFromYamlFile(parse(sourceText), sourceText);
 
-		expect(actual.directives).toEqual([
-			expect.objectContaining({
+		expect(actual.directives).toMatchObject([
+			{
 				selections: ["yaml/emptyMappingValues"],
 				type: "disable-next-line",
-			}),
+			},
 		]);
 	});
 });
