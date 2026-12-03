@@ -966,9 +966,6 @@ importers:
       '@flint.fyi/lsp':
         specifier: workspace:^
         version: link:../lsp
-      '@flint.fyi/ts-patch':
-        specifier: workspace:^
-        version: link:../ts-patch
       '@flint.fyi/utils':
         specifier: workspace:^
         version: link:../utils
@@ -1166,6 +1163,9 @@ importers:
       '@flint.fyi/ts':
         specifier: workspace:*
         version: link:../ts
+      '@flint.fyi/ts-patch':
+        specifier: workspace:*
+        version: link:../ts-patch
       '@flint.fyi/yaml':
         specifier: workspace:*
         version: link:../yaml
