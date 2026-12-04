@@ -92,7 +92,7 @@ catalogs:
     markdownlint: 0.42.2
     oxlint: 1.96.0
     typescript-eslint: 8.74.0
-    vue-eslint-parser: 10.5.0
+    vue-eslint-parser: 10.5.1
 
   prod:
     "@altano/repository-tools": ^2.1.1
