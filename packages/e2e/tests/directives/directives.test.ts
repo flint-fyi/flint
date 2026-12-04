@@ -15,13 +15,13 @@ describe("directives", () => {
 
 			<underline>packages/e2e/tests/directives/fixtures/src/empty-line-boundary.ts</underline>
 			<grey>  1:1</fg>  The flint-disable-next-line comment directive selecting "spelling/cspell" did not match any reports.  <yellow>commentDirectiveUnused</fg>
-			<grey>  3:4</fg>  Forbidden or unknown word: "functon".                                                                 <yellow>spelling/cspell</fg>
+			<grey>  3:4</fg>  Forbidden or unknown word: "functon".                                                                 <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
 
 			<underline>packages/e2e/tests/directives/fixtures/src/unsuppressed-code.ts</underline>
-			<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+			<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
 			<underline>packages/e2e/tests/directives/fixtures/src/unsuppressed-comment.ts</underline>
-			<grey>  1:4</fg>  Forbidden or unknown word: "functon".  <yellow>spelling/cspell</fg>
+			<grey>  1:4</fg>  Forbidden or unknown word: "functon".  <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
 
 			<red>✖ Found <bold>4 reports</bold> across <bold>3 files</bold>.
 			</fg>

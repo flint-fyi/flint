@@ -14,17 +14,17 @@ describe("cspell", () => {
 			"<grey>Linting with <cyan><bold>flint.config.ts</bold><grey>...</fg>
 
 			<underline>packages/e2e/tests/cspell/fixtures/CONTRIBUTING.md</underline>
-			<grey>  3:50</fg>   Forbidden or unknown word: "projet".      <yellow>spelling/cspell</fg>
-			<grey>  7:14</fg>   Forbidden or unknown word: "repositry".   <yellow>spelling/cspell</fg>
-			<grey>  13:37</fg>  Forbidden or unknown word: "establised".  <yellow>spelling/cspell</fg>
+			<grey>  3:50</fg>   Forbidden or unknown word: "projet".      <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
+			<grey>  7:14</fg>   Forbidden or unknown word: "repositry".   <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
+			<grey>  13:37</fg>  Forbidden or unknown word: "establised".  <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
 
 			<underline>packages/e2e/tests/cspell/fixtures/src/config.json</underline>
-			<grey>  3:3</fg>  Forbidden or unknown word: "descripion".  <yellow>spelling/cspell</fg>
+			<grey>  3:3</fg>  Forbidden or unknown word: "descripion".  <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
 
 			<underline>packages/e2e/tests/cspell/fixtures/src/utils.ts</underline>
-			<grey>  3:9</fg>    Forbidden or unknown word: "functon".     <yellow>spelling/cspell</fg>
-			<grey>  10:19</fg>  Forbidden or unknown word: "diference".   <yellow>spelling/cspell</fg>
-			<grey>  12:17</fg>  Forbidden or unknown word: "diffarence".  <yellow>spelling/cspell</fg>
+			<grey>  3:9</fg>    Forbidden or unknown word: "functon".     <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
+			<grey>  10:19</fg>  Forbidden or unknown word: "diference".   <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
+			<grey>  12:17</fg>  Forbidden or unknown word: "diffarence".  <yellow><link url=https://flint.fyi/rules/spelling/cspell/>spelling/cspell</link></fg>
 
 			<red>✖ Found <bold>7 reports</bold> across <bold>3 files</bold>.
 			</fg>
