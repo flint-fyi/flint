@@ -159,7 +159,7 @@ catalogs:
     "@konami-emoji-blast/astro": 0.3.0
     "@types/react": 19.3.3
     "@types/react-dom": 19.3.0
-    astro: 7.4.13
+    astro: 7.4.14
     astro-og-canvas: 0.13.3
     canvaskit-wasm: 0.42.0
     clsx: 2.1.1
