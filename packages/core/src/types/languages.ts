@@ -1,3 +1,4 @@
+import type { GroupedFileVisitors } from "../languages/groupFileVisitors.ts";
 import type { CommentDirective } from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
@@ -106,7 +107,14 @@ export type LanguageFile<FileServices extends object> = Disposable &
 /**
  * A file's members for linting it, with rule visitors erased so any file fits.
  */
-export type LanguageFileMembers = LanguageFileMembersDefinition<object, object>;
+export interface LanguageFileMembers extends Omit<
+	LanguageFileMembersDefinition<object, object>,
+	"runFileVisitors"
+> {
+	runFileVisitors: (
+		fileVisitors: readonly FileVisitors<object, object>[],
+	) => void;
+}
 
 /**
  * A file's members for linting it, as provided by its language's file factory.
@@ -118,7 +126,7 @@ export interface LanguageFileMembersDefinition<
 	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
 	getLanguageReports?: (host: LinterHost) => LanguageReports;
 	runFileVisitors: (
-		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
+		visitors: GroupedFileVisitors<AstNodesByName, FileServices>,
 	) => void;
 }
 

@@ -7,6 +7,7 @@ import type {
 	LanguageDefinition,
 	LanguageFile,
 } from "../types/languages.ts";
+import { groupFileVisitors } from "./groupFileVisitors.ts";
 import { makeDisposable } from "./makeDisposable.ts";
 
 const log = debugForFile(import.meta.url);
@@ -39,14 +40,19 @@ export function createLanguage<
 					return {
 						...makeDisposable(file),
 						runFileVisitors: (fileVisitors) => {
-							// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
-							// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).
-							file.runFileVisitors(
+							const visitors = groupFileVisitors(
+								// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
+								// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).
 								fileVisitors as readonly FileVisitors<
 									AstNodesByName,
 									FileServices
 								>[],
 							);
+							if (!visitors.enter && !visitors.exit) {
+								return;
+							}
+
+							file.runFileVisitors(visitors);
 						},
 					};
 				},

@@ -4,7 +4,6 @@ import { visit } from "unist-util-visit";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
@@ -40,12 +39,7 @@ export const markdownLanguage: Language<
 				return {
 					...parseDirectivesFromMarkdownFile(root, data.sourceText),
 					about: data,
-					runFileVisitors: (fileVisitors) => {
-						const { enter, exit } = groupFileVisitors<
-							MarkdownNodesByName,
-							MarkdownFileServices
-						>(fileVisitors);
-
+					runFileVisitors: ({ enter, exit }) => {
 						visit(root, {
 							enter(node) {
 								if (enter) {

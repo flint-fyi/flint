@@ -8,12 +8,11 @@ import {
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
 
-import type { JsonNodesByName, JsonNodeVisitors } from "./nodes.ts";
+import type { JsonNodeVisitors } from "./nodes.ts";
 
 export interface JsonFileServices {
 	filePathAbsolute: string;
@@ -36,12 +35,7 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 
 					return {
 						about: data,
-						runFileVisitors: (fileVisitors) => {
-							const { enter, exit } = groupFileVisitors<
-								JsonNodesByName,
-								JsonFileServices
-							>(fileVisitors);
-
+						runFileVisitors: ({ enter, exit }) => {
 							traverse(root, {
 								...(enter && {
 									enter: (node: Node) => {
