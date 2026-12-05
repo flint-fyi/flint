@@ -10,10 +10,12 @@ import RuleSummary from "~/components/RuleSummary.astro";
 
 <RuleSummary plugin="ts" rule="regexResultArrayGroups" />
 
-When a regular expression has named capturing groups, accessing the matched values through `.groups.name` is more readable and maintainable than using numeric indices like `result[1]`.
+When a regular expression has named capturing groups, accessing the matched values through `.groups!.name` is more readable and maintainable than using numeric indices like `result[1]`.
 Numeric indices are fragile because they can break if the regex pattern is modified (e.g., adding a new capturing group before the one you're accessing).
 
 This rule reports indexed access on regex result arrays when the index corresponds to a named capturing group.
+Its fix replaces the indexed access with `.groups!.name`.
+TypeScript types `groups` as possibly `undefined`, but a match from a regular expression with named capturing groups always has a `groups` object, so the non-null assertion keeps the value's type and runtime behavior the same as the indexed access.
 
 ## Examples
 
@@ -37,7 +39,7 @@ if (match) {
 const regex = /a(?<foo>b)c/;
 const match = regex.exec(text);
 if (match) {
-	const value = match.groups.foo;
+	const value = match.groups!.foo;
 }
 ```
 
@@ -62,7 +64,7 @@ if (result) {
 ```ts
 const result = "text".match(/a(?<foo>b)c/);
 if (result) {
-	const value = result.groups.foo;
+	const value = result.groups!.foo;
 }
 ```
 
@@ -87,7 +89,7 @@ for (const match of matches) {
 ```ts
 const matches = "text".matchAll(/a(?<foo>b)c/g);
 for (const match of matches) {
-	const value = match.groups.foo;
+	const value = match.groups!.foo;
 }
 ```
 
@@ -118,7 +120,7 @@ const regex = /(a)(?<bar>b)c/;
 const match = regex.exec(text);
 if (match) {
 	const first = match[1];
-	const second = match.groups.bar;
+	const second = match.groups!.bar;
 }
 ```
 
@@ -133,7 +135,7 @@ Using named groups correctly:
 const regex = /a(?<foo>b)c/;
 const match = regex.exec(text);
 if (match) {
-	const value = match.groups.foo;
+	const value = match.groups!.foo;
 }
 ```
 
