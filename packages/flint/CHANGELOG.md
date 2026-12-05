@@ -1,5 +1,13 @@
 # flint
 
+## 0.20.1
+
+### Patch Changes
+
+- Updated dependencies [[`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a)]:
+  - @flint.fyi/md@0.17.7
+  - @flint.fyi/ts@0.25.0
+
 ## 0.20.0
 
 ### Minor Changes

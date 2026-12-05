@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/typescript-language",
-	"version": "0.21.4",
+	"version": "0.21.5",
 	"description": "[Experimental] TypeScript language for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {

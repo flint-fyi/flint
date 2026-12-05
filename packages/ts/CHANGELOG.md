@@ -1,5 +1,12 @@
 # @flint/ts
 
+## 0.25.0
+
+### Minor Changes
+
+- [#4125](https://github.com/flint-fyi/flint/pull/4125) [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a) - Removed `ts/staticMemberOnlyClasses` because `ts/extraneousClasses` already reports classes that only contain static members.
+  Replace references to `staticMemberOnlyClasses` in your configuration with `extraneousClasses`, using its `allowStaticOnly` option to allow static-only classes.
+
 ## 0.24.3
 
 ### Patch Changes

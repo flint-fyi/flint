@@ -1,5 +1,11 @@
 # @flint.fyi/markdown-language
 
+## 0.18.2
+
+### Patch Changes
+
+- [#4187](https://github.com/flint-fyi/flint/pull/4187) [`4f9e295`](https://github.com/flint-fyi/flint/commit/4f9e295422c1d6cead45aca9b7181e87d5842efc) - Apply `flint-` comment directives that come after a regular comment: YAML directives after any regular comment, and Markdown directives after a regular comment in the same HTML node.
+
 ## 0.18.1
 
 ### Patch Changes

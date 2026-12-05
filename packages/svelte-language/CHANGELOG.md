@@ -1,5 +1,11 @@
 # @flint.fyi/svelte-language
 
+## 0.3.4
+
+### Patch Changes
+
+- [#4164](https://github.com/flint-fyi/flint/pull/4164) [`0ee89b5`](https://github.com/flint-fyi/flint/commit/0ee89b5c4e18dd67497fad6b6dbbdc4954734c6a) - Depend on TypeScript as `npm:@typescript/typescript6@6.0.2`, matching the rest of Flint, instead of `^6.0.3`.
+
 ## 0.3.3
 
 ### Patch Changes

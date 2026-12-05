@@ -1,5 +1,12 @@
 # @flint.fyi/vue
 
+## 0.4.5
+
+### Patch Changes
+
+- Updated dependencies [[`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a)]:
+  - @flint.fyi/ts@0.25.0
+
 ## 0.4.4
 
 ### Patch Changes

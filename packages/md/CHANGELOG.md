@@ -1,5 +1,13 @@
 # @flint/md
 
+## 0.17.7
+
+### Patch Changes
+
+- [#4116](https://github.com/flint-fyi/flint/pull/4116) [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26) - Fix `mediaSyntaxReversals` reporting links wrapped in square brackets, such as Changesets' `Updated dependencies [[...](...)]` entries.
+
+- [#4116](https://github.com/flint-fyi/flint/pull/4116) [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26) - Fix `mediaSyntaxReversals` crashing on paragraphs and headings that start with a link.
+
 ## 0.17.6
 
 ### Patch Changes
