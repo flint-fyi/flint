@@ -2,10 +2,12 @@ import path from "node:path";
 
 import debounce from "debounce";
 import { debugForFile } from "debug-for-file";
+import { resolve as resolvePath } from "pathe";
 
 import {
 	applyChangesToFiles,
 	createRelayFileSystemWatcher,
+	getCacheFilePath,
 	LintSession,
 	lintSessionWithCache,
 	maximumFixIterations,
@@ -190,14 +192,19 @@ export async function runCliWatch(
 			renderer.announce();
 
 			const startTime = performance.now();
-			const cacheLocation =
-				values["cache-location"] || configDefinition.cacheLocation;
+			const configFilePath = resolvePath(cwd, configFileName);
+			const cacheLocation = resolvePath(
+				cwd,
+				getCacheFilePath(
+					values["cache-location"] || configDefinition.cacheLocation,
+				),
+			);
 			const { changed, formatFilePaths } = await applyFixes(
 				lintSession,
 				filePaths
 					? await lintSession.lintChangedFiles(filePaths, lintOptions)
 					: (
-							await lintSessionWithCache(lintSession, configFileName, host, {
+							await lintSessionWithCache(lintSession, configFilePath, host, {
 								cacheLocation,
 								ignoreCache,
 								...lintOptions,
@@ -206,7 +213,7 @@ export async function runCliWatch(
 			);
 			const lintResults = createLintResults(lintSession, changed);
 
-			await writeToCache(host, configFileName, lintResults, cacheLocation);
+			await writeToCache(host, configFilePath, lintResults, cacheLocation);
 
 			if (currentRenderer !== renderer) {
 				return lintSession;

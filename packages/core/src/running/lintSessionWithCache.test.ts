@@ -111,8 +111,7 @@ function createTestProject(): {
 	};
 
 	host.vfsUpsertFile(configFilePath, "");
-	// Cache config validation currently looks up this relative path.
-	host.vfsUpsertFile("package.json", "{}");
+	host.vfsUpsertFile("/root/package.json", "{}");
 	host.vfsUpsertFile(aPath, "a1");
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile(cPath, "c1");
