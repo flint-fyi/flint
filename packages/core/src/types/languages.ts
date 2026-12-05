@@ -62,7 +62,7 @@ export interface Language<
 		file: LanguageFile<FileServices>,
 		host: LinterHost,
 	): LanguageFileCacheImpacts;
-	getLanguageReports?(
+	getLanguageReports(
 		file: LanguageFile<FileServices>,
 		host: LinterHost,
 	): LanguageReports;
@@ -150,6 +150,12 @@ export interface LanguageFileBase<FileServices extends object> {
 		kind: "change" | "report",
 	) => CharacterReportRange | null;
 	directives?: CommentDirective[];
+
+	/**
+	 * Language reports found while creating the file, such as parse errors.
+	 */
+	languageReports?: LanguageReports;
+
 	reports?: FileReport[];
 	services: FileServices;
 }
