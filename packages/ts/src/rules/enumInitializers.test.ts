@@ -80,15 +80,6 @@ enum Direction {
 `,
 				},
 				{
-					id: "assignStringValue",
-					updated: `
-enum Direction {
-    Up = 'Up',
-    Down,
-}
-`,
-				},
-				{
 					id: "assignIndex",
 					updated: `
 enum Direction {
@@ -205,16 +196,6 @@ enum Numbers {
 `,
 				},
 				{
-					id: "assignStringValue",
-					updated: `
-enum Numbers {
-    First = 'First',
-    Second,
-    Third,
-}
-`,
-				},
-				{
 					id: "assignIndex",
 					updated: `
 enum Numbers {
@@ -230,16 +211,6 @@ enum Numbers {
 enum Numbers {
     First,
     Second = 2,
-    Third,
-}
-`,
-				},
-				{
-					id: "assignStringValue",
-					updated: `
-enum Numbers {
-    First,
-    Second = 'Second',
     Third,
 }
 `,
@@ -313,15 +284,6 @@ const enum Status {
 `,
 				},
 				{
-					id: "assignStringValue",
-					updated: `
-const enum Status {
-    Pending = 'Pending',
-    Active,
-}
-`,
-				},
-				{
 					id: "assignIndex",
 					updated: `
 const enum Status {
@@ -345,6 +307,46 @@ const enum Status {
 const enum Status {
     Pending,
     Active = 'Active',
+}
+`,
+				},
+			],
+		},
+		{
+			code: `
+enum Keys {
+    'first-key',
+}
+`,
+			snapshot: `
+enum Keys {
+    'first-key',
+    ~~~~~~~~~~~
+    Enum member ''first-key'' has an implicit initializer that may change if the enum is reordered.
+}
+`,
+			suggestions: [
+				{
+					id: "assignIndex",
+					updated: `
+enum Keys {
+    'first-key' = 0,
+}
+`,
+				},
+				{
+					id: "assignIncrementedIndex",
+					updated: `
+enum Keys {
+    'first-key' = 1,
+}
+`,
+				},
+				{
+					id: "assignStringValue",
+					updated: `
+enum Keys {
+    'first-key' = 'first-key',
 }
 `,
 				},
