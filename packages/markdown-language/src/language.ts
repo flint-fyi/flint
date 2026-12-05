@@ -46,10 +46,8 @@ export const markdownLanguage: Language<
 		};
 	},
 	runFileVisitors: (file, fileVisitors) => {
-		const { enter, exit } = groupFileVisitors<
-			MarkdownNodesByName,
-			MarkdownFileServices
-		>(fileVisitors);
+		const { enter, exit } =
+			groupFileVisitors<MarkdownNodesByName>(fileVisitors);
 
 		visit(file.services.root, {
 			enter(node) {

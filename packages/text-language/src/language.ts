@@ -21,15 +21,17 @@ export const textLanguage: Language<TextNodes, TextFileServices> =
 			const { sourceText } = file.services;
 			let lines: string[] | undefined;
 
-			for (const { services, visitors } of fileVisitors) {
-				visitors.file?.(sourceText, services);
+			for (const visitors of fileVisitors) {
+				visitors.file?.(sourceText);
 
-				if (visitors.line) {
-					lines ??= sourceText.split(/\r\n|\n|\r/);
+				if (!visitors.line) {
+					continue;
+				}
 
-					for (const line of lines) {
-						visitors.line(line, services);
-					}
+				lines ??= sourceText.split(/\r\n|\n|\r/);
+
+				for (const line of lines) {
+					visitors.line(line);
 				}
 			}
 		},

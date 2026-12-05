@@ -24,8 +24,8 @@ describe(runConfig, () => {
 				createFile: (about) => ({ about, services: {} }),
 			}),
 			runFileVisitors(file, fileVisitors): void {
-				for (const { services, visitors } of fileVisitors) {
-					visitors.text?.(file.about.sourceText, services);
+				for (const visitors of fileVisitors) {
+					visitors.text?.(file.about.sourceText);
 				}
 			},
 		});
@@ -71,8 +71,8 @@ describe(runConfig, () => {
 				}),
 				runFileVisitors(file, fileVisitors): void {
 					visited.push(file.about.filePath);
-					for (const { services, visitors } of fileVisitors) {
-						visitors.text?.(file.about.sourceText, services);
+					for (const visitors of fileVisitors) {
+						visitors.text?.(file.about.sourceText);
 					}
 				},
 			});
