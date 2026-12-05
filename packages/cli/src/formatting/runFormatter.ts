@@ -7,6 +7,8 @@ import type {
 	LintResultsMaybeWithChanges,
 } from "@flint.fyi/core";
 
+import { pluralize } from "../presenters/pluralize.ts";
+
 const log = debugForFile(import.meta.url);
 
 export async function runFormatter(
@@ -27,11 +29,12 @@ export async function runFormatter(
 		...(lintResults.changed ?? []),
 		...(filePaths ?? lintResults.allFilePaths),
 	]);
-	log("Running %s on %d file(s)", formatter.name, allFilePaths.size);
+	log("Running %s on %s", formatter.name, pluralize(allFilePaths.size, "file"));
 
 	const formattingResults: FormattingResults = {
 		clean: new Set<string>(),
 		dirty: new Set<string>(),
+		failed: new Map<string, string>(),
 		written: !!fix,
 	};
 
@@ -52,7 +55,12 @@ export async function runFormatter(
 			});
 
 			if (result.error) {
-				throw result.error;
+				formattingResults.failed.set(
+					filePath,
+					result.error.message.split("\n", 1)[0] ?? "",
+				);
+				log("Failed to format file: %s: %s", filePath, result.error.message);
+				return;
 			}
 
 			if (originalFileContent === result.formatted) {
@@ -72,9 +80,10 @@ export async function runFormatter(
 	);
 
 	log(
-		"Found %d correctly formatted file(s) and %d incorrectly formatted files",
-		formattingResults.clean.size,
-		formattingResults.dirty.size,
+		"Found %s correctly formatted, %s incorrectly formatted, and %s unformattable",
+		pluralize(formattingResults.clean.size, "file"),
+		pluralize(formattingResults.dirty.size, "file"),
+		pluralize(formattingResults.failed.size, "file"),
 	);
 
 	return formattingResults;
