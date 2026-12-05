@@ -1,5 +1,11 @@
 # @flint.fyi/typescript-language
 
+## 0.21.5
+
+### Patch Changes
+
+- [#4160](https://github.com/flint-fyi/flint/pull/4160) [`d68aa29`](https://github.com/flint-fyi/flint/commit/d68aa29753d211c8ebcb7f15eab38d0f5b58c097) - Recognize declarations from `@types/node` and `undici-types` in `declarationIncludesGlobal`.
+
 ## 0.21.4
 
 ### Patch Changes

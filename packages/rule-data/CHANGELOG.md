@@ -1,5 +1,16 @@
 # @flint.fyi/rule-data
 
+## 0.5.10
+
+### Patch Changes
+
+- [#4124](https://github.com/flint-fyi/flint/pull/4124) [`3f9d66a`](https://github.com/flint-fyi/flint/commit/3f9d66a3f7ae78dd9203a360ad17013b7d30be2f) - Merge duplicate rule data entries that map the same upstream rules under different Flint names.
+
+- [#4125](https://github.com/flint-fyi/flint/pull/4125) [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a) - Removed `ts/staticMemberOnlyClasses` because `ts/extraneousClasses` already reports classes that only contain static members.
+  Replace references to `staticMemberOnlyClasses` in your configuration with `extraneousClasses`, using its `allowStaticOnly` option to allow static-only classes.
+- Updated dependencies [[`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a)]:
+  - @flint.fyi/ts@0.25.0
+
 ## 0.5.9
 
 ### Patch Changes
