@@ -54,6 +54,7 @@ export class LintSession implements Disposable {
 		AnyLanguage,
 		AnyLanguageFileFactory
 	>;
+	readonly #pendingFilePaths = new Set<string>();
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
 	private constructor(
@@ -111,8 +112,11 @@ export class LintSession implements Disposable {
 		filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
-		const changedPaths = Array.from(filePaths);
+		const changedPaths = [...filePaths, ...this.#pendingFilePaths];
 		const affected = this.#getAffectedFilePaths(changedPaths);
+		for (const filePath of affected) {
+			this.#pendingFilePaths.add(filePath);
+		}
 		const allResults = new Map<string, FinalizedFileResults>();
 		const attempted = new Set<string>();
 
@@ -121,10 +125,12 @@ export class LintSession implements Disposable {
 				attempted.add(filePath);
 			}
 			const results = await this.lintFiles(passFilePaths, options);
+			if (!results.size) {
+				return;
+			}
 			for (const [filePath, fileResults] of results) {
 				allResults.set(filePath, fileResults);
 			}
-
 			await options?.onResults?.(results);
 		};
 
@@ -153,6 +159,9 @@ export class LintSession implements Disposable {
 		const filePathsToLint = this.#resolveFilePaths(filePaths);
 		if (!filePathsToLint.size) {
 			return new Map();
+		}
+		for (const filePath of filePathsToLint) {
+			this.#pendingFilePaths.add(filePath);
 		}
 		const timestamp = Date.now();
 
@@ -273,6 +282,7 @@ export class LintSession implements Disposable {
 			}
 		}
 		this.storedResults.set(filePath, result);
+		this.#pendingFilePaths.delete(filePath);
 		this.#cached?.delete(filePath);
 		if (result.isGlobalDependency) {
 			this.#globalDependencies.add(this.#key(filePath));
