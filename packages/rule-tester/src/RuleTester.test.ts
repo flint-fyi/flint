@@ -54,6 +54,86 @@ Another language report.`,
 		await expect(createTestSetup({})()).resolves.toBeUndefined();
 	});
 
+	it("asserts that fixed output contains no language reports of any kind", async () => {
+		const testSetup = (text: string) =>
+			createTestSetup({
+				getLanguageReports: (file) =>
+					file.about.sourceText.includes("!")
+						? [
+								{
+									kind: "semantic" as const,
+									text: `Unexpected '!': ${file.about.sourceText}`,
+								},
+							]
+						: [],
+				report: {
+					fix: { range: { begin: 1, end: 2 }, text },
+					message: "",
+					range: { begin: 0, end: 1 },
+					suggestions: [
+						{ id: "local", range: { begin: 2, end: 3 }, text: "!" },
+					],
+				},
+				testCases: {
+					invalid: [
+						{
+							code: "abc",
+							output: `a${text}c`,
+							snapshot: "abc\n~\n",
+							suggestions: [{ id: "local", updated: "ab!" }],
+						},
+					],
+					valid: [],
+				},
+			})();
+
+		await expect(testSetup("-")).resolves.toBeUndefined();
+		await expect(testSetup("!")).rejects.toThrow(
+			"Expected no language reports in the fixed `output`, but found 1:\n\nUnexpected '!': a!c",
+		);
+	});
+
+	it("asserts that suggestions contain no syntax language reports", async () => {
+		const testSetup = (updated: string) =>
+			createTestSetup({
+				getLanguageReports: ({ about: { sourceText } }) =>
+					sourceText === "abc"
+						? []
+						: [
+								...(sourceText.includes("!")
+									? [{ kind: "syntax" as const, text: "Unexpected '!'." }]
+									: []),
+								{ kind: "semantic", text: "A semantic report." },
+							],
+				report: {
+					message: "",
+					range: { begin: 0, end: 1 },
+					suggestions: [
+						{
+							id: "local",
+							range: { begin: 1, end: 2 },
+							text: updated[1] ?? "",
+						},
+					],
+				},
+				testCases: {
+					invalid: [
+						{
+							code: "abc",
+							snapshot: "abc\n~\n",
+							suggestions: [{ id: "local", updated }],
+						},
+					],
+					valid: [],
+				},
+			})();
+
+		await expect(testSetup("a-c")).resolves.toBeUndefined();
+		await expect(testSetup("a!c")).rejects.toThrow(
+			`Expected no language reports in the "local" suggestion, but found 1:\n\nUnexpected '!'.`,
+		);
+	});
+
 	it("fails a test case that duplicates an earlier test case", async () => {
 		const [first, second] = createTestSetups({
 			testCases: { invalid: [], valid: ["let a;", { code: "let a;" }] },
