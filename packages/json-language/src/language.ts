@@ -36,6 +36,27 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 
 					return {
 						about: data,
+						runFileVisitors: (fileVisitors) => {
+							const { enter, exit } = groupFileVisitors<
+								JsonNodesByName,
+								JsonFileServices
+							>(fileVisitors);
+
+							traverse(root, {
+								...(enter && {
+									enter: (node: Node) => {
+										// momoa's traverse types nodes as its base Node, but only visits AnyNode members.
+										runFileVisitorSubscriptions(enter, node as AnyNode);
+									},
+								}),
+								...(exit && {
+									exit: (node: Node) => {
+										// momoa's traverse types nodes as its base Node, but only visits AnyNode members.
+										runFileVisitorSubscriptions(exit, node as AnyNode);
+									},
+								}),
+							});
+						},
 						services: {
 							filePathAbsolute: data.filePathAbsolute,
 							root,
@@ -44,26 +65,5 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 					};
 				},
 			};
-		},
-		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				JsonNodesByName,
-				JsonFileServices
-			>(fileVisitors);
-
-			traverse(file.services.root, {
-				...(enter && {
-					enter: (node: Node) => {
-						// momoa's traverse types nodes as its base Node, but only visits AnyNode members.
-						runFileVisitorSubscriptions(enter, node as AnyNode);
-					},
-				}),
-				...(exit && {
-					exit: (node: Node) => {
-						// momoa's traverse types nodes as its base Node, but only visits AnyNode members.
-						runFileVisitorSubscriptions(exit, node as AnyNode);
-					},
-				}),
-			});
 		},
 	});
