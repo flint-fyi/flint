@@ -44,10 +44,10 @@ export function createLanguage<
 							getFileCacheImpacts: (host: LinterHost) =>
 								getFileCacheImpacts(file, host),
 						}),
-						...(getLanguageReports && {
-							getLanguageReports: (host: LinterHost) =>
-								getLanguageReports(file, host),
-						}),
+						getLanguageReports: (host: LinterHost) => [
+							...(file.languageReports ?? []),
+							...(getLanguageReports?.(file, host) ?? []),
+						],
 						runFileVisitors: (fileVisitors) => {
 							// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
 							// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).

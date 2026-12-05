@@ -96,7 +96,7 @@ export async function runTestCaseRule<
 
 	return {
 		languageReports: collectLanguageReports
-			? (file.getLanguageReports?.(linterHost) ?? [])
+			? file.getLanguageReports(linterHost)
 			: [],
 		reports: reports.toSorted(
 			(a, b) =>
