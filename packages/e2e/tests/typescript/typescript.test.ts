@@ -13,7 +13,7 @@ describe("typescript", () => {
 			"<grey>Linting with <cyan><bold>flint.config.ts</bold><grey>...</fg>
 
 			<underline>packages/e2e/tests/typescript/fixtures/src/with-issues.ts</underline>
-			<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+			<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
 			<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
 			</fg>
