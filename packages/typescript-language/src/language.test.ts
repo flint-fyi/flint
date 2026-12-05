@@ -70,6 +70,22 @@ describe("typescriptLanguage", () => {
 
 		expect(second.services.sourceFile.text).toBe("export const a = 2;");
 	});
+
+	it("marks parse diagnostics as syntax reports and others as semantic reports", () => {
+		const { factory, vfs } = createTestFactory();
+		const sourceText = "const a: string = 1;\ntry {}";
+		vfs.vfsUpsertFile(aPath, sourceText);
+		using file = factory.createFile(createAboutData(aPath, sourceText));
+
+		const reports = file
+			.getLanguageReports(vfs)
+			.map(({ code, kind }) => ({ code, kind }));
+
+		expect(reports.filter(({ kind }) => kind === "syntax")).toEqual([
+			{ code: "TS1472", kind: "syntax" },
+		]);
+		expect(reports).toContainEqual({ code: "TS2322", kind: "semantic" });
+	});
 });
 
 describe(throwUnknownLanguageExtension, () => {
