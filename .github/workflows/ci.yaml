@@ -37,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: $/.github/actions/setup
+      - run: node --test .github/tests/*.test.mjs
       - run: pnpm run --filter=site prebuild # Generate packages/site/.astro
       - run: pnpm run lint
 
