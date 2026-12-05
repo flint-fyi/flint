@@ -8,7 +8,8 @@
 		"./@types/*/*.ts",
 		"./*.ts",
 		"./packages/*/scripts/*.ts",
-		"./packages/*/tsdown.config.ts"
+		"./packages/*/tsdown.config.ts",
+		"./tools/*.ts"
 	],
 	"references": [
 		{ "path": "./packages/astro" },

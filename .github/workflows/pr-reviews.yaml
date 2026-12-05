@@ -1,0 +1,23 @@
+name: PR Reviews
+
+on:
+  pull_request_review:
+    types:
+      - dismissed
+      - submitted
+
+permissions: {}
+
+jobs:
+  review:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Record pull request number
+        run: printf '%s' "$PULL_REQUEST_NUMBER" > "$RUNNER_TEMP/pull-request-number.txt"
+        env:
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: pull-request-number
+          path: ${{ runner.temp }}/pull-request-number.txt
+          retention-days: 1
