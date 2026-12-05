@@ -88,6 +88,21 @@ function categorizeAlternative(
 	};
 }
 
+function characterToClassRaw(
+	character: RegExpAST.Character,
+	unicodeSets: boolean,
+): string {
+	if (
+		character.raw === "-" ||
+		character.raw === "]" ||
+		(unicodeSets && character.raw === "&")
+	) {
+		return `\\${character.raw}`;
+	}
+
+	return character.raw;
+}
+
 function containsCharacterClass(alternatives: ParsedAlternative[]): boolean {
 	for (const alt of alternatives) {
 		if (
@@ -101,26 +116,27 @@ function containsCharacterClass(alternatives: ParsedAlternative[]): boolean {
 	return false;
 }
 
-function elementsToCharacterClass(elements: CharElement[]): string {
+function elementsToCharacterClass(
+	elements: CharElement[],
+	unicodeSets: boolean,
+): string {
 	const parts: string[] = [];
 
 	for (const element of elements) {
 		switch (element.type) {
 			case "Character":
-				if (element.raw === "-") {
-					parts.push(String.raw`\-`);
-				} else if (element.raw === "]") {
-					parts.push(String.raw`\]`);
-				} else {
-					parts.push(element.raw);
-				}
+				parts.push(characterToClassRaw(element, unicodeSets));
 				break;
 			case "CharacterClass":
-			case "CharacterClassRange":
 			case "CharacterSet":
 			case "ClassStringDisjunction":
 			case "ExpressionCharacterClass":
 				parts.push(element.raw);
+				break;
+			case "CharacterClassRange":
+				parts.push(
+					`${characterToClassRaw(element.min, unicodeSets)}-${characterToClassRaw(element.max, unicodeSets)}`,
+				);
 				break;
 		}
 	}
@@ -131,6 +147,10 @@ function elementsToCharacterClass(elements: CharElement[]): string {
 
 	if (parts[0]?.[0] === "^") {
 		parts[0] = `\\${parts[0]}`;
+	}
+
+	if (!unicodeSets) {
+		return `[${parts.join("")}]`;
 	}
 
 	for (let i = 1; i < parts.length; i++) {
@@ -193,17 +213,19 @@ function isSingleCharElement(
 function mergeCharacterAlternatives(
 	a: CharAlternative,
 	b: CharAlternative,
+	unicodeSets: boolean,
 ): CharAlternative {
 	const elements = [...a.elements, ...b.elements];
 	return {
 		elements,
 		isCharacter: true,
-		raw: elementsToCharacterClass(elements),
+		raw: elementsToCharacterClass(elements, unicodeSets),
 	};
 }
 
 function optimizeAlternatives(
 	alternatives: ParsedAlternative[],
+	unicodeSets: boolean,
 ): ParsedAlternative[] {
 	const result = [...alternatives];
 
@@ -222,7 +244,7 @@ function optimizeAlternatives(
 			}
 
 			if (next.isCharacter) {
-				current = mergeCharacterAlternatives(current, next);
+				current = mergeCharacterAlternatives(current, next, unicodeSets);
 				result.splice(j, 1);
 				j--;
 			} else {
@@ -288,6 +310,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		function processAlternatives(
 			node: NodeWithAlternatives,
+			unicodeSets: boolean,
 		): undefined | { fixedPattern: string; replacement: string } {
 			const alternatives = node.alternatives;
 			if (alternatives.length < 2) {
@@ -307,7 +330,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return undefined;
 			}
 
-			const optimized = optimizeAlternatives(parsed);
+			const optimized = optimizeAlternatives(parsed, unicodeSets);
 			if (optimized.length === parsed.length) {
 				return undefined;
 			}
@@ -341,6 +364,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 
 					const nodeRange = getTSNodeRange(node, sourceFile);
+					const unicodeSets = flags.includes("v");
 
 					visitRegExpAST(regexpAst, {
 						onAssertionEnter(assertion) {
@@ -351,7 +375,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								return;
 							}
 
-							const result = processAlternatives(assertion);
+							const result = processAlternatives(assertion, unicodeSets);
 							if (!result) {
 								return;
 							}
@@ -371,7 +395,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							});
 						},
 						onCapturingGroupEnter(group) {
-							const result = processAlternatives(group);
+							const result = processAlternatives(group, unicodeSets);
 							if (!result) {
 								return;
 							}
@@ -391,7 +415,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							});
 						},
 						onGroupEnter(group) {
-							const result = processAlternatives(group);
+							const result = processAlternatives(group, unicodeSets);
 							if (!result) {
 								return;
 							}
@@ -411,7 +435,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							});
 						},
 						onPatternEnter(patternNode) {
-							const result = processAlternatives(patternNode);
+							const result = processAlternatives(patternNode, unicodeSets);
 							if (result) {
 								context.report({
 									data: { replacement: result.replacement },
