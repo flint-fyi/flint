@@ -626,8 +626,8 @@ catalogs:
       specifier: 0.44.4
       version: 0.44.4
     expressive-code-twoslash:
-      specifier: 0.6.1
-      version: 0.6.1
+      specifier: 0.6.2
+      version: 0.6.2
     konami-emoji-blast:
       specifier: 0.7.0
       version: 0.7.0
@@ -1862,7 +1862,7 @@ importers:
         version: 0.44.4
       expressive-code-twoslash:
         specifier: catalog:site
-        version: 0.6.1(@expressive-code/core@0.44.4)(@typescript/typescript6@6.0.2)(eslint@10.16.0)(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@7.1.0-dev.20261201.1)
+        version: 0.6.2(@expressive-code/core@0.44.4)(@typescript/typescript6@6.0.2)(eslint@10.16.0)(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@7.1.0-dev.20261201.1)
       react-dom:
         specifier: catalog:site
         version: 19.3.1(react@19.3.1)
@@ -3063,20 +3063,20 @@ packages:
   '@dual-bundle/import-meta-resolve@4.2.1':
     resolution: {integrity: sha512-id+7YRUgoUX6CgV0DtuhirQWodeeA7Lf4i2x71JS/vtA5pRb/hIGWlw+G6MeXvsM+MXrz0VAydTGElX1rAfgPg==}
 
-  '@ec-ts/twoslash-vue@1.0.0':
-    resolution: {integrity: sha512-3bB0/1DPPLHjS0eok2Cne7xQjCQVU5AWScEBGYTqsKuTCTukDUMxUiYI54rDPQME3OLnpysiORi0FQKLA96pAg==}
+  '@ec-ts/twoslash-vue@1.0.1':
+    resolution: {integrity: sha512-PXy8QarFg5SaJ41rXlcxD/hM2fGF8foKoPmWY5Hj6MZRruBs/EnxhGvlpJQf56AeyF2LxPHA7UkQsm5nxDL1DQ==}
     peerDependencies:
-      typescript: ^5.5.0
+      typescript: ^5.5.0 || ^6.0.0
 
-  '@ec-ts/twoslash@1.0.0':
-    resolution: {integrity: sha512-Bp4MCmeDWVRkTkuytPTszan+QGUqeftiasOBadvxSfQpbXYiWsle/N0lMrG+S14bfS9iBzI8mEqdGgd3Fvr3jQ==}
+  '@ec-ts/twoslash@1.0.1':
+    resolution: {integrity: sha512-oSnqTpnNWymfsON+edC8NU/m2IC/38HHsEkuocBCi3j9slMh6M5O/ArjBUPu9BrR/j4c3wdTuX0BN3N29bxL6Q==}
     peerDependencies:
-      typescript: ^5.5.0
+      typescript: ^5.5.0 || ^6.0.0
 
-  '@ec-ts/vfs@1.0.0':
-    resolution: {integrity: sha512-GQYRPMp58p9ak+TOwSLB/HZ+iknFyTRjqMTdXDkitNN3h5yjHuO+yeeO+/cuXiv7dyXGLYs4HaYrFgRKImp8yg==}
+  '@ec-ts/vfs@1.0.1':
+    resolution: {integrity: sha512-VK7+Zirxh31Q3efs7+eKpKT1MwdgQXBxzPCgZ2RVKMk9L9p9R5WRteNwM4BlySjg5KiXNnN9Ap8VMxGsA9+G5w==}
     peerDependencies:
-      typescript: ^5.5.0
+      typescript: ^5.5.0 || ^6.0.0
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -5085,8 +5085,8 @@ packages:
     peerDependencies:
       '@cspell/cspell-types': 10.4.0
 
-  css-js-gen@1.1.0:
-    resolution: {integrity: sha512-CuPSTe6EwlrDHcMFOfcO3SwVqclVKLnqSbTGGYzfFt8z2NenGeupp47Z3wx+yhQ2pdozb3R8hc+nyECBTykooQ==}
+  css-js-gen@1.1.1:
+    resolution: {integrity: sha512-O1AfbFxCqyDj9v1zEJAqE6u5pM7i+/NyfQOlnhsAPs5iFz1QyvST4KPX86TJm8OAUEcMvnKxlHtIhEh7/ZR4rQ==}
 
   css-select@6.0.0:
     resolution: {integrity: sha512-rZZVSLle8v0+EY8QAkDWrKhpgt6SA5OtHsgBnsj6ZaLb5dmDVOWUDtQitd9ydxxvEjhewNudS6eTVU7uOyzvXw==}
@@ -5701,12 +5701,12 @@ packages:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
 
-  expressive-code-twoslash@0.6.1:
-    resolution: {integrity: sha512-aEeKBgqg6cF4rQPxT5BHNbRffwsA66zWkNT/Y7CcUIE8eHW6KJHPCnZrGCLxvQ5xRd+qWj7ZXq84gT2zd2ECbg==}
+  expressive-code-twoslash@0.6.2:
+    resolution: {integrity: sha512-w53TgvV3fwim78PBvpGKYng0sav45bmPToaWPHo/wDG/sc0aX7H9HPo2pAD2561EocKUrN72OYydmH2B+QE1cA==}
     peerDependencies:
       '@expressive-code/core': ^0.41.7
       expressive-code: ^0.41.7
-      typescript: ^5.5.0
+      typescript: ^5.5.0 || ^6.0.0
 
   expressive-code@0.44.4:
     resolution: {integrity: sha512-xaHx7AG7MCmxBkw9d84IQ7OGZLxzYhLYE8/eurS5JSRfY8P6/1XA6I7FueYwqOGKJH/1HPk3/Pmf+9HgVAsTcg==}
@@ -9260,20 +9260,20 @@ snapshots:
 
   '@dual-bundle/import-meta-resolve@4.2.1': {}
 
-  '@ec-ts/twoslash-vue@1.0.0(@typescript/typescript6@6.0.2)':
+  '@ec-ts/twoslash-vue@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
-      '@ec-ts/twoslash': 1.0.0(@typescript/typescript6@6.0.2)
+      '@ec-ts/twoslash': 1.0.1(@typescript/typescript6@6.0.2)
       '@vue/language-core': 3.3.14
       twoslash-protocol: 0.3.9
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@ec-ts/twoslash@1.0.0(@typescript/typescript6@6.0.2)':
+  '@ec-ts/twoslash@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
-      '@ec-ts/vfs': 1.0.0(@typescript/typescript6@6.0.2)
+      '@ec-ts/vfs': 1.0.1(@typescript/typescript6@6.0.2)
       twoslash-protocol: 0.3.9
       typescript: '@typescript/typescript6@6.0.2'
 
-  '@ec-ts/vfs@1.0.0(@typescript/typescript6@6.0.2)':
+  '@ec-ts/vfs@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -11173,7 +11173,7 @@ snapshots:
     dependencies:
       '@cspell/cspell-types': 10.4.0
 
-  css-js-gen@1.1.0: {}
+  css-js-gen@1.1.1: {}
 
   css-select@6.0.0:
     dependencies:
@@ -12016,13 +12016,13 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  expressive-code-twoslash@0.6.1(@expressive-code/core@0.44.4)(@typescript/typescript6@6.0.2)(eslint@10.16.0)(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@7.1.0-dev.20261201.1):
+  expressive-code-twoslash@0.6.2(@expressive-code/core@0.44.4)(@typescript/typescript6@6.0.2)(eslint@10.16.0)(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@7.1.0-dev.20261201.1):
     dependencies:
-      '@ec-ts/twoslash': 1.0.0(@typescript/typescript6@6.0.2)
-      '@ec-ts/twoslash-vue': 1.0.0(@typescript/typescript6@6.0.2)
+      '@ec-ts/twoslash': 1.0.1(@typescript/typescript6@6.0.2)
+      '@ec-ts/twoslash-vue': 1.0.1(@typescript/typescript6@6.0.2)
       '@expressive-code/core': 0.44.4
       '@typescript-eslint/parser': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261201.1)
-      css-js-gen: 1.1.0
+      css-js-gen: 1.1.1
       expressive-code: 0.44.4
       mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
       mdast-util-gfm: 3.1.0(supports-color@10.2.2)
