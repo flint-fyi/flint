@@ -4700,7 +4700,8 @@
 				"name": "jest/padding-around-after-each-blocks",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-after-each-blocks.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4726,7 +4727,8 @@
 				"name": "jest/padding-around-all",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-all.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4739,7 +4741,8 @@
 				"name": "jest/padding-around-before-all-blocks",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-before-all-blocks.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4752,7 +4755,8 @@
 				"name": "jest/padding-around-before-each-blocks",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-before-each-blocks.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4862,7 +4866,8 @@
 				"name": "jest/padding-around-describe-blocks",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-describe-blocks.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4940,7 +4945,8 @@
 				"name": "jest/padding-around-expect-groups",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-expect-groups.html"
 			}
-		]
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
