@@ -231,6 +231,105 @@ if (condition) try {
 }
 `,
 		},
+		{
+			code: `
+declare const b: unknown;
+declare const run: unknown;
+
+const a = b
+try {
+    (run as () => void)()
+} catch (error) {
+    throw error
+}
+`,
+			output: `
+declare const b: unknown;
+declare const run: unknown;
+
+const a = b
+;(run as () => void)()
+`,
+			snapshot: `
+declare const b: unknown;
+declare const run: unknown;
+
+const a = b
+try {
+    (run as () => void)()
+} catch (error) {
+  ~~~~~
+  This catch clause is unnecessary, as it only rethrows the exception without modification.
+    throw error
+}
+`,
+		},
+		{
+			code: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    run()
+} catch (error) {
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+			output: `
+declare const run: () => void;
+declare const values: number[];
+
+run();
+[1, 2].forEach((value) => values.push(value))
+`,
+			snapshot: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    run()
+} catch (error) {
+  ~~~~~
+  This catch clause is unnecessary, as it only rethrows the exception without modification.
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+		},
+		{
+			code: `
+declare const b: unknown;
+declare const run: () => void;
+
+const a = b;
+try {
+    (run)();
+} catch (error) {
+    throw error;
+}
+`,
+			output: `
+declare const b: unknown;
+declare const run: () => void;
+
+const a = b;
+(run)();
+`,
+			snapshot: `
+declare const b: unknown;
+declare const run: () => void;
+
+const a = b;
+try {
+    (run)();
+} catch (error) {
+  ~~~~~
+  This catch clause is unnecessary, as it only rethrows the exception without modification.
+    throw error;
+}
+`,
+		},
 	],
 	valid: [
 		`declare function doSomething(): void; try { doSomething(); } catch (error) { void error; throw error; }`,
