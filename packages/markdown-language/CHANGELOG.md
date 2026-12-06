@@ -1,5 +1,15 @@
 # @flint.fyi/markdown-language
 
+## 0.18.2
+
+### Patch Changes
+
+- [#4120](https://github.com/flint-fyi/flint/pull/4120) [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c) - Types visitor dispatch by each language's node map, so `runFileVisitorSubscriptions` only runs subscriptions on the node whose `type` matches their key.
+
+- [#4187](https://github.com/flint-fyi/flint/pull/4187) [`4f9e295`](https://github.com/flint-fyi/flint/commit/4f9e295422c1d6cead45aca9b7181e87d5842efc) - Apply `flint-` comment directives that come after a regular comment: YAML directives after any regular comment, and Markdown directives after a regular comment in the same HTML node.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+
 ## 0.18.1
 
 ### Patch Changes
