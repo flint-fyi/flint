@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/lsp",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "[Experimental] Language Server Protocol implementation for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {

@@ -1,5 +1,14 @@
 # @flint/rule-tester
 
+## 0.21.3
+
+### Patch Changes
+
+- [#4126](https://github.com/flint-fyi/flint/pull/4126) [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4) - Moves `runFileVisitors`, `getFileCacheImpacts`, and `getLanguageReports` from `Language` onto each `LanguageFile` its language creates, so a language's members only ever receive files it created.
+  `RuleCreator.createRule` infers its node and service types from the language, replacing the removed `GetLanguageAstNodesByName` and `GetLanguageFileServices` types.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+
 ## 0.21.2
 
 ### Patch Changes

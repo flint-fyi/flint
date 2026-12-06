@@ -1,5 +1,13 @@
 # @flint.fyi/nuxt
 
+## 0.4.6
+
+### Patch Changes
+
+- [#4164](https://github.com/flint-fyi/flint/pull/4164) [`0ee89b5`](https://github.com/flint-fyi/flint/commit/0ee89b5c4e18dd67497fad6b6dbbdc4954734c6a) - Depend on TypeScript as `npm:@typescript/typescript6@6.0.2`, matching the rest of Flint, instead of `^6.0.3`.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+
 ## 0.4.5
 
 ### Patch Changes

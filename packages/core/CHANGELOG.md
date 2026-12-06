@@ -1,5 +1,18 @@
 # @flint/core
 
+## 0.31.0
+
+### Minor Changes
+
+- [#4120](https://github.com/flint-fyi/flint/pull/4120) [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c) - Types visitor dispatch by each language's node map, so `runFileVisitorSubscriptions` only runs subscriptions on the node whose `type` matches their key.
+
+- [#4126](https://github.com/flint-fyi/flint/pull/4126) [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4) - Moves `runFileVisitors`, `getFileCacheImpacts`, and `getLanguageReports` from `Language` onto each `LanguageFile` its language creates, so a language's members only ever receive files it created.
+  `RuleCreator.createRule` infers its node and service types from the language, replacing the removed `GetLanguageAstNodesByName` and `GetLanguageFileServices` types.
+
+### Patch Changes
+
+- [#4071](https://github.com/flint-fyi/flint/pull/4071) [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221) - Makes the disk-backed host's file and directory watchers keep the process running, matching TypeScript's own watchers, so `flint --watch` without `--interactive` keeps re-linting changed files until it is stopped.
+
 ## 0.30.4
 
 ### Patch Changes

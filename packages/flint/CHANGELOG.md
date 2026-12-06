@@ -1,5 +1,18 @@
 # flint
 
+## 0.20.1
+
+### Patch Changes
+
+- Updated dependencies [[`0331c80`](https://github.com/flint-fyi/flint/commit/0331c80d3d1636404e228344707b65e82fce3dd9), [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`8d28f7a`](https://github.com/flint-fyi/flint/commit/8d28f7a661f2041801ddf46eee47c13339eccbc4), [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/cli@0.24.1
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/ts@0.25.0
+  - @flint.fyi/md@0.17.7
+  - @flint.fyi/json@0.18.7
+  - @flint.fyi/yaml@0.17.7
+  - @flint.fyi/package-json@0.21.7
+
 ## 0.20.0
 
 ### Minor Changes

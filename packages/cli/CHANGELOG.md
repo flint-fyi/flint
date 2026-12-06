@@ -1,5 +1,13 @@
 # @flint/cli
 
+## 0.24.1
+
+### Patch Changes
+
+- [#4204](https://github.com/flint-fyi/flint/pull/4204) [`0331c80`](https://github.com/flint-fyi/flint/commit/0331c80d3d1636404e228344707b65e82fce3dd9) - Add OSC 8 terminal hyperlinks for rule IDs with documentation URLs in the `brief` presenter.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+
 ## 0.24.0
 
 ### Minor Changes
