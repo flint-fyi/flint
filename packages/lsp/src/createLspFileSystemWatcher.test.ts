@@ -6,7 +6,7 @@ import {
 	FileChangeType,
 	type Connection,
 	type DidChangeWatchedFilesParams,
-} from "vscode-languageserver/node.js";
+} from "vscode-languageserver/node";
 
 import { normalizePath } from "@flint.fyi/utils";
 
