@@ -1,5 +1,3 @@
-/* eslint-disable jsdoc/no-undefined-types -- false positive, doesn't pick up native TS type arguments */
-
 /**
  * Ensure that an object of type {@linkcode Value}
  * has exactly the specified properties of {@linkcode Shape}.
@@ -10,7 +8,6 @@
  * ```ts
  * type ExactExample = ExactObject<{ a: number }, { a: number }>;
  */
-/* eslint-enable jsdoc/no-undefined-types */
 export type ExactObject<Value, Shape> = Record<
 	Exclude<keyof Value, keyof Shape>,
 	never
