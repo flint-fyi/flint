@@ -4,11 +4,11 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type * as LanguageServer from "vscode-languageserver/node.js";
+import type * as LanguageServer from "vscode-languageserver/node";
 import {
 	DidChangeWatchedFilesNotification,
 	FileChangeType,
-} from "vscode-languageserver/node.js";
+} from "vscode-languageserver/node";
 
 import type * as Core from "@flint.fyi/core";
 import type {
@@ -126,7 +126,7 @@ vi.mock("@flint.fyi/core/node", () => ({
 	createDiskBackedLinterHost: vi.fn(),
 }));
 
-vi.mock("vscode-languageserver/node.js", async (importOriginal) => ({
+vi.mock("vscode-languageserver/node", async (importOriginal) => ({
 	...(await importOriginal<typeof LanguageServer>()),
 	createConnection: mocks.createConnection,
 }));
