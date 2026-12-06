@@ -4715,6 +4715,20 @@
 	},
 	{
 		"flint": {
+			"name": "afterEachPaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-after-each-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-after-each-blocks.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
+	},
+	{
+		"flint": {
 			"name": "aliasMethods",
 			"plugin": "jest",
 			"status": "skipped"
@@ -4725,6 +4739,48 @@
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/no-alias-methods.html"
 			}
 		]
+	},
+	{
+		"flint": {
+			"name": "allPaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-all",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-all.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
+	},
+	{
+		"flint": {
+			"name": "beforeAllPaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-before-all-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-before-all-blocks.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
+	},
+	{
+		"flint": {
+			"name": "beforeEachPaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-before-each-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-before-each-blocks.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -4825,6 +4881,20 @@
 	},
 	{
 		"flint": {
+			"name": "describePaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-describe-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-describe-blocks.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
+	},
+	{
+		"flint": {
 			"name": "doneCallbacks",
 			"plugin": "jest",
 			"status": "skipped"
@@ -4887,6 +4957,20 @@
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/prefer-equality-matcher.html"
 			}
 		]
+	},
+	{
+		"flint": {
+			"name": "expectGroupPaddingLines",
+			"plugin": "jest",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "jest/padding-around-expect-groups",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jest/padding-around-expect-groups.html"
+			}
+		],
+		"notes": "Flint does not implement a Jest plugin."
 	},
 	{
 		"flint": {
@@ -24396,6 +24480,12 @@
 				"name": "jsdoc/require-template-description",
 				"url": "https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules/require-template-description.md#repos-sticky-header"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "jsdoc/require-template-description",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jsdoc/require-template-description.html"
+			}
 		]
 	},
 	{
@@ -34301,6 +34391,12 @@
 				"name": "vitest/padding-around-after-each-blocks",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-after-each-blocks.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-after-each-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-after-each-blocks.html"
+			}
 		]
 	},
 	{
@@ -34333,6 +34429,12 @@
 				"name": "vitest/padding-around-all",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-all.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-all",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-all.html"
+			}
 		]
 	},
 	{
@@ -34346,6 +34448,12 @@
 				"name": "vitest/padding-around-before-all-blocks",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-before-all-blocks.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-before-all-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-before-all-blocks.html"
+			}
 		]
 	},
 	{
@@ -34358,6 +34466,12 @@
 			{
 				"name": "vitest/padding-around-before-each-blocks",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-before-each-blocks.md"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-before-each-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-before-each-blocks.html"
 			}
 		]
 	},
@@ -34556,6 +34670,12 @@
 				"name": "vitest/padding-around-describe-blocks",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-describe-blocks.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-describe-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-describe-blocks.html"
+			}
 		]
 	},
 	{
@@ -34682,6 +34802,12 @@
 			{
 				"name": "vitest/padding-around-expect-groups",
 				"url": "https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/padding-around-expect-groups.md"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "vitest/padding-around-expect-groups",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/vitest/padding-around-expect-groups.html"
 			}
 		]
 	},
