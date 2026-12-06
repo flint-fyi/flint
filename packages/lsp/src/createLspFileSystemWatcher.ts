@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { FileChangeType, type Connection } from "vscode-languageserver/node.js";
+import { FileChangeType, type Connection } from "vscode-languageserver/node";
 
 import type {
 	FileSystemWatcher,

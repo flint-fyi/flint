@@ -9,7 +9,7 @@ import {
 	type CodeActionContext,
 	type Diagnostic,
 	type Range,
-} from "vscode-languageserver/node.js";
+} from "vscode-languageserver/node";
 
 import {
 	isSuggestionForFiles,
@@ -56,7 +56,11 @@ export function createCodeActions(
 			report.fix &&
 				createAction(
 					diagnostic,
-					`Fix: ${diagnostic.message}`,
+					`Fix: ${
+						typeof diagnostic.message === "string"
+							? diagnostic.message
+							: diagnostic.message.value
+					}`,
 					[[filePath, report.fix]],
 					options,
 					true,

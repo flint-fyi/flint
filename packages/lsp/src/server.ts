@@ -9,7 +9,7 @@ import {
 	TextDocuments,
 	TextDocumentSyncKind,
 	type InitializeParams,
-} from "vscode-languageserver/node.js";
+} from "vscode-languageserver/node";
 
 import {
 	commonlyIgnoredPaths,

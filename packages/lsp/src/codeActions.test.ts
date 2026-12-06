@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 
 import { describe, expect, it } from "vitest";
 import { TextDocument } from "vscode-languageserver-textdocument";
-import type { CodeActionContext } from "vscode-languageserver/node.js";
+import type { CodeActionContext } from "vscode-languageserver/node";
 
 import type { FileReport } from "@flint.fyi/core";
 import { normalizePath } from "@flint.fyi/utils";
