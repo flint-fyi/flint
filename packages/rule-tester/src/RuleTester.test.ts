@@ -235,7 +235,18 @@ Another language report.`,
 	it("accepts an output array that lists the output of each fix pass", async () => {
 		await expect(
 			createTestSetup({
-				reportText: replaceFirstA,
+				reportsBySourceText: {
+					aa: {
+						fix: { range: { begin: 0, end: 1 }, text: "b" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					ba: {
+						fix: { range: { begin: 1, end: 2 }, text: "b" },
+						message: "",
+						range: { begin: 1, end: 2 },
+					},
+				},
 				testCases: {
 					invalid: [{ code: "aa", output: ["ba", "bb"], snapshot: "aa\n~\n" }],
 					valid: [],
@@ -247,7 +258,18 @@ Another language report.`,
 	it("fails a string output when fixing takes more than one pass", async () => {
 		await expect(
 			createTestSetup({
-				reportText: replaceFirstA,
+				reportsBySourceText: {
+					aa: {
+						fix: { range: { begin: 0, end: 1 }, text: "b" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					ba: {
+						fix: { range: { begin: 1, end: 2 }, text: "b" },
+						message: "",
+						range: { begin: 1, end: 2 },
+					},
+				},
 				testCases: {
 					invalid: [{ code: "aa", output: "bb", snapshot: "aa\n~\n" }],
 					valid: [],
@@ -305,7 +327,7 @@ interface TestSetupOptions {
 	) => LanguageReports;
 	it?: TesterSetupIt;
 	report?: RuleReport<"">;
-	reportText?: (sourceText: string) => RuleReport<""> | undefined;
+	reportsBySourceText?: Record<string, RuleReport<"">>;
 	testCases?: TestCases<undefined>;
 	testerOptions?: RuleTesterOptions;
 }
@@ -321,7 +343,7 @@ function createTestSetups({
 	getLanguageReports,
 	it: registerTest,
 	report,
-	reportText,
+	reportsBySourceText,
 	testCases = { invalid: [], valid: [""] },
 	testerOptions,
 }: TestSetupOptions): (() => Promise<void>)[] {
@@ -358,7 +380,7 @@ function createTestSetups({
 			return {
 				visitors: {
 					text(sourceText): void {
-						const textReport = reportText?.(sourceText);
+						const textReport = reportsBySourceText?.[sourceText];
 						if (textReport) {
 							context.report(textReport);
 						}
@@ -394,14 +416,4 @@ function getThrownError(callback: () => unknown): unknown {
 	}
 
 	return undefined;
-}
-
-function replaceFirstA(sourceText: string): RuleReport<""> | undefined {
-	const begin = sourceText.indexOf("a");
-	if (begin === -1) {
-		return undefined;
-	}
-
-	const range = { begin, end: begin + 1 };
-	return { fix: { range, text: "b" }, message: "", range };
 }
