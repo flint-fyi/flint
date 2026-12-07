@@ -53,7 +53,7 @@ export function resolveReportedSuggestions(
 		return {
 			id: suggestionReported.id,
 			updated: applyChangesToText(
-				[suggestionReported],
+				[[suggestionReported]],
 				testCaseNormalized.code,
 			),
 		};
@@ -96,7 +96,7 @@ function resolveReportedSuggestionForFiles(
 					suggestionCasesExpected.map((suggestionCaseExpected) => ({
 						original: suggestionCaseExpected.original,
 						updated: applyChangesToText(
-							changes,
+							[changes],
 							suggestionCaseExpected.original,
 						),
 					})),

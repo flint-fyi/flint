@@ -98,9 +98,14 @@ new RegExp("\\uD83D\\uDE00", "u");
 			code: String.raw`
 /\uD83D\uDE00\uD83D\uDE01/u;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
+/\u{1F600}\uD83D\uDE01/u;
+`,
+				String.raw`
 /\u{1F600}\u{1F601}/u;
 `,
+			],
 			snapshot:
 				String.raw`
 /\uD83D\uDE00\uD83D\uDE01/u;
