@@ -10,6 +10,49 @@ You can run it with `npx` or an equivalent:
 
 <PackageManagers pkg="flint" type="dlx" />
 
+## `lsp`
+
+Starts the Flint language server for editors, communicating over stdin and stdout.
+
+<PackageManagers args="flint lsp" type="exec" />
+
+Editors run this command themselves; you don't need to run it in a terminal.
+The language server reports Flint's diagnostics as you edit files and offers its fixes and suggestions as code actions.
+It loads the `flint.config.*` file in the root of the editor's workspace.
+
+Point your editor at the `flint` installed in your project rather than a global or downloaded copy.
+That keeps the language server on the same Flint, plugin, and TypeScript versions as your project's `flint.config.*` file.
+
+For example, with Neovim 0.12 or later:
+
+```lua
+vim.lsp.config("flint", {
+	cmd = { "npx", "--no", "flint", "lsp" },
+	filetypes = {
+		"javascript",
+		"javascriptreact",
+		"json",
+		"markdown",
+		"typescript",
+		"typescriptreact",
+		"yaml",
+	},
+	root_markers = {
+		"flint.config.ts",
+		"flint.config.mts",
+		"flint.config.cts",
+		"flint.config.mjs",
+		"flint.config.cjs",
+		"flint.config.js",
+	},
+})
+
+vim.lsp.enable("flint")
+```
+
+Neovim starts `cmd` in the workspace root, so `npx` finds the project's `flint`.
+The `--no` flag stops `npx` from downloading a different copy of `flint` when the project doesn't have one installed.
+
 ## `--cache-ignore`
 
 Whether to ignore any existing cache data on disk.
@@ -144,49 +187,6 @@ The `--interactive` mode switches the default [`--presenter`](#--presenter) from
 It does not, however, enable `--watch` by default.
 Run with `--interactive --watch` to use both modes.
 :::
-
-## `--lsp`
-
-Starts the Flint language server for editors, communicating over stdin and stdout.
-
-<PackageManagers args="flint --lsp" type="exec" />
-
-Editors run this command themselves; you don't need to run it in a terminal.
-The language server reports Flint's diagnostics as you edit files and offers its fixes and suggestions as code actions.
-It loads the `flint.config.*` file in the root of the editor's workspace.
-
-Point your editor at the `flint` installed in your project rather than a global or downloaded copy.
-That keeps the language server on the same Flint, plugin, and TypeScript versions as your project's `flint.config.*` file.
-
-For example, with Neovim 0.12 or later:
-
-```lua
-vim.lsp.config("flint", {
-	cmd = { "npx", "--no", "flint", "--lsp" },
-	filetypes = {
-		"javascript",
-		"javascriptreact",
-		"json",
-		"markdown",
-		"typescript",
-		"typescriptreact",
-		"yaml",
-	},
-	root_markers = {
-		"flint.config.ts",
-		"flint.config.mts",
-		"flint.config.cts",
-		"flint.config.mjs",
-		"flint.config.cjs",
-		"flint.config.js",
-	},
-})
-
-vim.lsp.enable("flint")
-```
-
-Neovim starts `cmd` in the workspace root, so `npx` finds the project's `flint`.
-The `--no` flag stops `npx` from downloading a different copy of `flint` when the project doesn't have one installed.
 
 ## `--presenter`
 
