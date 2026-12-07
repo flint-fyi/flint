@@ -9,6 +9,13 @@ export async function runCli(
 	args: string[],
 	packageVersion: string,
 ): Promise<number> {
+	if (args[0] === "lsp") {
+		await import("@flint.fyi/ts-patch/install-patch");
+		const { startServer } = await import("@flint.fyi/lsp");
+		startServer();
+		return 0;
+	}
+
 	const { values } = parseArgs({
 		args,
 		options,
@@ -18,6 +25,13 @@ export async function runCli(
 	if (values.help) {
 		console.log("Welcome to Flint!");
 		console.log("Flint is still very early stage and experimental.");
+		console.log("");
+		console.log("Commands:");
+		console.log("");
+		console.log("  lsp");
+		console.log(
+			"    Starts the Flint language server for editors, communicating over stdin and stdout.",
+		);
 		console.log("");
 		console.log("Options:");
 		console.log("");
