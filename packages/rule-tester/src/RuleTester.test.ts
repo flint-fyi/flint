@@ -232,6 +232,93 @@ Another language report.`,
 		},
 	);
 
+	it("accepts an output array that lists the output of each fix pass", async () => {
+		await expect(
+			createTestSetup({
+				reportsBySourceText: {
+					aa: {
+						fix: { range: { begin: 0, end: 1 }, text: "b" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					ba: {
+						fix: { range: { begin: 1, end: 2 }, text: "b" },
+						message: "",
+						range: { begin: 1, end: 2 },
+					},
+				},
+				testCases: {
+					invalid: [{ code: "aa", output: ["ba", "bb"], snapshot: "aa\n~\n" }],
+					valid: [],
+				},
+			})(),
+		).resolves.toBeUndefined();
+	});
+
+	it("fails a string output when fixing takes more than one pass", async () => {
+		await expect(
+			createTestSetup({
+				reportsBySourceText: {
+					aa: {
+						fix: { range: { begin: 0, end: 1 }, text: "b" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					ba: {
+						fix: { range: { begin: 1, end: 2 }, text: "b" },
+						message: "",
+						range: { begin: 1, end: 2 },
+					},
+				},
+				testCases: {
+					invalid: [{ code: "aa", output: "bb", snapshot: "aa\n~\n" }],
+					valid: [],
+				},
+			})(),
+		).rejects.toThrow("Expected one fix pass, but fixing took 2.");
+	});
+
+	it("stops fixing when a fix pass leaves the code unchanged", async () => {
+		await expect(
+			createTestSetup({
+				reportsBySourceText: {
+					a: {
+						fix: { range: { begin: 0, end: 1 }, text: "a" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+				},
+				testCases: {
+					invalid: [{ code: "a", output: "a", snapshot: "a\n~\n" }],
+					valid: [],
+				},
+			})(),
+		).resolves.toBeUndefined();
+	});
+
+	it("stops fixing after the maximum number of fix passes", async () => {
+		await expect(
+			createTestSetup({
+				reportsBySourceText: {
+					a: {
+						fix: { range: { begin: 0, end: 1 }, text: "b" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					b: {
+						fix: { range: { begin: 0, end: 1 }, text: "a" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+				},
+				testCases: {
+					invalid: [{ code: "a", output: "b", snapshot: "a\n~\n" }],
+					valid: [],
+				},
+			})(),
+		).rejects.toThrow("Expected one fix pass, but fixing took 10.");
+	});
+
 	it("applies absolute suggestion targets using relative expectations", async () => {
 		await expect(
 			createTestSetup({
@@ -281,6 +368,7 @@ interface TestSetupOptions {
 	) => LanguageReports;
 	it?: TesterSetupIt;
 	report?: RuleReport<"">;
+	reportsBySourceText?: Record<string, RuleReport<"">>;
 	testCases?: TestCases<undefined>;
 	testerOptions?: RuleTesterOptions;
 }
@@ -296,6 +384,7 @@ function createTestSetups({
 	getLanguageReports,
 	it: registerTest,
 	report,
+	reportsBySourceText,
 	testCases = { invalid: [], valid: [""] },
 	testerOptions,
 }: TestSetupOptions): (() => Promise<void>)[] {
@@ -306,13 +395,17 @@ function createTestSetups({
 	const runDescribe: TesterSetupDescribe = (_description, setup): void => {
 		setup();
 	};
-	const language = createLanguage({
+	const language = createLanguage<{ text: string }>({
 		about: { name: "Test" },
 		createFileFactory: () => ({
 			createFile: (about) => ({ about, services: {} }),
 		}),
 		...(getLanguageReports && { getLanguageReports }),
-		runFileVisitors: vi.fn(),
+		runFileVisitors(file, fileVisitors): void {
+			for (const { services, visitors } of fileVisitors) {
+				visitors.text?.(file.about.sourceText, services);
+			}
+		},
 	});
 	const rule = new RuleCreator({
 		docs: () => "https://example.com",
@@ -325,7 +418,16 @@ function createTestSetups({
 			if (report) {
 				context.report(report);
 			}
-			return {};
+			return {
+				visitors: {
+					text(sourceText): void {
+						const textReport = reportsBySourceText?.[sourceText];
+						if (textReport) {
+							context.report(textReport);
+						}
+					},
+				},
+			};
 		},
 	});
 

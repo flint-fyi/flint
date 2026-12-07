@@ -1,7 +1,7 @@
 export interface InvalidTestCase<
 	Options extends object | undefined = object | undefined,
 > extends TestCase<Options> {
-	output?: string;
+	output?: string | string[];
 	snapshot: string;
 	suggestions?: TestSuggestion[];
 }
