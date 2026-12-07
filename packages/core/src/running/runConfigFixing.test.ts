@@ -217,6 +217,70 @@ describe(runConfigFixing, () => {
 		},
 	);
 
+	it("defers a fix that overlaps another report's fix to the next pass", async () => {
+		const conflictingHost = createVFSLinterHost({
+			caseSensitive: true,
+			cwd: "/root",
+		});
+		const writeConflictingFile = vi.spyOn(conflictingHost, "writeFile");
+		conflictingHost.vfsUpsertFile(filePath, "abc");
+		const conflictingRule = ruleCreator.createRule(language, {
+			about: { description: "Report overlapping fixes", id: "overlapping" },
+			messages: {
+				overlapping: {
+					primary: "Overlapping report",
+					secondary: [],
+					suggestions: [],
+				},
+			},
+			setup: (context) => ({
+				visitors: {
+					text(sourceText): void {
+						if (sourceText === "abc") {
+							context.report({
+								fix: [
+									{ range: { begin: 0, end: 0 }, text: "(" },
+									{ range: { begin: 2, end: 2 }, text: ")" },
+								],
+								message: "overlapping",
+								range: { begin: 0, end: 2 },
+							});
+						}
+
+						if (!sourceText.endsWith("c")) {
+							return;
+						}
+
+						const range = {
+							begin: sourceText.length - 2,
+							end: sourceText.length,
+						};
+						context.report({
+							fix: { range, text: `${sourceText.slice(-2, -1)}d` },
+							message: "overlapping",
+							range,
+						});
+					},
+				},
+			}),
+		});
+
+		const results = await runConfigFixing(
+			{ ...config, use: [{ files: ["*.txt"], rules: [conflictingRule] }] },
+			conflictingHost,
+			options,
+		);
+
+		expect(conflictingHost.readFileSync(filePath)).toBe("(ab)d");
+		expect(
+			writeConflictingFile.mock.calls
+				.filter(([writtenPath]) => writtenPath === filePath)
+				.map(([, contents]) => contents),
+		).toEqual(["(ab)c", "(ab)d"]);
+		expect(results.changed).toEqual(new Set([filePath]));
+		expect(results.allFileResults.get(filePath)?.reports).toEqual([]);
+	});
+
 	it("writes nonempty fixes and lints the changed file again", async () => {
 		getFix.mockReturnValue(fixes);
 

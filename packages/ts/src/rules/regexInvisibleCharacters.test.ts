@@ -73,9 +73,14 @@ ruleTester.describe(rule, {
 			code: `
 /[\t\u00a0]/;
 `,
-			output: String.raw`
+			output: [
+				`
+/[\\x09\u00a0]/;
+`,
+				String.raw`
 /[\x09\xA0]/;
 `,
+			],
 			snapshot: `
 /[\t\u00a0]/;
   ~
@@ -114,9 +119,14 @@ ruleTester.describe(rule, {
 			code: `
 /\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a/;
 `,
-			output: String.raw`
+			output: [
+				`
+/\\u2000\u2001\\u2002\u2003\\u2004\u2005\\u2006\u2007\\u2008\u2009\\u200A/;
+`,
+				String.raw`
 /\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A/;
 `,
+			],
 			snapshot: `
 /\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a/;
  ~
@@ -147,9 +157,14 @@ ruleTester.describe(rule, {
 			code: `
 /\u202f\u205f\u3000/;
 `,
-			output: String.raw`
+			output: [
+				`
+/\\u202F\u205f\\u3000/;
+`,
+				String.raw`
 /\u202F\u205F\u3000/;
 `,
+			],
 			snapshot: `
 /\u202f\u205f\u3000/;
  ~

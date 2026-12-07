@@ -34,9 +34,14 @@ ruleTester.describe(rule, {
 			code: `
 /[a-a0-1]/;
 `,
-			output: `
+			output: [
+				`
+/[a0-1]/;
+`,
+				`
 /[a01]/;
 `,
+			],
 			snapshot: `
 /[a-a0-1]/;
   ~~~
