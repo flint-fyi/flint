@@ -85,9 +85,14 @@ Multiple adjacent characters can be simplified to a range 'a-d'.
 			code: `
 /[abcd0123]/;
 `,
-			output: `
+			output: [
+				`
 /[a-d0123]/;
 `,
+				`
+/[a-d0-3]/;
+`,
+			],
 			snapshot: `
 /[abcd0123]/;
 ~~~~~~~~~~~~
@@ -98,9 +103,14 @@ Multiple adjacent characters can be simplified to a range 'a-d'.
 			code: `
 /[ABCD abcd]/;
 `,
-			output: `
+			output: [
+				`
 /[A-D abcd]/;
 `,
+				`
+/[A-D a-d]/;
+`,
+			],
 			snapshot: `
 /[ABCD abcd]/;
 ~~~~~~~~~~~~~
@@ -111,9 +121,14 @@ Multiple adjacent characters can be simplified to a range 'A-D'.
 			code: `
 /[ABCD abcd]/v;
 `,
-			output: `
+			output: [
+				`
 /[A-D abcd]/v;
 `,
+				`
+/[A-D a-d]/v;
+`,
+			],
 			snapshot: `
 /[ABCD abcd]/v;
 ~~~~~~~~~~~~~~
@@ -176,9 +191,14 @@ Multiple adjacent characters can be simplified to a range 'a-f'.
 			code: `
 /[abc_d-f_h-j_k-m]/;
 `,
-			output: `
+			output: [
+				`
 /[a-f__h-j_k-m]/;
 `,
+				`
+/[a-f__h-m_]/;
+`,
+			],
 			snapshot: `
 /[abc_d-f_h-j_k-m]/;
 ~~~~~~~~~~~~~~~~~~~
@@ -189,9 +209,14 @@ Multiple adjacent characters can be simplified to a range 'a-f'.
 			code: `
 /[a-d_d-f_h-k_j-m]/;
 `,
-			output: `
+			output: [
+				`
 /[a-f__h-k_j-m]/;
 `,
+				`
+/[a-f__h-m_]/;
+`,
+			],
 			snapshot: `
 /[a-d_d-f_h-k_j-m]/;
 ~~~~~~~~~~~~~~~~~~~

@@ -7,12 +7,14 @@ import { resolve } from "pathe";
 import {
 	createEphemeralLinterHost,
 	createVFSLinterHost,
+	maximumFixIterations,
 	parseOptions,
 	withRepositoryRoot,
 	type AnyLanguage,
 	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
+	type FileReport,
 	type InferredInputObject,
 	type LanguageReports,
 	type RuleAbout,
@@ -30,7 +32,10 @@ import {
 	type TestCaseNormalized,
 } from "./normalizeTestCase.ts";
 import { resolveReportedSuggestions } from "./resolveReportedSuggestions.ts";
-import { runTestCaseRule } from "./runTestCaseRule.ts";
+import {
+	runTestCaseRule,
+	type TestCaseRuleConfiguration,
+} from "./runTestCaseRule.ts";
 import type { InvalidTestCase, ValidTestCase } from "./types.ts";
 
 export interface RuleTesterDefaults {
@@ -166,6 +171,36 @@ export class RuleTester {
 		});
 	}
 
+	async #createOutputs<OptionsSchema extends AnyOptionalSchema | undefined>(
+		configuration: Required<TestCaseRuleConfiguration<OptionsSchema>>,
+		testCaseNormalized: InvalidTestCase & TestCaseNormalized,
+		reports: FileReport[],
+	): Promise<string[]> {
+		const outputs: string[] = [];
+		let code = testCaseNormalized.code;
+		let output = createOutput(reports, testCaseNormalized);
+
+		while (output !== undefined) {
+			outputs.push(output);
+
+			if (output === code || outputs.length >= maximumFixIterations) {
+				break;
+			}
+
+			code = output;
+			const testCasePass = { ...testCaseNormalized, code };
+			const pass = await runTestCaseRule(
+				this.#fileFactories,
+				this.#linterHost,
+				configuration,
+				testCasePass,
+			);
+			output = createOutput(pass.reports, testCasePass);
+		}
+
+		return outputs;
+	}
+
 	#itInvalidCase<OptionsSchema extends AnyOptionalSchema | undefined>(
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCase: InvalidTestCase<InferredInputObject<OptionsSchema>>,
@@ -178,10 +213,11 @@ export class RuleTester {
 		);
 
 		this.#itTestCase(testCaseNormalized, seenTestCases, callSite, async () => {
+			const options = parseOptions(rule.options, testCase.options);
 			const { languageReports, reports } = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
-				{ options: parseOptions(rule.options, testCase.options), rule },
+				{ options, rule },
 				testCaseNormalized,
 				{
 					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,
@@ -192,11 +228,23 @@ export class RuleTester {
 
 			assert.equal(actualSnapshot, testCase.snapshot);
 
-			const actualOutput = createOutput(reports, testCaseNormalized);
+			const actualOutputs = await this.#createOutputs(
+				{ options, rule },
+				testCaseNormalized,
+				reports,
+			);
 
-			assert.equal(
-				testCase.output,
-				actualOutput,
+			if (typeof testCase.output === "string" && actualOutputs.length > 1) {
+				assert.fail(
+					`Expected one fix pass, but fixing took ${actualOutputs.length.toString()}. List the output of each pass in an \`output\` array:\n${JSON.stringify(actualOutputs, null, 2)}`,
+				);
+			}
+
+			assert.deepStrictEqual(
+				actualOutputs,
+				typeof testCase.output === "string"
+					? [testCase.output]
+					: (testCase.output ?? []),
 				"Expected `output` property to equal:",
 			);
 
