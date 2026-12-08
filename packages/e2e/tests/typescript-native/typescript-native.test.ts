@@ -86,7 +86,7 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 					flint: packedPackages.flint,
 					svelte: "5.56.10",
 					typescript: "npm:@typescript/typescript6@6.0.2",
-					"typescript-native": "npm:typescript@7.1.0-beta",
+					"typescript-native": "npm:typescript@7.1.1-rc",
 				},
 				private: true,
 				type: "module",
