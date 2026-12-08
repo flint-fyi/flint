@@ -65,8 +65,68 @@ export { getValue2 as getValue };
                       Duplicate export 'getValue' found.
 `,
 		},
+		{
+			code: `
+export function parse(value) {
+	return value;
+}
+export function parse(value) {
+	return value;
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: false,
+				noEmit: true,
+			}),
+			snapshot: `
+export function parse(value) {
+	return value;
+}
+export function parse(value) {
+                ~~~~~
+                Duplicate export 'parse' found.
+	return value;
+}
+`,
+		},
 	],
 	valid: [
+		`
+export function parse(value: string): string;
+export function parse(value: number): number;
+export function parse(value: string | number) {
+	return value;
+}
+`,
+		{
+			code: `
+/**
+ * @overload
+ * @param {string} value
+ * @returns {string}
+ */
+/**
+ * @overload
+ * @param {number} value
+ * @returns {number}
+ */
+/**
+ * @param {string | number} value
+ * @returns {string | number}
+ */
+export function parse(value) {
+	return value;
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+		},
 		{
 			code: `export const a = 1;`,
 			fileName: "file.js",

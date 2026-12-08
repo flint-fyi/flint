@@ -1,3 +1,5 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import { ruleTester } from "../ruleTester.ts";
 import rule from "./afterAllPaddingLines.ts";
 
@@ -84,6 +86,33 @@ describe('someText', () => {
     // stuff
   });
 });
+`,
+		},
+		{
+			code: `
+const someText = "abc";
+/** @typedef {string} Text */
+afterAll(() => {});
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+				types: ["vitest/globals"],
+			}),
+			output: `
+const someText = "abc";
+
+/** @typedef {string} Text */
+afterAll(() => {});
+`,
+			snapshot: `
+const someText = "abc";
+/** @typedef {string} Text */
+afterAll(() => {});
+~~~~~~~~
+This statement should be separated from a neighboring \`afterAll\` block by a blank line.
 `,
 		},
 	],

@@ -1,12 +1,16 @@
-import ts, { SyntaxKind } from "typescript";
-
 import type { PluginRuleAbout, Rule } from "@flint.fyi/core";
 import {
-	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import {
+	getLeadingCommentRanges,
+	getTokenAtPosition,
+	getTrailingCommentRanges,
+	NodeFlags,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import {
 	ruleCreator,
@@ -57,7 +61,7 @@ export function createStatementPaddingRule(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const leadingComments = ts.getLeadingCommentRanges(
+				const leadingComments = getLeadingCommentRanges(
 					sourceFile.text,
 					node.getFullStart(),
 				);
@@ -69,21 +73,22 @@ export function createStatementPaddingRule(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const firstToken = node.getFirstToken(sourceFile);
+				const firstToken = getTokenAtPosition(
+					sourceFile,
+					node.getStart(sourceFile),
+				);
 
-				return firstToken
-					? {
-							begin: firstToken.getStart(sourceFile),
-							end: firstToken.getEnd(),
-						}
-					: getTSNodeRange(node, sourceFile);
+				return {
+					begin: firstToken.getStart(sourceFile),
+					end: firstToken.getEnd(),
+				};
 			}
 
 			function getNodeTrailingContentEnd(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const trailingComments = ts.getTrailingCommentRanges(
+				const trailingComments = getTrailingCommentRanges(
 					sourceFile.text,
 					node.getEnd(),
 				);
@@ -131,11 +136,14 @@ export function createStatementPaddingRule(
 			}
 
 			function checkStatements(
-				{
-					statements,
-				}: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
+				node: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
 				{ sourceFile }: TypeScriptFileServices,
 			) {
+				// JSDoc tags such as @typedef are reparsed into statements that are still comments.
+				const statements = node.statements.filter(
+					(statement) => !(statement.flags & NodeFlags.Reparsed),
+				);
+
 				for (let index = 1; index < statements.length; index += 1) {
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					const previous = statements[index - 1]!;

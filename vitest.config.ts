@@ -32,13 +32,10 @@ const config: ViteUserConfigExport = defineConfig({
 					].includes(name),
 					name,
 					root: path.join(import.meta.dirname, "packages", name),
-					setupFiles: [
-						"console-fail-test/setup",
-						"@flint.fyi/ts-patch/install-patch-hooks",
-					],
+					setupFiles: ["console-fail-test/setup"],
 					snapshotSerializers: name === "e2e" ? ["vitest-ansi-serializer"] : [],
 					testTimeout:
-						(name === "e2e" ? 20_000 : 10_000) * (platform === "win32" ? 3 : 1),
+						name === "e2e" ? (platform === "win32" ? 60_000 : 20_000) : 30_000,
 				},
 			}),
 		),

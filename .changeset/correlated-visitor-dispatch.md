@@ -4,7 +4,6 @@
 "@flint.fyi/json-language": patch
 "@flint.fyi/markdown-language": patch
 "@flint.fyi/typescript-language": minor
-"@flint.fyi/volar-language": patch
 "@flint.fyi/yaml-language": patch
 ---
 

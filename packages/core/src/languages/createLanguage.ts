@@ -36,6 +36,8 @@ export function createLanguage<
 			const fileFactoryDefinition = languageDefinition.createFileFactory(host);
 
 			const fileFactory = {
+				// `prepareFiles` (optional) passes through from the spread unchanged;
+				// only `createFile` and disposal need wrapping.
 				...fileFactoryDefinition,
 				createFile: (data: FileAboutData) => {
 					const file: LanguageFile<FileServices> = {
@@ -63,6 +65,7 @@ export function createLanguage<
 
 					return file;
 				},
+				[Symbol.dispose]: () => fileFactoryDefinition[Symbol.dispose]?.(),
 			};
 
 			log("Created file factory.");

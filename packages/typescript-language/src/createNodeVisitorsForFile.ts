@@ -1,4 +1,4 @@
-import type { Node, SyntaxKind } from "typescript";
+import { NodeFlags, type Node, type SyntaxKind } from "typescript-native/ast";
 
 import {
 	groupFileVisitors,
@@ -11,6 +11,7 @@ import {
 import type { TypeScriptNodesByName, TypeScriptNodeVisitors } from "./nodes.ts";
 import { NodeSyntaxKinds } from "./nodeSyntaxKinds.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
+import { getAuthoredNode } from "./utils/getAuthoredNode.ts";
 
 /**
  * All visitor subscriptions for a file, along with the callback to run on them.
@@ -67,47 +68,47 @@ export function createNodeVisitorsForFile(
 	const enter = grouped.enter && createSubscriptionsByKind(grouped.enter);
 	const exit = grouped.exit && createSubscriptionsByKind(grouped.exit);
 
-	if (enter) {
-		const visit = exit
-			? (node: Node) => {
-					const entering = enter[node.kind];
-					if (entering !== undefined) {
-						runNodeVisitorSubscriptions(entering, node);
-					}
-
-					node.forEachChild(visit);
-
-					const exiting = exit[node.kind];
-					if (exiting !== undefined) {
-						runNodeVisitorSubscriptions(exiting, node);
-					}
-				}
-			: (node: Node) => {
-					const entering = enter[node.kind];
-					if (entering !== undefined) {
-						runNodeVisitorSubscriptions(entering, node);
-					}
-
-					node.forEachChild(visit);
-				};
-
-		return { enter, exit, visit };
+	if (!enter && !exit) {
+		return undefined;
 	}
 
-	if (exit) {
-		const visit = (node: Node) => {
-			node.forEachChild(visit);
+	const visitTypeScript = createVisit(enter, exit);
 
-			const exiting = exit[node.kind];
-			if (exiting !== undefined) {
-				runNodeVisitorSubscriptions(exiting, node);
+	const visitJavaScript = (node: Node): void => {
+		const entering = enter?.[node.kind];
+		if (entering !== undefined) {
+			runNodeVisitorSubscriptions(entering, node);
+		}
+
+		node.forEachChild(visitJavaScriptChild);
+
+		const exiting = exit?.[node.kind];
+		if (exiting !== undefined) {
+			runNodeVisitorSubscriptions(exiting, node);
+		}
+	};
+
+	const visitJavaScriptChild = (child: Node): void => {
+		const authored = getAuthoredNode(child);
+		if (authored) {
+			visitJavaScript(authored);
+		}
+	};
+
+	return {
+		enter,
+		exit,
+		// Only JavaScript files contain JSDoc casts, so every other file only
+		// skips the few nodes TypeScript synthesizes, such as the modifiers of
+		// nested namespaces.
+		visit: (node) => {
+			if (node.flags & NodeFlags.JavaScriptFile) {
+				visitJavaScript(node);
+			} else {
+				visitTypeScript(node);
 			}
-		};
-
-		return { enter, exit, visit };
-	}
-
-	return undefined;
+		},
+	};
 }
 
 /**
@@ -136,4 +137,59 @@ function createSubscriptionsByKind(
 	}
 
 	return byKind;
+}
+
+function createVisit(
+	enter: NodeVisitorSubscriptionsByKind | undefined,
+	exit: NodeVisitorSubscriptionsByKind | undefined,
+): (node: Node) => void {
+	if (!enter) {
+		const visit = (node: Node): void => {
+			if (node.flags & NodeFlags.Reparsed) {
+				return;
+			}
+
+			node.forEachChild(visit);
+
+			const exiting = exit?.[node.kind];
+			if (exiting !== undefined) {
+				runNodeVisitorSubscriptions(exiting, node);
+			}
+		};
+
+		return visit;
+	}
+
+	const visit = exit
+		? (node: Node): void => {
+				if (node.flags & NodeFlags.Reparsed) {
+					return;
+				}
+
+				const entering = enter[node.kind];
+				if (entering !== undefined) {
+					runNodeVisitorSubscriptions(entering, node);
+				}
+
+				node.forEachChild(visit);
+
+				const exiting = exit[node.kind];
+				if (exiting !== undefined) {
+					runNodeVisitorSubscriptions(exiting, node);
+				}
+			}
+		: (node: Node): void => {
+				if (node.flags & NodeFlags.Reparsed) {
+					return;
+				}
+
+				const entering = enter[node.kind];
+				if (entering !== undefined) {
+					runNodeVisitorSubscriptions(entering, node);
+				}
+
+				node.forEachChild(visit);
+			};
+
+	return visit;
 }
