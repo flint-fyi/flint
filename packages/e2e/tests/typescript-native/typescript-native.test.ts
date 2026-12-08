@@ -109,24 +109,24 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 			.toMatchInlineSnapshot(`
 				"<grey>Linting with <cyan><bold>flint.config.ts</bold><grey>...</fg>
 
-				<underline><cwd>/fixtures/component.astro</underline>
-				<grey>  4:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
-				<grey>  8:5</fg>  Void expressions should not be used as values.              <yellow>ts/misleadingVoidExpressions</fg>
+				<underline>fixtures/component.astro</underline>
+				<grey>  4:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
+				<grey>  8:5</fg>  Void expressions should not be used as values.              <yellow><link url=https://flint.fyi/rules/ts/misleadingvoidexpressions/>ts/misleadingVoidExpressions</link></fg>
 
-				<underline><cwd>/fixtures/component.svelte</underline>
-				<grey>  4:3</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+				<underline>fixtures/component.svelte</underline>
+				<grey>  4:3</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
-				<underline><cwd>/fixtures/component.vue</underline>
-				<grey>  4:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+				<underline>fixtures/component.vue</underline>
+				<grey>  4:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
-				<underline><cwd>/fixtures/configured.ts</underline>
-				<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+				<underline>fixtures/configured.ts</underline>
+				<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
-				<underline><cwd>/fixtures/inferred.js</underline>
-				<grey>  3:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+				<underline>fixtures/inferred.js</underline>
+				<grey>  3:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
-				<underline><cwd>/fixtures/reference/referenced.ts</underline>
-				<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow>ts/debuggerStatements</fg>
+				<underline>fixtures/reference/referenced.ts</underline>
+				<grey>  2:2</fg>  Debugger statements should not be used in production code.  <yellow><link url=https://flint.fyi/rules/ts/debuggerstatements/>ts/debuggerStatements</link></fg>
 
 				<red>✖ Found <bold>7 reports</bold> across <bold>6 files</bold>.
 				</fg>
