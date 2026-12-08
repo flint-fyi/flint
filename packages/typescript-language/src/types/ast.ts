@@ -57,6 +57,8 @@ export type AssignmentOperatorOrHigher =
 export type AssignmentOperatorToken = Token<AssignmentOperator>;
 export type AsteriskToken = Token<NativeAST.SyntaxKind.AsteriskToken>;
 export type AsyncKeyword = Token<NativeAST.SyntaxKind.AsyncKeyword>;
+export type AutoAccessorPropertyDeclaration =
+	NativeAST.AutoAccessorPropertyDeclaration;
 export interface AwaitExpression extends UnaryExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.AwaitExpression;
 	readonly expression: Expression;
@@ -108,6 +110,7 @@ export interface BreakStatement extends StatementBase {
 	readonly kind: NativeAST.SyntaxKind.BreakStatement;
 	readonly label?: Identifier;
 }
+export type CallChain = NativeAST.CallChain;
 export interface CallExpression
 	extends LeftHandSideExpressionBase, DeclarationBase {
 	readonly kind: NativeAST.SyntaxKind.CallExpression;
@@ -128,18 +131,57 @@ export interface CallSignatureDeclaration
 	extends NodeBase, DeclarationBase, FunctionLikeBase, TypeElementBase {
 	readonly kind: NativeAST.SyntaxKind.CallSignature;
 }
+export type CanHaveDecorators =
+	| ParameterDeclaration
+	| PropertyDeclaration
+	| MethodDeclaration
+	| GetAccessorDeclaration
+	| SetAccessorDeclaration
+	| ClassExpression
+	| ClassDeclaration;
+export type CanHaveModifiers =
+	| TypeParameterDeclaration
+	| ParameterDeclaration
+	| PropertySignatureDeclaration
+	| PropertyDeclaration
+	| MethodSignatureDeclaration
+	| MethodDeclaration
+	| ConstructorDeclaration
+	| GetAccessorDeclaration
+	| SetAccessorDeclaration
+	| IndexSignatureDeclaration
+	| ConstructorTypeNode
+	| FunctionExpression
+	| ArrowFunction
+	| ClassExpression
+	| VariableStatement
+	| FunctionDeclaration
+	| ClassDeclaration
+	| InterfaceDeclaration
+	| TypeAliasDeclaration
+	| EnumDeclaration
+	| ModuleDeclaration
+	| ImportEqualsDeclaration
+	| ImportDeclaration
+	| (Omit<ImportDeclaration, "kind"> & {
+			readonly kind: NativeAST.SyntaxKind.JSImportDeclaration;
+	  })
+	| ExportAssignment
+	| ExportDeclaration;
 export interface CaseBlock extends NodeBase {
 	readonly kind: NativeAST.SyntaxKind.CaseBlock;
 	readonly clauses: NodeArray<CaseOrDefaultClause>;
 }
-export interface CaseClause extends NodeBase {
+export interface CaseClause extends NodeBase, CaseOrDefaultClauseBase {
 	readonly kind: NativeAST.SyntaxKind.CaseClause;
 	readonly expression: Expression;
-	readonly statements: NodeArray<Statement>;
 }
 export type CaseClausesList = NodeArray<CaseOrDefaultClause>;
 export type CaseKeyword = Token<NativeAST.SyntaxKind.CaseKeyword>;
 export type CaseOrDefaultClause = CaseClause | DefaultClause;
+export interface CaseOrDefaultClauseBase extends NodeBase {
+	readonly statements: NodeArray<Statement>;
+}
 export interface CatchClause extends NodeBase {
 	readonly kind: NativeAST.SyntaxKind.CatchClause;
 	readonly variableDeclaration?: VariableDeclaration;
@@ -225,6 +267,7 @@ export interface ConstructorDeclaration
 export interface ConstructorTypeNode
 	extends TypeNodeBase, DeclarationBase, ModifiersBase, FunctionLikeBase {
 	readonly kind: NativeAST.SyntaxKind.ConstructorType;
+	readonly type: TypeNode;
 }
 export interface ContinueStatement extends StatementBase {
 	readonly kind: NativeAST.SyntaxKind.ContinueStatement;
@@ -252,10 +295,8 @@ export interface Decorator extends NodeBase {
 	readonly kind: NativeAST.SyntaxKind.Decorator;
 	readonly expression: LeftHandSideExpression;
 }
-export interface DefaultClause extends NodeBase {
+export interface DefaultClause extends NodeBase, CaseOrDefaultClauseBase {
 	readonly kind: NativeAST.SyntaxKind.DefaultClause;
-	readonly expression: Expression;
-	readonly statements: NodeArray<Statement>;
 }
 export type DefaultKeyword = Token<NativeAST.SyntaxKind.DefaultKeyword>;
 export interface DeleteExpression extends UnaryExpressionBase {
@@ -270,6 +311,7 @@ export interface DoStatement extends IterationStatementBase {
 }
 export type DotDotDotToken = Token<NativeAST.SyntaxKind.DotDotDotToken>;
 export type DotToken = Token<NativeAST.SyntaxKind.DotToken>;
+export type ElementAccessChain = NativeAST.ElementAccessChain;
 export interface ElementAccessExpression extends MemberExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.ElementAccessExpression;
 	readonly expression: Expression;
@@ -277,6 +319,7 @@ export interface ElementAccessExpression extends MemberExpressionBase {
 	readonly argumentExpression: Expression;
 }
 export type ElementList = NodeArray<Expression>;
+export type EmptyBindingPattern = NativeAST.EmptyBindingPattern;
 export interface EmptyStatement extends StatementBase {
 	readonly kind: NativeAST.SyntaxKind.EmptyStatement;
 }
@@ -313,7 +356,7 @@ export interface ExportAssignment
 	extends StatementBase, DeclarationBase, ModifiersBase {
 	readonly kind: NativeAST.SyntaxKind.ExportAssignment;
 	readonly isExportEquals: boolean;
-	readonly type: TypeNode;
+	readonly type?: TypeNode;
 	readonly expression: Expression;
 }
 export interface ExportDeclaration
@@ -365,8 +408,7 @@ export interface ForInStatement extends StatementBase {
 	readonly expression: Expression;
 	readonly statement: Statement;
 }
-export type ForInitializer =
-	Expression | MissingDeclaration | VariableDeclarationList;
+export type ForInitializer = Expression | VariableDeclarationList;
 export interface ForOfStatement extends StatementBase {
 	readonly kind: NativeAST.SyntaxKind.ForOfStatement;
 	readonly awaitModifier?: AwaitKeyword;
@@ -423,6 +465,7 @@ export interface FunctionLikeWithBodyBase extends FunctionLikeBase, BodyBase {
 export interface FunctionTypeNode
 	extends TypeNodeBase, DeclarationBase, ModifiersBase, FunctionLikeBase {
 	readonly kind: NativeAST.SyntaxKind.FunctionType;
+	readonly type: TypeNode;
 }
 export interface GetAccessorDeclaration
 	extends
@@ -445,7 +488,6 @@ export type HasExpression =
 	| WithStatement
 	| SwitchStatement
 	| CaseClause
-	| DefaultClause
 	| ThrowStatement
 	| AssertionExpression
 	| TemplateSpan
@@ -556,7 +598,6 @@ export interface IndexSignatureDeclaration
 		TypeElementBase,
 		ClassElementBase {
 	readonly kind: NativeAST.SyntaxKind.IndexSignature;
-	readonly type: TypeNode;
 }
 export interface IndexedAccessTypeNode extends TypeNodeBase {
 	readonly kind: NativeAST.SyntaxKind.IndexedAccessType;
@@ -591,7 +632,7 @@ export interface JSDocAllType extends JSDocTypeBase {
 }
 export interface JSDocAugmentsTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocAugmentsTag;
-	readonly className: ExpressionWithTypeArguments;
+	readonly className: TypeReferenceNode;
 }
 export interface JSDocCallbackTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocCallbackTag;
@@ -609,7 +650,7 @@ export interface JSDocDeprecatedTag extends JSDocTagBase {
 export type JSDocFullName = Identifier | ModuleDeclaration;
 export interface JSDocImplementsTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocImplementsTag;
-	readonly className: ExpressionWithTypeArguments;
+	readonly className: TypeReferenceNode;
 }
 export interface JSDocImportTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocImportTag;
@@ -726,11 +767,13 @@ export interface JSDocSatisfiesTag extends JSDocTagBase {
 }
 export interface JSDocSeeTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocSeeTag;
-	readonly nameExpression: TypeNode;
+	readonly nameExpression?: TypeNode;
 }
-export interface JSDocSignature
-	extends JSDocTypeBase, DeclarationBase, FunctionLikeBase {
+export interface JSDocSignature extends JSDocTypeBase, DeclarationBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocSignature;
+	readonly typeParameters?: NodeArray<JSDocTemplateTag>;
+	readonly parameters: NodeArray<JSDocParameterTag | JSDocThisTag>;
+	readonly type?: JSDocReturnTag;
 }
 export interface JSDocTagBase extends NodeBase {
 	readonly tagName: Identifier;
@@ -738,7 +781,7 @@ export interface JSDocTagBase extends NodeBase {
 }
 export interface JSDocTemplateTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocTemplateTag;
-	readonly constraint: Node;
+	readonly constraint?: Node;
 	readonly typeParameters: NodeArray<TypeParameterDeclaration>;
 }
 export interface JSDocText extends JSDocCommentBase {
@@ -770,7 +813,7 @@ export interface JSDocTypeTag extends JSDocTagBase {
 }
 export interface JSDocTypedefTag extends JSDocTagBase {
 	readonly kind: NativeAST.SyntaxKind.JSDocTypedefTag;
-	readonly typeExpression?: Node;
+	readonly typeExpression?: JSDocTypeExpression | JSDocTypeLiteral;
 	readonly name?: JSDocFullName;
 }
 export interface JSDocUnknownTag extends JSDocTagBase {
@@ -937,7 +980,6 @@ export type KeywordSyntaxKind =
 	| NativeAST.SyntaxKind.ConstructorKeyword
 	| NativeAST.SyntaxKind.DeclareKeyword
 	| NativeAST.SyntaxKind.GetKeyword
-	| NativeAST.SyntaxKind.ImmediateKeyword
 	| NativeAST.SyntaxKind.InferKeyword
 	| NativeAST.SyntaxKind.IntrinsicKeyword
 	| NativeAST.SyntaxKind.IsKeyword
@@ -1140,7 +1182,7 @@ export interface ModuleBlock extends StatementBase {
 	readonly kind: NativeAST.SyntaxKind.ModuleBlock;
 	readonly statements: NodeArray<Statement>;
 }
-export type ModuleBody = ModuleBlock | ModuleDeclaration;
+export type ModuleBody = ModuleBlock | ModuleDeclaration | Identifier;
 export interface ModuleDeclaration
 	extends StatementBase, DeclarationBase, ModifiersBase, BodyBase {
 	readonly kind: NativeAST.SyntaxKind.ModuleDeclaration;
@@ -1215,6 +1257,7 @@ export type NodeBody = Block | Expression | ModuleBlock | ModuleDeclaration;
 export interface NodeWithTypeArgumentsBase extends TypeNodeBase {
 	readonly typeArguments?: NodeArray<TypeNode>;
 }
+export type NonNullChain = NativeAST.NonNullChain;
 export interface NonNullExpression extends LeftHandSideExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.NonNullExpression;
 	readonly expression: Expression;
@@ -1262,6 +1305,8 @@ export type ObjectTypeDeclaration =
 export interface OmittedExpression extends ExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.OmittedExpression;
 }
+export type OptionalChain =
+	PropertyAccessChain | ElementAccessChain | CallChain | NonNullChain;
 export interface OptionalTypeNode extends TypeNodeBase {
 	readonly kind: NativeAST.SyntaxKind.OptionalType;
 	readonly type: TypeNode;
@@ -1278,6 +1323,8 @@ export interface ParameterDeclaration
 	readonly initializer?: Expression;
 }
 export type ParameterList = NodeArray<ParameterDeclaration>;
+export type ParameterPropertyDeclaration =
+	NativeAST.ParameterPropertyDeclaration;
 export interface ParenthesizedExpression extends PrimaryExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.ParenthesizedExpression;
 	readonly expression: Expression;
@@ -1326,6 +1373,7 @@ export interface PrivateIdentifier extends PrimaryExpressionBase {
 	readonly text: string;
 }
 export type PrivateKeyword = Token<NativeAST.SyntaxKind.PrivateKeyword>;
+export type PropertyAccessChain = NativeAST.PropertyAccessChain;
 export interface PropertyAccessEntityNameExpression extends PropertyAccessExpression {
 	readonly expression: EntityNameExpression;
 	readonly name: Identifier;
@@ -1339,7 +1387,7 @@ export interface PropertyAccessExpression extends MemberExpressionBase {
 export interface PropertyAssignment
 	extends NodeBase, DeclarationBase, NamedMemberBase, ObjectLiteralElementBase {
 	readonly kind: NativeAST.SyntaxKind.PropertyAssignment;
-	readonly type: TypeNode;
+	readonly type?: TypeNode;
 	readonly initializer: Expression;
 }
 export interface PropertyDeclaration
@@ -1361,8 +1409,8 @@ export type PropertyNameLiteral = Identifier | StringLiteral | NumericLiteral;
 export interface PropertySignatureDeclaration
 	extends NodeBase, DeclarationBase, NamedMemberBase, TypeElementBase {
 	readonly kind: NativeAST.SyntaxKind.PropertySignature;
-	readonly type: TypeNode;
-	readonly initializer: Expression;
+	readonly type?: TypeNode;
+	readonly initializer?: Expression;
 }
 export type ProtectedKeyword = Token<NativeAST.SyntaxKind.ProtectedKeyword>;
 export type PseudoLiteralSyntaxKind =
@@ -1499,7 +1547,7 @@ export type ShiftOperatorOrHigher = AdditiveOperatorOrHigher | ShiftOperator;
 export interface ShorthandPropertyAssignment
 	extends NodeBase, DeclarationBase, NamedMemberBase, ObjectLiteralElementBase {
 	readonly kind: NativeAST.SyntaxKind.ShorthandPropertyAssignment;
-	readonly type: TypeNode;
+	readonly type?: TypeNode;
 	readonly equalsToken?: EqualsToken;
 	readonly objectAssignmentInitializer?: Expression;
 }
@@ -1596,7 +1644,7 @@ export interface SyntheticReferenceExpression extends ExpressionBase {
 export interface TaggedTemplateExpression extends MemberExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.TaggedTemplateExpression;
 	readonly tag: Expression;
-	readonly questionDotToken: QuestionDotToken;
+	readonly questionDotToken?: QuestionDotToken;
 	readonly typeArguments?: NodeArray<TypeNode>;
 	readonly template: TemplateLiteral;
 }
@@ -1800,7 +1848,6 @@ export type TokenSyntaxKind =
 	| NativeAST.SyntaxKind.ConstructorKeyword
 	| NativeAST.SyntaxKind.DeclareKeyword
 	| NativeAST.SyntaxKind.GetKeyword
-	| NativeAST.SyntaxKind.ImmediateKeyword
 	| NativeAST.SyntaxKind.InferKeyword
 	| NativeAST.SyntaxKind.IntrinsicKeyword
 	| NativeAST.SyntaxKind.IsKeyword
@@ -1876,6 +1923,57 @@ export interface TypeOfExpression extends UnaryExpressionBase {
 	readonly kind: NativeAST.SyntaxKind.TypeOfExpression;
 	readonly expression: Expression;
 }
+export type TypeOnlyAliasDeclaration =
+	TypeOnlyImportDeclaration | TypeOnlyExportDeclaration;
+export type TypeOnlyExportDeclaration =
+	| (ExportSpecifier &
+			(
+				| {
+						readonly isTypeOnly: true;
+				  }
+				| {
+						readonly parent: NamedExports & {
+							readonly parent: ExportDeclaration & {
+								readonly isTypeOnly: true;
+							};
+						};
+				  }
+			))
+	| (ExportDeclaration & {
+			readonly isTypeOnly: true;
+			readonly moduleSpecifier: Expression;
+			readonly exportClause?: undefined;
+	  })
+	| (NamespaceExport & {
+			readonly parent: ExportDeclaration & {
+				readonly isTypeOnly: true;
+			};
+	  });
+export type TypeOnlyImportDeclaration =
+	| (ImportClause & {
+			readonly phaseModifier: NativeAST.SyntaxKind.TypeKeyword;
+	  })
+	| (ImportEqualsDeclaration & {
+			readonly isTypeOnly: true;
+	  })
+	| (NamespaceImport & {
+			readonly parent: ImportClause & {
+				readonly phaseModifier: NativeAST.SyntaxKind.TypeKeyword;
+			};
+	  })
+	| (ImportSpecifier &
+			(
+				| {
+						readonly isTypeOnly: true;
+				  }
+				| {
+						readonly parent: NamedImports & {
+							readonly parent: ImportClause & {
+								readonly phaseModifier: NativeAST.SyntaxKind.TypeKeyword;
+							};
+						};
+				  }
+			));
 export interface TypeOperatorNode extends TypeNodeBase {
 	readonly kind: NativeAST.SyntaxKind.TypeOperator;
 	readonly operator:
@@ -1968,7 +2066,7 @@ export interface NodeBase extends ReadonlyTextRange {
 	readonly kind: NativeAST.SyntaxKind;
 	readonly flags: NativeAST.NodeFlags;
 	readonly parent: Node;
-	readonly jsDoc?: readonly Node[] | undefined;
+	readonly jsDoc?: readonly JSDoc[] | undefined;
 	childrenIter<TNext = void>(): Generator<Node, TNext | undefined, TNext>;
 	forEachChild<T>(
 		visitor: (node: Node) => T,
@@ -1988,6 +2086,8 @@ export interface NodeBase extends ReadonlyTextRange {
 	getChildren(sourceFile?: SourceFile): readonly Node[];
 	getFirstToken(sourceFile?: SourceFile): Node | undefined;
 	getLastToken(sourceFile?: SourceFile): Node | undefined;
+	/** Gets syntactic modifiers without decorators, or `undefined` if there are none. */
+	getModifiers(): readonly Modifier[] | undefined;
 }
 export type Token<TKind extends TokenSyntaxKind = TokenSyntaxKind> =
 	TKind extends TokenSyntaxKind ? TokenNode<TKind> : never;
@@ -2142,7 +2242,6 @@ export interface SyntaxKindNamesByKind {
 	[NativeAST.SyntaxKind.ConstructorKeyword]: "ConstructorKeyword";
 	[NativeAST.SyntaxKind.DeclareKeyword]: "DeclareKeyword";
 	[NativeAST.SyntaxKind.GetKeyword]: "GetKeyword";
-	[NativeAST.SyntaxKind.ImmediateKeyword]: "ImmediateKeyword";
 	[NativeAST.SyntaxKind.InferKeyword]: "InferKeyword";
 	[NativeAST.SyntaxKind.IntrinsicKeyword]: "IntrinsicKeyword";
 	[NativeAST.SyntaxKind.IsKeyword]: "IsKeyword";
@@ -2440,7 +2539,6 @@ export type GreaterThanGreaterThanToken =
 export type GreaterThanToken = TokenNode<NativeAST.SyntaxKind.GreaterThanToken>;
 export type HashToken = TokenNode<NativeAST.SyntaxKind.HashToken>;
 export type IfKeyword = TokenNode<NativeAST.SyntaxKind.IfKeyword>;
-export type ImmediateKeyword = TokenNode<NativeAST.SyntaxKind.ImmediateKeyword>;
 export type ImplementsKeyword =
 	TokenNode<NativeAST.SyntaxKind.ImplementsKeyword>;
 export type ImportKeyword =
@@ -3045,7 +3143,6 @@ export type Node =
 	| TokenNode<NativeAST.SyntaxKind.GreaterThanToken>
 	| TokenNode<NativeAST.SyntaxKind.HashToken>
 	| TokenNode<NativeAST.SyntaxKind.IfKeyword>
-	| TokenNode<NativeAST.SyntaxKind.ImmediateKeyword>
 	| TokenNode<NativeAST.SyntaxKind.ImplementsKeyword>
 	| TokenNode<NativeAST.SyntaxKind.InKeyword>
 	| TokenNode<NativeAST.SyntaxKind.InferKeyword>
