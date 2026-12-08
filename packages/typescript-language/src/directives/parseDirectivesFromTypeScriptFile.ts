@@ -1,4 +1,4 @@
-import { SyntaxKind } from "typescript-native/ast";
+import { NodeFlags, SyntaxKind } from "typescript-native/ast";
 
 import {
 	DirectivesCollector,
@@ -56,7 +56,10 @@ export function parseDirectivesFromTypeScriptFile(
 	sourceFile: AST.SourceFile,
 ): DirectiveCollection {
 	const collector = new DirectivesCollector(
-		sourceFile.statements.at(0)?.getStart(sourceFile) ?? sourceFile.text.length,
+		// JSDoc tags such as @typedef are reparsed into statements that are still comments.
+		sourceFile.statements
+			.find((statement) => !(statement.flags & NodeFlags.Reparsed))
+			?.getStart(sourceFile) ?? sourceFile.text.length,
 	);
 
 	for (const { range, selection, type } of extractDirectivesFromTypeScriptFile(

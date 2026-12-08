@@ -82,6 +82,14 @@ describe(forEachChild, () => {
 		]);
 	});
 
+	it("skips modifiers TypeScript synthesizes for nested namespaces when the file is TypeScript", () => {
+		const sourceFile = createNativeSourceFile(
+			"namespace Outer.Inner {}\nexport {};",
+		);
+
+		expect(collectKinds(sourceFile)).not.toContain("ExportKeyword");
+	});
+
 	it("visits type annotations when the file is TypeScript", () => {
 		const sourceFile = createNativeSourceFile("let value: string;");
 

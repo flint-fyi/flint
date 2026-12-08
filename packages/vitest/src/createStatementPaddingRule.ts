@@ -8,6 +8,7 @@ import {
 	getLeadingCommentRanges,
 	getTokenAtPosition,
 	getTrailingCommentRanges,
+	NodeFlags,
 	SyntaxKind,
 } from "@flint.fyi/typescript-language/native/ast";
 
@@ -135,11 +136,14 @@ export function createStatementPaddingRule(
 			}
 
 			function checkStatements(
-				{
-					statements,
-				}: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
+				node: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
 				{ sourceFile }: TypeScriptFileServices,
 			) {
+				// JSDoc tags such as @typedef are reparsed into statements that are still comments.
+				const statements = node.statements.filter(
+					(statement) => !(statement.flags & NodeFlags.Reparsed),
+				);
+
 				for (let index = 1; index < statements.length; index += 1) {
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					const previous = statements[index - 1]!;

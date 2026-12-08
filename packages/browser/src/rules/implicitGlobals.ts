@@ -98,6 +98,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 
 					for (const statement of node.statements) {
+						// JSDoc @overload tags are reparsed into function declarations that are still comments.
+						if (statement.flags & NodeFlags.Reparsed) {
+							continue;
+						}
+
 						if (statement.kind === SyntaxKind.FunctionDeclaration) {
 							checkFunctionDeclaration(statement, node);
 						} else if (statement.kind === SyntaxKind.VariableStatement) {

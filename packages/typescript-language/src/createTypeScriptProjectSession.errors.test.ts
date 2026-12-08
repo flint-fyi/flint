@@ -103,6 +103,53 @@ describe(`${createTypeScriptProjectSession.name} error handling`, () => {
 		expect(mocks.apis[0]?.close).toHaveBeenCalledOnce();
 	});
 
+	it("notifies TypeScript of a change again when the update that detected it fails", () => {
+		const now = vi.spyOn(Date, "now").mockReturnValue(1);
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		host.vfsUpsertFile("/repo/index.ts", "export {};");
+		using session = createTypeScriptProjectSession(host);
+		(
+			mocks.apis[0] as unknown as {
+				fs: { readFile(fileName: string): unknown };
+			}
+		).fs.readFile("/repo/index.ts");
+		now.mockReturnValue(2);
+		host.vfsUpsertFile("/repo/index.ts", "export const value = 1;");
+		mocks.snapshotErrors.push(new Error("update failed"));
+
+		expect(() => session.update({})).toThrow("update failed");
+		session.update({});
+
+		expect(mocks.snapshotCalls.at(-1)).toMatchObject({
+			fileNotifications: { changed: ["/repo/index.ts"] },
+		});
+		now.mockRestore();
+	});
+
+	it("notifies TypeScript of a change again when TypeScript read the file during the update that failed", () => {
+		const now = vi.spyOn(Date, "now").mockReturnValue(1);
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		host.vfsUpsertFile("/repo/tsconfig.json", "{}");
+		using session = createTypeScriptProjectSession(host);
+		const { fs } = mocks.apis[0] as unknown as {
+			fs: { readFile(fileName: string): unknown };
+		};
+		fs.readFile("/repo/tsconfig.json");
+		now.mockReturnValue(2);
+		host.vfsUpsertFile("/repo/tsconfig.json", '{ "files": [] }');
+		mocks.snapshotErrors.push(new Error("update failed"));
+
+		expect(() =>
+			session.update({ openProjects: ["/repo/tsconfig.json"] }),
+		).toThrow("update failed");
+		session.update({});
+
+		expect(mocks.snapshotCalls.at(-1)).toMatchObject({
+			fileNotifications: { changed: ["/repo/tsconfig.json"] },
+		});
+		now.mockRestore();
+	});
+
 	it("keeps the replacement snapshot when the previous snapshot fails to dispose", () => {
 		mocks.snapshotDisposes.push(
 			vi.fn(() => {

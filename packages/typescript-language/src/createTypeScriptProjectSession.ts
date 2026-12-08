@@ -89,7 +89,12 @@ export function createTypeScriptProjectSession(
 		fs: createTypeScriptFileSystem(
 			host,
 			(fileName) => {
-				if (virtualFiles.has(fileName)) {
+				// Later changes are recorded by update, once TypeScript has been
+				// notified of them.
+				if (
+					virtualFiles.has(fileName) ||
+					observedTouchTimeByFilePath.has(fileName)
+				) {
 					return;
 				}
 				observedTouchTimeByFilePath.set(
@@ -338,12 +343,15 @@ export function createTypeScriptProjectSession(
 			const detectedChanged: string[] = [];
 			const detectedCreated: string[] = [];
 			const detectedDeleted: string[] = [];
+			// Recorded only once TypeScript has been notified, so a failed update
+			// detects the same changes again next time.
+			const detectedTouchTimes = new Map<string, number | undefined>();
 			for (const [filePath, previousTouchTime] of observedTouchTimeByFilePath) {
 				const touchTime = host.getFileTouchTimeSync(filePath);
 				if (touchTime === previousTouchTime) {
 					continue;
 				}
-				observedTouchTimeByFilePath.set(filePath, touchTime);
+				detectedTouchTimes.set(filePath, touchTime);
 				if (previousTouchTime === undefined) {
 					detectedCreated.push(filePath);
 				} else if (touchTime === undefined) {
@@ -526,6 +534,9 @@ export function createTypeScriptProjectSession(
 			openedMappedFilePaths.clear();
 			for (const filePath of nextOpenedMappedFilePaths) {
 				openedMappedFilePaths.add(filePath);
+			}
+			for (const [filePath, touchTime] of detectedTouchTimes) {
+				observedTouchTimeByFilePath.set(filePath, touchTime);
 			}
 			return replacement;
 		},

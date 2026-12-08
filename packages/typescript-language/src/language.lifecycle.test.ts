@@ -154,8 +154,8 @@ describe("typescriptLanguage failed file lifecycle", () => {
 			"Could not retrieve source file",
 		);
 
-		// The failed attempt rolled its path back out of the open files, so the
-		// retry opens it rather than assuming it is already in the snapshot.
+		// The failed attempt left the file open in the session, so the retry
+		// closes and reopens it like any file opened by an earlier pass.
 		program.getSourceFile.mockReturnValue({ fileName: "/repo/first.ts" });
 		const retried = factory.createFile(fileData("/repo/first.ts"));
 
@@ -163,7 +163,11 @@ describe("typescriptLanguage failed file lifecycle", () => {
 			"fileName",
 			"/repo/first.ts",
 		);
-		expect(mocks.session.update).toHaveBeenCalledTimes(2);
+		expect(mocks.session.update.mock.calls).toEqual([
+			[{ changed: ["/repo/first.ts"], openFiles: ["/repo/first.ts"] }],
+			[{ closeFiles: ["/repo/first.ts"] }],
+			[{ changed: ["/repo/first.ts"], openFiles: ["/repo/first.ts"] }],
+		]);
 		expect(mocks.session[Symbol.dispose]).not.toHaveBeenCalled();
 	});
 
@@ -206,6 +210,22 @@ describe("typescriptLanguage failed file lifecycle", () => {
 			"/repo/second.ts",
 		);
 		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledTimes(3);
+	});
+
+	it("reports the native process exiting, without retrying, while files it opened earlier are still active", () => {
+		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
+		const factory = createFactory();
+		const first = factory.createFile(fileData("/repo/first.ts"));
+		mocks.session.update.mockImplementationOnce(() => {
+			throw new Error("Unexpected EOF while reading from child process");
+		});
+
+		expect(() => factory.createFile(fileData("/repo/second.ts"))).toThrow(
+			"TypeScript's native process exited while opening /repo/second.ts.",
+		);
+		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledOnce();
+
+		first[Symbol.dispose]();
 	});
 
 	it("retries the batch in a new session when the native process exits during preparation", () => {

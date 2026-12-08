@@ -4,7 +4,6 @@ import { SyntaxKind } from "typescript-native/ast";
 import type { Checker, Program } from "typescript-native/sync";
 
 import type * as AST from "./types/ast.ts";
-import { forEachChild } from "./utils/forEachChild.ts";
 
 // A program's root files, keyed by the canonical path its node handles carry.
 // Roots are the files a config names directly, so none of them was found by
@@ -63,7 +62,11 @@ export function collectReferencedFilePaths(
 		if (moduleSpecifier !== undefined) {
 			addModuleSpecifier(moduleSpecifier);
 		}
-		forEachChild(node, visit);
+		// JSDoc @import tags and import() types are reparsed nodes, yet they
+		// still make the file depend on the modules they name.
+		node.forEachChild((child) => {
+			visit(child);
+		});
 	}
 
 	visit(sourceFile);
@@ -78,6 +81,15 @@ function getModuleSpecifierNode(
 		node.moduleSpecifier.kind === SyntaxKind.StringLiteral
 	) {
 		return node.moduleSpecifier;
+	}
+
+	// JSDoc @import tags are reparsed into JSImportDeclarations, which no rule
+	// visits, so AST.AnyNode leaves them out.
+	if ((node.kind as SyntaxKind) === SyntaxKind.JSImportDeclaration) {
+		const { moduleSpecifier } = node as unknown as AST.ImportDeclaration;
+		return moduleSpecifier.kind === SyntaxKind.StringLiteral
+			? moduleSpecifier
+			: undefined;
 	}
 
 	// Re-exports (`export * from "y"`, `export { a } from "y"`) pull in another

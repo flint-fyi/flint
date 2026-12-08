@@ -4,6 +4,7 @@ import {
 	type AST,
 } from "@flint.fyi/typescript-language";
 import {
+	NodeFlags,
 	SyntaxKind,
 	type NodeArray,
 } from "@flint.fyi/typescript-language/native/ast";
@@ -18,6 +19,18 @@ function hasDefaultModifier(
 
 function hasExportModifier(modifiers: NodeArray<AST.ModifierLike> | undefined) {
 	return modifiers?.some((mod) => mod.kind === SyntaxKind.ExportKeyword);
+}
+
+// Overload signatures share one export with the declarations that follow them.
+function isOverloadOfSameFunction(
+	existing: AST.AnyNode,
+	node: AST.AnyNode,
+): boolean {
+	return (
+		existing.parent.kind === SyntaxKind.FunctionDeclaration &&
+		!existing.parent.body &&
+		node.parent.kind === SyntaxKind.FunctionDeclaration
+	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {
@@ -43,7 +56,9 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 					function checkAndReportDuplicate(name: string, node: AST.AnyNode) {
 						const existing = exportedNames.get(name);
-						if (existing) {
+						if (existing && isOverloadOfSameFunction(existing, node)) {
+							exportedNames.set(name, node);
+						} else if (existing) {
 							context.report({
 								data: { name },
 								message: "duplicateExport",
@@ -57,6 +72,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					function checkClassOrFunctionDeclaration(
 						statement: AST.ClassDeclaration | AST.FunctionDeclaration,
 					) {
+						// JSDoc @overload tags are reparsed into function declarations that are still comments.
+						if (statement.flags & NodeFlags.Reparsed) {
+							return;
+						}
+
 						if (
 							hasExportModifier(statement.modifiers) &&
 							!hasDefaultModifier(statement.modifiers) &&

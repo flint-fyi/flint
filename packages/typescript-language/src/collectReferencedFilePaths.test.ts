@@ -103,6 +103,58 @@ describe(collectReferencedFilePaths, () => {
 		program.dispose();
 	});
 
+	it("includes modules that JavaScript files only import in JSDoc", () => {
+		const files = new Map([
+			["/repo/src/imported.ts", "export interface Imported {}"],
+			[
+				"/repo/src/index.js",
+				[
+					'/** @import { Imported } from "./imported.ts" */',
+					'/** @type {import("./typed.ts").Typed} */',
+					"export const value = {};",
+				].join("\n"),
+			],
+			["/repo/src/typed.ts", "export interface Typed {}"],
+		]);
+		const api = new API({
+			cwd: "/repo",
+			fs: {
+				directoryExists: (directoryName) =>
+					[...files].some(([fileName]) =>
+						fileName.startsWith(`${directoryName}/`),
+					),
+				fileExists: (fileName) => files.has(fileName),
+				getAccessibleEntries: serverFS.useOS,
+				readFile: (fileName) => files.get(fileName),
+				realpath: serverFS.useOS,
+				removeFile: serverFS.useOS,
+				stat: serverFS.useOS,
+				writeFile: serverFS.useOS,
+			},
+		});
+		const program = api.createProgram(["/repo/src/index.js"], {
+			allowImportingTsExtensions: true,
+			allowJs: true,
+			checkJs: true,
+			noEmit: true,
+			noLib: true,
+		});
+		const sourceFile = nullThrows(
+			program.getSourceFile("/repo/src/index.js"),
+			"Expected the program source file.",
+		) as unknown as AST.SourceFile;
+
+		expect(
+			collectReferencedFilePaths(
+				program,
+				program.getProject().checker,
+				sourceFile,
+			).toSorted(),
+		).toEqual([path.join("src", "imported.ts"), path.join("src", "typed.ts")]);
+
+		program.dispose();
+	});
+
 	it("keys dependency paths on the program directory when it differs from the process directory", () => {
 		const files = new Map([
 			["/elsewhere/src/dependency.ts", "export const dependency = 1;"],

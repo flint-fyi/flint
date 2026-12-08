@@ -98,8 +98,9 @@ export function createNodeVisitorsForFile(
 	return {
 		enter,
 		exit,
-		// Only JavaScript files contain nodes reparsed from JSDoc, so every
-		// other file skips checking each node for them.
+		// Only JavaScript files contain JSDoc casts, so every other file only
+		// skips the few nodes TypeScript synthesizes, such as the modifiers of
+		// nested namespaces.
 		visit: (node) => {
 			if (node.flags & NodeFlags.JavaScriptFile) {
 				visitJavaScript(node);
@@ -144,6 +145,10 @@ function createVisit(
 ): (node: Node) => void {
 	if (!enter) {
 		const visit = (node: Node): void => {
+			if (node.flags & NodeFlags.Reparsed) {
+				return;
+			}
+
 			node.forEachChild(visit);
 
 			const exiting = exit?.[node.kind];
@@ -157,6 +162,10 @@ function createVisit(
 
 	const visit = exit
 		? (node: Node): void => {
+				if (node.flags & NodeFlags.Reparsed) {
+					return;
+				}
+
 				const entering = enter[node.kind];
 				if (entering !== undefined) {
 					runNodeVisitorSubscriptions(entering, node);
@@ -170,6 +179,10 @@ function createVisit(
 				}
 			}
 		: (node: Node): void => {
+				if (node.flags & NodeFlags.Reparsed) {
+					return;
+				}
+
 				const entering = enter[node.kind];
 				if (entering !== undefined) {
 					runNodeVisitorSubscriptions(entering, node);

@@ -55,6 +55,18 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 		expect(actual.reports).toEqual([]);
 	});
 
+	it("accepts a disable-file directive after a JSDoc tag that TypeScript reparses into a statement", () => {
+		const sourceFile = createNativeSourceFile(
+			"/** @typedef {string} Text */\n// flint-disable-file a\nconst value = 1;",
+			".js",
+		);
+
+		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
+
+		expect(actual.directives).toHaveLength(1);
+		expect(actual.reports).toEqual([]);
+	});
+
 	it("returns parsed directives when there are comment directives", () => {
 		const sourceFile = createNativeSourceFile(`
                 // flint-disable-file a

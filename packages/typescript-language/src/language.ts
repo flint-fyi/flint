@@ -151,11 +151,17 @@ export const typescriptLanguage: Language<
 		};
 
 		function createFile(data: FileAboutData) {
+			// Files still active from the session can't move to a new process, so
+			// retrying would only leave them failing later with a misleading error.
+			const otherFilesActive = !!sessionState?.activeFiles;
 			try {
 				return createFileInSession(data);
 			} catch (error) {
 				if (!isNativeProcessFailure(error)) {
 					throw error;
+				}
+				if (otherFilesActive) {
+					throw createNativeProcessExitError(data.filePathAbsolute, error);
 				}
 				// The process may have exited because of an earlier file, so this
 				// file gets one attempt in a new process before being blamed.
@@ -166,10 +172,7 @@ export const typescriptLanguage: Language<
 					if (!isNativeProcessFailure(retryError)) {
 						throw retryError;
 					}
-					throw new Error(
-						`TypeScript's native process exited while opening ${data.filePathAbsolute}.`,
-						{ cause: retryError },
-					);
+					throw createNativeProcessExitError(data.filePathAbsolute, retryError);
 				}
 			}
 		}
@@ -337,14 +340,10 @@ export const typescriptLanguage: Language<
 			} catch (error) {
 				// A failure to prepare this one file (for example, a content-mapped
 				// file with no ancestor tsconfig) must not tear down the session that
-				// every other file shares. Roll back this file's open state and
-				// rethrow so only this file fails.
+				// every other file shares. The file stays open in the session, which
+				// closes it with the others, and only this file fails.
 				if (isNativeProcessFailure(error)) {
 					abandonSession(currentSessionState);
-					throw error;
-				}
-				if (openingFile) {
-					currentSessionState.openFiles.delete(data.filePathAbsolute);
 				}
 				throw error;
 			}
@@ -488,4 +487,14 @@ export function throwUnknownLanguageExtension(filename: string): never {
 		? `Did you install & import ${pluginName}?`
 		: "Unknown extension.";
 	throw new Error(`Cannot process ${filename}. ${message}`);
+}
+
+function createNativeProcessExitError(
+	filePathAbsolute: string,
+	cause: unknown,
+): Error {
+	return new Error(
+		`TypeScript's native process exited while opening ${filePathAbsolute}.`,
+		{ cause },
+	);
 }

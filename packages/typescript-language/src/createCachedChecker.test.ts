@@ -321,6 +321,24 @@ describe(createCachedChecker, () => {
 		expect(spy).toHaveBeenCalledTimes(identifiers.length + 1);
 	});
 
+	it("rethrows when the native process exits during a prefetch", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, spy } = fixture;
+		const [identifier] = collectReferences(indexFile);
+		spy.mockClear();
+		spy.mockImplementationOnce(() => {
+			throw new Error("write EPIPE");
+		});
+		const cached = createCachedChecker(checker, indexFile, batch);
+
+		expect(() =>
+			cached.getSymbolAtLocation(
+				nullThrows(identifier, "Expected an identifier."),
+			),
+		).toThrow("write EPIPE");
+		expect(spy).toHaveBeenCalledOnce();
+	});
+
 	it("looks up types one at a time when the prefetch fails", () => {
 		using fixture = createFixture();
 		const { batch, checker, indexFile, typeSpy } = fixture;

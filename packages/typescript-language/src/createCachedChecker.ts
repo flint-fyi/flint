@@ -14,6 +14,7 @@ import {
 	type TypeReference,
 } from "typescript-native/sync";
 
+import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type * as AST from "./types/ast.ts";
 import { forEachChild } from "./utils/forEachChild.ts";
 import { getTypeProperty } from "./utils/getTypeProperty.ts";
@@ -164,10 +165,14 @@ export function createCachedChecker(
 
 	// Prefetches also ask after nodes and symbols no rule has asked about, so a
 	// failure answering any of them falls back to asking about each alone.
+	// A process that exited can't answer those either, so that is rethrown.
 	const tryPrefetch = <Result>(request: () => Result): Result | undefined => {
 		try {
 			return request();
 		} catch (error) {
+			if (isNativeProcessFailure(error)) {
+				throw error;
+			}
 			log("Prefetching checker request failed; asking individually: %o", error);
 			return undefined;
 		}
