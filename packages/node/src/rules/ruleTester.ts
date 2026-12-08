@@ -10,8 +10,6 @@ export const ruleTester = new RuleTester({
 		files: createRuleTesterTSConfig({
 			module: "preserve",
 			types: ["node"],
-			// TODO: remove this; there is a bug in blobReadingMethods - it doesn't respect type from @types/node
-			lib: ["esnext", "dom"],
 		}),
 	},
 	describe,

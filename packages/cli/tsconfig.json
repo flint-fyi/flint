@@ -6,6 +6,10 @@
 		"outDir": "lib/",
 		"types": ["node"]
 	},
-	"include": ["src"],
-	"references": [{ "path": "../core" }, { "path": "../utils" }]
+	"include": ["src", "package.json"],
+	"references": [
+		{ "path": "../core" },
+		{ "path": "../lsp" },
+		{ "path": "../utils" }
+	]
 }

@@ -1,7 +1,21 @@
+import {
+	mkdir,
+	mkdtemp,
+	realpath,
+	rm,
+	symlink,
+	writeFile,
+} from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 import { serverFS } from "typescript-native/fs";
-import { API, JsxEmit, ModuleResolutionKind } from "typescript-native/sync";
+import {
+	API,
+	JsxEmit,
+	ModuleKind,
+	ModuleResolutionKind,
+} from "typescript-native/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { nullThrows } from "@flint.fyi/utils";
@@ -182,5 +196,67 @@ describe(collectReferencedFilePaths, () => {
 		expect(metadataSpy).toHaveBeenCalledExactlyOnceWith("/repo/src/loose.ts");
 
 		program.dispose();
+	});
+
+	it("includes workspace packages linked through node_modules, but not installed packages", async () => {
+		const root = await realpath(
+			await mkdtemp(path.join(os.tmpdir(), "flint-ts-deps-")),
+		);
+
+		try {
+			const files = {
+				"packages/app/index.ts":
+					'import { installed } from "installed";\nimport { linked } from "linked";\n',
+				"packages/app/node_modules/installed/index.d.ts":
+					"export declare const installed: number;\n",
+				"packages/app/node_modules/installed/package.json": JSON.stringify({
+					name: "installed",
+					types: "./index.d.ts",
+				}),
+				"packages/linked/package.json": JSON.stringify({
+					exports: "./src/index.ts",
+					name: "linked",
+				}),
+				"packages/linked/src/index.ts": "export const linked = 1;\n",
+			};
+			await Promise.all(
+				Object.entries(files).map(async ([filePath, content]) => {
+					await mkdir(path.dirname(path.join(root, filePath)), {
+						recursive: true,
+					});
+					await writeFile(path.join(root, filePath), content);
+				}),
+			);
+			await symlink(
+				path.join(root, "packages/linked"),
+				path.join(root, "packages/app/node_modules/linked"),
+				"junction",
+			);
+
+			const indexPath = path.join(root, "packages/app/index.ts");
+			const api = new API({ cwd: root });
+			const program = api.createProgram([indexPath], {
+				module: ModuleKind.NodeNext,
+				moduleResolution: ModuleResolutionKind.NodeNext,
+				noLib: true,
+			});
+			const sourceFile = nullThrows(
+				program.getSourceFile(indexPath),
+				"Expected the program source file.",
+			) as unknown as AST.SourceFile;
+
+			expect(
+				collectReferencedFilePaths(
+					program,
+					program.getProject().checker,
+					sourceFile,
+				),
+			).toEqual([path.join("packages", "linked", "src", "index.ts")]);
+
+			program.dispose();
+			api.close();
+		} finally {
+			await rm(root, { force: true, recursive: true });
+		}
 	});
 });

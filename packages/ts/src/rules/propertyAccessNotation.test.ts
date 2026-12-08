@@ -40,10 +40,16 @@ obj["value"] = 123;
 const data = { items: { first: 1 } };
 const result = data["items"]["first"];
 `,
-			output: `
+			output: [
+				`
 const data = { items: { first: 1 } };
 const result = data["items"].first;
 `,
+				`
+const data = { items: { first: 1 } };
+const result = data.items.first;
+`,
+			],
 			snapshot: `
 const data = { items: { first: 1 } };
 const result = data["items"]["first"];
@@ -90,10 +96,16 @@ const count = arr["length"];
 const foo = { bar: { baz: 1 } };
 const value = foo["bar"]["baz"];
 `,
-			output: `
+			output: [
+				`
 const foo = { bar: { baz: 1 } };
 const value = foo["bar"].baz;
 `,
+				`
+const foo = { bar: { baz: 1 } };
+const value = foo.bar.baz;
+`,
+			],
 			snapshot: `
 const foo = { bar: { baz: 1 } };
 const value = foo["bar"]["baz"];
@@ -156,10 +168,16 @@ const val = obj?.["property"];
 const a = { b: { c: 1 } };
 const nested = a?.["b"]?.["c"];
 `,
-			output: `
+			output: [
+				`
 const a = { b: { c: 1 } };
 const nested = a?.["b"]?.c;
 `,
+				`
+const a = { b: { c: 1 } };
+const nested = a?.b?.c;
+`,
+			],
 			snapshot: `
 const a = { b: { c: 1 } };
 const nested = a?.["b"]?.["c"];

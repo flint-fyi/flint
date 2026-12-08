@@ -36,9 +36,14 @@ export function collectReferencedFilePaths(
 				modulePaths.add(path.relative(currentDirectory, rootFileName));
 				continue;
 			}
+			const metadata = program.getSourceFileMetadataByPath(
+				declarationHandle.path,
+			);
+			// Workspace packages are linked through node_modules, so check where the link points.
 			if (
-				program.getSourceFileMetadataByPath(declarationHandle.path)
-					?.isFromExternalLibrary !== false
+				!metadata ||
+				(metadata.isFromExternalLibrary &&
+					declarationHandle.path.includes("/node_modules/"))
 			) {
 				continue;
 			}

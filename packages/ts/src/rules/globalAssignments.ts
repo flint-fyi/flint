@@ -2,13 +2,29 @@ import {
 	getTSNodeRange,
 	isGlobalVariable,
 	typescriptLanguage,
+	type AST,
+	type Checker,
 } from "@flint.fyi/typescript-language";
 import {
 	isAssignmentOperator,
 	SyntaxKind,
 } from "@flint.fyi/typescript-language/native/ast";
+import type { Program } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
+import { skipParentheses } from "./utils/skipParentheses.ts";
+
+function isGlobalIdentifier(
+	node: AST.Expression,
+	typeChecker: Checker,
+	program: Program,
+): boolean {
+	const unwrapped = skipParentheses(node);
+	return (
+		unwrapped.kind === SyntaxKind.Identifier &&
+		isGlobalVariable(unwrapped, typeChecker, program)
+	);
+}
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -38,7 +54,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				BinaryExpression: (node, { program, sourceFile, typeChecker }) => {
 					if (
 						isAssignmentOperator(node.operatorToken.kind) &&
-						isGlobalVariable(node.left, typeChecker, program)
+						isGlobalIdentifier(node.left, typeChecker, program)
 					) {
 						context.report({
 							message: "noGlobalAssign",
@@ -50,7 +66,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					node,
 					{ program, sourceFile, typeChecker },
 				) => {
-					if (isGlobalVariable(node.operand, typeChecker, program)) {
+					if (isGlobalIdentifier(node.operand, typeChecker, program)) {
 						context.report({
 							message: "noGlobalAssign",
 							range: getTSNodeRange(node.operand, sourceFile),
@@ -61,7 +77,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					if (
 						(node.operator === SyntaxKind.PlusPlusToken ||
 							node.operator === SyntaxKind.MinusMinusToken) &&
-						isGlobalVariable(node.operand, typeChecker, program)
+						isGlobalIdentifier(node.operand, typeChecker, program)
 					) {
 						context.report({
 							message: "noGlobalAssign",

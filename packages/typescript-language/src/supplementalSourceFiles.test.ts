@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createDiskBackedLinterHost } from "@flint.fyi/core/node";
 
-import { typescriptLanguage } from "./language.ts";
+import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
 
 const spanMap = new SpanMap([
 	{
@@ -49,7 +49,7 @@ function getLanguageReports(
 		),
 		getSyntacticDiagnostics: () => [],
 	};
-	return typescriptLanguage.getLanguageReports?.(
+	return getTypeScriptLanguageReports(
 		{
 			about: {
 				filePathAbsolute: `${process.cwd()}/${fileName.split("/").at(-1)}`,
@@ -99,14 +99,14 @@ describe("supplemental source files", () => {
 		);
 
 		expect(reports).toHaveLength(1);
-		expect(reports?.[0]).toMatchObject({
+		expect(reports[0]).toMatchObject({
 			code: "TS1234",
 			range: { begin: 10, end: 14 },
 			source: "typescript",
 		});
-		expect(reports?.[0]?.text).toContain("Component.astro");
-		expect(reports?.[0]?.text).toContain("Related mapped error");
-		expect(reports?.[0]?.text).not.toContain(".astro.0.ts");
+		expect(reports[0]?.text).toContain("Component.astro");
+		expect(reports[0]?.text).toContain("Related mapped error");
+		expect(reports[0]?.text).not.toContain(".astro.0.ts");
 	});
 
 	it("drops a diagnostic when TypeScript left it in the virtual file's coordinates", () => {

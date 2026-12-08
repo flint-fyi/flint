@@ -1,5 +1,42 @@
 # @flint.fyi/rule-data
 
+## 0.5.9
+
+### Patch Changes
+
+- [#4137](https://github.com/flint-fyi/flint/pull/4137) [`202b2fa`](https://github.com/flint-fyi/flint/commit/202b2fade8b064cf177aae1e3bbdb96bcf064eb6) - Add the missing `n/require-child-process-timeout` rule mapping.
+
+- [#4100](https://github.com/flint-fyi/flint/pull/4100) [`2cba9a1`](https://github.com/flint-fyi/flint/commit/2cba9a1ea5e185fd371cfc09e278f10bed8150c6) - Add the missing `svelte/no-at-const-tags`, `svelte/no-bind-value-on-checkable-inputs`, `svelte/no-conflicting-module-names`, `svelte/no-nested-style-tag`, `svelte/prefer-attribute-interpolation` and `svelte/prefer-derived-over-derived-by` rule mappings.
+
+- [#4092](https://github.com/flint-fyi/flint/pull/4092) [`0abe1e2`](https://github.com/flint-fyi/flint/commit/0abe1e23df5a971b622cfa82b28223b2b34456d9) - Add the missing `vitest/prefer-mock-return-shorthand`, `vitest/require-test-timeout` and `vitest/unbound-method` rule mappings.
+
+- [#3964](https://github.com/flint-fyi/flint/pull/3964) [`624eab5`](https://github.com/flint-fyi/flint/commit/624eab5d49e0c175bdaf50e481c8deec4c78bb52) - Add the missing Biome rule mappings for the Biome rules added since the last rule data sync.
+
+- [#4073](https://github.com/flint-fyi/flint/pull/4073) [`9d59f2c`](https://github.com/flint-fyi/flint/commit/9d59f2cb8e4beaf3a18edcc4e8bdcfaa3a8aa933) - Add missing Biome rule mappings for rules added since the last rule data sync.
+
+- [#4098](https://github.com/flint-fyi/flint/pull/4098) [`5fc2831`](https://github.com/flint-fyi/flint/commit/5fc283173bf6c0cf3bd708d62d0595d645edc047) - Add missing Oxlint `typescript/no-unsafe-class-instance-assignment` rule mapping to rule data.
+
+## 0.5.8
+
+### Patch Changes
+
+- [#3946](https://github.com/flint-fyi/flint/pull/3946) [`fbb0d78`](https://github.com/flint-fyi/flint/commit/fbb0d787a288fdd8b1960a278b9efbce2507bac0) - Add the missing Biome rule mappings for the Biome rules added since the last rule data sync.
+
+- [#3978](https://github.com/flint-fyi/flint/pull/3978) [`935c436`](https://github.com/flint-fyi/flint/commit/935c43661b94e3fe4994b5eb3e35f10f7537ec55) - Add the missing `yml/max-len` mapping, as a skipped formatting rule.
+
+## 0.5.7
+
+### Patch Changes
+
+- [#3900](https://github.com/flint-fyi/flint/pull/3900) [`798bfd0`](https://github.com/flint-fyi/flint/commit/798bfd010744ff9a1bd9b255e9839e28efe051bd) - Link Biome rule mappings to language-specific documentation pages.
+  Use the Biome rule names `noUnusedInstantiation` and `useTailwindSortedClasses` without duplicate mapping entries.
+
+- [#3904](https://github.com/flint-fyi/flint/pull/3904) [`c40882a`](https://github.com/flint-fyi/flint/commit/c40882ab4f66d38390d7057e3a133c241478f4ca) - Align rule catalog mappings with active ESLint, Oxlint, and Stylelint rules and documentation.
+  Exclude deprecated Unicorn no-op rules from coverage reports.
+- Updated dependencies [[`9778414`](https://github.com/flint-fyi/flint/commit/97784141ce4d5d7d10bd6e74412b966f0ad23099), [`03b7a1a`](https://github.com/flint-fyi/flint/commit/03b7a1ac6038cdf31598998dbfef9a3cd8319500)]:
+  - @flint.fyi/browser@0.6.0
+  - @flint.fyi/node@0.6.0
+
 ## 0.5.6
 
 ### Patch Changes

@@ -1,5 +1,27 @@
 # @flint/core
 
+## 0.30.4
+
+### Patch Changes
+
+- [#4078](https://github.com/flint-fyi/flint/pull/4078) [`08a6ce8`](https://github.com/flint-fyi/flint/commit/08a6ce87c9281a87bbc3e064afc6c9f7b82ee13f) - Added descriptive secondary messages and suggestions for comment directive reports.
+
+- [#4064](https://github.com/flint-fyi/flint/pull/4064) [`c7a13ba`](https://github.com/flint-fyi/flint/commit/c7a13ba460eaec21eee1f1d5f3c0484a572fc798) - Re-lints all cached files when a changed file becomes a global cache dependency.
+
+## 0.30.3
+
+### Patch Changes
+
+- [#3926](https://github.com/flint-fyi/flint/pull/3926) [`b5ee5f8`](https://github.com/flint-fyi/flint/commit/b5ee5f8afa3d6b2cc0e2759e58a1f4d28fecea6d) - Adds `createRelayFileSystemWatcher` and uses it in `--watch` mode so TypeScript's file watchers share Flint's one recursive watcher instead of each opening a native one.
+
+- [#3927](https://github.com/flint-fyi/flint/pull/3927) [`8132b3b`](https://github.com/flint-fyi/flint/commit/8132b3b66eb2076d114be7d0cd7f61b0c42791c8) - Share one native watcher between disk host watchers of the same path, avoiding `MaxListenersExceededWarning` when many watchers target one file.
+
+## 0.30.2
+
+### Patch Changes
+
+- [#3673](https://github.com/flint-fyi/flint/pull/3673) [`70245a4`](https://github.com/flint-fyi/flint/commit/70245a4dd349ded7cd5ac38af02cdcd5802f4f3b) - Preserve Vue diagnostics on generated `__VLS_unwrap` calls without relaxing source mapping for fixes or suggestions.
+
 ## 0.30.1
 
 ### Patch Changes

@@ -151,7 +151,7 @@ describe("Vize content mapper", () => {
 		try {
 			expect(file.services.sourceFile.text).not.toBe("");
 			expect(file.services.spanMap).toBeDefined();
-			expect(vueLanguage.getLanguageReports?.(file, host)).toContainEqual(
+			expect(file.getLanguageReports?.(host)).toContainEqual(
 				expect.objectContaining({ source: "vue" }),
 			);
 		} finally {
