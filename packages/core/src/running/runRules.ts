@@ -4,8 +4,8 @@ import { debugForFile } from "debug-for-file";
 import type { LinterHost } from "../types/host.ts";
 import type {
 	AnyLanguage,
-	AnyLanguageFile,
-	FileVisitors,
+	FileRuleVisitors,
+	LanguageFile,
 } from "../types/languages.ts";
 import type { FileReport } from "../types/reports.ts";
 import type { AnyRule, RuleRuntime } from "../types/rules.ts";
@@ -37,7 +37,7 @@ export async function runRules(
 	host: LinterHost,
 ): Promise<CachedFactory<string, FileReport[]>> {
 	// 1. Collect every file being linted, for reports that name their file path
-	const fileByPath = new Map<string, AnyLanguageFile>();
+	const fileByPath = new Map<string, LanguageFile>();
 
 	for (const languageAndFiles of languageFilesByFilePath.values()) {
 		for (const { file } of languageAndFiles) {
@@ -46,7 +46,7 @@ export async function runRules(
 	}
 
 	// 2. Set up each rule's runtime, which receives and processes its reports
-	let currentFile: AnyLanguageFile | undefined;
+	let currentFile: LanguageFile | undefined;
 
 	const ruleStates = Array.from(
 		rulesOptionsByFile,
@@ -127,11 +127,7 @@ export async function runRules(
 				continue;
 			}
 
-			const fileVisitors = collectFileVisitors(
-				statesForLanguage,
-				file,
-				filePath,
-			);
+			const fileVisitors = collectFileVisitors(statesForLanguage, filePath);
 			if (!fileVisitors.length) {
 				continue;
 			}
@@ -165,13 +161,9 @@ export async function runRules(
 
 function collectFileVisitors(
 	statesForLanguage: readonly VisitingRuleState[],
-	file: AnyLanguageFile,
 	filePath: string,
 ) {
-	const fileVisitors: FileVisitors<object, object>[] = [];
-	const servicesByParsedOptions = new CachedFactory<object | undefined, object>(
-		(parsedOptions) => ({ options: parsedOptions, ...file.services }),
-	);
+	const fileVisitors: FileRuleVisitors[] = [];
 
 	for (const state of statesForLanguage) {
 		const options = state.optionsByFilePath.get(filePath);
@@ -179,10 +171,8 @@ function collectFileVisitors(
 			continue;
 		}
 
-		const parsedOptions = getParsedOptions(state, options);
-
 		fileVisitors.push({
-			services: servicesByParsedOptions.get(parsedOptions),
+			options: getParsedOptions(state, options),
 			visitors: state.visitors,
 		});
 	}

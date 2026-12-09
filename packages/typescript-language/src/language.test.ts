@@ -5,7 +5,11 @@ import type {
 import type ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { createVFSLinterHost, type LinterHost } from "@flint.fyi/core";
+import {
+	createVFSLinterHost,
+	type LanguageFile,
+	type LinterHost,
+} from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
 
 import {
@@ -32,6 +36,23 @@ vi.mock("@typescript-eslint/project-service", async (importOriginal) => {
 
 const aPath = "/root/a.ts";
 const bPath = "/root/b.ts";
+
+function getSourceText(file: LanguageFile) {
+	let sourceText: string | undefined;
+
+	file.runFileVisitors([
+		{
+			options: undefined,
+			visitors: {
+				SourceFile: (node: { text: string }) => {
+					sourceText = node.text;
+				},
+			},
+		},
+	]);
+
+	return sourceText;
+}
 
 describe("typescriptLanguage", () => {
 	it("closes remaining open client files when the factory is disposed", () => {
@@ -60,7 +81,7 @@ describe("typescriptLanguage", () => {
 		const first = factory.createFile(
 			createAboutData(aPath, "export const a = 1;"),
 		);
-		expect(first.services.sourceFile.text).toBe("export const a = 1;");
+		expect(getSourceText(first)).toBe("export const a = 1;");
 		first[Symbol.dispose]();
 
 		vfs.vfsUpsertFile(aPath, "export const a = 2;");
@@ -68,7 +89,7 @@ describe("typescriptLanguage", () => {
 			createAboutData(aPath, "export const a = 2;"),
 		);
 
-		expect(second.services.sourceFile.text).toBe("export const a = 2;");
+		expect(getSourceText(second)).toBe("export const a = 2;");
 	});
 
 	it("marks parse diagnostics as syntax reports and others as semantic reports", () => {

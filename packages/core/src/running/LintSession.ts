@@ -7,10 +7,7 @@ import { collectTransitiveDependents } from "../cache/collectTransitiveDependent
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type {
-	AnyLanguage,
-	AnyLanguageFileFactory,
-} from "../types/languages.ts";
+import type { AnyLanguage, LanguageFileFactory } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 import { collectRulesOptionsByFile } from "./collectRulesOptionsByFile.ts";
@@ -54,7 +51,7 @@ export class LintSession implements Disposable {
 	readonly #host: LinterHost;
 	readonly #languageFileFactories: CachedFactory<
 		AnyLanguage,
-		AnyLanguageFileFactory
+		LanguageFileFactory
 	>;
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 

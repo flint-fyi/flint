@@ -11,11 +11,11 @@ import {
 	parseOptions,
 	withRepositoryRoot,
 	type AnyLanguage,
-	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
 	type FileReport,
 	type InferredInputObject,
+	type LanguageFileFactory,
 	type LanguageReports,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -74,7 +74,7 @@ type TestCaseUniqueProperties = Pick<
 >;
 
 export class RuleTester {
-	#fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>;
+	#fileFactories: CachedFactory<AnyLanguage, LanguageFileFactory>;
 	#linterHost: VFSLinterHost;
 	#testerOptions: Required<Omit<RuleTesterOptions, "diskBackedFSRoot">>;
 

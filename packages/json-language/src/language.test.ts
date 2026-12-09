@@ -33,7 +33,7 @@ describe("jsonLanguage", () => {
 
 		file.runFileVisitors([
 			{
-				services: file.services,
+				options: undefined,
 				visitors: new Proxy({}, { get: () => visitor }),
 			},
 		]);

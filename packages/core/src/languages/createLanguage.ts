@@ -1,8 +1,8 @@
+import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
 
 import type {
 	FileAboutData,
-	FileVisitors,
 	Language,
 	LanguageDefinition,
 	LanguageFile,
@@ -33,19 +33,21 @@ export function createLanguage<
 
 			const fileFactory = {
 				...fileFactoryDefinition,
-				createFile: (data: FileAboutData): LanguageFile<FileServices> => {
+				createFile: (data: FileAboutData): LanguageFile => {
 					const file = fileFactoryDefinition.createFile(data);
+					const { runFileVisitors, services, ...rest } = file;
+					const servicesByOptions = new CachedFactory<unknown, FileServices>(
+						(options) => ({ options, ...services }),
+					);
 
 					return {
-						...makeDisposable(file),
-						runFileVisitors: (fileVisitors) => {
-							// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
-							// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).
-							file.runFileVisitors(
-								fileVisitors as readonly FileVisitors<
-									AstNodesByName,
-									FileServices
-								>[],
+						...makeDisposable(rest),
+						runFileVisitors: (ruleVisitors) => {
+							runFileVisitors(
+								ruleVisitors.map(({ options, visitors }) => ({
+									services: servicesByOptions.get(options),
+									visitors,
+								})),
 							);
 						},
 					};

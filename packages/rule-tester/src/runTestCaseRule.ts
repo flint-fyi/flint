@@ -6,11 +6,11 @@ import { resolve } from "pathe";
 import {
 	processRuleReport,
 	type AnyLanguage,
-	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
 	type FileReport,
 	type InferredOutputObject,
+	type LanguageFileFactory,
 	type LanguageReport,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -29,7 +29,7 @@ export interface TestCaseRuleConfiguration<
 export async function runTestCaseRule<
 	OptionsSchema extends AnyOptionalSchema | undefined,
 >(
-	fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>,
+	fileFactories: CachedFactory<AnyLanguage, LanguageFileFactory>,
 	linterHost: VFSLinterHost,
 	{ options, rule }: Required<TestCaseRuleConfiguration<OptionsSchema>>,
 	{ code, fileName, files }: TestCaseNormalized,
@@ -80,7 +80,7 @@ export async function runTestCaseRule<
 		if (ruleRuntime.visitors) {
 			file.runFileVisitors([
 				{
-					services: { options, ...file.services },
+					options,
 					visitors: ruleRuntime.visitors,
 				},
 			]);

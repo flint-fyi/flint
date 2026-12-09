@@ -6,8 +6,8 @@ import { nullThrows } from "@flint.fyi/utils";
 import type { LinterHost } from "../types/host.ts";
 import type {
 	AnyLanguage,
-	AnyLanguageFile,
-	AnyLanguageFileFactory,
+	LanguageFile,
+	LanguageFileFactory,
 } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
 
@@ -15,11 +15,11 @@ export function collectLanguageFilesByFilePath(
 	rulesOptionsByFile: Map<AnyRule, Map<string, unknown>>,
 	host: LinterHost,
 	filePaths: ReadonlySet<string>,
-	languageFileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>,
+	languageFileFactories: CachedFactory<AnyLanguage, LanguageFileFactory>,
 ): Map<
 	string,
 	{
-		file: AnyLanguageFile;
+		file: LanguageFile;
 		language: AnyLanguage;
 	}[]
 > {
@@ -28,7 +28,7 @@ export function collectLanguageFilesByFilePath(
 	);
 	const languageFilesByFilePath = new CachedFactory<
 		string,
-		Map<AnyLanguage, AnyLanguageFile>
+		Map<AnyLanguage, LanguageFile>
 	>(() => new Map());
 
 	for (const [rule, optionsByFile] of rulesOptionsByFile) {

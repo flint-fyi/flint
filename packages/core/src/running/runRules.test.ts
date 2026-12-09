@@ -32,7 +32,7 @@ function createFile(
 	filePath: string,
 	marker: string,
 	adjustReportRange?: () => null,
-): LanguageFile<{ marker: string }> {
+): LanguageFile {
 	const file = language.createFileFactory(host).createFile({
 		filePath,
 		filePathAbsolute: filePath,

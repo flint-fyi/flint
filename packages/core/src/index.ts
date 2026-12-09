@@ -112,9 +112,8 @@ export type {
 } from "./types/host.ts";
 export type {
 	AnyLanguage,
-	AnyLanguageFile,
-	AnyLanguageFileFactory,
 	FileAboutData,
+	FileRuleVisitors,
 	FileVisitors,
 	Language,
 	LanguageAbout,
@@ -126,7 +125,6 @@ export type {
 	LanguageFileDefinition,
 	LanguageFileFactory,
 	LanguageFileFactoryDefinition,
-	LanguageFileMembers,
 	LanguageReport,
 	LanguageReportKind,
 	LanguageReports,
