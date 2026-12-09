@@ -31,7 +31,7 @@ describe("yamlLanguage", () => {
 		const { file, host } = createFile(`a: b: c`);
 		const visitor = vi.fn();
 
-		file.runFileVisitors([
+		file.runFileVisitors?.([
 			{
 				options: undefined,
 				visitors: new Proxy({}, { get: () => visitor }),

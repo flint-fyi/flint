@@ -31,7 +31,7 @@ describe("jsonLanguage", () => {
 		const { file, host } = createFile(`{"a":,}`);
 		const visitor = vi.fn();
 
-		file.runFileVisitors([
+		file.runFileVisitors?.([
 			{
 				options: undefined,
 				visitors: new Proxy({}, { get: () => visitor }),

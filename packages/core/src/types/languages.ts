@@ -114,12 +114,11 @@ export interface LanguageFileFactory extends Partial<Disposable> {
 /**
  * Prepared information about a file to be linted.
  */
-export interface LanguageFile extends Disposable, LanguageFileBase {
-	runFileVisitors: (ruleVisitors: readonly FileRuleVisitors[]) => void;
-}
+export type LanguageFile = Disposable &
+	(LanguageFileParsed | LanguageFileUnparsed);
 
 /**
- * Common information about a file to be linted.
+ * Information about a file to be linted, whether or not it parsed.
  */
 export interface LanguageFileBase {
 	about: FileAboutData;
@@ -143,10 +142,37 @@ export interface LanguageFileBase {
 }
 
 /**
+ * Prepared information about a file that parsed, so rules can visit it.
+ */
+export interface LanguageFileParsed extends LanguageFileBase {
+	runFileVisitors: (ruleVisitors: readonly FileRuleVisitors[]) => void;
+}
+
+/**
+ * Prepared information about a file that failed to parse.
+ * Its language reports explain why, and rules don't visit it.
+ */
+export interface LanguageFileUnparsed extends LanguageFileBase {
+	getLanguageReports: (host: LinterHost) => LanguageReports;
+	runFileVisitors?: never;
+	services?: never;
+}
+
+/**
  * Internal definition of prepared information about a file to be linted.
+ */
+export type LanguageFileDefinition<
+	AstNodesByName,
+	FileServices extends object,
+> =
+	| LanguageFileParsedDefinition<AstNodesByName, FileServices>
+	| (LanguageFileUnparsed & Partial<Disposable>);
+
+/**
+ * Internal definition of prepared information about a file that parsed.
  * Its services are given to rule visitors, merged with each rule's options.
  */
-export interface LanguageFileDefinition<
+export interface LanguageFileParsedDefinition<
 	AstNodesByName,
 	FileServices extends object,
 >

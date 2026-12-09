@@ -35,6 +35,10 @@ export function createLanguage<
 				...fileFactoryDefinition,
 				createFile: (data: FileAboutData): LanguageFile => {
 					const file = fileFactoryDefinition.createFile(data);
+					if (!file.runFileVisitors) {
+						return makeDisposable(file);
+					}
+
 					const { runFileVisitors, services, ...rest } = file;
 					const servicesByOptions = new CachedFactory<unknown, FileServices>(
 						(options) => ({ options, ...services }),
