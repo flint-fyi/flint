@@ -51,6 +51,16 @@ function example() {
 }
 `,
 		},
+		{
+			code: `
+for (let index; ; ) {}
+`,
+			snapshot: `
+for (let index; ; ) {}
+         ~~~~~
+         Variable 'index' is declared but never assigned a value.
+`,
+		},
 	],
 	valid: [
 		`let assigned = 5;`,
@@ -71,5 +81,16 @@ function example() {
 		`declare const object: { value: number }; let value; ({ value } = object);`,
 		`declare const values: number[]; let value; for (value of values) {}`,
 		`declare const object: Record<string, number>; let key; for (key in object) {}`,
+		`declare const values: number[]; for (let value of values) {}`,
+		`declare const values: number[]; for (var value of values) {}`,
+		`declare const object: Record<string, number>; for (let key in object) {}`,
+		`declare const object: Record<string, number>; for (var key in object) {}`,
+		`declare const values: AsyncIterable<number>; async function example() { for await (let value of values) {} }`,
+		`declare const values: number[]; for (const value of values) {}`,
+		`declare const object: Record<string, number>; for (const key in object) {}`,
+		`declare const object: Record<string, number>; for (const [key, value] of Object.entries(object)) {}`,
+		`declare const object: Record<string, number>; for (let [key, value] of Object.entries(object)) {}`,
+		`declare const values: { value: number }[]; for (const { value } of values) {}`,
+		`declare const values: { value: number }[]; for (let { value } of values) {}`,
 	],
 });
