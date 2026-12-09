@@ -111,7 +111,7 @@ catalogs:
     "@volar/language-core": 2.4.32
     "@volar/typescript": 2.4.32
     "@vue/compiler-dom": ^3.5.0
-    "@vue/language-core": 3.3.14
+    "@vue/language-core": 3.4.0
     cached-factory: ^0.3.0
     change-case: ^5.4.4
     cli-cursor: ^5.0.0
