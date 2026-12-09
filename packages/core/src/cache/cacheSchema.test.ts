@@ -329,6 +329,11 @@ describe("cacheStorageSchema", () => {
 					timestamp: 6,
 				},
 				"empty.ts": { dependencies: [], timestamp: 5 },
+				"missing.ts": {
+					dependencies: ["/shared/a.ts"],
+					missingDependencies: ["/shared/a.ts", "/shared/missing.ts"],
+					timestamp: 7,
+				},
 			},
 		};
 		const encoded = cacheStorageSchema.encode(cache);
@@ -343,15 +348,16 @@ describe("cacheStorageSchema", () => {
 		{ paths: [[1, "a.ts"]] },
 		{ pathLists: [[1, []]] },
 		{ pathLists: [[0, [1]]] },
-		{ files: [[0, 123]] },
-		{ files: [[1, 123, -1]] },
-		{ files: [[0, 123, 1]] },
+		{ files: [[0, 123, -1]] },
+		{ files: [[1, 123, -1, -1]] },
+		{ files: [[0, 123, 1, -1]] },
+		{ files: [[0, 123, -1, 1]] },
 	])(
 		"rejects invalid versions, table references and prefixes: %j",
 		(invalid) => {
 			const stored = {
 				configs: [],
-				files: [[0, 123, -1]],
+				files: [[0, 123, -1, -1]],
 				flintCoreVersion: packageJson.version,
 				pathLists: [[0, []]],
 				paths: [[0, "a.ts"]],
