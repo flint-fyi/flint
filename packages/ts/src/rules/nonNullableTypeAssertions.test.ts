@@ -232,6 +232,22 @@ value as NonNullable<Value>;
 Use a non-null assertion (\`!\`) instead of an explicit type assertion.
 `,
 		},
+		{
+			code: `
+declare const value: unknown;
+value as string | null as string;
+`,
+			output: `
+declare const value: unknown;
+(value as string | null)!;
+`,
+			snapshot: `
+declare const value: unknown;
+value as string | null as string;
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Use a non-null assertion (\`!\`) instead of an explicit type assertion.
+`,
+		},
 	],
 	valid: [
 		`declare const value: string; value as string;`,

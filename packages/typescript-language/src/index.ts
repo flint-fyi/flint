@@ -61,3 +61,8 @@ export {
 } from "./utils/isStringRawNoSubstitution.ts";
 export { unwrapParenthesizedNode } from "./utils/unwrapParenthesizedNode.ts";
 export { unwrapParentParenthesizedExpressions } from "./utils/unwrapParentParenthesizedExpressions.ts";
+export {
+	getPrecedence,
+	Precedence,
+	wrapInParenthesesIfNeeded,
+} from "./utils/wrapInParenthesesIfNeeded.ts";
