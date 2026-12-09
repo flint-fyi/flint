@@ -78,7 +78,7 @@ function isMomoaError(
 	return error instanceof Error && "offset" in error && "line" in error;
 }
 
-function parseJson({ filePath, sourceText }: FileAboutData): {
+function parseJson({ sourceText }: FileAboutData): {
 	languageReports: LanguageReports;
 	root: DocumentNode;
 } {
@@ -98,7 +98,7 @@ function parseJson({ filePath, sourceText }: FileAboutData): {
 					kind: "syntax",
 					range: { begin: error.offset, end: error.offset },
 					source: "json",
-					text: `${filePath}:${error.line}:${error.column} - ${error.message}`,
+					text: error.message,
 				},
 			],
 			// momoa can't recover from parse errors, so rules don't visit this placeholder.

@@ -67,7 +67,7 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 		},
 	});
 
-function parseYaml({ filePath, sourceText }: FileAboutData): {
+function parseYaml({ sourceText }: FileAboutData): {
 	languageReports: LanguageReports;
 	root: Root;
 } {
@@ -85,7 +85,7 @@ function parseYaml({ filePath, sourceText }: FileAboutData): {
 					kind: "syntax",
 					range: { begin: start.offset, end: end.offset },
 					source: "yaml",
-					text: `${filePath}:${start.line}:${start.column} - ${error.message}`,
+					text: error.message,
 				},
 			],
 			// yaml-unist-parser throws on parse errors, so rules don't visit this placeholder.

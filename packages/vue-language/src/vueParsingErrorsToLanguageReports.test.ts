@@ -4,14 +4,14 @@ import { vueParsingErrorsToLanguageReports } from "./vueParsingErrorsToLanguageR
 
 describe("vueParsingErrorsToLanguageReports", () => {
 	it("sets source to vue", () => {
-		const [report] = vueParsingErrorsToLanguageReports("Component.vue", [
+		const [report] = vueParsingErrorsToLanguageReports([
 			new SyntaxError("broken"),
 		]);
 
 		expect(report).toMatchObject({
 			code: "VUE",
 			source: "vue",
-			text: "Component.vue - VUE: SyntaxError - broken",
+			text: "VUE: SyntaxError - broken",
 		});
 	});
 });
