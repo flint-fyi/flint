@@ -28,16 +28,17 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 			return {
 				createFile: (data) => {
 					const { languageReports, root } = parseYaml(data);
+					if (languageReports) {
+						return {
+							about: data,
+							getLanguageReports: () => languageReports,
+						};
+					}
 
 					return {
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
-						getLanguageReports: () => languageReports,
 						runFileVisitors: (fileVisitors) => {
-							if (languageReports.length) {
-								return;
-							}
-
 							const { enter, exit } = groupFileVisitors<
 								YamlNodesByName,
 								YamlFileServices
@@ -67,12 +68,21 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 		},
 	});
 
-function parseYaml({ filePath, sourceText }: FileAboutData): {
+interface YamlParseFailure {
 	languageReports: LanguageReports;
+	root?: never;
+}
+
+type YamlParseResult = YamlParseFailure | YamlParseSuccess;
+
+interface YamlParseSuccess {
+	languageReports?: never;
 	root: Root;
-} {
+}
+
+function parseYaml({ filePath, sourceText }: FileAboutData): YamlParseResult {
 	try {
-		return { languageReports: [], root: parse(sourceText) };
+		return { root: parse(sourceText) };
 	} catch (error) {
 		if (!(error instanceof YAMLSyntaxError)) {
 			throw error;
@@ -82,14 +92,13 @@ function parseYaml({ filePath, sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					code: error.code,
 					kind: "syntax",
 					range: { begin: start.offset, end: end.offset },
 					source: "yaml",
 					text: `${filePath}:${start.line}:${start.column} - ${error.message}`,
 				},
 			],
-			// yaml-unist-parser throws on parse errors, so rules don't visit this placeholder.
-			root: parse(""),
 		};
 	}
 }

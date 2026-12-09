@@ -24,20 +24,13 @@ describe("jsonLanguage", () => {
 	it("reports no language reports for valid source text", () => {
 		const { file, host } = createFile(`{"a":1}`);
 
-		expect(file.getLanguageReports?.(host)).toEqual([]);
+		expect(file.getLanguageReports?.(host) ?? []).toEqual([]);
 	});
 
-	it("reports a parse error as a syntax report without visiting nodes", () => {
+	it("reports a parse error as an unparsed file", () => {
 		const { file, host } = createFile(`{"a":,}`);
-		const visitor = vi.fn();
 
-		file.runFileVisitors?.([
-			{
-				options: undefined,
-				visitors: new Proxy({}, { get: () => visitor }),
-			},
-		]);
-
+		expect(file.runFileVisitors).toBeUndefined();
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{
 				kind: "syntax",
@@ -46,7 +39,6 @@ describe("jsonLanguage", () => {
 				text: "file.json:1:6 - Unexpected token Comma found. (1:6)",
 			},
 		]);
-		expect(visitor).not.toHaveBeenCalled();
 	});
 
 	it("rethrows errors that are not parse errors", () => {
