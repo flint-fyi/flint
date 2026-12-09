@@ -12611,6 +12611,18 @@
 	},
 	{
 		"flint": {
+			"name": "scriptsPortability",
+			"plugin": "package-json"
+		},
+		"eslint": [
+			{
+				"name": "package-json/no-nonportable-scripts",
+				"url": "https://eslint-plugin-package-json.dev/rules/no-nonportable-scripts"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "scriptsPresence",
 			"plugin": "package-json",
 			"status": "implemented"
