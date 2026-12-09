@@ -137,20 +137,25 @@ export const vueLanguage: VolarLanguage<VueServices> = createVolarBasedLanguage(
 								if (
 									node.getStart(sourceFile) !== range.begin ||
 									node.end !== range.end ||
-									!ts.isCallExpression(node)
+									!ts.isElementAccessExpression(node)
 								) {
 									return ts.forEachChild(node, findUnwrapArgument);
 								}
+								const call = node.expression;
 								if (
-									!ts.isIdentifier(node.expression) ||
-									node.expression.text !== "__VLS_unwrap" ||
 									node.questionDotToken ||
-									node.typeArguments ||
-									node.arguments.length !== 2
+									!ts.isNumericLiteral(node.argumentExpression) ||
+									node.argumentExpression.text !== "0" ||
+									!ts.isCallExpression(call) ||
+									!ts.isIdentifier(call.expression) ||
+									call.expression.text !== "__VLS_unwrap" ||
+									call.questionDotToken ||
+									call.typeArguments ||
+									call.arguments.length !== 2
 								) {
 									return undefined;
 								}
-								const [value, brand] = node.arguments;
+								const [value, brand] = call.arguments;
 								if (
 									!value ||
 									!ts.isIdentifier(value) ||
