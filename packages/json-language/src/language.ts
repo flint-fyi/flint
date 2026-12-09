@@ -46,10 +46,7 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 			};
 		},
 		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				JsonNodesByName,
-				JsonFileServices
-			>(fileVisitors);
+			const { enter, exit } = groupFileVisitors<JsonNodesByName>(fileVisitors);
 
 			traverse(file.services.root, {
 				...(enter && {

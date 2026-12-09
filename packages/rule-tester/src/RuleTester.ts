@@ -8,14 +8,13 @@ import {
 	createEphemeralLinterHost,
 	createVFSLinterHost,
 	maximumFixIterations,
-	parseOptions,
 	withRepositoryRoot,
-	type AnyLanguage,
-	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
 	type FileReport,
 	type InferredInputObject,
+	type LanguageBase,
+	type LanguageFileFactory,
 	type LanguageReports,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -75,7 +74,7 @@ type TestCaseUniqueProperties = Pick<
 >;
 
 export class RuleTester {
-	#fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>;
+	#fileFactories: CachedFactory<LanguageBase, LanguageFileFactory>;
 	#linterHost: VFSLinterHost;
 	#testerOptions: Required<Omit<RuleTesterOptions, "diskBackedFSRoot">>;
 
@@ -118,7 +117,7 @@ export class RuleTester {
 			host = createVFSLinterHost({ baseHost: host });
 		}
 		this.#linterHost = host;
-		this.#fileFactories = new CachedFactory((language: AnyLanguage) =>
+		this.#fileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(this.#linterHost),
 		);
 
@@ -172,7 +171,7 @@ export class RuleTester {
 	}
 
 	async #createOutputs<OptionsSchema extends AnyOptionalSchema | undefined>(
-		configuration: Required<TestCaseRuleConfiguration<OptionsSchema>>,
+		configuration: TestCaseRuleConfiguration<OptionsSchema>,
 		testCaseNormalized: InvalidTestCase & TestCaseNormalized,
 		reports: FileReport[],
 	): Promise<string[]> {
@@ -214,7 +213,7 @@ export class RuleTester {
 		);
 
 		this.#itTestCase(testCaseNormalized, seenTestCases, callSite, async () => {
-			const options = parseOptions(rule.options, testCase.options);
+			const { options } = testCase;
 			const { languageReports, reports } = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
@@ -322,7 +321,7 @@ export class RuleTester {
 			const { languageReports, reports } = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
-				{ options: parseOptions(rule.options, testCase.options), rule },
+				{ options: testCase.options, rule },
 				testCaseNormalized,
 				{
 					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,

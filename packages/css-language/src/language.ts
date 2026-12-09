@@ -37,10 +37,7 @@ export const cssLanguage: Language<CssNodeVisitors, CssFileServices> =
 			};
 		},
 		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				CssNodesByName,
-				CssFileServices
-			>(fileVisitors);
+			const { enter, exit } = groupFileVisitors<CssNodesByName>(fileVisitors);
 
 			walk(file.services.root, {
 				...(enter && {
