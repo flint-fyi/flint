@@ -38,6 +38,7 @@ export { declarationIncludesGlobal } from "./utils/declarationIncludesGlobal.ts"
 export { forEachChild } from "./utils/forEachChild.ts";
 export { getDeclarationsIfGlobal } from "./utils/getDeclarationsIfGlobal.ts";
 export { getModifyingReferences } from "./utils/getModifyingReferences.ts";
+export { getStatementList } from "./utils/getStatementList.ts";
 export {
 	getStaticNumberValue,
 	getStaticStringValue,

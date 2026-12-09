@@ -1,6 +1,7 @@
 import { SyntaxKind } from "typescript";
 
 import {
+	getStatementList,
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
@@ -38,16 +39,6 @@ function hasNestedIfThatTerminates(node: AST.Statement): boolean {
 		node.elseStatement !== undefined &&
 		naiveTerminates(node.thenStatement) &&
 		naiveTerminates(node.elseStatement)
-	);
-}
-
-function isInStatementListContext(node: AST.IfStatement) {
-	return (
-		node.parent.kind === SyntaxKind.Block ||
-		node.parent.kind === SyntaxKind.SourceFile ||
-		node.parent.kind === SyntaxKind.ModuleBlock ||
-		node.parent.kind === SyntaxKind.CaseClause ||
-		node.parent.kind === SyntaxKind.DefaultClause
 	);
 }
 
@@ -97,7 +88,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		return {
 			visitors: {
 				IfStatement: (node, { sourceFile }) => {
-					if (!isInStatementListContext(node) || !node.elseStatement) {
+					if (!getStatementList(node) || !node.elseStatement) {
 						return;
 					}
 
