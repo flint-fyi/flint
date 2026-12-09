@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { presentSummary } from "./summary.ts";
 
-describe("presentSummary", () => {
+describe(presentSummary, () => {
 	afterEach(() => {
 		vi.unstubAllEnvs();
 	});
