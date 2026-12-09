@@ -23,7 +23,7 @@ workflows:
         - 'actions/create-github-app-token@v3.4.0'
     '.github/workflows/octoguide.yaml':
         - 'joshuakgoldberg/slop-issue-unlink-action@v0.3.0'
-        - 'octoguide/bot@0.33.3'
+        - 'octoguide/bot@0.33.4'
     '.github/workflows/package-preview-comments.yaml':
         - 'actions/download-artifact@v8.0.2'
     '.github/workflows/package-previews.yaml':
@@ -122,9 +122,9 @@ dependencies:
         commit: 'sha1-7ad606f1e21df2119da8be99b763f282a670a1c5'
         owner_id: 5337152
         repo_id: 1183120486
-    'octoguide/bot@0.33.3':
-        ref: '0.33.3'
-        commit: 'sha1-95f70efd5aebcda2de8595fbd0a413db48bcfd58'
+    'octoguide/bot@0.33.4':
+        ref: '0.33.4'
+        commit: 'sha1-57a4b52f285ecbca1504f8449feb03a7674df975'
         owner_id: 231299902
         repo_id: 964218711
     'peakoss/anti-slop@v0.4.0':
