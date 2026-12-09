@@ -10,7 +10,9 @@ import {
 	createLanguage,
 	groupFileVisitors,
 	runFileVisitorSubscriptions,
+	type FileAboutData,
 	type Language,
+	type LanguageReports,
 } from "@flint.fyi/core";
 
 import type { JsonNodesByName, JsonNodeVisitors } from "./nodes.ts";
@@ -29,14 +31,16 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 		createFileFactory: () => {
 			return {
 				createFile: (data) => {
-					const root = parse(data.sourceText, {
-						mode: "json",
-						ranges: true,
-					});
+					const { languageReports, root } = parseJson(data);
 
 					return {
 						about: data,
+						getLanguageReports: () => languageReports,
 						runFileVisitors: (fileVisitors) => {
+							if (languageReports.length) {
+								return;
+							}
+
 							const { enter, exit } = groupFileVisitors<
 								JsonNodesByName,
 								JsonFileServices
@@ -67,3 +71,37 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 			};
 		},
 	});
+
+function isMomoaError(
+	error: unknown,
+): error is Error & { column: number; line: number; offset: number } {
+	return error instanceof Error && "offset" in error && "line" in error;
+}
+
+function parseJson({ filePath, sourceText }: FileAboutData): {
+	languageReports: LanguageReports;
+	root: DocumentNode;
+} {
+	try {
+		return {
+			languageReports: [],
+			root: parse(sourceText, { mode: "json", ranges: true }),
+		};
+	} catch (error) {
+		if (!isMomoaError(error)) {
+			throw error;
+		}
+
+		return {
+			languageReports: [
+				{
+					range: { begin: error.offset, end: error.offset },
+					source: "json",
+					text: `${filePath}:${error.line}:${error.column} - ${error.message}`,
+				},
+			],
+			// momoa can't recover from parse errors, so rules don't visit this placeholder.
+			root: parse("null", { mode: "json", ranges: true }),
+		};
+	}
+}
