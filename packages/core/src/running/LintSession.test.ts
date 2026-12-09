@@ -231,6 +231,33 @@ describe(LintSession, () => {
 		]);
 	});
 
+	it.each([
+		["the changed file", "c.txt", ["a.txt", "b.txt", "c.txt"]],
+		["a dependent", "a.txt", ["a.txt", "b.txt"]],
+	])(
+		"relints files left unlinted when linting %s throws",
+		async (_description, throwingFileName, expected) => {
+			const throwingFileNames = new Set<string>();
+			const { configDefinition, dependenciesByFilePath, host, root } =
+				await createTestProject({ throwingFileNames });
+			const aPath = path.posix.join(root, "a.txt");
+			const bPath = path.posix.join(root, "b.txt");
+			const cPath = path.posix.join(root, "c.txt");
+			dependenciesByFilePath.set(aPath, [cPath]);
+			dependenciesByFilePath.set(bPath, [cPath]);
+			using session = await LintSession.create(configDefinition, host);
+
+			await session.lintFiles(session.allFilePaths);
+			throwingFileNames.add(throwingFileName);
+			await expect(session.lintChangedFiles([cPath])).rejects.toThrow();
+			throwingFileNames.clear();
+
+			expect(lintedFileNames(await session.lintChangedFiles([bPath]))).toEqual(
+				new Set(expected),
+			);
+		},
+	);
+
 	it("lints dependents of files outside the session", async () => {
 		const { configDefinition, dependenciesByFilePath, host, root } =
 			await createTestProject();
@@ -401,12 +428,14 @@ async function createTestProject({
 	invalidatingFileNames,
 	orderedCreatedFilePaths,
 	orderFilePaths,
+	throwingFileNames,
 }: {
 	factoryDispose?: () => void;
 	fileDispose?: () => void;
 	invalidatingFileNames?: Set<string>;
 	orderedCreatedFilePaths?: string[];
 	orderFilePaths?: (filePaths: readonly string[]) => string[];
+	throwingFileNames?: Set<string>;
 } = {}) {
 	const root = normalizePath(
 		await mkdtemp(path.join(os.tmpdir(), "flint-lint-session-")),
@@ -423,6 +452,9 @@ async function createTestProject({
 		...(factoryDispose && { [Symbol.dispose]: factoryDispose }),
 		createFile(data: FileAboutData) {
 			orderedCreatedFilePaths?.push(data.filePath);
+			if (throwingFileNames?.has(path.basename(data.filePath))) {
+				throw new Error(`Failed to create ${data.filePath}.`);
+			}
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
