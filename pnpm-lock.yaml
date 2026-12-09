@@ -629,8 +629,8 @@ catalogs:
       specifier: 0.6.2
       version: 0.6.2
     fontless:
-      specifier: 1.3.4
-      version: 1.3.4
+      specifier: 1.4.0
+      version: 1.4.0
     konami-emoji-blast:
       specifier: 0.7.0
       version: 0.7.0
@@ -1889,7 +1889,7 @@ importers:
         version: 0.6.2(@expressive-code/core@0.44.4)(@typescript/typescript6@6.0.2)(eslint@10.16.0)(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
       fontless:
         specifier: catalog:site
-        version: 1.3.4(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1)
+        version: 1.4.0(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1)
       react-dom:
         specifier: catalog:site
         version: 19.3.1(react@19.3.1)
@@ -5847,8 +5847,8 @@ packages:
   fontace@0.4.1:
     resolution: {integrity: sha512-lDMvbAzSnHmbYMTEld5qdtvNH2/pWpICOqpean9IgC7vUbUJc3k+k5Dokp85CegamqQpFbXf0rAVkbzpyTA8aw==}
 
-  fontaine@1.0.3:
-    resolution: {integrity: sha512-mCeB9tcB2qeDJYVp/f55ZUQMOkOaZn4MFDlsCsy8Vggsju47egnH1+qzWwderp3BuX2EyezhdsjNX64df6M5mg==}
+  fontaine@1.1.0:
+    resolution: {integrity: sha512-vWhmaCmsCCoH2SWh31uZWS8IL7/qa0+dPrEWiAiHz+0epqiB6jexNsiTqg/ehnuZcJncxKhaygZkVzfmzDYxZQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       postcss: ^8.4.31
@@ -5860,8 +5860,8 @@ packages:
     resolution: {integrity: sha512-Wp1zXWPVUPBmfoa3Cqc9ctaKuzKAV6uLstRqlR56kSjplf5uAce+qeyYym7F+PHbGTk+tCEdkCW6RD7DX/gBZw==}
     engines: {node: '>=20'}
 
-  fontless@1.3.4:
-    resolution: {integrity: sha512-GVj56LLcqGsBY9A2Pp2vJxmYFXNIAJUjPdLBFlJJXfKnZ/ta7mgT8a6kS2mx5tNsjWhhz6HiwSamzc2q80UpHQ==}
+  fontless@1.4.0:
+    resolution: {integrity: sha512-bXc/xHgVQh085qwlgad6PUg7bC5UG4EVAoqIzzG6LHIDm7W3qRNmLGo+n35Y5rP3vo1rzBJlbH8d3IbDWARaqQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       devframe: ^1.2.0
@@ -12262,10 +12262,11 @@ snapshots:
     dependencies:
       fontkitten: 1.0.3
 
-  fontaine@1.0.3(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1):
+  fontaine@1.1.0(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1):
     dependencies:
       '@capsizecss/unpack': 4.0.1
       css-tree: 3.2.1
+      fontkitten: 1.0.3
       magic-string: 1.4.5
       unplugin: 3.7.0(rolldown@1.3.4)(vite@8.4.1)
     optionalDependencies:
@@ -12286,12 +12287,12 @@ snapshots:
     dependencies:
       tiny-inflate: 1.0.3
 
-  fontless@1.3.4(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1):
+  fontless@1.4.0(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1):
     dependencies:
       css-tree: 3.2.1
       defu: 6.1.7
       exsolve: 1.2.0
-      fontaine: 1.0.3(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1)
+      fontaine: 1.1.0(postcss@8.5.34)(rolldown@1.3.4)(vite@8.4.1)
       magic-string: 1.4.5
       unifont: 1.0.3
     optionalDependencies:
