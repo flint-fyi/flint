@@ -51,7 +51,7 @@ catalogs:
     prettier-plugin-sh: 0.20.2
     simple-git-hooks: 2.14.0
     svelte: 5.60.2
-    tsdown: 0.23.8
+    tsdown: 0.23.9
     typescript: npm:@typescript/typescript6@6.0.2
     typescript-eslint: 8.74.0
     vitest: 5.1.2
@@ -111,7 +111,7 @@ catalogs:
     "@volar/language-core": 2.4.32
     "@volar/typescript": 2.4.32
     "@vue/compiler-dom": ^3.5.0
-    "@vue/language-core": 3.3.14
+    "@vue/language-core": 3.4.1
     cached-factory: ^0.3.0
     change-case: ^5.4.4
     cli-cursor: ^5.0.0
