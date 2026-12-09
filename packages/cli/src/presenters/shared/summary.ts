@@ -77,6 +77,22 @@ export function* presentSummary(
 		}
 	}
 
+	if (formattingResults?.failed.size) {
+		yield "\n";
+		yield styleText(
+			"red",
+			[
+				"✖ Could not format ",
+				styleText("bold", pluralize(formattingResults.failed.size, "file")),
+				":\n",
+			].join(""),
+		);
+
+		for (const [failedFile, message] of formattingResults.failed) {
+			yield `  ${styleText("gray", failedFile)}: ${message}\n`;
+		}
+	}
+
 	yield "\n";
 	yield styleText(
 		"gray",
