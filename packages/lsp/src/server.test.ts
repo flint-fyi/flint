@@ -34,6 +34,20 @@ function createFileResults(message: string) {
 	};
 }
 
+const renameReport = {
+	about: { id: "renamed" },
+	fix: [{ range: { begin: 6, end: 11 }, text: "renamed" }],
+	message: {
+		primary: "Rename this.",
+		secondary: [],
+		suggestions: [],
+	},
+	range: {
+		begin: { column: 6, line: 0, raw: 6 },
+		end: { column: 11, line: 0, raw: 11 },
+	},
+};
+
 async function flushQueuedWork() {
 	await vi.runAllTimersAsync();
 	await vi.dynamicImportSettled();
@@ -42,25 +56,25 @@ async function flushQueuedWork() {
 const mocks = vi.hoisted(() => {
 	const callbacks = new Map<string, (params?: unknown) => unknown>();
 	const lintPasses: Map<string, FileResults>[][] = [];
-	const lintChangedFiles = vi.fn(
-		async (
-			_filePaths: Iterable<string>,
-			options?: LintSessionChangedLintOptions,
-		) => {
-			const allResults = new Map<string, FileResults>();
+	const lintChangedFiles = vi.fn(async function (
+		this: { storedResults: Map<string, FileResults> },
+		_filePaths: Iterable<string>,
+		options?: LintSessionChangedLintOptions,
+	) {
+		const allResults = new Map<string, FileResults>();
 
-			for (const passResults of lintPasses.shift() ?? []) {
-				for (const [filePath, fileResults] of passResults) {
-					allResults.set(filePath, fileResults);
-				}
-				// flint-disable-next-line performance/loopAwaits
-				await options?.onResults?.(passResults);
+		for (const passResults of lintPasses.shift() ?? []) {
+			for (const [filePath, fileResults] of passResults) {
+				allResults.set(filePath, fileResults);
+				this.storedResults.set(filePath, fileResults);
 			}
+			// flint-disable-next-line performance/loopAwaits
+			await options?.onResults?.(passResults);
+		}
 
-			return allResults;
-		},
-	);
-	const session = { lintChangedFiles, [Symbol.dispose]: vi.fn() };
+		return allResults;
+	});
+	const disposeSession = vi.fn();
 
 	function on(name: string) {
 		return (callback: (params?: unknown) => unknown) => {
@@ -93,11 +107,17 @@ const mocks = vi.hoisted(() => {
 					(params: { diagnostics: unknown[]; uri: string }) => Promise<void>
 				>(),
 		},
+		disposeSession,
 		fileTypeSync: vi.fn((): "file" | undefined => "file"),
 		lintChangedFiles,
 		lintPasses,
-		lintSessionCreate: vi.fn(() => Promise.resolve(session)),
-		session,
+		lintSessionCreate: vi.fn(() =>
+			Promise.resolve({
+				lintChangedFiles,
+				storedResults: new Map<string, FileResults>(),
+				[Symbol.dispose]: disposeSession,
+			}),
+		),
 		validateConfigDefinition: vi.fn<() => string | undefined>(),
 	};
 
@@ -276,7 +296,7 @@ describe(startServer, () => {
 
 			callback("shutdown")();
 
-			expect(mocks.session[Symbol.dispose]).toHaveBeenCalled();
+			expect(mocks.disposeSession).toHaveBeenCalled();
 		},
 	);
 
@@ -328,21 +348,7 @@ describe(startServer, () => {
 					filePath,
 					{
 						...createFileResults("language diagnostic"),
-						reports: [
-							{
-								about: { id: "renamed" },
-								fix: [{ range: { begin: 6, end: 11 }, text: "renamed" }],
-								message: {
-									primary: "Rename this.",
-									secondary: [],
-									suggestions: [],
-								},
-								range: {
-									begin: { column: 6, line: 0, raw: 6 },
-									end: { column: 11, line: 0, raw: 11 },
-								},
-							},
-						],
+						reports: [renameReport],
 					},
 				],
 			]),
@@ -459,21 +465,7 @@ describe(startServer, () => {
 					filePath,
 					{
 						...createFileResults("language diagnostic"),
-						reports: [
-							{
-								about: { id: "renamed" },
-								fix: [{ range: { begin: 6, end: 11 }, text: "renamed" }],
-								message: {
-									primary: "Rename this.",
-									secondary: [],
-									suggestions: [],
-								},
-								range: {
-									begin: { column: 6, line: 0, raw: 6 },
-									end: { column: 11, line: 0, raw: 11 },
-								},
-							},
-						],
+						reports: [renameReport],
 					},
 				],
 			]),
@@ -660,7 +652,17 @@ describe(startServer, () => {
 		const filePath = normalizePath(path.join(workspaceRoot, "src/closed.ts"));
 
 		mocks.lintPasses.push(
-			[new Map([[filePath, createFileResults("changed on disk")]])],
+			[
+				new Map([
+					[
+						filePath,
+						{
+							...createFileResults("changed on disk"),
+							reports: [renameReport],
+						},
+					],
+				]),
+			],
 			[new Map([[filePath, createFileResults("still there")]])],
 		);
 
@@ -679,6 +681,24 @@ describe(startServer, () => {
 			diagnostics: [expect.objectContaining({ message: "still there" })],
 			uri: pathToFileURL(filePath).href,
 		});
+		expect(
+			callback("codeAction")({
+				context: {
+					diagnostics: [
+						{
+							code: "renamed",
+							message: "Rename this.",
+							range: {
+								end: { character: 11, line: 0 },
+								start: { character: 6, line: 0 },
+							},
+							source: "flint",
+						},
+					],
+				},
+				textDocument: { uri: pathToFileURL(filePath).href },
+			}),
+		).toEqual([]);
 	});
 
 	it("does not relint an open document when it is saved", async () => {

@@ -52,11 +52,8 @@ export function startServer(): void {
 	process.stdout.write = process.stderr.write.bind(process.stderr);
 
 	const documents = new TextDocuments(TextDocument);
+	const lintedDocumentVersions = new Map<string, ReadonlyMap<string, number>>();
 	const pendingFilePaths = new Set<string>();
-	const storedResults = new Map<
-		string,
-		{ documentVersions: ReadonlyMap<string, number>; fileResults: FileResults }
-	>();
 
 	let currentTask: Promise<void> = Promise.resolve();
 	let debounceTimer: NodeJS.Timeout | undefined;
@@ -165,10 +162,11 @@ export function startServer(): void {
 	}
 
 	async function lintPending() {
-		const previousFilePaths = rebuildPending && new Set(storedResults.keys());
+		const previousFilePaths =
+			rebuildPending && new Set(lintSession?.storedResults.keys());
 		if (previousFilePaths) {
 			rebuildPending = false;
-			await rebuildSession();
+			await rebuildSession(previousFilePaths);
 		}
 
 		const filePaths = new Set(pendingFilePaths);
@@ -188,7 +186,7 @@ export function startServer(): void {
 		}
 	}
 
-	async function rebuildSession() {
+	async function rebuildSession(previousFilePaths: Set<string>) {
 		if (!workspace) {
 			return;
 		}
@@ -213,7 +211,7 @@ export function startServer(): void {
 
 		for (const filePath of [
 			...getOpenDocumentVersions().keys(),
-			...storedResults.keys(),
+			...previousFilePaths,
 		]) {
 			pendingFilePaths.add(filePath);
 		}
@@ -225,7 +223,7 @@ export function startServer(): void {
 	) {
 		await Promise.all(
 			Array.from(filesResults, ([filePath, fileResults]) => {
-				storedResults.set(filePath, { documentVersions, fileResults });
+				lintedDocumentVersions.set(filePath, documentVersions);
 
 				return connection.sendDiagnostics({
 					diagnostics: mapFileResultsToDiagnostics(
@@ -241,7 +239,7 @@ export function startServer(): void {
 	async function clearDiagnostics(filePaths: Set<string>) {
 		await Promise.all(
 			Array.from(filePaths, (filePath) => {
-				storedResults.delete(filePath);
+				lintedDocumentVersions.delete(filePath);
 				return connection.sendDiagnostics({
 					diagnostics: [],
 					uri: filePathToUri(filePath),
@@ -299,20 +297,19 @@ export function startServer(): void {
 
 	connection.onCodeAction((codeActionParams) => {
 		const filePath = uriToFilePath(codeActionParams.textDocument.uri);
-		const stored = filePath && storedResults.get(filePath);
+		const documentVersions = filePath && lintedDocumentVersions.get(filePath);
+		const fileResults = filePath && lintSession?.storedResults.get(filePath);
 
-		if (!stored || !workspace) {
+		if (!documentVersions || !fileResults || !workspace) {
 			return [];
 		}
 
 		return createCodeActions(
 			filePath,
 			codeActionParams.context,
-			stored.fileResults.reports,
+			fileResults.reports,
 			{
-				...(documentChangesSupported && {
-					documentVersions: stored.documentVersions,
-				}),
+				...(documentChangesSupported && { documentVersions }),
 				getDocument,
 				workspaceRoot: workspace.root,
 			},
