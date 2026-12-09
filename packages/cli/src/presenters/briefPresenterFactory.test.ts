@@ -249,6 +249,7 @@ describe("briefPresenterFactory", () => {
 		const summaryContext: PresenterSummarizeContext = {
 			duration: 1234,
 			formattingResults: undefined,
+			languageReportFiles: [],
 			lintResults: {
 				allFilePaths: new Set(["src/example.ts"]),
 				// @ts-expect-error -- mock result
@@ -269,7 +270,7 @@ describe("briefPresenterFactory", () => {
 			summaryContext,
 		);
 		expect(presentLanguageReports).toHaveBeenCalledWith(
-			summaryContext.lintResults.allFileResults,
+			summaryContext.languageReportFiles,
 		);
 	});
 });

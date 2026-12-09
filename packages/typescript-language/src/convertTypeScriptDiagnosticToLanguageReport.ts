@@ -47,17 +47,7 @@ function color(text: string, formatStyle: string) {
 }
 
 function formatReport(diagnostic: TSDiagnostic, currentDirectory: string) {
-	let output = "";
-
-	if (diagnostic.file !== undefined) {
-		output += formatLocation(
-			diagnostic.file,
-			diagnostic.start!,
-			currentDirectory,
-		);
-		output += " - ";
-	}
-	output += color(`TS${diagnostic.code}`, COLOR.Grey);
+	let output = color(`TS${diagnostic.code}`, COLOR.Grey);
 	output += ": ";
 	output += ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n");
 	if (diagnostic.file !== undefined) {

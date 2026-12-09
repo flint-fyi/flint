@@ -100,7 +100,7 @@ type VolarBasedLanguageCreateFile<FileServices extends object> = (
 	directives?: ExtractedDirective[];
 	extraContext?: FileServices;
 	firstStatementPosition: number;
-	getLanguageReports?: (currentDirectory: string) => LanguageReports;
+	getLanguageReports?: () => LanguageReports;
 	getReportRange?: (
 		range: CharacterReportRange,
 	) => CharacterReportRange | undefined;
@@ -410,7 +410,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 						currentDirectory,
 					),
 				),
-				...(getLanguageReports?.(currentDirectory) ?? []),
+				...(getLanguageReports?.() ?? []),
 			];
 		},
 

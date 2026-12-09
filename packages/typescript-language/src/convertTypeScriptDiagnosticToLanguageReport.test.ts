@@ -23,20 +23,38 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 		});
 	});
 
-	it("displays the file location relative to the current directory", () => {
+	it("leaves the diagnostic's own location out of the text", () => {
 		const report = convertTypeScriptDiagnosticToLanguageReport(
 			{
 				code: 1234,
 				file: { fileName: "/root/src/a.ts", text: "let a;\n" },
 				length: 1,
 				messageText: "TypeScript diagnostic",
+				relatedInformation: [
+					{
+						code: 5678,
+						file: { fileName: "/root/src/b.ts", text: "\nlet b;\n" },
+						length: 1,
+						messageText: "Related diagnostic",
+						start: 5,
+					},
+				],
 				start: 4,
 			},
 			"/root",
 		);
 
-		expect(stripVTControlCharacters(report.text)).toMatch(
-			/^src\/a\.ts:1:5 - TS1234/,
-		);
+		expect(report.range).toEqual({ begin: 4, end: 5 });
+		expect(stripVTControlCharacters(report.text)).toMatchInlineSnapshot(`
+			"TS1234: TypeScript diagnostic
+
+			1 let a;
+			      ~
+
+			 src/b.ts:2:5
+			  2 let b;
+			        ~
+			  Related diagnostic"
+		`);
 	});
 });
