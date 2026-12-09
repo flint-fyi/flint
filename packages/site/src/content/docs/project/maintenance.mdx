@@ -34,16 +34,35 @@ If you, as a team member, want to work on an issue, consider assigning the issue
 ## Pull Request Reviews
 
 As with issues, pull requests should go through a [waiting period](#waiting-periods) before merge.
-Additionally, for nontrivial pull requests, please don't merge until at least two team members have approved.
-If the pull request author is a team member, they count as one of the two approvals.
+Team members are collaborators with write, maintain, or admin access to the repository.
+Nontrivial pull requests also require team review:
 
-1. If you request changes on a pull request, add the `status: waiting for author`
-   - This label will be removed automatically if an author re-requests review
-2. If you give a pull request its first approval, add the `1 approval` label
-   - If the PR author is a team member, then go straight to `ready to merge`
-3. Once a pull request has met the approval threshold, add the `ready to merge` label
+- For a team member's pull request, one other team member must approve; the author counts as the second approval.
+- For an external contributor's pull request, two team members can approve, or one team member can approve and two business days can pass without an outstanding team member change request.
+  The two-day fallback keeps external contributors from waiting indefinitely for a second reviewer.
+  Its clock starts at the first still-valid team approval, not when the pull request is opened.
+  Comments and repeated approvals from that reviewer do not restart the clock; a dismissal or change request invalidates their approval.
 
-Waiting for at least two team members' approval helps the team feel ownership and stay informed about changes.
+The approval requirement and the significant-change waiting period are separate requirements.
+Meeting one does not waive the other.
+Neither is a substitute for GitHub's own merge state: the workflow reads the pull request's merge state from GitHub and never applies `ready to merge` unless GitHub reports it as mergeable.
+Drafts, failing checks, merge conflicts, and outstanding change requests are unmergeable regardless of elapsed time.
+GitHub reports a stacked pull request as mergeable even when a pull request lower in its stack is a draft or unmergeable, so the workflow also checks each unmerged pull request below it in the stack.
+The repository's branch rules determine which of these GitHub enforces.
+
+### Review Labels
+
+The PR Review Labels workflow manages these labels using each reviewer's latest approval, change request, or dismissal:
+
+- `status: waiting for author`: A team member has requested changes; requesting their review clears the label but does not resolve the change request.
+- `1 approval`: One team member has approved an external PR; waiting for a second approval or two business days, plus any significant-change waiting period.
+- `ready to merge`: Team review and significant-change waiting requirements are met and GitHub reports the pull request as mergeable; the author can file follow-ups and merge.
+
+`1 approval` reflects reviews only, so an unmergeable pull request can still carry it.
+If GitHub has not yet computed the merge state, the workflow leaves `ready to merge` unchanged until the next run.
+The workflow checks open pull requests hourly as well as responding to review and pull request events.
+GitHub scheduling delays can postpone time-based label updates.
+The workflow does not merge pull requests.
 
 ### Changesets
 
@@ -55,10 +74,66 @@ If a changeset is missing or inaccurate, please request that the author add or f
 
 ## Waiting Periods
 
-We leave nontrivial issues and pull requests open for some time following any significant change to give team members a chance to weigh in.
+We leave nontrivial issues and pull requests open for some time to give team members a chance to weigh in.
+The waiting period starts when the issue or pull request is created and restarts if its scope or approach changes significantly.
+Routine review responses, naming fixes, documentation touch-ups, and other nits do not restart it.
 
 - For anything clearly good and straightforward (e.g. small typo fixes, reproducible user-facing crashes, trivial dependency bumps, etc.) or high urgency (e.g. unblocking `main` build failures), no waiting period is necessary.
 - For anything _really_ big (e.g. major re-architecture), wait 5 business days.
 - For anything else: wait 1 business day.
 
 Use your best judgment and ✨ vibes ✨ for what category issues and pull requests fall under and what constitutes a significant change.
+
+### Pull Request Scope Labels
+
+Scope describes a change's conceptual breadth, not its line count.
+Use one scope label to select the significant-change waiting period:
+
+| Label | Meaning | Waiting period |
+| --- | --- | --- |
+| `scope: small` | Narrow, straightforward, or mechanical change | None |
+| `scope: standard` | Bounded change that benefits from team consideration | 1 business day |
+| `scope: substantial` | Broad behavioral, architectural, or cross-cutting change | 5 business days |
+
+The workflow suggests a scope label when a pull request is opened, including draft pull requests.
+Its initial classification heuristic is:
+
+- `scope: substantial`: Changes in two or more `packages/*` directories, including source, tests, documentation, and package configuration, regardless of diff size.
+  Renames count both their source and destination packages.
+  This classification takes precedence over the small documentation heuristic.
+- `scope: small`: Changes confined to root-level files, except executable JavaScript, TypeScript, MDX, shell, or Python files.
+  This includes root metadata, manifests, JSON configuration, contributor records, and lock files, without a file-count or line-count limit.
+  Also includes modifications to existing plain Markdown files in `docs/`, the root `README.md`, or one package's `README.md`, touching at most two files and 30 added or deleted lines in total.
+- `scope: standard`: Everything else, including incomplete file metadata and a head commit that changes before the opening event is processed.
+  A short source-code diff is not sufficient to infer small conceptual scope.
+  Added or renamed documentation outside the root and executable MDX default to standard unless they span multiple packages.
+
+These classifications are suggestions, not definitions of conceptual scope.
+A broad mechanical rename may warrant `scope: small`, while a tiny architectural change may warrant `scope: substantial`.
+Mechanical multi-package releases may also warrant a small override.
+Maintainers should replace the suggested label when it misrepresents the change, including selecting small scope for urgent fixes.
+The workflow preserves existing scope labels and does not reclassify on pushes, reopenings, or scheduled checks.
+Pull requests without a scope label use the standard waiting period.
+If multiple scope labels are present, the longest waiting period applies until maintainers resolve the conflict.
+
+Create the three scope labels in the repository before enabling the workflow.
+The workflow applies labels to pull requests; it does not configure repository label descriptions or colors.
+
+### Automated Pull Request Waiting Periods
+
+For automation, business days are Monday through Friday in UTC, without holiday handling.
+Adding a business day advances to the next weekday at the same UTC time; for example, two business days after Friday at 15:00 UTC is Tuesday at 15:00 UTC.
+
+The workflow starts the scope-selected clock at pull request creation.
+Changing a scope label changes the duration measured from that start time, not the start time itself.
+Pushes, force pushes, comments, and review activity do not automatically restart that clock.
+Determining whether a rework is significant is a [maintainer judgment](https://github.com/flint-fyi/flint/pull/2306#discussion_r2818503043), not a commit-count or diff-size threshold.
+After a significant rework, a team member must explicitly restart the waiting period.
+
+Team members can restart the scope-selected wait with a standalone `/merge-wait restart` pull request comment.
+Only that valid team member command restarts the automated clock, at the command's creation or edit time.
+The most recently created or edited valid restart command supplies the start time.
+Ordinary comments and minor code changes leave it unchanged.
+Deleting a restart comment restores the preceding restart time, or pull request creation if none remain.
+Commands from external contributors are ignored.
+Scope labels and restart commands do not waive the approval requirement, the external contributor's two-day approval fallback, or outstanding change requests.
