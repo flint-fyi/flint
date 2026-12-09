@@ -27,6 +27,23 @@ describe("yamlLanguage", () => {
 		expect(file.getLanguageReports?.(host)).toEqual([]);
 	});
 
+	it("visits duplicate keys without language reports", () => {
+		const { file, host } = createFile(`a: 1\na: 2\n`);
+		const values: string[] = [];
+
+		file.runFileVisitors([
+			{
+				services: file.services,
+				visitors: {
+					plain: (node: { value: string }) => values.push(node.value),
+				},
+			},
+		]);
+
+		expect(file.getLanguageReports?.(host)).toEqual([]);
+		expect(values).toEqual(["a", "1", "a", "2"]);
+	});
+
 	it("reports a parse error as a syntax report without visiting nodes", () => {
 		const { file, host } = createFile(`a: b: c`);
 		const visitor = vi.fn();
