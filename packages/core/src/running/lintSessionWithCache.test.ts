@@ -67,18 +67,21 @@ function createTestProject(): {
 	const language = createLanguage<{ text: string }>({
 		about: { name: "test" },
 		createFileFactory: () => ({
-			createFile: (about) => ({ about, services: {} }),
+			createFile: (about) => ({
+				about,
+				getFileCacheImpacts: () => ({
+					dependencies: about.filePath === aPath ? [bPath] : [],
+					isGlobalDependency: globalFilePaths.has(about.filePath),
+				}),
+				runFileVisitors(fileVisitors): void {
+					visited.push(about.filePath);
+					for (const { services, visitors } of fileVisitors) {
+						visitors.text?.(about.sourceText, services);
+					}
+				},
+				services: {},
+			}),
 		}),
-		getFileCacheImpacts: (file) => ({
-			dependencies: file.about.filePath === aPath ? [bPath] : [],
-			isGlobalDependency: globalFilePaths.has(file.about.filePath),
-		}),
-		runFileVisitors(file, fileVisitors): void {
-			visited.push(file.about.filePath);
-			for (const { services, visitors } of fileVisitors) {
-				visitors.text?.(file.about.sourceText, services);
-			}
-		},
 	});
 	const rule = new RuleCreator({
 		docs: (ruleId) => `https://example.com/${ruleId}`,

@@ -11,7 +11,7 @@ import { createLanguage } from "../languages/createLanguage.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type { FileAboutData } from "../types/languages.ts";
+import type { FileAboutData, FileVisitors } from "../types/languages.ts";
 import { LintSession } from "./LintSession.ts";
 
 interface TestNodes {
@@ -394,6 +394,19 @@ async function createTestProject({
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
+				getFileCacheImpacts: () => ({
+					dependencies: dependenciesByFilePath.get(data.filePath) ?? [],
+					isGlobalDependency:
+						invalidatingFileNames?.has(path.basename(data.filePath)) ?? false,
+				}),
+				getLanguageReports: () => [{ text: data.sourceText }],
+				runFileVisitors: (
+					fileVisitors: readonly FileVisitors<TestNodes, TestServices>[],
+				) => {
+					for (const { services, visitors } of fileVisitors) {
+						visitors.Root?.({ filePath: data.filePath }, services);
+					}
+				},
 				services: {
 					sourceText: data.sourceText,
 				},
@@ -404,23 +417,7 @@ async function createTestProject({
 	const language = createLanguage<TestNodes, TestServices>({
 		about: { name: "Test" },
 		createFileFactory,
-		getFileCacheImpacts(file) {
-			return {
-				dependencies: dependenciesByFilePath.get(file.about.filePath) ?? [],
-				isGlobalDependency:
-					invalidatingFileNames?.has(path.basename(file.about.filePath)) ??
-					false,
-			};
-		},
-		getLanguageReports(file) {
-			return [{ text: file.services.sourceText }];
-		},
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors(file, fileVisitors) {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.Root?.({ filePath: file.about.filePath }, services);
-			}
-		},
 	});
 
 	const ruleCreator = new RuleCreator({

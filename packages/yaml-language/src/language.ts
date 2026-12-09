@@ -30,6 +30,25 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 					return {
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
+						runFileVisitors: (fileVisitors) => {
+							const { enter, exit } = groupFileVisitors<
+								YamlNodesByName,
+								YamlFileServices
+							>(fileVisitors);
+
+							visit(root, {
+								enter(node) {
+									if (enter) {
+										runFileVisitorSubscriptions(enter, node);
+									}
+								},
+								exit(node) {
+									if (exit) {
+										runFileVisitorSubscriptions(exit, node);
+									}
+								},
+							});
+						},
 						services: {
 							filePath: data.filePath,
 							root,
@@ -38,24 +57,5 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 					};
 				},
 			};
-		},
-		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				YamlNodesByName,
-				YamlFileServices
-			>(fileVisitors);
-
-			visit(file.services.root, {
-				enter(node) {
-					if (enter) {
-						runFileVisitorSubscriptions(enter, node);
-					}
-				},
-				exit(node) {
-					if (exit) {
-						runFileVisitorSubscriptions(exit, node);
-					}
-				},
-			});
 		},
 	});

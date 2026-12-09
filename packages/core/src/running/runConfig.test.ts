@@ -21,13 +21,16 @@ describe(runConfig, () => {
 		const language = createLanguage<{ text: string }>({
 			about: { name: "test" },
 			createFileFactory: () => ({
-				createFile: (about) => ({ about, services: {} }),
+				createFile: (about) => ({
+					about,
+					runFileVisitors(fileVisitors): void {
+						for (const { services, visitors } of fileVisitors) {
+							visitors.text?.(about.sourceText, services);
+						}
+					},
+					services: {},
+				}),
 			}),
-			runFileVisitors(file, fileVisitors): void {
-				for (const { services, visitors } of fileVisitors) {
-					visitors.text?.(file.about.sourceText, services);
-				}
-			},
 		});
 		const createRule = (id: string) =>
 			ruleCreator.createRule(language, {
@@ -63,18 +66,21 @@ describe(runConfig, () => {
 			const language = createLanguage<{ text: string }>({
 				about: { name: "test" },
 				createFileFactory: () => ({
-					createFile: (about) => ({ about, services: {} }),
+					createFile: (about) => ({
+						about,
+						getFileCacheImpacts: () => ({
+							dependencies: [],
+							isGlobalDependency: about.filePath === globalPath,
+						}),
+						runFileVisitors(fileVisitors): void {
+							visited.push(about.filePath);
+							for (const { services, visitors } of fileVisitors) {
+								visitors.text?.(about.sourceText, services);
+							}
+						},
+						services: {},
+					}),
 				}),
-				getFileCacheImpacts: (file) => ({
-					dependencies: [],
-					isGlobalDependency: file.about.filePath === globalPath,
-				}),
-				runFileVisitors(file, fileVisitors): void {
-					visited.push(file.about.filePath);
-					for (const { services, visitors } of fileVisitors) {
-						visitors.text?.(file.about.sourceText, services);
-					}
-				},
 			});
 			const rule = ruleCreator.createRule(language, {
 				about: { description: "Report the global declaration", id: "test" },
