@@ -27,6 +27,7 @@
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
+		"@flint.fyi/utils": "workspace:^",
 		"@types/css-tree": "catalog:prod",
 		"css-tree": "catalog:prod",
 		"typescript": "catalog:prod"
