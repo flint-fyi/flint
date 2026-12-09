@@ -35,7 +35,7 @@ export function volarLanguagePlugin(
 			? dirname(options.options.configFilePath)
 			: (options.host ?? typescript.sys).getCurrentDirectory();
 	return {
-		createVirtualCode(fileName, languageId, snapshot) {
+		createVirtualCode(_fileName, languageId, snapshot) {
 			if (languageId !== "svelte") {
 				return;
 			}
@@ -45,7 +45,6 @@ export function volarLanguagePlugin(
 					getEmbeddedTsCode(
 						typescript,
 						cwd,
-						fileName,
 						snapshot.getText(0, snapshot.getLength()),
 					),
 				],
@@ -82,13 +81,12 @@ export function volarLanguagePlugin(
 				return;
 			},
 		},
-		updateVirtualCode(fileName, virtualCode, snapshot) {
+		updateVirtualCode(_fileName, virtualCode, snapshot) {
 			virtualCode.snapshot = snapshot;
 			virtualCode.embeddedCodes = [
 				getEmbeddedTsCode(
 					typescript,
 					cwd,
-					fileName,
 					snapshot.getText(0, snapshot.getLength()),
 				),
 			];
@@ -100,24 +98,20 @@ export function volarLanguagePlugin(
 export const virtualCodeReports: WeakMap<VirtualCode, LanguageReport> =
 	new WeakMap<VirtualCode, LanguageReport>();
 
-export function errorToLanguageReport(
-	fileName: string,
-	error: unknown,
-): LanguageReport {
+export function errorToLanguageReport(error: unknown): LanguageReport {
 	if (typeof error !== "object" || error == null) {
 		return {
 			source: "svelte",
-			text: `${fileName} - Unknown error`,
+			text: "Unknown error",
 		};
 	}
 	const svelteError = isSvelteCompileError(error) ? error : null;
-	const loc =
-		svelteError?.start == null
-			? ""
-			: `:${svelteError.start.line}:${svelteError.start.column}`;
 	const res: LanguageReport = {
 		source: "svelte",
-		text: `${fileName}${loc} - ${"message" in error && typeof error.message === "string" ? error.message : "Codegen error"}`,
+		text:
+			"message" in error && typeof error.message === "string"
+				? error.message
+				: "Codegen error",
 	};
 	if (svelteError?.start != null) {
 		res.range = {
@@ -147,7 +141,6 @@ function isSvelteCompileError(error: object): error is CompileError {
 function getEmbeddedTsCode(
 	typescript: typeof ts,
 	cwd: string,
-	fileName: string,
 	text: string,
 ): VirtualCode {
 	const svelteTsxFiles = internalHelpers.get_global_types(
@@ -273,7 +266,7 @@ function getEmbeddedTsCode(
 			},
 		};
 	} catch (error) {
-		const report = errorToLanguageReport(fileName, error);
+		const report = errorToLanguageReport(error);
 		const code: VirtualCode = {
 			embeddedCodes: [],
 			id: "tsx",

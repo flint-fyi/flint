@@ -55,9 +55,7 @@ export const briefPresenterFactory: PresenterFactory = {
 			},
 			*summarize(summaryContext) {
 				yield* presentSummary(counts, summaryContext);
-				yield* presentLanguageReports(
-					summaryContext.lintResults.allFileResults,
-				);
+				yield* presentLanguageReports(summaryContext.languageReportFiles);
 			},
 		};
 	},

@@ -19,11 +19,12 @@ export const singleRendererFactory: RendererFactory = {
 				const fileContexts = await Promise.all(
 					lintResults.allFileResults
 						.entries()
+						.filter(
+							([, fileResults]) =>
+								fileResults.reports.length ||
+								fileResults.languageReports.length,
+						)
 						.map(async ([filePath, fileResults]) => {
-							if (!fileResults.reports.length) {
-								return;
-							}
-
 							// TODO: Can we re-use the sourcefile representation?
 							const sourceFileText = nullThrows(
 								await host.readFile(filePath),
@@ -37,13 +38,14 @@ export const singleRendererFactory: RendererFactory = {
 									),
 									text: sourceFileText,
 								},
+								languageReports: fileResults.languageReports,
 								reports: fileResults.reports,
 							};
 						}),
 				);
 
 				for (const context of fileContexts) {
-					if (context === undefined) {
+					if (!context.reports.length) {
 						continue;
 					}
 
@@ -57,6 +59,9 @@ export const singleRendererFactory: RendererFactory = {
 				const summary = presenter.summarize({
 					duration,
 					formattingResults,
+					languageReportFiles: fileContexts.filter(
+						(context) => context.languageReports.length,
+					),
 					lintResults,
 				});
 

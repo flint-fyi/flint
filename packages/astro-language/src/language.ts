@@ -26,7 +26,7 @@ export const astroLanguage: VolarLanguage<AstroServices> =
 		addAstroTypes(typescript, options);
 
 		return {
-			createFile({ sourceFile, sourceScript }) {
+			createFile({ sourceScript }) {
 				const sourceText = sourceScript.snapshot.getText(
 					0,
 					sourceScript.snapshot.getLength(),
@@ -44,11 +44,7 @@ export const astroLanguage: VolarLanguage<AstroServices> =
 						ast.children.at(0)?.position?.start.offset ?? sourceText.length,
 					getLanguageReports() {
 						return diagnostics.map((diagnostic) =>
-							astroCompilerDiagnosticToLanguageReport(
-								sourceFile.fileName,
-								source,
-								diagnostic,
-							),
+							astroCompilerDiagnosticToLanguageReport(source, diagnostic),
 						);
 					},
 				};
