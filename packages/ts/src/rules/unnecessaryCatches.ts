@@ -1,8 +1,11 @@
-import { isNodeFlagSet } from "ts-api-utils";
-import ts, { SyntaxKind } from "typescript";
+import { SyntaxKind } from "typescript";
 
 import type { Fix } from "@flint.fyi/core";
-import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import {
+	isBlockScopedDeclaration,
+	typescriptLanguage,
+	type AST,
+} from "@flint.fyi/typescript-language";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -27,7 +30,7 @@ function createFix(node: AST.CatchClause, sourceFile: AST.SourceFile): Fix {
 	const { statements } = tryStatement.tryBlock;
 	const siblings = getSiblingStatements(tryStatement);
 
-	if (!siblings || statements.some(isScopedDeclaration)) {
+	if (!siblings || statements.some(isBlockScopedDeclaration)) {
 		return { range, text: tryStatement.tryBlock.getText(sourceFile) };
 	}
 
@@ -80,24 +83,6 @@ function getSiblingStatements(
 
 		default:
 			return undefined;
-	}
-}
-
-function isScopedDeclaration(node: AST.Statement): boolean {
-	switch (node.kind) {
-		case SyntaxKind.ClassDeclaration:
-		case SyntaxKind.EnumDeclaration:
-		case SyntaxKind.FunctionDeclaration:
-		case SyntaxKind.InterfaceDeclaration:
-		case SyntaxKind.ModuleDeclaration:
-		case SyntaxKind.TypeAliasDeclaration:
-			return true;
-
-		case SyntaxKind.VariableStatement:
-			return isNodeFlagSet(node.declarationList, ts.NodeFlags.BlockScoped);
-
-		default:
-			return false;
 	}
 }
 

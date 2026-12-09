@@ -45,6 +45,7 @@ export {
 	type StaticValue,
 } from "./utils/getStaticValue.ts";
 export { hasSameTokens } from "./utils/hasSameTokens.ts";
+export { isBlockScopedDeclaration } from "./utils/isBlockScopedDeclaration.ts";
 export {
 	type BuiltInArrayMethodNode,
 	isBuiltinArrayMethod,
