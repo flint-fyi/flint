@@ -2,7 +2,6 @@ import { WeakCachedFactory } from "cached-factory";
 
 import type { FileVisitors } from "../types/languages.ts";
 import type { RuleVisitor } from "../types/rules.ts";
-import type { WithExitKeys } from "../types/visitors.ts";
 
 /**
  * One rule's visitor for a node kind, along with the services it'll be given.
@@ -13,11 +12,31 @@ export interface FileVisitorSubscription<Node, Services extends object> {
 }
 
 /**
- * All rules' visitors for a file, grouped by node kind for a single AST walk.
+ * The nodes a visitor map's enter visitors receive, keyed by node name.
  */
-export interface GroupedFileVisitors<NodesByName, Services extends object> {
-	enter: SubscriptionsByName<NodesByName, Services> | undefined;
-	exit: SubscriptionsByName<NodesByName, Services> | undefined;
+export type EnterNodes<NodeVisitors> = {
+	[
+		Name in keyof NodeVisitors as Name extends `${string}:exit` ? never : Name
+	]: NodeVisitors[Name];
+};
+
+/**
+ * The nodes a visitor map's `:exit` visitors receive, keyed by node name without `:exit`.
+ */
+export type ExitNodes<NodeVisitors> = {
+	[
+		Name in keyof NodeVisitors as Name extends `${infer NodeName}:exit`
+			? NodeName
+			: never
+	]: NodeVisitors[Name];
+};
+
+/**
+ * All rules' visitors for a file, grouped by node name for a single AST walk.
+ */
+export interface GroupedFileVisitors<NodeVisitors, Services extends object> {
+	enter: SubscriptionsByName<EnterNodes<NodeVisitors>, Services> | undefined;
+	exit: SubscriptionsByName<ExitNodes<NodeVisitors>, Services> | undefined;
 }
 
 /**
@@ -29,7 +48,8 @@ export type NodesKeyedByType<NodesByName> = {
 
 /**
  * Subscriptions grouped by node name.
- * Read them with {@link runFileVisitorSubscriptions}, which looks them up by `node.type`.
+ * Read them with {@link runFileVisitorSubscriptions}, which looks them up by `node.type`,
+ * or {@link getFileVisitorSubscriptions} for ASTs whose nodes are named another way.
  */
 export interface SubscriptionsByName<NodesByName, Services extends object> {
 	readonly nodesByName?: NodesByName;
@@ -71,9 +91,9 @@ const visitorEntries = new WeakCachedFactory<object, readonly VisitorEntry[]>(
 	},
 );
 
-export function groupFileVisitors<NodesByName, Services extends object>(
-	fileVisitors: readonly FileVisitors<WithExitKeys<NodesByName>, Services>[],
-): GroupedFileVisitors<NodesByName, Services> {
+export function groupFileVisitors<NodeVisitors, Services extends object>(
+	fileVisitors: readonly FileVisitors<NodeVisitors, Services>[],
+): GroupedFileVisitors<NodeVisitors, Services> {
 	const enter = new Map<string, FileVisitorSubscription<never, Services>[]>();
 	const exit = new Map<string, FileVisitorSubscription<never, Services>[]>();
 
@@ -99,6 +119,22 @@ export function groupFileVisitors<NodesByName, Services extends object>(
 		enter: enter.size ? { subscriptions: enter } : undefined,
 		exit: exit.size ? { subscriptions: exit } : undefined,
 	};
+}
+
+/**
+ * Retrieves the subscriptions registered for nodes of one name.
+ */
+export function getFileVisitorSubscriptions<
+	NodesByName,
+	Services extends object,
+	Name extends keyof NodesByName & string,
+>(
+	subscriptionsByName: SubscriptionsByName<NodesByName, Services> | undefined,
+	name: Name,
+): FileVisitorSubscription<NodesByName[Name], Services>[] | undefined {
+	// groupFileVisitors only stores visitors for NodesByName[Name] under Name.
+	return subscriptionsByName?.subscriptions.get(name) as
+		FileVisitorSubscription<NodesByName[Name], Services>[] | undefined;
 }
 
 export function runFileVisitorSubscriptions<

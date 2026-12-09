@@ -1,4 +1,8 @@
-import { createLanguage, type Language } from "@flint.fyi/core";
+import {
+	createLanguage,
+	getFileVisitorSubscriptions,
+	type Language,
+} from "@flint.fyi/core";
 
 import type { TextFileServices, TextNodes } from "./types.ts";
 
@@ -12,19 +16,27 @@ export const textLanguage: Language<TextNodes, TextFileServices> =
 				createFile: (data) => {
 					return {
 						about: data,
-						runFileVisitors: (fileVisitors) => {
+						runFileVisitors: ({ enter }) => {
 							const { sourceText } = data;
-							let lines: string[] | undefined;
 
-							for (const { services, visitors } of fileVisitors) {
-								visitors.file?.(sourceText, services);
+							for (const { services, visitor } of getFileVisitorSubscriptions(
+								enter,
+								"file",
+							) ?? []) {
+								visitor(sourceText, services);
+							}
 
-								if (visitors.line) {
-									lines ??= sourceText.split(/\r\n|\n|\r/);
+							const lineSubscriptions = getFileVisitorSubscriptions(
+								enter,
+								"line",
+							);
+							if (!lineSubscriptions) {
+								return;
+							}
 
-									for (const line of lines) {
-										visitors.line(line, services);
-									}
+							for (const line of sourceText.split(/\r\n|\n|\r/)) {
+								for (const { services, visitor } of lineSubscriptions) {
+									visitor(line, services);
 								}
 							}
 						},
