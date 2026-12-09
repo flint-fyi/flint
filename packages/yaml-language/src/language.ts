@@ -27,16 +27,18 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 			return {
 				createFile: (data) => {
 					const { languageReports, root } = parseYaml(data);
+					if (!root) {
+						return {
+							about: data,
+							getLanguageReports: () => languageReports,
+						};
+					}
 
 					return {
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
 						getLanguageReports: () => languageReports,
 						runFileVisitors: ({ enter, exit }) => {
-							if (languageReports.length) {
-								return;
-							}
-
 							visit(root, {
 								enter(node) {
 									if (enter) {
@@ -63,7 +65,7 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 
 function parseYaml({ sourceText }: FileAboutData): {
 	languageReports: LanguageReports;
-	root: Root;
+	root?: Root;
 } {
 	try {
 		return { languageReports: [], root: parse(sourceText) };
@@ -76,14 +78,13 @@ function parseYaml({ sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					code: error.code,
 					kind: "syntax",
 					range: { begin: start.offset, end: end.offset },
 					source: "yaml",
 					text: error.message,
 				},
 			],
-			// yaml-unist-parser throws on parse errors, so rules don't visit this placeholder.
-			root: parse(""),
 		};
 	}
 }
