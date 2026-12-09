@@ -2,6 +2,7 @@ import * as tsutils from "ts-api-utils";
 import ts, { SyntaxKind } from "typescript";
 
 import {
+	addLeadingSemicolonIfNeeded,
 	getTSNodeRange,
 	Precedence,
 	typescriptLanguage,
@@ -119,7 +120,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return;
 			}
 
-			const replacement = `${wrapInParenthesesIfNeeded(node.expression, Precedence.Member, sourceFile)}!`;
+			const replacement = addLeadingSemicolonIfNeeded(
+				node,
+				`${wrapInParenthesesIfNeeded(node.expression, Precedence.Member, sourceFile)}!`,
+				sourceFile,
+			);
 
 			context.report({
 				fix: {

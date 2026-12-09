@@ -68,6 +68,25 @@ const values = new Array("a", "b");
                Prefer array literal syntax over the \`Array\` constructor.
 `,
 		},
+		{
+			code: `
+declare const values: number[];
+const first = values
+Array(1, 2).forEach((value) => values.push(value))
+`,
+			output: `
+declare const values: number[];
+const first = values
+;[1, 2].forEach((value) => values.push(value))
+`,
+			snapshot: `
+declare const values: number[];
+const first = values
+Array(1, 2).forEach((value) => values.push(value))
+~~~~~~~~~~~
+Prefer array literal syntax over the \`Array\` constructor.
+`,
+		},
 	],
 	valid: [
 		`const values = [];`,

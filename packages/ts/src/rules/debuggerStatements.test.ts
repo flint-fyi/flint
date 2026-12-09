@@ -75,6 +75,66 @@ if (condition) {
 				},
 			],
 		},
+		{
+			code: `
+declare const condition: boolean;
+declare function run(): void;
+
+if (condition) debugger;
+run();
+`,
+			snapshot: `
+declare const condition: boolean;
+declare function run(): void;
+
+if (condition) debugger;
+               ~~~~~~~~~
+               Debugger statements should not be used in production code.
+run();
+`,
+			suggestions: [
+				{
+					id: "removeDebugger",
+					updated: `
+declare const condition: boolean;
+declare function run(): void;
+
+if (condition) {}
+run();
+`,
+				},
+			],
+		},
+		{
+			code: `
+declare const run: () => void;
+const first = run
+debugger;
+// Call it again.
+(run)()
+`,
+			snapshot: `
+declare const run: () => void;
+const first = run
+debugger;
+~~~~~~~~~
+Debugger statements should not be used in production code.
+// Call it again.
+(run)()
+`,
+			suggestions: [
+				{
+					id: "removeDebugger",
+					updated: `
+declare const run: () => void;
+const first = run
+
+// Call it again.
+;(run)()
+`,
+				},
+			],
+		},
 	],
 	valid: [
 		`console.log("debugging");`,

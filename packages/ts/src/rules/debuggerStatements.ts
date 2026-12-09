@@ -1,5 +1,6 @@
 import {
 	getTSNodeRange,
+	replaceStatement,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
 
@@ -35,8 +36,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						suggestions: [
 							{
 								id: "removeDebugger",
-								range,
-								text: "",
+								...replaceStatement(node, [], sourceFile),
 							},
 						],
 					});

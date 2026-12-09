@@ -234,6 +234,34 @@ Use a non-null assertion (\`!\`) instead of an explicit type assertion.
 		},
 		{
 			code: `
+declare const getValue: () => Promise<string | null>;
+
+async function test() {
+    const previous = 1
+    await getValue() as string;
+}
+`,
+			output: `
+declare const getValue: () => Promise<string | null>;
+
+async function test() {
+    const previous = 1
+    ;(await getValue())!;
+}
+`,
+			snapshot: `
+declare const getValue: () => Promise<string | null>;
+
+async function test() {
+    const previous = 1
+    await getValue() as string;
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    Use a non-null assertion (\`!\`) instead of an explicit type assertion.
+}
+`,
+		},
+		{
+			code: `
 declare const value: unknown;
 value as string | null as string;
 `,

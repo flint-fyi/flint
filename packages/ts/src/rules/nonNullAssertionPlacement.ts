@@ -1,6 +1,9 @@
 import { SyntaxKind, type Expression, type SourceFile } from "typescript";
 
-import { typescriptLanguage } from "@flint.fyi/typescript-language";
+import {
+	addLeadingSemicolonIfNeeded,
+	typescriptLanguage,
+} from "@flint.fyi/typescript-language";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -104,7 +107,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								begin: node.left.getStart(sourceFile),
 								end: node.left.end,
 							},
-							text: `(${leftText})`,
+							text: addLeadingSemicolonIfNeeded(
+								node.left,
+								`(${leftText})`,
+								sourceFile,
+							),
 						},
 					];
 

@@ -33,6 +33,7 @@ export {
 export type * as AST from "./types/ast.ts";
 export type { Checker } from "./types/checker.ts";
 export type { TypeScriptFileServices } from "./types/services.ts";
+export { addLeadingSemicolonIfNeeded } from "./utils/addLeadingSemicolonIfNeeded.ts";
 export { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 export { declarationIncludesGlobal } from "./utils/declarationIncludesGlobal.ts";
 export { forEachChild } from "./utils/forEachChild.ts";
@@ -61,6 +62,7 @@ export {
 	isStringRawNoSubstitution,
 	type StringRawNoSubstitution,
 } from "./utils/isStringRawNoSubstitution.ts";
+export { replaceStatement } from "./utils/replaceStatement.ts";
 export { unwrapParenthesizedNode } from "./utils/unwrapParenthesizedNode.ts";
 export { unwrapParentParenthesizedExpressions } from "./utils/unwrapParentParenthesizedExpressions.ts";
 export {
