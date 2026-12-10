@@ -225,7 +225,8 @@ export class LintSession implements Disposable {
 	#storeResults(filePath: string, fileResults: FinalizedFileResults): void {
 		const previous = this.storedResults.get(filePath);
 		if (previous) {
-			for (const dependencyKey of previous.dependencies) {
+			for (const dependency of previous.dependencies) {
+				const dependencyKey = this.#toPathKey(dependency);
 				const dependents = this.#dependentsByDependencyKey.get(dependencyKey);
 				if (dependents?.delete(filePath) && !dependents.size) {
 					this.#dependentsByDependencyKey.delete(dependencyKey);
@@ -235,7 +236,8 @@ export class LintSession implements Disposable {
 
 		this.storedResults.set(filePath, fileResults);
 
-		for (const dependencyKey of fileResults.dependencies) {
+		for (const dependency of fileResults.dependencies) {
+			const dependencyKey = this.#toPathKey(dependency);
 			let dependents = this.#dependentsByDependencyKey.get(dependencyKey);
 			if (dependents == null) {
 				dependents = new Set();
