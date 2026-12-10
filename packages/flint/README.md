@@ -6,10 +6,9 @@
 </p>
 
 <p align="center">
-	<a href="https://github.com/flint-fyi/flint/blob/main/.github/CODE_OF_CONDUCT.md" target="_blank"><img alt="🤝 Code of Conduct: Kept" src="https://img.shields.io/badge/%F0%9F%A4%9D_code_of_conduct-kept-21bb42" /></a>
-	<a href="https://github.com/flint-fyi/flint/blob/main/LICENSE.md" target="_blank"><img alt="📝 License: MIT" src="https://img.shields.io/badge/%F0%9F%93%9D_license-MIT-21bb42.svg" /></a>
-	<a href="http://npmjs.com/package/flint" target="_blank"><img alt="📦 npm version" src="https://img.shields.io/npm/v/flint?color=21bb42&label=%F0%9F%93%A6%20npm" /></a>
-	<img alt="💪 TypeScript: Strict" src="https://img.shields.io/badge/%F0%9F%92%AA_typescript-strict-21bb42.svg" />
+	<a href="https://app.codecov.io/gh/flint-fyi/flint/tree/main?components%5B0%5D=flint" target="_blank"><img alt="Code Coverage" src="https://img.shields.io/codecov/c/github/flint-fyi/flint?label=%F0%9F%A7%AA%20coverage&component=flint" /></a>
+	<a href="https://github.com/flint-fyi/flint/blob/main/LICENSE.md" target="_blank"><img alt="License: MIT" src="https://img.shields.io/badge/%F0%9F%93%9D_license-MIT-21bb42.svg" /></a>
+	<a href="https://npmx.dev/package/flint" target="_blank"><img alt="Package version on npmx" src="https://npmx.dev/api/registry/badge/version/flint?label=%F0%9F%93%A6%20npmx" /></a>
 </p>
 
 <img align="right" alt="A flaming heart atop a brown linter-style squiggly line" src="docs/flint.png">
