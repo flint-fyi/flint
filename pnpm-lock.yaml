@@ -227,8 +227,8 @@ catalogs:
       specifier: 2.32.0
       version: 2.32.0
     eslint-plugin-jsdoc:
-      specifier: 65.7.3
-      version: 65.7.3
+      specifier: 65.7.4
+      version: 65.7.4
     eslint-plugin-jsonc:
       specifier: 3.4.2
       version: 3.4.2
@@ -357,8 +357,8 @@ catalogs:
       specifier: 10.16.0
       version: 10.16.0
     eslint-plugin-jsdoc:
-      specifier: 65.7.3
-      version: 65.7.3
+      specifier: 65.7.4
+      version: 65.7.4
     eslint-plugin-jsonc:
       specifier: 3.4.2
       version: 3.4.2
@@ -746,7 +746,7 @@ importers:
         version: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:dev
-        version: 65.7.3(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
+        version: 65.7.4(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
       eslint-plugin-jsonc:
         specifier: catalog:dev
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.16.0)
@@ -1726,7 +1726,7 @@ importers:
         version: 2.32.0(@typescript-eslint/parser@8.74.0)(eslint@10.16.0)(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:comparisons
-        version: 65.7.3(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
+        version: 65.7.4(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
       eslint-plugin-jsonc:
         specifier: catalog:comparisons
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.16.0)
@@ -3164,8 +3164,8 @@ packages:
     resolution: {integrity: sha512-K8M2b2ixqOiF5B+qYJIWIznFtvbD8biX2mj31pXmXAaTRUUd2x6anAFZk4GVGXz7sX9tOkx+z6TaQc/paeVCeg==}
     engines: {node: ^22.16.0 || >=24.0.0}
 
-  '@es-joy/jsdoccomment@1.2.5':
-    resolution: {integrity: sha512-95LF+2nV3bYtU5uoltiG7ASiV3t8ncPVuvOk6Yo+tAu9zDs4hNajGP3c6w5rxMGC/cS8v4+V0mqLUCaOe/vpEg==}
+  '@es-joy/jsdoccomment@1.2.7':
+    resolution: {integrity: sha512-qiAtIC2V/yLKBM/2Ws8dT8g6GE2nngFbzkc2VKz3cc5e4p0OVbEgmCUjNG7wAPb+cCnmgVtlH+cjz/tTUwGvmQ==}
     engines: {node: ^22.22.2 || >=24.15.0}
 
   '@es-joy/resolve.exports@1.2.0':
@@ -5493,8 +5493,8 @@ packages:
       '@typescript-eslint/parser':
         optional: true
 
-  eslint-plugin-jsdoc@65.7.3:
-    resolution: {integrity: sha512-tRak8bxMb+TRshDmZGc7sa1B0+Lq4cXMtzGTOU5vBQdmrYuPISQM3YBTeNT25pKaKoowXXf7lgdhJYaeNDzIlQ==}
+  eslint-plugin-jsdoc@65.7.4:
+    resolution: {integrity: sha512-ECFcASds9u6TDjEV1gPKLBu0tXcUUDMXhHlqGK4HgF38l99Bi+ydfwSQX/BhmwC5fbtSX5rPiFWPJJiSxKnZ4w==}
     engines: {node: ^22.22.2 || >=24.15.0}
     peerDependencies:
       eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
@@ -6401,8 +6401,8 @@ packages:
     resolution: {integrity: sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==}
     hasBin: true
 
-  jsdoc-type-pratt-parser@9.5.0:
-    resolution: {integrity: sha512-Qu/AuBJocEUhxq187P4Ud7xGBHB+NhtrclSrS7Utkr6uNeeh8BrZ5+Ax/AGe8VXQLGY+4oYgbUp04hY8iGsIWA==}
+  jsdoc-type-pratt-parser@9.5.1:
+    resolution: {integrity: sha512-kdYJpnvQhLMYvnVVvRjn8SC/o/7bBF3sh6L+ByjLcmc+14XTAZSjJYrIUP8QFcbbhQmwPWzIWTOEHcUoXaiO3A==}
     engines: {node: ^22.22.2 || >=24.15.0}
 
   jsesc@3.1.0:
@@ -9461,7 +9461,7 @@ snapshots:
     dependencies:
       '@es-joy/estraverse': 7.1.1
       '@es-joy/esutils': 3.0.0
-      '@es-joy/jsdoccomment': 1.2.5
+      '@es-joy/jsdoccomment': 1.2.7
       '@types/estree': 1.0.11
       esprima: 4.0.1
       optionator: 0.9.4
@@ -9474,13 +9474,13 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
-  '@es-joy/jsdoccomment@1.2.5':
+  '@es-joy/jsdoccomment@1.2.7':
     dependencies:
       '@types/estree': 1.0.11
       '@typescript-eslint/types': 8.74.0
       comment-parser: 1.4.11
       esquery: 1.7.0
-      jsdoc-type-pratt-parser: 9.5.0
+      jsdoc-type-pratt-parser: 9.5.1
 
   '@es-joy/resolve.exports@1.2.0': {}
 
@@ -11718,10 +11718,10 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-jsdoc@65.7.3(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1):
+  eslint-plugin-jsdoc@65.7.4(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1):
     dependencies:
       '@es-joy/escodegen': 5.0.1
-      '@es-joy/jsdoccomment': 1.2.5
+      '@es-joy/jsdoccomment': 1.2.7
       '@es-joy/resolve.exports': 1.2.0
       '@typescript-eslint/utils': 8.74.0(@typescript/typescript6@6.0.2)(eslint@10.16.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
       are-docs-informative: 0.1.1
@@ -11867,7 +11867,7 @@ snapshots:
       '@eslint-community/regexpp': 4.12.2
       comment-parser: 1.4.11
       eslint: 10.16.0(jiti@2.7.0)(supports-color@10.2.2)
-      jsdoc-type-pratt-parser: 9.5.0
+      jsdoc-type-pratt-parser: 9.5.1
       refa: 0.12.1
       regexp-ast-analysis: 0.7.1
       scslre: 0.3.0
@@ -12920,7 +12920,7 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  jsdoc-type-pratt-parser@9.5.0:
+  jsdoc-type-pratt-parser@9.5.1:
     dependencies:
       '@types/estree': 1.0.11
 
