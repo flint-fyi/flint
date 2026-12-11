@@ -11,21 +11,25 @@ const log = debugForFile(import.meta.url);
 export async function applyChangesToFile(
 	host: LinterHost,
 	absoluteFilePath: string,
-	changes: FileChange[],
+	changeSets: FileChange[][],
 ): Promise<void> {
 	log(
-		"Collecting %d changes to apply to file: %s",
-		changes.length,
+		"Collecting %d change sets to apply to file: %s",
+		changeSets.length,
 		absoluteFilePath,
 	);
 
 	const fileContent = await host.readFile(absoluteFilePath);
 	const updatedFileContent = applyChangesToText(
-		changes,
+		changeSets,
 		nullThrows(fileContent, "Expected linted file to exist."),
 	);
 
-	log("Writing %d changes to file: %s", changes.length, absoluteFilePath);
+	log(
+		"Writing %d change sets to file: %s",
+		changeSets.length,
+		absoluteFilePath,
+	);
 
 	await host.writeFile(absoluteFilePath, updatedFileContent);
 

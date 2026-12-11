@@ -59,9 +59,14 @@ ruleTester.describe(rule, {
 			code: `
 /123/ims;
 `,
-			output: `
+			output: [
+				`
+/123/m;
+`,
+				`
 /123/;
 `,
+			],
 			snapshot: `
 /123/ims;
      ~

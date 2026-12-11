@@ -11,11 +11,11 @@ export function createOutput(
 	reports: NormalizedReport[],
 	testCaseNormalized: InvalidTestCase & TestCaseNormalized,
 ): string | undefined {
-	const changes = reports
+	const changeSets = reports
 		.filter((report): report is FileReportWithFix => report.fix !== undefined)
-		.flatMap((report) => report.fix);
+		.map((report) => report.fix);
 
-	return changes.length
-		? applyChangesToText(changes, testCaseNormalized.code)
+	return changeSets.some((changeSet) => changeSet.length)
+		? applyChangesToText(changeSets, testCaseNormalized.code)
 		: undefined;
 }

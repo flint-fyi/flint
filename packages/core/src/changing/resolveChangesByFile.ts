@@ -10,12 +10,12 @@ import { resolveChange } from "./resolveChange.ts";
 export function resolveChangesByFile(
 	filesResults: Map<string, FileResults>,
 	requestedSuggestions: Set<string>,
-): [string, FileChange[]][] {
-	const changesByFile = new CachedFactory<string, FileChange[]>(() => []);
+): [string, FileChange[][]][] {
+	const changeSetsByFile = new CachedFactory<string, FileChange[][]>(() => []);
 
 	function collectReportFix(absoluteFilePath: string, report: FileReport) {
 		if (report.fix?.length) {
-			changesByFile.get(absoluteFilePath).push(...report.fix);
+			changeSetsByFile.get(absoluteFilePath).push(report.fix);
 		}
 	}
 
@@ -28,8 +28,11 @@ export function resolveChangesByFile(
 			if (requestedSuggestions.has(key)) {
 				const resolved = resolveChange(suggestion, absoluteFilePath);
 
-				for (const change of flatten(resolved)) {
-					changesByFile.get(change.filePath).push(change);
+				for (const [filePath, changes] of Map.groupBy(
+					flatten(resolved),
+					(change) => change.filePath,
+				)) {
+					changeSetsByFile.get(filePath).push(changes);
 				}
 			}
 		}
@@ -42,5 +45,5 @@ export function resolveChangesByFile(
 		}
 	}
 
-	return Array.from(changesByFile.entries());
+	return Array.from(changeSetsByFile.entries());
 }

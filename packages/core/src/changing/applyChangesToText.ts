@@ -1,16 +1,17 @@
 import type { FileChange } from "../types/changes.ts";
-import { applyFileChangeToText } from "./applyChangeToText.ts";
-import { orderChangesLastToFirstWithoutOverlaps } from "./ordering.ts";
+import { selectNonConflictingChanges } from "./selectNonConflictingChanges.ts";
 
 export function applyChangesToText(
-	changes: FileChange[],
+	changeSets: FileChange[][],
 	text: string,
 ): string {
-	const changesOrdered = orderChangesLastToFirstWithoutOverlaps(changes);
+	let updatedText = "";
+	let position = 0;
 
-	return changesOrdered.reduce(
-		(updatedFileContent, change) =>
-			applyFileChangeToText(change, updatedFileContent),
-		text,
-	);
+	for (const change of selectNonConflictingChanges(changeSets)) {
+		updatedText += text.slice(position, change.range.begin) + change.text;
+		position = change.range.end;
+	}
+
+	return updatedText + text.slice(position);
 }
