@@ -17,7 +17,7 @@ catalogs:
     "@eslint/json": 2.1.2
     "@eslint/js": 10.0.1
     "@eslint/markdown": 9.0.0
-    "@humanwhocodes/momoa": 3.3.14
+    "@humanwhocodes/momoa": 3.3.15
     "@ianvs/prettier-plugin-sort-imports": 4.7.1
     "@prettier/plugin-oxc": 0.2.4
     "@types/language-tags": 1.0.4
