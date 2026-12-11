@@ -20,7 +20,7 @@ import {
 } from "./RuleTester.ts";
 
 describe(RuleTester, () => {
-	it("asserts that test cases contain no language reports by default", async () => {
+	it("asserts that test cases contain no language reports", async () => {
 		const getLanguageReports = vi.fn(() => [
 			{ text: "A language report." },
 			{ text: "Another language report." },
@@ -34,18 +34,6 @@ A language report.
 Another language report.`,
 		);
 		expect(getLanguageReports).toHaveBeenCalledOnce();
-	});
-
-	it("does not collect language reports when assertions are disabled", async () => {
-		const getLanguageReports = vi.fn(() => [{ text: "A language report." }]);
-
-		await expect(
-			createTestSetup({
-				assertNoLanguageReports: false,
-				getLanguageReports,
-			})(),
-		).resolves.toBeUndefined();
-		expect(getLanguageReports).not.toHaveBeenCalled();
 	});
 
 	it("allows languages without language reports", async () => {
@@ -361,7 +349,6 @@ Another language report.`,
 });
 
 interface TestSetupOptions {
-	assertNoLanguageReports?: boolean;
 	getLanguageReports?: (
 		about: FileAboutData,
 		host: LinterHost,
@@ -380,7 +367,6 @@ function createTestSetup(options: TestSetupOptions): () => Promise<void> {
 }
 
 function createTestSetups({
-	assertNoLanguageReports,
 	getLanguageReports,
 	it: registerTest,
 	report,
@@ -439,9 +425,6 @@ function createTestSetups({
 
 	new RuleTester({
 		...testerOptions,
-		...(assertNoLanguageReports === undefined
-			? {}
-			: { assertNoLanguageReports }),
 		describe: runDescribe,
 		it: registerTest ?? collectTest,
 		only: collectTest,
