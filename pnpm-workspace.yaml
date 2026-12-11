@@ -53,7 +53,7 @@ catalogs:
     svelte: 5.60.2
     tsdown: 0.23.8
     typescript: npm:@typescript/typescript6@6.0.2
-    typescript-eslint: 8.74.0
+    typescript-eslint: 8.75.0
     vitest: 5.1.2
     vitest-ansi-serializer: 0.4.0
     vue: 3.5.47
@@ -68,7 +68,7 @@ catalogs:
     "@nuxt/eslint-plugin": 1.17.0
     "@types/eslint-plugin-jsx-a11y": 6.10.1
     "@types/eslint-plugin-promise": 7.3.0
-    "@typescript-eslint/eslint-plugin": 8.74.0
+    "@typescript-eslint/eslint-plugin": 8.75.0
     "@vitest/eslint-plugin": 1.6.28
     eslint: 10.16.0
     eslint-plugin-astro: 3.2.3
@@ -91,7 +91,7 @@ catalogs:
     eslint-plugin-yml: 3.10.1
     markdownlint: 0.42.2
     oxlint: 1.97.0
-    typescript-eslint: 8.74.0
+    typescript-eslint: 8.75.0
     vue-eslint-parser: 10.5.1
 
   prod:
