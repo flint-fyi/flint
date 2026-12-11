@@ -90,7 +90,7 @@ catalogs:
     eslint-plugin-vue: 10.13.0
     eslint-plugin-yml: 3.10.1
     markdownlint: 0.42.2
-    oxlint: 1.96.0
+    oxlint: 1.97.0
     typescript-eslint: 8.74.0
     vue-eslint-parser: 10.5.1
 
