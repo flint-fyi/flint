@@ -54,6 +54,116 @@ Another language report.`,
 		await expect(createTestSetup({})()).resolves.toBeUndefined();
 	});
 
+	it("asserts that fixed output contains no language reports of any kind", async () => {
+		const getLanguageReports = ({
+			sourceText,
+		}: FileAboutData): LanguageReports =>
+			sourceText.includes("!")
+				? [
+						{
+							kind: "semantic" as const,
+							text: `Unexpected '!': ${sourceText}`,
+						},
+					]
+				: [];
+		const testSetup = (text: string) =>
+			createTestSetup({
+				getLanguageReports,
+				reportsBySourceText: {
+					abc: {
+						fix: { range: { begin: 1, end: 2 }, text },
+						message: "",
+						range: { begin: 0, end: 1 },
+						suggestions: [
+							{ id: "local", range: { begin: 2, end: 3 }, text: "!" },
+						],
+					},
+				},
+				testCases: {
+					invalid: [
+						{
+							code: "abc",
+							output: `a${text}c`,
+							snapshot: "abc\n~\n",
+							suggestions: [{ id: "local", updated: "ab!" }],
+						},
+					],
+					valid: [],
+				},
+			})();
+
+		await expect(testSetup("-")).resolves.toBeUndefined();
+		await expect(testSetup("!")).rejects.toThrow(
+			"Expected no language reports in the fixed `output`, but found 1:\n\nUnexpected '!': a!c",
+		);
+		await expect(
+			createTestSetup({
+				getLanguageReports,
+				reportsBySourceText: {
+					"a-c": {
+						fix: { range: { begin: 1, end: 2 }, text: "!" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+					abc: {
+						fix: { range: { begin: 1, end: 2 }, text: "-" },
+						message: "",
+						range: { begin: 0, end: 1 },
+					},
+				},
+				testCases: {
+					invalid: [
+						{ code: "abc", output: ["a-c", "a!c"], snapshot: "abc\n~\n" },
+					],
+					valid: [],
+				},
+			})(),
+		).rejects.toThrow(
+			"Expected no language reports in pass 2 of the fixed `output`, but found 1:\n\nUnexpected '!': a!c",
+		);
+	});
+
+	it("asserts that suggestions contain no syntax language reports", async () => {
+		const testSetup = (updated: string) =>
+			createTestSetup({
+				getLanguageReports: ({ sourceText }) =>
+					sourceText === "abc"
+						? []
+						: [
+								...(sourceText.includes("!")
+									? [{ kind: "syntax" as const, text: "Unexpected '!'." }]
+									: []),
+								{ kind: "semantic", text: "A semantic report." },
+							],
+				report: {
+					message: "",
+					range: { begin: 0, end: 1 },
+					suggestions: [
+						{
+							id: "local",
+							range: { begin: 1, end: 2 },
+							text: updated[1] ?? "",
+						},
+					],
+				},
+				testCases: {
+					invalid: [
+						{
+							code: "abc",
+							snapshot: "abc\n~\n",
+							suggestions: [{ id: "local", updated }],
+						},
+					],
+					valid: [],
+				},
+			})();
+
+		await expect(testSetup("a-c")).resolves.toBeUndefined();
+		await expect(testSetup("a!c")).rejects.toThrow(
+			`Expected no language reports in the "local" suggestion, but found 1:\n\nUnexpected '!'.`,
+		);
+	});
+
 	it("fails a test case that duplicates an earlier test case", async () => {
 		const [first, second] = createTestSetups({
 			testCases: { invalid: [], valid: ["let a;", { code: "let a;" }] },
