@@ -61,10 +61,18 @@ export interface LanguageAbout {
 
 export interface LanguageReport {
 	code?: string;
+	kind: LanguageReportKind;
+
 	range?: CharacterReportRange;
 	source?: string;
 	text: string;
 }
+
+/**
+ * Whether a language report comes from parsing the source text (`"syntax"`)
+ * or from later analysis such as type checking (`"semantic"`).
+ */
+export type LanguageReportKind = "semantic" | "syntax";
 
 export type LanguageReports = LanguageReport[];
 

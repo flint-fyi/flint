@@ -40,6 +40,7 @@ describe("jsonLanguage", () => {
 
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{
+				kind: "syntax",
 				range: { begin: 5, end: 5 },
 				source: "json",
 				text: "file.json:1:6 - Unexpected token Comma found. (1:6)",
