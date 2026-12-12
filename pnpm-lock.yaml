@@ -656,8 +656,8 @@ catalogs:
       specifier: 0.31.1
       version: 0.31.1
     starlight-links-validator:
-      specifier: 0.27.1
-      version: 0.27.1
+      specifier: 0.27.2
+      version: 0.27.2
     starlight-package-managers:
       specifier: 0.13.1
       version: 0.13.1
@@ -1905,7 +1905,7 @@ importers:
         version: 0.31.1(@astrojs/starlight@0.43.2)(astro@7.4.14)(supports-color@10.2.2)
       starlight-links-validator:
         specifier: catalog:site
-        version: 0.27.1(@astrojs/starlight@0.43.2)(astro@7.4.14)(supports-color@10.2.2)
+        version: 0.27.2(@astrojs/starlight@0.43.2)(astro@7.4.14)(supports-color@10.2.2)
       starlight-sidebar-topics:
         specifier: catalog:site
         version: 0.9.0(@astrojs/starlight@0.43.2)(astro@7.4.14)
@@ -7733,8 +7733,8 @@ packages:
       '@astrojs/starlight': '>=0.42.0'
       astro: ^7.2.10
 
-  starlight-links-validator@0.27.1:
-    resolution: {integrity: sha512-NMAEEjVR50oyeJNiQyUwfH2D0Zlp12W1n2XFilMprVW2GnUuBMBW7savItDo8zlBOZ0qHOJJ71Hm7u6TETymmA==}
+  starlight-links-validator@0.27.2:
+    resolution: {integrity: sha512-GgypMPmVcKfwIKKgOQXaCFWxOxF06uAaSSGLDjz8ymSue7Q3uLfg8qTvcqZKL0fmL04muoe2No3sZDvytETjrg==}
     peerDependencies:
       '@astrojs/starlight': '>=0.42.0'
       astro: '>=7.2.10'
@@ -14859,7 +14859,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  starlight-links-validator@0.27.1(@astrojs/starlight@0.43.2)(astro@7.4.14)(supports-color@10.2.2):
+  starlight-links-validator@0.27.2(@astrojs/starlight@0.43.2)(astro@7.4.14)(supports-color@10.2.2):
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
       '@astrojs/starlight': 0.43.2(@astrojs/markdown-remark@7.3.10)(@typescript/typescript6@6.0.2)(astro@7.4.14)(supports-color@10.2.2)
