@@ -1,5 +1,23 @@
 # @flint.fyi/rule-data
 
+## 0.5.10
+
+### Patch Changes
+
+- [#4205](https://github.com/flint-fyi/flint/pull/4205) [`0a3b574`](https://github.com/flint-fyi/flint/commit/0a3b5740f619a0879d7311ac8967d7da930f5c53) - Added 13 missing Oxlint rule mappings (`jest/padding-around-*`, `vitest/padding-around-*`, and `jsdoc/require-template-description`) to rule data.
+
+- [#4124](https://github.com/flint-fyi/flint/pull/4124) [`3f9d66a`](https://github.com/flint-fyi/flint/commit/3f9d66a3f7ae78dd9203a360ad17013b7d30be2f) - Merge duplicate rule data entries that map the same upstream rules under different Flint names.
+
+- [#4125](https://github.com/flint-fyi/flint/pull/4125) [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a) - Removed `ts/staticMemberOnlyClasses` because `ts/extraneousClasses` already reports classes that only contain static members.
+  Replace references to `staticMemberOnlyClasses` in your configuration with `extraneousClasses`, using its `allowStaticOnly` option to allow static-only classes.
+
+- [#4121](https://github.com/flint-fyi/flint/pull/4121) [`54b791b`](https://github.com/flint-fyi/flint/commit/54b791bbd0da114172313ef44100ae06cd666b43) - List each implemented rule's base preset, matching the presets the rule is in.
+
+- [#4121](https://github.com/flint-fyi/flint/pull/4121) [`54b791b`](https://github.com/flint-fyi/flint/commit/54b791bbd0da114172313ef44100ae06cd666b43) - Mark every implemented rule as implemented and add entries for rules that had none.
+- Updated dependencies [[`7b5bf5e`](https://github.com/flint-fyi/flint/commit/7b5bf5e34968ede52cda0a70b9b2128ad8304284), [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`8d28f7a`](https://github.com/flint-fyi/flint/commit/8d28f7a661f2041801ddf46eee47c13339eccbc4), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded), [`bc22568`](https://github.com/flint-fyi/flint/commit/bc22568fa50ead5a5e85fc796bf3d9b388b7c51f), [`03b134e`](https://github.com/flint-fyi/flint/commit/03b134eb2e234905e270d4748e8d94d32a8f2a54), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/ts@0.25.0
+  - @flint.fyi/core@0.31.0
+
 ## 0.5.9
 
 ### Patch Changes
