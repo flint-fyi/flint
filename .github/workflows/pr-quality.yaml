@@ -74,5 +74,6 @@ jobs:
           exempt-label: ""
           exempt-bots: |
             renovate[bot]
+            allcontributors[bot]
             github-actions[bot]
             flint-tokens-bot[bot]
