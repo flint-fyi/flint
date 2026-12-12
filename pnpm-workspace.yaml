@@ -51,7 +51,7 @@ catalogs:
     prettier-plugin-sh: 0.20.2
     simple-git-hooks: 2.14.0
     svelte: 5.60.2
-    tsdown: 0.23.8
+    tsdown: 0.23.9
     typescript: npm:@typescript/typescript6@6.0.2
     typescript-eslint: 8.75.0
     vitest: 5.1.2
