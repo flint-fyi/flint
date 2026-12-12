@@ -1432,19 +1432,6 @@
 	},
 	{
 		"flint": {
-			"name": "anbSelectorMatchability",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noUnmatchableAnbSelector",
-				"url": "https://biomejs.dev/linter/rules/no-unmatchable-anb-selector/css/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "animationNameValidity",
 			"plugin": "css",
 			"preset": "logical"
@@ -1615,32 +1602,6 @@
 			{
 				"name": "css/use-baseline",
 				"url": "https://github.com/eslint/css/blob/main/docs/rules/use-baseline.md"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "baselineSupport",
-			"plugin": "css",
-			"preset": "logicalStrict"
-		},
-		"biome": [
-			{
-				"name": "useBaseline",
-				"url": "https://biomejs.dev/linter/rules/use-baseline/css/"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "blockContents",
-			"plugin": "css",
-			"preset": "stylistic"
-		},
-		"biome": [
-			{
-				"name": "noEmptyBlock",
-				"url": "https://biomejs.dev/linter/rules/no-empty-block/css/"
 			}
 		]
 	},
@@ -2184,19 +2145,6 @@
 	},
 	{
 		"flint": {
-			"name": "fontNameDuplicates",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noDuplicateFontNames",
-				"url": "https://biomejs.dev/linter/rules/no-duplicate-font-names/css/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "fontUnitRelativity",
 			"plugin": "css",
 			"preset": "logicalStrict"
@@ -2284,32 +2232,6 @@
 			{
 				"name": "function-no-unknown",
 				"url": "https://stylelint.io/user-guide/rules/function-no-unknown"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "genericFontNames",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "useGenericFontNames",
-				"url": "https://biomejs.dev/linter/rules/use-generic-font-names/css/"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "gridAreaValidity",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noInvalidGridAreas",
-				"url": "https://biomejs.dev/linter/rules/no-invalid-grid-areas/css/"
 			}
 		]
 	},
@@ -2484,32 +2406,6 @@
 	},
 	{
 		"flint": {
-			"name": "importRuleDuplicates",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noDuplicateAtImportRules",
-				"url": "https://biomejs.dev/linter/rules/no-duplicate-at-import-rules/css/"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "importRulePositions",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noInvalidPositionAtImportRule",
-				"url": "https://biomejs.dev/linter/rules/no-invalid-position-at-import-rule/css/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "keyframeImportantDeclarations",
 			"plugin": "css",
 			"preset": "logical"
@@ -2611,19 +2507,6 @@
 			{
 				"name": "lightness-notation",
 				"url": "https://stylelint.io/user-guide/rules/lightness-notation"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "linearGradientDirections",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noInvalidDirectionInLinearGradient",
-				"url": "https://biomejs.dev/linter/rules/no-invalid-direction-in-linear-gradient/css/"
 			}
 		]
 	},
@@ -3009,19 +2892,6 @@
 			{
 				"name": "property-no-deprecated",
 				"url": "https://stylelint.io/user-guide/rules/property-no-deprecated"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "propertyDuplicates",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noDuplicateProperties",
-				"url": "https://biomejs.dev/linter/rules/no-duplicate-properties/css/"
 			}
 		]
 	},
@@ -3508,19 +3378,6 @@
 	},
 	{
 		"flint": {
-			"name": "selectorSpecificities",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noDescendingSpecificity",
-				"url": "https://biomejs.dev/linter/rules/no-descending-specificity/css/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "selectorSpecificityLimits",
 			"plugin": "css",
 			"status": "skipped"
@@ -3676,19 +3533,6 @@
 	},
 	{
 		"flint": {
-			"name": "typeSelectorValidity",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noUnknownTypeSelector",
-				"url": "https://biomejs.dev/linter/rules/no-unknown-type-selector/css/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "unitLayoutMappings",
 			"plugin": "css"
 		},
@@ -3836,19 +3680,6 @@
 			{
 				"name": "value-no-vendor-prefix",
 				"url": "https://stylelint.io/user-guide/rules/value-no-vendor-prefix"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "variableFunctionPresence",
-			"plugin": "css",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noMissingVarFunction",
-				"url": "https://biomejs.dev/linter/rules/no-missing-var-function/css/"
 			}
 		]
 	},
@@ -11058,7 +10889,7 @@
 		"eslint": [
 			{
 				"name": "n/shebang",
-				"url": "https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/hashbang.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/shebang.md"
 			}
 		],
 		"notes": "Superseded by hashbangs."
@@ -14331,7 +14162,7 @@
 		"eslint": [
 			{
 				"name": "@eslint-react/no-duplicate-key",
-				"url": "https://eslint-react.xyz/docs/rules/no-direct-mutation-state"
+				"url": "https://eslint-react.xyz/docs/rules/no-duplicate-key"
 			}
 		]
 	},
@@ -14805,7 +14636,7 @@
 		},
 		"eslint": [
 			{
-				"name": "@eslint-react/rsc-function-definion",
+				"name": "@eslint-react/rsc-function-definition",
 				"url": "https://eslint-react.xyz/docs/rules/rsc-function-definition"
 			}
 		]
@@ -14915,7 +14746,7 @@
 		},
 		"eslint": [
 			{
-				"name": "https://eslint-react.xyz/docs/rules/no-access-state-in-setstate",
+				"name": "@eslint-react/no-access-state-in-setstate",
 				"url": "https://eslint-react.xyz/docs/rules/no-access-state-in-setstate"
 			}
 		],
@@ -21159,31 +20990,6 @@
 	},
 	{
 		"flint": {
-			"name": "enumMixedValues",
-			"plugin": "ts",
-			"preset": "logical"
-		},
-		"biome": [
-			{
-				"name": "noMisusedSpread",
-				"url": "https://biomejs.dev/linter/rules/no-misused-spread/javascript/"
-			}
-		],
-		"eslint": [
-			{
-				"name": "@typescript-eslint/no-misused-spread",
-				"url": "https://typescript-eslint.io/rules/no-misused-spread"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "typescript/no-misused-spread",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/no-misused-spread.html"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "enums",
 			"plugin": "ts",
 			"preset": "stylisticStrict"
@@ -22882,7 +22688,7 @@
 		"eslint": [
 			{
 				"name": "import/imports-first",
-				"url": "https://github.com/import-js/eslint-plugin-import/blob/7b25c1cb95ee18acc1531002fd343e1e6031f9ed/docs/rules/imports-first.md"
+				"url": "https://github.com/import-js/eslint-plugin-import/blob/HEAD/docs/rules/imports-first.md"
 			}
 		],
 		"notes": "Deprecated. Superseded by importFirst."
@@ -25581,6 +25387,31 @@
 			{
 				"name": "typescript/no-misused-promises",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/no-misused-promises.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "misusedSpreads",
+			"plugin": "ts",
+			"preset": "logical"
+		},
+		"biome": [
+			{
+				"name": "noMisusedSpread",
+				"url": "https://biomejs.dev/linter/rules/no-misused-spread/javascript/"
+			}
+		],
+		"eslint": [
+			{
+				"name": "@typescript-eslint/no-misused-spread",
+				"url": "https://typescript-eslint.io/rules/no-misused-spread"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "typescript/no-misused-spread",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/no-misused-spread.html"
 			}
 		]
 	},
