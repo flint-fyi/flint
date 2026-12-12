@@ -1,5 +1,14 @@
 # @flint.fyi/plugin-astro
 
+## 0.5.7
+
+### Patch Changes
+
+- Updated dependencies [[`7b5bf5e`](https://github.com/flint-fyi/flint/commit/7b5bf5e34968ede52cda0a70b9b2128ad8304284), [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`8d28f7a`](https://github.com/flint-fyi/flint/commit/8d28f7a661f2041801ddf46eee47c13339eccbc4), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded), [`dcc0412`](https://github.com/flint-fyi/flint/commit/dcc041275f233317d3b37cc98f2b77f4eda102e5), [`d68aa29`](https://github.com/flint-fyi/flint/commit/d68aa29753d211c8ebcb7f15eab38d0f5b58c097), [`2f885e7`](https://github.com/flint-fyi/flint/commit/2f885e7aa7fc8575638fd89a46afd7540eb7bbc2), [`bc22568`](https://github.com/flint-fyi/flint/commit/bc22568fa50ead5a5e85fc796bf3d9b388b7c51f), [`03b134e`](https://github.com/flint-fyi/flint/commit/03b134eb2e234905e270d4748e8d94d32a8f2a54), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/ts@0.25.0
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/typescript-language@0.22.0
+
 ## 0.5.6
 
 ### Patch Changes
