@@ -16876,6 +16876,12 @@
 			"name": "amdImports",
 			"plugin": "ts"
 		},
+		"biome": [
+			{
+				"name": "noAmd",
+				"url": "https://biomejs.dev/linter/rules/no-amd/javascript/"
+			}
+		],
 		"eslint": [
 			{
 				"name": "import/no-amd",
@@ -17159,6 +17165,12 @@
 			"preset": "stylistic",
 			"status": "implemented"
 		},
+		"biome": [
+			{
+				"name": "noArrayDelete",
+				"url": "https://biomejs.dev/linter/rules/no-array-delete/javascript/"
+			}
+		],
 		"eslint": [
 			{
 				"name": "unicorn/no-unnecessary-array-splice-count",
@@ -20419,6 +20431,12 @@
 			"plugin": "ts",
 			"preset": "logical"
 		},
+		"biome": [
+			{
+				"name": "noDuplicateIfBranches",
+				"url": "https://biomejs.dev/linter/rules/no-duplicate-if-branches/javascript/"
+			}
+		],
 		"eslint": [
 			{
 				"name": "unicorn/no-duplicate-if-branches",
@@ -25910,6 +25928,12 @@
 			"plugin": "ts",
 			"preset": "stylistic"
 		},
+		"biome": [
+			{
+				"name": "noNegatedComparison",
+				"url": "https://biomejs.dev/linter/rules/no-negated-comparison/javascript/"
+			}
+		],
 		"eslint": [
 			{
 				"name": "unicorn/no-negated-comparison",
