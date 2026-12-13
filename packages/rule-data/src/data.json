@@ -33055,6 +33055,19 @@
 	},
 	{
 		"flint": {
+			"name": "unsafeClassInstanceAssignments",
+			"plugin": "ts",
+			"preset": "logicalStrict"
+		},
+		"eslint": [
+			{
+				"name": "@typescript-eslint/no-unsafe-class-instance-assignment",
+				"url": "https://typescript-eslint.io/rules/no-unsafe-class-instance-assignment"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "unsafeDeclarationMerging",
 			"plugin": "ts",
 			"preset": "logical"
