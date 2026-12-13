@@ -23543,6 +23543,12 @@
 				"name": "jsdoc/require-asterisk-prefix",
 				"url": "https://github.com/gajus/eslint-plugin-jsdoc/blob/HEAD/docs/rules/require-asterisk-prefix.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "jsdoc/require-asterisk-prefix",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jsdoc/require-asterisk-prefix.html"
+			}
 		]
 	},
 	{
@@ -23869,6 +23875,12 @@
 				"name": "jsdoc/no-bad-blocks",
 				"url": "https://github.com/gajus/eslint-plugin-jsdoc/blob/HEAD/docs/rules/no-bad-blocks.md"
 			}
+		],
+		"oxlint": [
+			{
+				"name": "jsdoc/no-bad-blocks",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jsdoc/no-bad-blocks.html"
+			}
 		]
 	},
 	{
@@ -23933,6 +23945,12 @@
 			{
 				"name": "jsdoc/require-hyphen-before-param-description",
 				"url": "https://github.com/gajus/eslint-plugin-jsdoc/blob/HEAD/docs/rules/require-hyphen-before-param-description.md"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "jsdoc/require-hyphen-before-param-description",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/jsdoc/require-hyphen-before-param-description.html"
 			}
 		]
 	},
