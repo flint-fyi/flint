@@ -34798,7 +34798,8 @@
 		"flint": {
 			"name": "hookDuplicates",
 			"plugin": "vitest",
-			"preset": "logicalStrict"
+			"preset": "logicalStrict",
+			"status": "implemented"
 		},
 		"biome": [
 			{
