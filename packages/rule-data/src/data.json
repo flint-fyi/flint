@@ -26600,12 +26600,16 @@
 		],
 		"eslint": [
 			{
+				"name": "@typescript-eslint/no-loss-of-precision",
+				"url": "https://typescript-eslint.io/rules/no-loss-of-precision"
+			},
+			{
 				"name": "no-loss-of-precision",
 				"url": "https://eslint.org/docs/latest/rules/no-loss-of-precision"
 			},
 			{
-				"name": "@typescript-eslint/no-loss-of-precision",
-				"url": "https://typescript-eslint.io/rules/no-loss-of-precision"
+				"name": "unicorn/no-loss-of-precision",
+				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/no-loss-of-precision.md"
 			},
 			{
 				"name": "vue/no-loss-of-precision",
@@ -28492,6 +28496,10 @@
 			{
 				"name": "regexp/prefer-regexp-exec",
 				"url": "https://ota-meshi.github.io/eslint-plugin-regexp/rules/prefer-regexp-exec.html"
+			},
+			{
+				"name": "unicorn/prefer-regexp-exec",
+				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/prefer-regexp-exec.md"
 			}
 		],
 		"oxlint": [
