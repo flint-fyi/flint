@@ -593,8 +593,8 @@ catalogs:
       specifier: 7.1.10
       version: 7.1.10
     '@astrojs/starlight':
-      specifier: 0.43.2
-      version: 0.43.2
+      specifier: 0.43.3
+      version: 0.43.3
     '@expressive-code/core':
       specifier: 0.44.4
       version: 0.44.4
@@ -1814,7 +1814,7 @@ importers:
     dependencies:
       '@astrojs/starlight':
         specifier: catalog:site
-        version: 0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
+        version: 0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
       '@flint.fyi/rule-data':
         specifier: workspace:^
         version: link:../rule-data
@@ -1844,7 +1844,7 @@ importers:
         version: 19.3.1
       starlight-package-managers:
         specifier: catalog:site
-        version: 0.13.1(@astrojs/starlight@0.43.2)
+        version: 0.13.1(@astrojs/starlight@0.43.3)
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
@@ -1902,13 +1902,13 @@ importers:
         version: 0.35.6(@types/node@26.6.12)
       starlight-blog:
         specifier: catalog:site
-        version: 0.31.1(@astrojs/starlight@0.43.2)(astro@7.5.0)(supports-color@10.2.2)
+        version: 0.31.1(@astrojs/starlight@0.43.3)(astro@7.5.0)(supports-color@10.2.2)
       starlight-links-validator:
         specifier: catalog:site
-        version: 0.27.2(@astrojs/starlight@0.43.2)(astro@7.5.0)(supports-color@10.2.2)
+        version: 0.27.2(@astrojs/starlight@0.43.3)(astro@7.5.0)(supports-color@10.2.2)
       starlight-sidebar-topics:
         specifier: catalog:site
-        version: 0.9.0(@astrojs/starlight@0.43.2)(astro@7.5.0)
+        version: 0.9.0(@astrojs/starlight@0.43.3)(astro@7.5.0)
       zod:
         specifier: catalog:site
         version: 4.6.7
@@ -2619,8 +2619,8 @@ packages:
   '@astrojs/sitemap@3.7.4':
     resolution: {integrity: sha512-LbKNC24bdUWcQf/pThB6qLlSqHojxGjZDURIzFocY8rlWnAn2t74nnhnK6S5x0NHriHoAduLEpVjRykmeGiVvA==}
 
-  '@astrojs/starlight@0.43.2':
-    resolution: {integrity: sha512-ZKNLpDdlExdVD3EugTUtJx4bUPcIBIZwgpm9sR4bDgHOn9u42x5GVgMQPlyPpXdechjadb0URJLQE6oPm0F3vw==}
+  '@astrojs/starlight@0.43.3':
+    resolution: {integrity: sha512-/VsF4gyWoJeoVvjWe40xHrL6b7SOWX72UPbvaVb8jeMso9GVWn9zY2OxjLWZLHr899D2fy+l9szFGsti3mfFvA==}
     peerDependencies:
       '@astrojs/markdown-remark': ^7.3.0
       astro: ^7.2.10
@@ -9122,7 +9122,7 @@ snapshots:
       sitemap: 9.0.1
       zod: 4.6.7
 
-  '@astrojs/starlight@0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)':
+  '@astrojs/starlight@0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)':
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
       '@astrojs/mdx': 8.1.2(@astrojs/markdown-remark@7.4.0)(astro@7.5.0)
@@ -9147,7 +9147,6 @@ snapshots:
       pagefind: 1.5.2
       remark-directive: 4.0.0(supports-color@10.2.2)
       satteri: 0.11.7
-      ultrahtml: 1.7.0
       unified: 11.0.5
       unist-util-visit: 5.2.0
       vfile: 6.0.3
@@ -15171,12 +15170,12 @@ snapshots:
 
   spdx-license-ids@3.0.24: {}
 
-  starlight-blog@0.31.1(@astrojs/starlight@0.43.2)(astro@7.5.0)(supports-color@10.2.2):
+  starlight-blog@0.31.1(@astrojs/starlight@0.43.3)(astro@7.5.0)(supports-color@10.2.2):
     dependencies:
       '@astrojs/markdown-remark': 7.4.0(supports-color@10.2.2)
       '@astrojs/mdx': 8.1.2(@astrojs/markdown-remark@7.4.0)(astro@7.5.0)
       '@astrojs/rss': 4.0.19
-      '@astrojs/starlight': 0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
+      '@astrojs/starlight': 0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
       astro: 7.5.0(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       hast-util-from-html: 2.1.0
@@ -15191,10 +15190,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  starlight-links-validator@0.27.2(@astrojs/starlight@0.43.2)(astro@7.5.0)(supports-color@10.2.2):
+  starlight-links-validator@0.27.2(@astrojs/starlight@0.43.3)(astro@7.5.0)(supports-color@10.2.2):
     dependencies:
       '@astrojs/markdown-satteri': 0.4.10
-      '@astrojs/starlight': 0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
+      '@astrojs/starlight': 0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
       astro: 7.5.0(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1)
       github-slugger: 2.0.0
       hast-util-from-html: 2.1.0
@@ -15209,13 +15208,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  starlight-package-managers@0.13.1(@astrojs/starlight@0.43.2):
+  starlight-package-managers@0.13.1(@astrojs/starlight@0.43.3):
     dependencies:
-      '@astrojs/starlight': 0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
+      '@astrojs/starlight': 0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
 
-  starlight-sidebar-topics@0.9.0(@astrojs/starlight@0.43.2)(astro@7.5.0):
+  starlight-sidebar-topics@0.9.0(@astrojs/starlight@0.43.3)(astro@7.5.0):
     dependencies:
-      '@astrojs/starlight': 0.43.2(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
+      '@astrojs/starlight': 0.43.3(@astrojs/markdown-remark@7.4.0)(@typescript/typescript6@6.0.2)(astro@7.5.0)(supports-color@10.2.2)
       astro: 7.5.0(@astrojs/markdown-remark@7.4.0)(@types/node@26.6.12)(@typescript-eslint/types@8.75.0)(jiti@2.7.0)(yaml@2.9.1)
       picomatch: 4.0.7
 
