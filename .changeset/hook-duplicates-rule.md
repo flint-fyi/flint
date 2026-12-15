@@ -3,4 +3,4 @@
 "@flint.fyi/vitest": patch
 ---
 
-Add `hookDuplicates` rule.
+Added a `hookDuplicates` rule, which reports duplicate lifecycle hooks in the same scope.

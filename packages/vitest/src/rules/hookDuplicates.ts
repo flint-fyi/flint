@@ -2,16 +2,10 @@ import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { nullThrows } from "@flint.fyi/utils";
 
 import { ruleCreator } from "../ruleCreator.ts";
 import { parseVitestFunctionCall } from "../utils/parseVitestFunctionCall.ts";
-
-const checkedHookNames: ReadonlySet<string> = new Set([
-	"afterAll",
-	"afterEach",
-	"beforeAll",
-	"beforeEach",
-]);
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -47,14 +41,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					if (kind !== "hook" || !checkedHookNames.has(name)) {
+					if (kind !== "hook") {
 						return;
 					}
 
-					const hookNames = hookNamesByScope.at(-1);
-					if (!hookNames) {
-						return;
-					}
+					const hookNames = nullThrows(
+						hookNamesByScope.at(-1),
+						"Hook scope stack should always have at least one scope.",
+					);
 
 					if (hookNames.has(name)) {
 						context.report({

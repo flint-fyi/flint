@@ -233,6 +233,38 @@ beforeEach(() => {});
 This hook is already declared in the same scope.
 `,
 		},
+		{
+			code: `
+describe('example', () => {
+  aroundEach(() => {});
+  aroundEach(() => {});
+});
+`,
+			snapshot: `
+describe('example', () => {
+  aroundEach(() => {});
+  aroundEach(() => {});
+  ~~~~~~~~~~
+  This hook is already declared in the same scope.
+});
+`,
+		},
+		{
+			code: `
+describe('example', () => {
+  aroundAll(() => {});
+  aroundAll(() => {});
+});
+`,
+			snapshot: `
+describe('example', () => {
+  aroundAll(() => {});
+  aroundAll(() => {});
+  ~~~~~~~~~
+  This hook is already declared in the same scope.
+});
+`,
+		},
 	],
 	valid: [
 		`
@@ -300,12 +332,6 @@ describe.each([1, 2])('example %s', () => {
 
 describe.each([1, 2])('other %s', () => {
   beforeEach(() => {});
-});
-`,
-		`
-describe('example', () => {
-  aroundEach(() => {});
-  aroundEach(() => {});
 });
 `,
 	],

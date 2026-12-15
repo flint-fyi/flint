@@ -11,7 +11,7 @@ import RuleSummary from "~/components/RuleSummary.astro";
 
 <RuleSummary plugin="vitest" rule="hookDuplicates" />
 
-Vitest runs every `beforeAll`, `beforeEach`, `afterEach` and `afterAll` hook declared in a scope.
+Vitest runs every `beforeAll`, `beforeEach`, `aroundAll`, `aroundEach`, `afterEach` and `afterAll` hook declared in a scope.
 Declaring the same hook twice in one scope splits one setup or teardown step across several places.
 By default, Vitest runs `before` hooks in the order they are declared and `after` hooks in reverse order, so readers must know both rules to follow the execution order.
 
@@ -44,6 +44,20 @@ afterAll(() => {
 
 afterAll(() => {
 	// ...
+});
+
+it("adds values", () => {});
+```
+
+```ts
+aroundEach(async (runTest) => {
+	// ...
+	await runTest();
+});
+
+aroundEach(async (runTest) => {
+	// ...
+	await runTest();
 });
 
 it("adds values", () => {});
@@ -110,7 +124,6 @@ This rule is not configurable.
 ## When Not to Use It
 
 If you keep several small hooks of the same type on purpose, for example one per concern, this rule might not be for you.
-Vitest runs all of them, so duplicate hooks are a matter of readability rather than correctness.
 
 ## Further Reading
 
