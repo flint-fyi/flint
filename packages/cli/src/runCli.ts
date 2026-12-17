@@ -2,12 +2,20 @@ import { parseArgs } from "node:util";
 
 import { addFlintAssertionContext } from "@flint.fyi/utils";
 
+import { formatUrl } from "./formatUrl.ts";
 import { options } from "./options.ts";
 
 export async function runCli(
 	args: string[],
 	packageVersion: string,
 ): Promise<number> {
+	if (args[0] === "lsp") {
+		await import("@flint.fyi/ts-patch/install-patch");
+		const { startServer } = await import("@flint.fyi/lsp");
+		startServer();
+		return 0;
+	}
+
 	const { values } = parseArgs({
 		args,
 		options,
@@ -17,6 +25,13 @@ export async function runCli(
 	if (values.help) {
 		console.log("Welcome to Flint!");
 		console.log("Flint is still very early stage and experimental.");
+		console.log("");
+		console.log("Commands:");
+		console.log("");
+		console.log("  lsp");
+		console.log(
+			"    Starts the Flint language server for editors, communicating over stdin and stdout.",
+		);
 		console.log("");
 		console.log("Options:");
 		console.log("");
@@ -63,7 +78,7 @@ export async function runCli(
 		);
 		console.log("");
 		console.log(
-			"See \u{1B}]8;;flint.fyi\u{7}flint.fyi\u{1B}]8;;\u{7} for more information.",
+			`See ${formatUrl("flint.fyi", "flint.fyi")} for more information.`,
 		);
 		return 0;
 	}
@@ -91,7 +106,7 @@ export async function runCli(
 				"The Flint CLI auto-initializer is not yet implemented. Check back soon!",
 			);
 			console.error(
-				`In the meantime, why not join \u{1B}]8;;https://flint.fyi/discord\u{7}flint.fyi/discord\u{1B}]8;;\u{7} and chat with us? ❤️`,
+				`In the meantime, why not join ${formatUrl("https://flint.fyi/discord/", "flint.fyi/discord")} and chat with us? ❤️`,
 			);
 			return 2;
 		}

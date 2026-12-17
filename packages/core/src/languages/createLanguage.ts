@@ -2,8 +2,10 @@ import { debugForFile } from "debug-for-file";
 
 import type {
 	FileAboutData,
+	FileVisitors,
 	Language,
 	LanguageDefinition,
+	LanguageFile,
 } from "../types/languages.ts";
 import { makeDisposable } from "./makeDisposable.ts";
 
@@ -16,7 +18,10 @@ export function createLanguage<
 	languageDefinition: LanguageDefinition<AstNodesByName, FileServices>,
 ): Language<AstNodesByName, FileServices> {
 	const language: Language<AstNodesByName, FileServices> = {
-		...languageDefinition,
+		about: languageDefinition.about,
+		...(languageDefinition.orderFilePaths && {
+			orderFilePaths: languageDefinition.orderFilePaths,
+		}),
 
 		createFileFactory(host) {
 			log(
@@ -28,8 +33,22 @@ export function createLanguage<
 
 			const fileFactory = {
 				...fileFactoryDefinition,
-				createFile: (data: FileAboutData) => {
-					return makeDisposable(fileFactoryDefinition.createFile(data));
+				createFile: (data: FileAboutData): LanguageFile<FileServices> => {
+					const file = fileFactoryDefinition.createFile(data);
+
+					return {
+						...makeDisposable(file),
+						runFileVisitors: (fileVisitors) => {
+							// Visitors arrive erased from the runner, which pairs them with this file by rule.language.
+							// Removing this assertion needs rules to carry their language's types (see #4126's follow-up).
+							file.runFileVisitors(
+								fileVisitors as readonly FileVisitors<
+									AstNodesByName,
+									FileServices
+								>[],
+							);
+						},
+					};
 				},
 			};
 

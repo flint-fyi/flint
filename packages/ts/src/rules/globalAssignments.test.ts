@@ -141,6 +141,36 @@ Read-only global variables should not be reassigned or modified.
   Read-only global variables should not be reassigned or modified.
 `,
 		},
+		{
+			code: `
+(NaN) = 1;
+`,
+			snapshot: `
+(NaN) = 1;
+~~~~~
+Read-only global variables should not be reassigned or modified.
+`,
+		},
+		{
+			code: `
+((Infinity))++;
+`,
+			snapshot: `
+((Infinity))++;
+~~~~~~~~~~~~
+Read-only global variables should not be reassigned or modified.
+`,
+		},
+		{
+			code: `
+--(NaN);
+`,
+			snapshot: `
+--(NaN);
+  ~~~~~
+  Read-only global variables should not be reassigned or modified.
+`,
+		},
 	],
 	valid: [
 		`
@@ -225,5 +255,71 @@ function test(NaN: string) {
 }
 test("value");
 `,
+		{
+			code: `
+document.cookie = "a=b";
+`,
+			files: {
+				"tsconfig.json": `{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["esnext", "DOM"]
+	}
+}`,
+			},
+		},
+		{
+			code: `
+document.body.style.transform = "none";
+`,
+			files: {
+				"tsconfig.json": `{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["esnext", "DOM"]
+	}
+}`,
+			},
+		},
+		{
+			code: `
+window.name += "suffix";
+`,
+			files: {
+				"tsconfig.json": `{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["esnext", "DOM"]
+	}
+}`,
+			},
+		},
+		{
+			code: `
+history.scrollRestoration = "manual";
+window.scrollY++;
+`,
+			files: {
+				"tsconfig.json": `{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["esnext", "DOM"]
+	}
+}`,
+			},
+		},
+		{
+			code: `
+--window.scrollX;
+`,
+			files: {
+				"tsconfig.json": `{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["esnext", "DOM"]
+	}
+}`,
+			},
+		},
 	],
 });

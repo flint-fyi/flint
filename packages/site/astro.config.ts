@@ -3,6 +3,7 @@ import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import { konamiEmojiBlast } from "@konami-emoji-blast/astro";
 import { defineConfig } from "astro/config";
+import { fontless } from "fontless";
 import { remarkAddTwoslash } from "remark-add-twoslash";
 import { remarkHeadingId } from "remark-custom-heading-id";
 import starlightBlog from "starlight-blog";
@@ -10,6 +11,13 @@ import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
 
 export default defineConfig({
+	image: {
+		domains: [
+			"ampcode.com",
+			"avatars.githubusercontent.com",
+			"www.netlify.com",
+		],
+	},
 	integrations: [
 		konamiEmojiBlast(),
 		starlight({
@@ -128,7 +136,7 @@ export default defineConfig({
 			],
 			social: [
 				{
-					href: "https://flint.fyi/discord",
+					href: "https://flint.fyi/discord/",
 					icon: "discord",
 					label: "Discord",
 				},
@@ -157,13 +165,26 @@ export default defineConfig({
 	},
 	redirects: {
 		"/discord": "https://discord.gg/cFK3RAUDhy",
-		"/team": "/project/team",
+		"/rules/ts/typeassertionsstyles": "/rules/ts/typeassertionstyles/",
+		"/team": "/project/team/",
 	},
 	site: "https://flint.fyi",
+	trailingSlash: "always",
 	vite: {
 		define: {
 			__filename: "import.meta.filename",
 		},
+		plugins: [
+			fontless({
+				defaults: { styles: ["normal"] },
+				families: [
+					{ name: "JetBrains Mono", weights: [400, 600] },
+					{ name: "Nunito", weights: [400, 600, 700, 800] },
+					{ name: "Platypi", weights: [800] },
+				],
+				processCSSVariables: true,
+			}),
+		],
 		resolve: {
 			alias: {
 				// https://github.com/csstree/csstree/issues/314#issuecomment-3794237969

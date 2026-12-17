@@ -10,7 +10,6 @@ import { RuleCreator } from "./RuleCreator.ts";
 const language = createLanguage({
 	about: { name: "Stub" },
 	createFileFactory: vi.fn(),
-	runFileVisitors: vi.fn(),
 });
 
 const ruleCreator = new RuleCreator({

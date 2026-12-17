@@ -17,7 +17,6 @@ import type {
 	ReportInterpolationData,
 	ReportMessageData,
 } from "../types/reports.ts";
-import { jsonCodec } from "../utils/codecs.ts";
 
 const characterReportRangeSchema: z.ZodType<CharacterReportRange> = z.object({
 	begin: z.number(),
@@ -100,12 +99,7 @@ const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	timestamp: z.number(),
 });
 
-const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
+export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
 	configs: z.record(z.string(), z.number()),
 	files: z.record(z.string(), fileCacheStorageSchema),
 });
-
-export const cacheStorageSchema: z.ZodCodec<
-	z.ZodString,
-	z.ZodType<CacheStorage>
-> = jsonCodec(cacheStorageSchemaObject);

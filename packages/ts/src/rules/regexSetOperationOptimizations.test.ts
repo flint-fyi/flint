@@ -202,9 +202,14 @@ This character class can be simplified to a negated disjunction.
 			code: String.raw`
 /[[^a]&&\D&&b]/v;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
 /[[^[a]\d]&&b]/v;
 `,
+				String.raw`
+/[b--[[a]\d]]/v;
+`,
+			],
 			snapshot: String.raw`
 /[[^a]&&\D&&b]/v;
 ~~~~~~~~~~~~~~~~
@@ -228,9 +233,14 @@ This character class can be simplified to a negated disjunction.
 			code: `
 /[[^a]&&[b]&&[^c]]/v;
 `,
-			output: `
+			output: [
+				`
 /[[^[a][c]]&&[b]]/v;
 `,
+				`
+/[[b]--[[a][c]]]/v;
+`,
+			],
 			snapshot: `
 /[[^a]&&[b]&&[^c]]/v;
 ~~~~~~~~~~~~~~~~~~~~
@@ -293,9 +303,14 @@ This character class can be simplified to a negated conjunction.
 			code: `
 /[a&&[^b]&&[^c]&&d]/v;
 `,
-			output: `
+			output: [
+				`
 /[[^[b][c]]&&a&&d]/v;
 `,
+				`
+/[[a&&d]--[[b][c]]]/v;
+`,
+			],
 			snapshot: `
 /[a&&[^b]&&[^c]&&d]/v;
 ~~~~~~~~~~~~~~~~~~~~~

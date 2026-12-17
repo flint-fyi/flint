@@ -17,18 +17,21 @@ describe(finalizeFileResults, () => {
 			const language = createLanguage({
 				about: { name: "test" },
 				createFileFactory: () => ({
-					createFile: (about) => ({ about, services: {} }),
+					createFile: (about) => ({
+						about,
+						getFileCacheImpacts: () => ({
+							dependencies: [
+								"tsconfig.json",
+								"src/../src/Dependency.ts",
+								"src/Dependency.ts",
+								absoluteDependency,
+							],
+							isGlobalDependency: false,
+						}),
+						runFileVisitors: vi.fn(),
+						services: {},
+					}),
 				}),
-				getFileCacheImpacts: () => ({
-					dependencies: [
-						"tsconfig.json",
-						"src/../src/Dependency.ts",
-						"src/Dependency.ts",
-						absoluteDependency,
-					],
-					isGlobalDependency: false,
-				}),
-				runFileVisitors: vi.fn(),
 			});
 			using file = language.createFileFactory(host).createFile({
 				filePath: "src/index.ts",

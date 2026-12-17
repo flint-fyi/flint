@@ -91,10 +91,9 @@ function createStubLanguage(
 		createFileFactory: () => ({
 			createFile(data: FileAboutData) {
 				created.push(data.filePath);
-				return { about: data, services: {} };
+				return { about: data, runFileVisitors: vi.fn(), services: {} };
 			},
 		}),
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors: vi.fn(),
 	});
 }
