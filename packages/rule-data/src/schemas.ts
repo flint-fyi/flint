@@ -20,7 +20,6 @@ type FlintPlugin =
 	| "qwik"
 	| "react"
 	| "react-native"
-	| "security"
 	| "solid"
 	| "spelling"
 	| "svelte"
@@ -49,7 +48,6 @@ const flintRulePluginSchema: z.ZodType<FlintPlugin> = z.union([
 	z.literal("qwik"),
 	z.literal("react"),
 	z.literal("react-native"),
-	z.literal("security"),
 	z.literal("solid"),
 	z.literal("spelling"),
 	z.literal("svelte"),

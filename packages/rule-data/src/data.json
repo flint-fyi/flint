@@ -15033,19 +15033,6 @@
 	},
 	{
 		"flint": {
-			"name": "secrets",
-			"plugin": "security",
-			"status": "skipped"
-		},
-		"biome": [
-			{
-				"name": "noSecrets",
-				"url": "https://biomejs.dev/linter/rules/no-secrets/javascript/"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "arrayHandlers",
 			"plugin": "solid"
 		},
@@ -29838,6 +29825,19 @@
 			{
 				"name": "typescript/strict-void-return",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/strict-void-return.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "secrets",
+			"plugin": "ts",
+			"status": "skipped"
+		},
+		"biome": [
+			{
+				"name": "noSecrets",
+				"url": "https://biomejs.dev/linter/rules/no-secrets/javascript/"
 			}
 		]
 	},
