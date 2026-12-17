@@ -2,17 +2,29 @@ import { parseStandardArgv } from "parse-standard-args";
 
 import { addFlintAssertionContext } from "@flint.fyi/utils";
 
+import { formatUrl } from "./formatUrl.ts";
 import { options } from "./options.ts";
 
 export async function runCli(
 	args: string[],
 	packageVersion: string,
 ): Promise<number> {
+	if (args[0] === "lsp") {
+		await import("@flint.fyi/ts-patch/install-patch");
+		const { startServer } = await import("@flint.fyi/lsp");
+		startServer();
+		return 0;
+	}
+
 	const parsed = parseStandardArgv(args, {
-		description:
-			"Welcome to Flint!\nFlint is still very early stage and experimental.",
-		footer:
-			"See \u{1B}]8;;flint.fyi\u{7}flint.fyi\u{1B}]8;;\u{7} for more information.",
+		description: [
+			"Welcome to Flint!",
+			"Flint is still very early stage and experimental.",
+			"",
+			"Commands:",
+			"  lsp  Starts the Flint language server for editors, communicating over stdin and stdout.",
+		].join("\n"),
+		footer: `See ${formatUrl("flint.fyi", "flint.fyi")} for more information.`,
 		name: "flint",
 		options,
 		version: {
@@ -52,7 +64,7 @@ export async function runCli(
 				"The Flint CLI auto-initializer is not yet implemented. Check back soon!",
 			);
 			console.error(
-				`In the meantime, why not join \u{1B}]8;;https://flint.fyi/discord/\u{7}flint.fyi/discord\u{1B}]8;;\u{7} and chat with us? ❤️`,
+				`In the meantime, why not join ${formatUrl("https://flint.fyi/discord/", "flint.fyi/discord")} and chat with us? ❤️`,
 			);
 			return 2;
 		}

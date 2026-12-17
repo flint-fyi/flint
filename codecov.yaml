@@ -1,0 +1,131 @@
+component_management:
+  individual_components:
+    - component_id: astro
+      paths:
+        - packages/astro/**
+    - component_id: astro-language
+      paths:
+        - packages/astro-language/**
+    - component_id: browser
+      paths:
+        - packages/browser/**
+    - component_id: build
+      paths:
+        - packages/build/**
+    - component_id: changesets
+      paths:
+        - packages/changesets/**
+    - component_id: cli
+      paths:
+        - packages/cli/**
+    - component_id: core
+      paths:
+        - packages/core/**
+    - component_id: css
+      paths:
+        - packages/css/**
+    - component_id: css-language
+      paths:
+        - packages/css-language/**
+    - component_id: expressive-code-ansi-links
+      paths:
+        - packages/expressive-code-ansi-links/**
+    - component_id: flint
+      paths:
+        - packages/flint/**
+    - component_id: json
+      paths:
+        - packages/json/**
+    - component_id: json-language
+      paths:
+        - packages/json-language/**
+    - component_id: jsx
+      paths:
+        - packages/jsx/**
+    - component_id: lsp
+      paths:
+        - packages/lsp/**
+    - component_id: markdown-language
+      paths:
+        - packages/markdown-language/**
+    - component_id: md
+      paths:
+        - packages/md/**
+    - component_id: next
+      paths:
+        - packages/next/**
+    - component_id: node
+      paths:
+        - packages/node/**
+    - component_id: nuxt
+      paths:
+        - packages/nuxt/**
+    - component_id: package-json
+      paths:
+        - packages/package-json/**
+    - component_id: performance
+      paths:
+        - packages/performance/**
+    - component_id: performance-testing
+      paths:
+        - packages/performance-testing/**
+    - component_id: plugin-flint
+      paths:
+        - packages/plugin-flint/**
+    - component_id: plugin-internal
+      paths:
+        - packages/plugin-internal/**
+    - component_id: react
+      paths:
+        - packages/react/**
+    - component_id: rule-data
+      paths:
+        - packages/rule-data/**
+    - component_id: rule-tester
+      paths:
+        - packages/rule-tester/**
+    - component_id: solid
+      paths:
+        - packages/solid/**
+    - component_id: spelling
+      paths:
+        - packages/spelling/**
+    - component_id: svelte
+      paths:
+        - packages/svelte/**
+    - component_id: svelte-language
+      paths:
+        - packages/svelte-language/**
+    - component_id: text-language
+      paths:
+        - packages/text-language/**
+    - component_id: ts
+      paths:
+        - packages/ts/**
+    - component_id: ts-patch
+      paths:
+        - packages/ts-patch/**
+    - component_id: typescript-language
+      paths:
+        - packages/typescript-language/**
+    - component_id: utils
+      paths:
+        - packages/utils/**
+    - component_id: vitest
+      paths:
+        - packages/vitest/**
+    - component_id: volar-language
+      paths:
+        - packages/volar-language/**
+    - component_id: vue
+      paths:
+        - packages/vue/**
+    - component_id: vue-language
+      paths:
+        - packages/vue-language/**
+    - component_id: yaml
+      paths:
+        - packages/yaml/**
+    - component_id: yaml-language
+      paths:
+        - packages/yaml-language/**

@@ -2,6 +2,7 @@ import { stripVTControlCharacters } from "node:util";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { startServer } from "@flint.fyi/lsp";
 import { addFlintAssertionContext } from "@flint.fyi/utils";
 
 import { createRendererFactory } from "./renderers/createRendererFactory.ts";
@@ -22,6 +23,12 @@ vi.mock("@flint.fyi/core", () => ({
 vi.mock("@flint.fyi/core/node", () => ({
 	createDiskBackedLinterHost: () => host,
 }));
+
+vi.mock("@flint.fyi/lsp", () => ({
+	startServer: vi.fn(),
+}));
+
+vi.mock("@flint.fyi/ts-patch/install-patch", () => ({}));
 
 vi.mock("@flint.fyi/utils", () => ({
 	addFlintAssertionContext: vi.fn((error: unknown) => error),
@@ -50,6 +57,21 @@ describe(runCli, () => {
 		vi.spyOn(console, "log").mockImplementation(mockLog);
 	});
 
+	it("should start the language server when the lsp command is provided", async () => {
+		const exitCode = await runCli(["lsp"], packageVersion);
+
+		expect(exitCode).toBe(0);
+		expect(startServer).toHaveBeenCalledExactlyOnceWith();
+		expect(createRendererFactory).not.toHaveBeenCalled();
+	});
+
+	it("should not start the language server when the lsp command is not provided", async () => {
+		const exitCode = await runCli([], packageVersion);
+
+		expect(exitCode).toBe(1);
+		expect(startServer).not.toHaveBeenCalled();
+	});
+
 	it("should print help when --help is provided", async () => {
 		const exitCode = await runCli(["--help"], packageVersion);
 		const output = mockLog.mock.calls[0]?.[0] as string;
@@ -63,6 +85,9 @@ describe(runCli, () => {
 
 			Welcome to Flint!
 			Flint is still very early stage and experimental.
+
+			Commands:
+			  lsp  Starts the Flint language server for editors, communicating over stdin and stdout.
 
 			Options:
 			      --cache-ignore                       Whether to ignore any existing cache data on disk. This will cause a full re-lint of all linted files.

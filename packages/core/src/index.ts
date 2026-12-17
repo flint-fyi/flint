@@ -39,13 +39,16 @@ export {
 	type FileVisitorSubscription,
 	type GroupedFileVisitors,
 	groupFileVisitors,
+	type NodesKeyedByType,
 	runFileVisitorSubscriptions,
+	type SubscriptionsByName,
 } from "./languages/groupFileVisitors.ts";
 export { createPlugin } from "./plugins/createPlugin.ts";
 export { formatReport } from "./reporting/formatReport.ts";
 export { RuleCreator, type RuleCreatorOptions } from "./rules/RuleCreator.ts";
 export {
 	LintSession,
+	type LintSessionChangedLintOptions,
 	type LintSessionLintOptions,
 } from "./running/LintSession.ts";
 export {
@@ -112,8 +115,6 @@ export type {
 	AnyLanguageFileFactory,
 	FileAboutData,
 	FileVisitors,
-	GetLanguageAstNodesByName,
-	GetLanguageFileServices,
 	Language,
 	LanguageAbout,
 	LanguageCreateRule,
@@ -124,6 +125,7 @@ export type {
 	LanguageFileDefinition,
 	LanguageFileFactory,
 	LanguageFileFactoryDefinition,
+	LanguageFileMembers,
 	LanguageReport,
 	LanguageReports,
 } from "./types/languages.ts";

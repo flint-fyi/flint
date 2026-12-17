@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/cli",
-	"version": "0.23.5",
+	"version": "0.24.0",
 	"description": "[Experimental] Command-line interface for Flint.",
 	"homepage": "https://flint.fyi/cli/",
 	"repository": {
@@ -27,14 +27,17 @@
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
+		"@flint.fyi/lsp": "workspace:^",
 		"@flint.fyi/ts-patch": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
 		"@shikijs/cli": "catalog:prod",
 		"cli-cursor": "catalog:prod",
 		"debounce": "catalog:prod",
 		"debug-for-file": "catalog:prod",
-		"ignore": "catalog:prod",
+		"formatly": "catalog:prod",
 		"parse-standard-args": "catalog:prod",
+		"pathe": "catalog:prod",
+		"string-width": "catalog:prod",
 		"text-table-fast": "catalog:prod",
 		"typescript": "catalog:prod",
 		"wrap-ansi": "catalog:prod",
@@ -44,9 +47,6 @@
 		"@flint.fyi/build": "workspace:^",
 		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev"
-	},
-	"peerDependencies": {
-		"prettier": "catalog:peer"
 	},
 	"engines": {
 		"node": ">=26.1.0"

@@ -26,7 +26,7 @@ Disables one or more rules for the entire file.
 This directive must appear at the top of the file, before any code.
 
 ```ts title="example.ts"
-// flint-disable-file forInArrays
+// flint-disable-file ts/forInArrays
 const array = ["a", "b", "c"];
 for (const i in array) {
 	console.log(array[i]);
@@ -36,8 +36,8 @@ for (const i in array) {
 You can specify multiple rule IDs separated by spaces and/or use multiple directives:
 
 ```ts title="example.ts"
-// flint-disable-file chainedAssignments forInArrays
-// flint-disable-file namespaceDeclarations
+// flint-disable-file ts/chainedAssignments ts/forInArrays
+// flint-disable-file ts/namespaceDeclarations
 ```
 
 ## `flint-disable-lines-begin`
@@ -46,25 +46,25 @@ Disables one or more rules for a range of lines.
 Use `flint-disable-lines-begin` to start disabling rules, and `flint-disable-lines-end` to stop.
 
 ```ts title="example.ts"
-// flint-disable-lines-begin forInArrays
+// flint-disable-lines-begin ts/forInArrays
 const array = ["a", "b", "c"];
 for (const i in array) {
 	console.log(array[i]);
 }
-// flint-disable-lines-end forInArrays
+// flint-disable-lines-end ts/forInArrays
 ```
 
 You can nest multiple begin/end pairs, and they will stack:
 
 ```ts title="example.ts"
-// flint-disable-lines-begin forInArrays
-// flint-disable-lines-begin namespaceDeclarations
+// flint-disable-lines-begin ts/forInArrays
+// flint-disable-lines-begin ts/namespaceDeclarations
 const array = ["a", "b", "c"];
 for (const i in array) {
 	console.log(array[i]);
 }
-// flint-disable-lines-end namespaceDeclarations
-// flint-disable-lines-end forInArrays
+// flint-disable-lines-end ts/namespaceDeclarations
+// flint-disable-lines-end ts/forInArrays
 ```
 
 ## `flint-disable-next-line`
@@ -73,7 +73,7 @@ Disables one or more rules for just the next line of code.
 
 ```ts title="example.ts"
 const array = ["a", "b", "c"];
-// flint-disable-next-line forInArrays
+// flint-disable-next-line ts/forInArrays
 for (const i in array) {
 	console.log(array[i]);
 }
@@ -81,14 +81,15 @@ for (const i in array) {
 
 ## Rule IDs
 
-The rule ID in a directive should match the rule's identifier.
+The rule ID in a directive is the rule's plugin ID and rule name, joined by `/`.
 For example:
 
-- `altTexts` specifies [JSX > `altTexts`](/rules/jsx/alttexts/)
-- `imageAltTexts` specifies [MD > `imageAltTexts`](/rules/md/imagealttexts/)
-- `forInArrays` specifies [TS > `forInArrays`](/rules/ts/forinarrays/)
+- [`jsx/altTexts`](/rules/jsx/alttexts/)
+- [`md/imageAltTexts`](/rules/md/imagealttexts/)
+- [`ts/forInArrays`](/rules/ts/forinarrays/)
 
-You can find rule IDs by looking at the [rules documentation](/rules/) or by checking the error message when a rule reports an issue.
+A `*` in a rule ID matches any sequence of characters.
+For example, `ts/*` specifies every rule in the TypeScript plugin, and `ts/forIn*` specifies every TypeScript rule whose name starts with `forIn`: [`ts/forInArrays`](/rules/ts/forinarrays/) and [`ts/forInGuards`](/rules/ts/foringuards/).
 
 ## Unused Directives
 
@@ -98,8 +99,8 @@ This helps you identify directives that are no longer needed or have incorrect r
 For example, if you disable a rule that doesn't apply to your code, Flint will report the directive as unused:
 
 ```ts title="example.ts"
-// flint-disable-file altTexts
+// flint-disable-file jsx/altTexts
 const value = 42;
 ```
 
-Since `altTexts` is a JSX rule that checks for alt text on images, it doesn't apply to this plain TypeScript code, so Flint will report that this directive is unused.
+Since `jsx/altTexts` is a JSX rule that checks for alt text on images, it doesn't apply to this plain TypeScript code, so Flint will report that this directive is unused.

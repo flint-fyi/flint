@@ -186,10 +186,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					fix: [
 						{
 							range: {
-								begin: typeAnnotation.getStart(sourceFile),
+								// The type annotation's full start is directly after its colon.
+								begin: typeAnnotation.pos - 1,
 								end: typeAnnotation.getEnd(),
 							},
-							text: constructorName,
+							text: "",
 						},
 						{
 							range: {
