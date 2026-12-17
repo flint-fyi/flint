@@ -396,8 +396,8 @@ catalogs:
       specifier: 0.0.95
       version: 0.0.95
     prettier:
-      specifier: 3.10.2
-      version: 3.10.2
+      specifier: 3.10.3
+      version: 3.10.3
     prettier-plugin-astro:
       specifier: 1.1.2
       version: 1.1.2
@@ -725,7 +725,7 @@ importers:
         version: link:packages/vitest
       '@ianvs/prettier-plugin-sort-imports':
         specifier: catalog:dev
-        version: 4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.2)(supports-color@10.2.2)
+        version: 4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)
       '@prettier/plugin-oxc':
         specifier: catalog:dev
         version: 0.2.4
@@ -788,19 +788,19 @@ importers:
         version: 0.0.95
       prettier:
         specifier: catalog:dev
-        version: 3.10.2
+        version: 3.10.3
       prettier-plugin-astro:
         specifier: catalog:dev
-        version: 1.1.2(prettier@3.10.2)
+        version: 1.1.2(prettier@3.10.3)
       prettier-plugin-packagejson:
         specifier: catalog:dev
-        version: 3.1.0(prettier@3.10.2)
+        version: 3.1.0(prettier@3.10.3)
       prettier-plugin-sentences-per-line:
         specifier: catalog:dev
-        version: 0.2.5(prettier@3.10.2)
+        version: 0.2.5(prettier@3.10.3)
       prettier-plugin-sh:
         specifier: catalog:dev
-        version: 0.20.2(prettier@3.10.2)
+        version: 0.20.2(prettier@3.10.3)
       simple-git-hooks:
         specifier: catalog:dev
         version: 2.14.0
@@ -1018,7 +1018,7 @@ importers:
         version: link:../build
       prettier:
         specifier: catalog:dev
-        version: 3.10.2
+        version: 3.10.3
       tsdown:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
@@ -1520,7 +1520,7 @@ importers:
         version: 10.2.1
       prettier:
         specifier: catalog:dev
-        version: 3.10.2
+        version: 3.10.3
       zod:
         specifier: catalog:prod
         version: 4.6.7
@@ -1860,7 +1860,7 @@ importers:
     devDependencies:
       '@astrojs/check':
         specifier: catalog:site
-        version: 0.9.12(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.2)
+        version: 0.9.12(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.3)
       '@astrojs/markdown-remark':
         specifier: catalog:site
         version: 7.4.0(supports-color@10.2.2)
@@ -7382,8 +7382,8 @@ packages:
     peerDependencies:
       prettier: ^3.6.0
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -8733,9 +8733,9 @@ snapshots:
       '@emnapi/runtime': 1.11.3
       '@napi-rs/wasm-runtime': 1.2.4(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
 
-  '@astrojs/check@0.9.12(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.2)':
+  '@astrojs/check@0.9.12(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.3)':
     dependencies:
-      '@astrojs/language-server': 2.17.3(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.2)
+      '@astrojs/language-server': 2.17.3(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.3)
       chokidar: 5.0.0
       kleur: 4.1.5
       typescript: '@typescript/typescript6@6.0.2'
@@ -8886,7 +8886,7 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
-  '@astrojs/language-server@2.17.3(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.2)':
+  '@astrojs/language-server@2.17.3(@typescript/typescript6@6.0.2)(prettier-plugin-astro@1.1.2)(prettier@3.10.3)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.4
       '@astrojs/yaml2ts': 0.2.4
@@ -8899,15 +8899,15 @@ snapshots:
       volar-service-css: 0.0.71(@volar/language-service@2.4.33)
       volar-service-emmet: 0.0.71(@volar/language-service@2.4.33)
       volar-service-html: 0.0.71(@volar/language-service@2.4.33)
-      volar-service-prettier: 0.0.71(@volar/language-service@2.4.33)(prettier@3.10.2)
+      volar-service-prettier: 0.0.71(@volar/language-service@2.4.33)(prettier@3.10.3)
       volar-service-typescript: 0.0.71(@typescript/typescript6@6.0.2)(@volar/language-service@2.4.33)
       volar-service-typescript-twoslash-queries: 0.0.71(@typescript/typescript6@6.0.2)(@volar/language-service@2.4.33)
       volar-service-yaml: 0.0.71(@volar/language-service@2.4.33)
       vscode-html-languageservice: 5.6.2
       vscode-uri: 3.2.0
     optionalDependencies:
-      prettier: 3.10.2
-      prettier-plugin-astro: 1.1.2(prettier@3.10.2)
+      prettier: 3.10.3
+      prettier-plugin-astro: 1.1.2(prettier@3.10.3)
     transitivePeerDependencies:
       - typescript
 
@@ -9908,13 +9908,13 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@ianvs/prettier-plugin-sort-imports@4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.2)(supports-color@10.2.2)':
+  '@ianvs/prettier-plugin-sort-imports@4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)':
     dependencies:
       '@babel/generator': 7.29.12
       '@babel/parser': 7.29.12
       '@babel/traverse': 7.29.12(supports-color@10.2.2)
       '@babel/types': 7.29.11
-      prettier: 3.10.2
+      prettier: 3.10.3
       semver: 7.8.6
     optionalDependencies:
       '@prettier/plugin-oxc': 0.2.4
@@ -14379,31 +14379,31 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier-plugin-astro@1.1.2(prettier@3.10.2):
+  prettier-plugin-astro@1.1.2(prettier@3.10.3):
     dependencies:
       '@astrojs/compiler-rs': 0.5.3
       '@prettier/parse-srcset': 3.1.0
-      prettier: 3.10.2
+      prettier: 3.10.3
       sass-formatter: 0.8.0
 
-  prettier-plugin-packagejson@3.1.0(prettier@3.10.2):
+  prettier-plugin-packagejson@3.1.0(prettier@3.10.3):
     dependencies:
       sort-package-json: 4.1.0
     optionalDependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
 
-  prettier-plugin-sentences-per-line@0.2.5(prettier@3.10.2):
+  prettier-plugin-sentences-per-line@0.2.5(prettier@3.10.3):
     dependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
       sentences-per-line: 0.5.6
 
-  prettier-plugin-sh@0.20.2(prettier@3.10.2):
+  prettier-plugin-sh@0.20.2(prettier@3.10.3):
     dependencies:
       '@reteps/dockerfmt': 0.5.4
-      prettier: 3.10.2
+      prettier: 3.10.3
       sh-syntax: 0.7.0
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   pretty-ms@9.3.1:
     dependencies:
@@ -15628,12 +15628,12 @@ snapshots:
     optionalDependencies:
       '@volar/language-service': 2.4.33(@typescript/typescript6@6.0.2)
 
-  volar-service-prettier@0.0.71(@volar/language-service@2.4.33)(prettier@3.10.2):
+  volar-service-prettier@0.0.71(@volar/language-service@2.4.33)(prettier@3.10.3):
     dependencies:
       vscode-uri: 3.2.0
     optionalDependencies:
       '@volar/language-service': 2.4.33(@typescript/typescript6@6.0.2)
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   volar-service-typescript-twoslash-queries@0.0.71(@typescript/typescript6@6.0.2)(@volar/language-service@2.4.33):
     dependencies:
@@ -15828,7 +15828,7 @@ snapshots:
       ajv: 8.20.0
       ajv-draft-04: 1.0.0(ajv@8.20.0)
       ajv-i18n: 4.2.0(ajv@8.20.0)
-      prettier: 3.10.2
+      prettier: 3.10.3
       request-light: 0.5.8
       vscode-json-languageservice: 4.1.8
       vscode-languageserver: 9.0.1
