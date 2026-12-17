@@ -315,8 +315,8 @@ catalogs:
       specifier: 9.0.0
       version: 9.0.0
     '@humanwhocodes/momoa':
-      specifier: 3.3.15
-      version: 3.3.15
+      specifier: 3.3.16
+      version: 3.3.16
     '@ianvs/prettier-plugin-sort-imports':
       specifier: 4.7.1
       version: 4.7.1
@@ -455,7 +455,7 @@ catalogs:
       version: 4.12.2
     '@humanwhocodes/momoa':
       specifier: ^3.3.10
-      version: 3.3.15
+      version: 3.3.16
     '@jridgewell/sourcemap-codec':
       specifier: ^1.5.5
       version: 1.6.0
@@ -1201,7 +1201,7 @@ importers:
         version: link:../rule-tester
       '@humanwhocodes/momoa':
         specifier: catalog:dev
-        version: 3.3.15
+        version: 3.3.16
       tsdown:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
@@ -1216,7 +1216,7 @@ importers:
         version: link:../core
       '@humanwhocodes/momoa':
         specifier: catalog:prod
-        version: 3.3.15
+        version: 3.3.16
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -1450,7 +1450,7 @@ importers:
         version: link:../rule-tester
       '@humanwhocodes/momoa':
         specifier: catalog:dev
-        version: 3.3.15
+        version: 3.3.16
       tsdown:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
@@ -3368,8 +3368,8 @@ packages:
     resolution: {integrity: sha512-bxveV4V8v5Yb4ncFTT3rPSgZBOpCkjfK0y4oVVVJwIuDVBRMDXrPyXRL988i5ap9m9bnyEEjWfm5WkBmtffLfA==}
     engines: {node: '>=12.22'}
 
-  '@humanwhocodes/momoa@3.3.15':
-    resolution: {integrity: sha512-hdgsC0locD2iTog8xzA/gl/d/vlyh0OUj4hWKSrmFA3OOLT9ykxsSCVN8BWuyz0qkunbSGtsPSeJduK7r3hihQ==}
+  '@humanwhocodes/momoa@3.3.16':
+    resolution: {integrity: sha512-DCWRt3+bpkqufboz3ITteXTTK/O59SZ9g+j3uuzhgcS7gk5QzWVN38ghNpXfwRJmyG3JIpBwR2sonTlgw7fE+A==}
     engines: {node: '>=18'}
 
   '@humanwhocodes/retry@0.4.3':
@@ -9823,7 +9823,7 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/plugin-kit': 0.7.3
-      '@humanwhocodes/momoa': 3.3.15
+      '@humanwhocodes/momoa': 3.3.16
       natural-compare: 1.4.0
 
   '@eslint/markdown@9.0.0(supports-color@10.2.2)':
@@ -9895,7 +9895,7 @@ snapshots:
 
   '@humanwhocodes/module-importer@1.0.1': {}
 
-  '@humanwhocodes/momoa@3.3.15': {}
+  '@humanwhocodes/momoa@3.3.16': {}
 
   '@humanwhocodes/retry@0.4.3': {}
 
