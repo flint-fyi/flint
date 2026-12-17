@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
@@ -9,6 +11,8 @@ import { remarkHeadingId } from "remark-custom-heading-id";
 import starlightBlog from "starlight-blog";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
+
+import { rehypeEmptyCodeText } from "./src/util/rehypeEmptyCodeText.ts";
 
 export default defineConfig({
 	image: {
@@ -155,6 +159,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
+			rehypePlugins: [rehypeEmptyCodeText],
 			remarkPlugins: [
 				remarkAddTwoslash({
 					excludes: [/content\/docs\/blog/, /content\/docs\/rules\/\w+\/\w+/],
@@ -187,6 +192,11 @@ export default defineConfig({
 		],
 		resolve: {
 			alias: {
+				// The site never converts .astro files to TSX, and once bundled,
+				// @astrojs/astro2tsx can't find the .wasm file it reads relative to itself.
+				"@astrojs/astro2tsx": fileURLToPath(
+					new URL("src/util/astro2tsxStub.ts", import.meta.url),
+				),
 				// https://github.com/csstree/csstree/issues/314#issuecomment-3794237969
 				"css-tree": "css-tree/dist/csstree.esm",
 			},
