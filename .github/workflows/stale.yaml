@@ -1,0 +1,33 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch: ~
+
+permissions: {}
+
+jobs:
+  stale:
+    if: github.event.repository.fork != true
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/stale@v11.0.0
+        with:
+          close-pr-label: "status: aged away"
+          close-pr-message: "Closing this PR after two months without activity. You're welcome to open a new PR whenever you'd like to pick it back up. ✨"
+          days-before-issue-close: -1
+          days-before-issue-stale: 60
+          days-before-pr-close: 14
+          days-before-pr-stale: 46
+          exempt-issue-labels: "status: blocked, status: tracking, type: admin, type: announcement"
+          exempt-pr-labels: "ready to merge, status: blocked"
+          only-issue-labels: "status: in discussion"
+          stale-issue-label: "status: stale"
+          stale-issue-message: "Hi there 👋 this issue is still in discussion and hasn't had activity in two months. What would it take to reach a decision here? Any thoughts or examples that would help it move forward are welcome. ✨"
+          stale-pr-label: "status: stale"
+          stale-pr-message: "Hi there 👋 this PR hasn't had activity in a while. Push an update or leave a comment to keep it open; otherwise it will be closed in two weeks. ✨"
