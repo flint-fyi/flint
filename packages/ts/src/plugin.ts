@@ -171,6 +171,7 @@ import overloadSignaturesAdjacent from "./rules/overloadSignaturesAdjacent.ts";
 import parameterReassignments from "./rules/parameterReassignments.ts";
 import parseIntRadixes from "./rules/parseIntRadixes.ts";
 import propertyAccessNotation from "./rules/propertyAccessNotation.ts";
+import readonlyToMutableAssignments from "./rules/readonlyToMutableAssignments.ts";
 import recursionOnlyArguments from "./rules/recursionOnlyArguments.ts";
 import redundantTypeConstituents from "./rules/redundantTypeConstituents.ts";
 import regexAllGlobalFlags from "./rules/regexAllGlobalFlags.ts";
@@ -485,6 +486,7 @@ export const ts = createPlugin({
 		parameterReassignments,
 		parseIntRadixes,
 		propertyAccessNotation,
+		readonlyToMutableAssignments,
 		recursionOnlyArguments,
 		redundantTypeConstituents,
 		regexAllGlobalFlags,
