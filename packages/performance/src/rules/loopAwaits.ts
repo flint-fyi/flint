@@ -63,7 +63,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		}
 
 		function checkNode(
-			node: ts.Node & { statement: ts.Node },
+			node: ts.Node & { readonly statement: ts.Node },
 			{ sourceFile }: TypeScriptFileServices,
 		) {
 			checkForAwaitExpressions(node.statement, node, sourceFile);

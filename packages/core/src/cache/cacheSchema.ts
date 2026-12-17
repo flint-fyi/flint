@@ -66,10 +66,12 @@ const reportMessageDataSchema: z.ZodType<ReportMessageData> = z.object({
 	suggestions: z.array(z.string()),
 });
 
-const baseAboutSchema: z.ZodType<BaseAbout> = z.object({
-	id: z.string(),
-	url: z.string().exactOptional(),
-});
+const baseAboutSchema: z.ZodType<BaseAbout> = z
+	.object({
+		id: z.string(),
+		url: z.string().exactOptional(),
+	})
+	.readonly();
 
 const reportInterpolationDataSchema: z.ZodType<ReportInterpolationData> =
 	z.record(z.string(), z.union([z.boolean(), z.number(), z.string()]));
