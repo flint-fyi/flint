@@ -7,13 +7,13 @@ import {
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
 
-import { ruleCreator } from "../ruleCreator.ts";
+import { ruleCreator } from "./ruleCreator.ts";
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports using await expressions inside loops.",
 		id: "loopAwaits",
-		presets: ["logical"],
+		presets: ["performanceStrict"],
 	},
 	messages: {
 		noAwaitInLoop: {

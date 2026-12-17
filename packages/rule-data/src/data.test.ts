@@ -12,7 +12,6 @@ import { next } from "@flint.fyi/next";
 import { node } from "@flint.fyi/node";
 import { nuxt } from "@flint.fyi/nuxt";
 import { packageJson } from "@flint.fyi/package-json";
-import { performance } from "@flint.fyi/performance";
 import { flint } from "@flint.fyi/plugin-flint";
 import { react } from "@flint.fyi/react";
 import { solid } from "@flint.fyi/solid";
@@ -39,7 +38,6 @@ const rulesById = new Map<string, AnyRule>(
 		node,
 		nuxt,
 		"package-json": packageJson,
-		performance,
 		react,
 		solid,
 		spelling,

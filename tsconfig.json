@@ -32,7 +32,6 @@
 		{ "path": "./packages/node" },
 		{ "path": "./packages/nuxt" },
 		{ "path": "./packages/package-json" },
-		{ "path": "./packages/performance" },
 		{ "path": "./packages/plugin-flint" },
 		{ "path": "./packages/react" },
 		{ "path": "./packages/rule-data" },

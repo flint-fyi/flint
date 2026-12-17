@@ -16,7 +16,6 @@ type FlintPlugin =
 	| "node"
 	| "nuxt"
 	| "package-json"
-	| "performance"
 	| "playwright"
 	| "qwik"
 	| "react"
@@ -46,7 +45,6 @@ const flintRulePluginSchema: z.ZodType<FlintPlugin> = z.union([
 	z.literal("node"),
 	z.literal("nuxt"),
 	z.literal("package-json"),
-	z.literal("performance"),
 	z.literal("playwright"),
 	z.literal("qwik"),
 	z.literal("react"),
@@ -65,6 +63,7 @@ type FlintPreset =
 	| "javascript"
 	| "logical"
 	| "logicalStrict"
+	| "performanceStrict"
 	| "security"
 	| "securityStrict"
 	| "sorting"
@@ -75,6 +74,7 @@ const flintRulePresetSchema: z.ZodType<FlintPreset> = z.union([
 	z.literal("javascript"),
 	z.literal("logical"),
 	z.literal("logicalStrict"),
+	z.literal("performanceStrict"),
 	z.literal("security"),
 	z.literal("securityStrict"),
 	z.literal("sorting"),

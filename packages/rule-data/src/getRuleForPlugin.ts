@@ -8,7 +8,6 @@ import { jsx } from "@flint.fyi/jsx";
 import { md } from "@flint.fyi/md";
 import { node } from "@flint.fyi/node";
 import { packageJson } from "@flint.fyi/package-json";
-import { performance } from "@flint.fyi/performance";
 import { flint } from "@flint.fyi/plugin-flint";
 import { spelling } from "@flint.fyi/spelling";
 import { ts } from "@flint.fyi/ts";
@@ -26,7 +25,6 @@ const plugins = {
 	md,
 	node,
 	"package-json": packageJson,
-	performance,
 	spelling,
 	ts,
 	vitest,

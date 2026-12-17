@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import { RuleEquivalents } from "~/components/RuleEquivalents";
 import RuleSummary from "~/components/RuleSummary.astro";
 
-<RuleSummary plugin="performance" rule="deletes" />
+<RuleSummary plugin="ts" rule="deletes" />
 
 The `delete` operator in JavaScript modifies the shape of objects, which prevents modern JavaScript engines from optimizing their internal representations.
 When you delete a property, the engine can no longer use fast property access paths that were optimized for that object's original shape.
@@ -73,4 +73,4 @@ In some cases, the performance impact is negligible and code clarity may be more
 
 ## Equivalents in Other Linters
 
-<RuleEquivalents pluginId="performance" ruleId="deletes" />
+<RuleEquivalents pluginId="ts" ruleId="deletes" />

@@ -186,7 +186,7 @@ export class RuleTester {
 
 			code = output;
 			const testCasePass = { ...testCaseNormalized, code };
-			// flint-disable-next-line performance/loopAwaits
+			// flint-disable-next-line ts/loopAwaits
 			const pass = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,

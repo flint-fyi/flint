@@ -8,14 +8,14 @@ import {
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
 
-import { ruleCreator } from "../ruleCreator.ts";
+import { ruleCreator } from "./ruleCreator.ts";
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description:
 			"Reports spread operations that accumulate values in loops, causing quadratic time complexity.",
 		id: "spreadAccumulators",
-		presets: ["logical"],
+		presets: ["performanceStrict"],
 	},
 	messages: {
 		noAccumulatingSpread: {

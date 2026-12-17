@@ -1,5 +1,5 @@
 import rule from "./importedNamespaceDynamicAccesses.ts";
-import { ruleTester } from "./ruleTester.ts";
+import { domLibRuleTester } from "./ruleTester.ts";
 
 const supportingFiles = {
 	"api.ts": `
@@ -20,7 +20,7 @@ export function someFunction() {}
 `,
 };
 
-ruleTester.describe(rule, {
+domLibRuleTester.describe(rule, {
 	invalid: [
 		{
 			code: `

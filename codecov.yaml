@@ -63,9 +63,6 @@ component_management:
     - component_id: package-json
       paths:
         - packages/package-json/**
-    - component_id: performance
-      paths:
-        - packages/performance/**
     - component_id: performance-testing
       paths:
         - packages/performance-testing/**

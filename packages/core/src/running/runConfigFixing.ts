@@ -43,7 +43,7 @@ export async function runConfigFixing(
 		// Why read file many times when only a few will do the trick?
 		// Or, at least it should all be virtual...
 		// https://github.com/flint-fyi/flint/issues/73
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		const lintResults = await runConfig(configDefinition, host, {
 			cacheLocation,
 			ignoreCache,
@@ -53,7 +53,7 @@ export async function runConfigFixing(
 
 		log("Applying fixes from file results.");
 
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		const fixedFilePaths = await applyChangesToFiles(
 			host,
 			lintResults.allFileResults,
@@ -64,7 +64,7 @@ export async function runConfigFixing(
 
 		if (!fixedFilePaths.length) {
 			log("No file changes found, stopping.");
-			// flint-disable-next-line performance/loopAwaits
+			// flint-disable-next-line ts/loopAwaits
 			await writeToCache(
 				host,
 				configDefinition.filePath,
@@ -80,7 +80,7 @@ export async function runConfigFixing(
 
 		if (iteration >= maximumFixIterations) {
 			log("Reached maximum iterations of %d, verifying.", maximumFixIterations);
-			// flint-disable-next-line performance/loopAwaits
+			// flint-disable-next-line ts/loopAwaits
 			const finalLintResults = await runConfig(configDefinition, host, {
 				cacheLocation,
 				ignoreCache: true,

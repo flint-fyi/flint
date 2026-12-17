@@ -15,7 +15,6 @@
 		{ "path": "../flint" },
 		{ "path": "../jsx/tsconfig.src.json" },
 		{ "path": "../node/tsconfig.src.json" },
-		{ "path": "../performance/tsconfig.src.json" },
 		{ "path": "../plugin-flint/tsconfig.src.json" },
 		{ "path": "../spelling/tsconfig.src.json" },
 		{ "path": "../vitest/tsconfig.src.json" }

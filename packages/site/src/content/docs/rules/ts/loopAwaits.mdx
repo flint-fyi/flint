@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import { RuleEquivalents } from "~/components/RuleEquivalents";
 import RuleSummary from "~/components/RuleSummary.astro";
 
-<RuleSummary plugin="performance" rule="loopAwaits" />
+<RuleSummary plugin="ts" rule="loopAwaits" />
 
 Using `await` inside a loop causes each iteration to wait for the previous iteration to complete before starting the next one.
 This sequential execution can significantly slow down your code when the awaited operations are independent and could be executed in parallel.
@@ -75,4 +75,4 @@ For example, if each operation depends on the result of the previous one, or if 
 
 ## Equivalents in Other Linters
 
-<RuleEquivalents pluginId="performance" ruleId="loopAwaits" />
+<RuleEquivalents pluginId="ts" ruleId="loopAwaits" />

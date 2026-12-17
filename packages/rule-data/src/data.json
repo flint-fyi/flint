@@ -12616,187 +12616,6 @@
 	},
 	{
 		"flint": {
-			"name": "deletes",
-			"plugin": "performance",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"biome": [
-			{
-				"name": "noDelete",
-				"url": "https://biomejs.dev/linter/rules/no-delete/javascript/"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "importedNamespaceDynamicAccesses",
-			"plugin": "performance",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"biome": [
-			{
-				"name": "noDynamicNamespaceImportAccess",
-				"url": "https://biomejs.dev/linter/rules/no-dynamic-namespace-import-access/javascript/"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "jsxArrayPropValues",
-			"plugin": "performance",
-			"status": "skipped"
-		},
-		"oxlint": [
-			{
-				"name": "react-perf/jsx-no-new-array-as-prop",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-array-as-prop.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "jsxElementPropValues",
-			"plugin": "performance",
-			"status": "skipped"
-		},
-		"oxlint": [
-			{
-				"name": "react-perf/jsx-no-jsx-as-prop",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-jsx-as-prop.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "jsxFunctionPropValues",
-			"plugin": "performance",
-			"status": "skipped"
-		},
-		"oxlint": [
-			{
-				"name": "react-perf/jsx-no-new-function-as-prop",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-function-as-prop.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "jsxObjectPropValues",
-			"plugin": "performance",
-			"status": "skipped"
-		},
-		"oxlint": [
-			{
-				"name": "react-perf/jsx-no-new-object-as-prop",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-object-as-prop.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "loopAwaits",
-			"plugin": "performance",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"biome": [
-			{
-				"name": "noAwaitInLoops",
-				"url": "https://biomejs.dev/linter/rules/no-await-in-loops/javascript/"
-			}
-		],
-		"deno": [
-			{
-				"name": "no-await-in-loop",
-				"url": "https://docs.deno.com/lint/rules/no-await-in-loop"
-			}
-		],
-		"eslint": [
-			{
-				"name": "no-await-in-loop",
-				"url": "https://eslint.org/docs/latest/rules/no-await-in-loop"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "eslint/no-await-in-loop",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-await-in-loop.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "loopFunctions",
-			"plugin": "performance",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"biome": [
-			{
-				"name": "noLoopFunc",
-				"url": "https://biomejs.dev/linter/rules/no-loop-func/javascript/"
-			}
-		],
-		"eslint": [
-			{
-				"name": "no-loop-func",
-				"url": "https://eslint.org/docs/latest/rules/no-loop-func"
-			},
-			{
-				"name": "@typescript-eslint/no-loop-func",
-				"url": "https://typescript-eslint.io/rules/no-loop-func"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "eslint/no-loop-func",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-loop-func.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "mappedObjectSpreads",
-			"plugin": "performance",
-			"status": "skipped"
-		},
-		"biome": [
-			{
-				"name": "noMapSpread",
-				"url": "https://biomejs.dev/linter/rules/no-map-spread/javascript/"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "oxc/no-map-spread",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/oxc/no-map-spread.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "spreadAccumulators",
-			"plugin": "performance",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"biome": [
-			{
-				"name": "noAccumulatingSpread",
-				"url": "https://biomejs.dev/linter/rules/no-accumulating-spread/javascript/"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "oxc/no-accumulating-spread",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/oxc/no-accumulating-spread.html"
-			}
-		]
-	},
-	{
-		"flint": {
 			"name": "describeCallbacks",
 			"plugin": "playwright",
 			"status": "skipped"
@@ -14151,6 +13970,58 @@
 			{
 				"name": "react/jsx-key",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react/jsx-key.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "jsxArrayPropValues",
+			"plugin": "react",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "react-perf/jsx-no-new-array-as-prop",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-array-as-prop.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "jsxElementPropValues",
+			"plugin": "react",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "react-perf/jsx-no-jsx-as-prop",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-jsx-as-prop.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "jsxFunctionPropValues",
+			"plugin": "react",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "react-perf/jsx-no-new-function-as-prop",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-function-as-prop.html"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "jsxObjectPropValues",
+			"plugin": "react",
+			"status": "skipped"
+		},
+		"oxlint": [
+			{
+				"name": "react-perf/jsx-no-new-object-as-prop",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/react_perf/jsx-no-new-object-as-prop.html"
 			}
 		]
 	},
@@ -20091,6 +19962,20 @@
 	},
 	{
 		"flint": {
+			"name": "deletes",
+			"plugin": "ts",
+			"preset": "performanceStrict",
+			"status": "implemented"
+		},
+		"biome": [
+			{
+				"name": "noDelete",
+				"url": "https://biomejs.dev/linter/rules/no-delete/javascript/"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "deprecated",
 			"plugin": "ts",
 			"preset": "logical",
@@ -22760,6 +22645,20 @@
 	},
 	{
 		"flint": {
+			"name": "importedNamespaceDynamicAccesses",
+			"plugin": "ts",
+			"preset": "performanceStrict",
+			"status": "implemented"
+		},
+		"biome": [
+			{
+				"name": "noDynamicNamespaceImportAccess",
+				"url": "https://biomejs.dev/linter/rules/no-dynamic-namespace-import-access/javascript/"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "importEmptyBlocks",
 			"plugin": "ts",
 			"preset": "logical",
@@ -24702,6 +24601,38 @@
 	},
 	{
 		"flint": {
+			"name": "loopAwaits",
+			"plugin": "ts",
+			"preset": "performanceStrict",
+			"status": "implemented"
+		},
+		"biome": [
+			{
+				"name": "noAwaitInLoops",
+				"url": "https://biomejs.dev/linter/rules/no-await-in-loops/javascript/"
+			}
+		],
+		"deno": [
+			{
+				"name": "no-await-in-loop",
+				"url": "https://docs.deno.com/lint/rules/no-await-in-loop"
+			}
+		],
+		"eslint": [
+			{
+				"name": "no-await-in-loop",
+				"url": "https://eslint.org/docs/latest/rules/no-await-in-loop"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "eslint/no-await-in-loop",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-await-in-loop.html"
+			}
+		]
+	},
+	{
+		"flint": {
 			"name": "loopConditionConstants",
 			"plugin": "ts",
 			"status": "skipped"
@@ -24735,6 +24666,36 @@
 			{
 				"name": "unicorn/prefer-continue",
 				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-continue.md"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "loopFunctions",
+			"plugin": "ts",
+			"preset": "performanceStrict",
+			"status": "implemented"
+		},
+		"biome": [
+			{
+				"name": "noLoopFunc",
+				"url": "https://biomejs.dev/linter/rules/no-loop-func/javascript/"
+			}
+		],
+		"eslint": [
+			{
+				"name": "no-loop-func",
+				"url": "https://eslint.org/docs/latest/rules/no-loop-func"
+			},
+			{
+				"name": "@typescript-eslint/no-loop-func",
+				"url": "https://typescript-eslint.io/rules/no-loop-func"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "eslint/no-loop-func",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-loop-func.html"
 			}
 		]
 	},
@@ -24805,6 +24766,25 @@
 			{
 				"name": "unicorn/prefer-map-from-entries",
 				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-map-from-entries.md"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "mappedObjectSpreads",
+			"plugin": "ts",
+			"status": "skipped"
+		},
+		"biome": [
+			{
+				"name": "noMapSpread",
+				"url": "https://biomejs.dev/linter/rules/no-map-spread/javascript/"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "oxc/no-map-spread",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/oxc/no-map-spread.html"
 			}
 		]
 	},
@@ -30344,6 +30324,26 @@
 			{
 				"name": "unicorn/prefer-split-limit",
 				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-split-limit.md"
+			}
+		]
+	},
+	{
+		"flint": {
+			"name": "spreadAccumulators",
+			"plugin": "ts",
+			"preset": "performanceStrict",
+			"status": "implemented"
+		},
+		"biome": [
+			{
+				"name": "noAccumulatingSpread",
+				"url": "https://biomejs.dev/linter/rules/no-accumulating-spread/javascript/"
+			}
+		],
+		"oxlint": [
+			{
+				"name": "oxc/no-accumulating-spread",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/oxc/no-accumulating-spread.html"
 			}
 		]
 	},

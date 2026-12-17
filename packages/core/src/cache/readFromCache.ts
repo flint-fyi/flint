@@ -54,7 +54,7 @@ export async function readFromCache(
 			cache.configs[filePath],
 			"Cache timestamp is expected to be present",
 		);
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		const timestampTouched = await host.getFileTouchTime(filePath);
 		if (timestampTouched == null || timestampTouched > timestampCached) {
 			log(
@@ -76,7 +76,7 @@ export async function readFromCache(
 			continue;
 		}
 
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		const currentTouchTime = await host.getFileTouchTime(filePath);
 		if (currentTouchTime == null || currentTouchTime > fileCached.timestamp) {
 			log(
@@ -98,14 +98,14 @@ export async function readFromCache(
 			continue;
 		}
 
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		if (await hasOutdatedDependency(filePath, fileCached)) {
 			cached.delete(filePath);
 			continue;
 		}
 
 		const timestampCached = fileCached.timestamp;
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		const timestampTouched = await host.getFileTouchTime(filePath);
 		if (timestampTouched == null || timestampTouched > timestampCached) {
 			log(
@@ -145,7 +145,7 @@ export async function readFromCache(
 				continue;
 			}
 
-			// flint-disable-next-line performance/loopAwaits
+			// flint-disable-next-line ts/loopAwaits
 			const timestampTouched = await getDependencyTouchTime(dependency);
 			if (timestampTouched == null || timestampTouched > fileCached.timestamp) {
 				log(

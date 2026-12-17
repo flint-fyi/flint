@@ -42,7 +42,7 @@ await prepareConsumer(
 
 for (const files of testCaseEntries[0].values) {
 	for (const rules of testCaseEntries[1].values) {
-		// flint-disable-next-line performance/loopAwaits
+		// flint-disable-next-line ts/loopAwaits
 		await createCase({ files, rules });
 	}
 }

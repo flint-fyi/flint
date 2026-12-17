@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import { RuleEquivalents } from "~/components/RuleEquivalents";
 import RuleSummary from "~/components/RuleSummary.astro";
 
-<RuleSummary plugin="performance" rule="loopFunctions" />
+<RuleSummary plugin="ts" rule="loopFunctions" />
 
 Creating functions inside loops that reference variables modified by the loop often leads to unexpected behavior.
 Functions created in this way share the same scope and capture references to loop variables rather than their values at creation time.
@@ -97,4 +97,4 @@ You may wish to disable this rule if you have a specific use case where creating
 
 ## Equivalents in Other Linters
 
-<RuleEquivalents pluginId="performance" ruleId="loopFunctions" />
+<RuleEquivalents pluginId="ts" ruleId="loopFunctions" />
