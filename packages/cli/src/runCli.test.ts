@@ -81,7 +81,9 @@ describe(runCli, () => {
 			"\u001B]8;;flint.fyi\u0007flint.fyi\u001B]8;;\u0007",
 		);
 		expect(stripVTControlCharacters(output)).toMatchInlineSnapshot(`
-			"Usage: flint [options]
+			"flint 1.2.3
+
+			Usage: flint [options]
 
 			Welcome to Flint!
 			Flint is still very early stage and experimental.
