@@ -55,6 +55,7 @@ const config: Config = defineConfig({
 				ts.presets.performanceStrict,
 				ts.presets.stylisticStrict,
 				ts.rules({
+					loopAwaits: false,
 					loopFunctions: false,
 					// Pending https://github.com/flint-fyi/flint/issues/2165
 					objectShorthand: false,

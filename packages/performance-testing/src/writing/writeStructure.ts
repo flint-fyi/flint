@@ -20,11 +20,9 @@ export async function writeStructure(
 
 	for (const [filePath, value] of Object.entries(structure)) {
 		if (Array.isArray(value)) {
-			// flint-disable-next-line ts/loopAwaits
 			await writeFile(directory, filePath, ...value);
 			created += 1;
 		} else {
-			// flint-disable-next-line ts/loopAwaits
 			created += await writeStructure(path.join(directory, filePath), value);
 		}
 	}
