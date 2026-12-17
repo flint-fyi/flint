@@ -12,6 +12,8 @@ export const ruleTester = new RuleTester({
 				lib: ["dom", "esnext"],
 			}),
 			"fixtures.d.ts": `
+declare const Fragment: (props: Record<string, unknown>) => unknown;
+
 declare module "*.astro" {
 	const Component: (props: Record<string, unknown>) => unknown;
 	export default Component;
