@@ -20,12 +20,12 @@ export interface FileChange {
 	/**
 	 * Range of text in the file to be updated.
 	 */
-	range: CharacterReportRange;
+	readonly range: CharacterReportRange;
 
 	/**
 	 * New value for the text in the range.
 	 */
-	text: string;
+	readonly text: string;
 }
 
 /**
