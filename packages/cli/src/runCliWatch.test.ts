@@ -6,9 +6,10 @@ import {
 	createLanguage,
 	createVFSLinterHost,
 	getFileVisitorSubscriptions,
+	LintSession,
 	maximumFixIterations,
 	RuleCreator,
-	runConfig,
+	writeToCache,
 	type FileAboutData,
 	type GroupedFileVisitors,
 	type LinterHost,
@@ -87,7 +88,17 @@ describe(runCliWatch, () => {
 				project.configDefinition,
 			);
 			if (warm) {
-				await runConfig(project.configDefinition, project.host, {});
+				using session = await LintSession.create(
+					project.configDefinition,
+					project.host,
+				);
+				await session.lint();
+				await writeToCache(
+					project.host,
+					project.configDefinition.filePath,
+					session.getResults(),
+					project.configDefinition.cacheLocation,
+				);
 				project.visitedFilePaths.length = 0;
 			}
 			let quit: (() => void) | undefined;

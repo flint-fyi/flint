@@ -1,8 +1,11 @@
 import {
 	createVFSLinterHost,
 	formatReport,
-	runConfig,
+	LintSession,
 	type ConfigUseDefinition,
+	type LinterHost,
+	type LintResults,
+	type ProcessedConfigDefinition,
 } from "@flint.fyi/core";
 import { json } from "@flint.fyi/json";
 import { jsx } from "@flint.fyi/jsx";
@@ -75,7 +78,7 @@ export async function lintPlaygroundFiles(
 	onReady?.();
 
 	const results = fileNamesByParser.size
-		? await runConfig(
+		? await lintConfig(
 				{
 					filePath: `${playgroundDirectory}/flint.config.ts`,
 					use: [
@@ -92,7 +95,6 @@ export async function lintPlaygroundFiles(
 					].filter((definition) => definition.files.length),
 				},
 				host,
-				{ ignoreCache: true, skipCacheWrite: true },
 			)
 		: undefined;
 
@@ -136,4 +138,16 @@ export async function lintPlaygroundFiles(
 			},
 		),
 	);
+}
+
+/**
+ * Lints every file without a cache checkpoint or cache write,
+ * in a session that is disposed on return.
+ */
+async function lintConfig(
+	configDefinition: ProcessedConfigDefinition,
+	host: LinterHost,
+): Promise<LintResults> {
+	using session = await LintSession.create(configDefinition, host);
+	return await session.lint();
 }

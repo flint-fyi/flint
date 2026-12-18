@@ -1,12 +1,21 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 
+import { readFromCache } from "../cache/readFromCache.ts";
 import { writeToCache } from "../cache/writeToCache.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
 import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
+import type { ProcessedConfigDefinition } from "../types/configs.ts";
+import type { LinterHost, VFSLinterHost } from "../types/host.ts";
+import type { LintResults } from "../types/linting.ts";
 import { LintSession } from "./LintSession.ts";
-import { runConfig } from "./runConfig.ts";
+
+const aPath = "/root/a.ts";
+const bPath = "/root/b.ts";
+const cPath = "/root/c.ts";
+const cacheLocation = "/root/cache.json";
+const configFilePath = "/root/flint.config.ts";
 
 const ruleCreator = new RuleCreator({
 	docs: (ruleId) => `https://example.com/${ruleId}`,
@@ -14,7 +23,7 @@ const ruleCreator = new RuleCreator({
 	presets: [],
 });
 
-describe(runConfig, () => {
+describe("LintSession.lint", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 	});
@@ -65,7 +74,7 @@ describe(runConfig, () => {
 		const snapshot = session.getResults();
 		clock.mockReturnValue(3000);
 		await writeToCache(host, config.filePath, snapshot, undefined);
-		const restored = await runConfig(config, host, {});
+		const restored = await lintAndWriteCache(config, host);
 		expect(new Set(restored.cached?.keys())).toEqual(new Set(["/root/a.txt"]));
 		expect(restored.allFileResults.get("/root/b.txt")?.languageReports).toEqual(
 			[{ kind: "syntax", text: "b2" }],
@@ -83,8 +92,10 @@ describe(runConfig, () => {
 		};
 		host.vfsUpsertFile(config.filePath, "");
 		host.vfsUpsertFile("/root/a.txt", "a1");
-		await runConfig(config, host, {});
-		expect((await runConfig(config, host, {})).allFileResults.size).toBe(0);
+		await lintAndWriteCache(config, host, {});
+		expect(
+			(await lintAndWriteCache(config, host, {})).allFileResults.size,
+		).toBe(0);
 	});
 
 	it("counts only rules with matched files", async () => {
@@ -124,7 +135,9 @@ describe(runConfig, () => {
 		host.vfsUpsertFile(config.filePath, "");
 		host.vfsUpsertFile("/root/a.ts", "");
 
-		const results = await runConfig(config, host, { ignoreCache: true });
+		const results = await lintAndWriteCache(config, host, {
+			ignoreCache: true,
+		});
 
 		expect(results.ruleCount).toBe(1);
 	});
@@ -177,9 +190,9 @@ describe(runConfig, () => {
 		host.vfsUpsertFile("package.json", "{}");
 		host.vfsUpsertFile(filePath, "before");
 
-		await runConfig(config, host, options);
+		await lintAndWriteCache(config, host, options);
 		clock.mockReturnValue(4000);
-		const rerun = await runConfig(config, host, options);
+		const rerun = await lintAndWriteCache(config, host, options);
 
 		expect(visited).toEqual(["before", "after"]);
 		expect(rerun.cached?.has(filePath)).toBe(false);
@@ -216,14 +229,14 @@ describe(runConfig, () => {
 		host.vfsUpsertFile("package.json", "{}");
 		host.vfsUpsertFile("/root/a.ts", "");
 		host.vfsUpsertFile("/root/b.ts", "");
-		await runConfig(config, host, options);
+		await lintAndWriteCache(config, host, options);
 		const writeFile = vi.spyOn(host, "writeFile");
 
-		await runConfig(config, host, options);
+		await lintAndWriteCache(config, host, options);
 		expect(writeFile).not.toHaveBeenCalled();
 
 		host.vfsDeleteFile("/root/b.ts");
-		await runConfig(config, host, options);
+		await lintAndWriteCache(config, host, options);
 		expect(writeFile).toHaveBeenCalledOnce();
 	});
 
@@ -297,7 +310,7 @@ describe(runConfig, () => {
 			host.vfsUpsertFile(globalPath, initialDeclaration);
 			host.vfsUpsertFile(unrelatedPath, "value;");
 
-			const initial = await runConfig(config, host, options);
+			const initial = await lintAndWriteCache(config, host, options);
 			expect(visited).toContain(unrelatedPath);
 			expect(initial.allFileResults.get(unrelatedPath)?.dependencies).toEqual(
 				new Set(),
@@ -310,7 +323,7 @@ describe(runConfig, () => {
 			visited.length = 0;
 			clock.mockReturnValue(2000);
 
-			const unchanged = await runConfig(config, host, options);
+			const unchanged = await lintAndWriteCache(config, host, options);
 			expect(visited).toEqual([]);
 			expect(unchanged.cached?.has(globalPath)).toBe(true);
 			expect(unchanged.cached?.has(unrelatedPath)).toBe(true);
@@ -324,7 +337,7 @@ describe(runConfig, () => {
 				host.vfsUpsertFile(globalPath, finalDeclaration);
 			}
 
-			const changed = await runConfig(config, host, options);
+			const changed = await lintAndWriteCache(config, host, options);
 			expect(visited).toContain(unrelatedPath);
 			expect(
 				changed.allFileResults.get(unrelatedPath)?.reports[0]?.data,
@@ -333,4 +346,136 @@ describe(runConfig, () => {
 			});
 		},
 	);
+
+	it("re-lints cached dependents of a changed file", async () => {
+		const { clock, host, lint, visited } = createCachedProject();
+		await lint();
+		clock.mockReturnValue(2000);
+		host.vfsUpsertFile(bPath, "b2");
+		visited.length = 0;
+
+		const results = await lint();
+
+		expect(visited.toSorted()).toEqual([aPath, bPath]);
+		expect(results.cached && Array.from(results.cached.keys())).toEqual([
+			cPath,
+		]);
+		expect(results.allFileResults.get(aPath)?.reports[0]?.data).toEqual({
+			text: "a1",
+		});
+	});
+
+	it("re-lints every file when a changed file becomes a global dependency", async () => {
+		const { clock, globalFilePaths, host, lint, visited } =
+			createCachedProject();
+		await lint();
+		clock.mockReturnValue(2000);
+		globalFilePaths.add(bPath);
+		host.vfsUpsertFile(bPath, "b2");
+		visited.length = 0;
+
+		const results = await lint();
+
+		expect(visited.toSorted()).toEqual([aPath, bPath, cPath]);
+		expect(results.cached && Array.from(results.cached.keys())).toEqual([]);
+	});
 });
+
+function createCachedProject(): {
+	clock: MockInstance<() => number>;
+	configDefinition: ProcessedConfigDefinition;
+	globalFilePaths: Set<string>;
+	host: VFSLinterHost;
+	lint: () => Promise<LintResults>;
+	visited: string[];
+} {
+	const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+	const globalFilePaths = new Set<string>();
+	const visited: string[] = [];
+	const language = createLanguage<{ text: string }>({
+		about: { name: "test" },
+		createFileFactory: () => ({
+			createFile: (about) => ({
+				about,
+				getFileCacheImpacts: () => ({
+					dependencies: about.filePath === aPath ? [bPath] : [],
+					isGlobalDependency: globalFilePaths.has(about.filePath),
+				}),
+				runFileVisitors({ enter }): void {
+					visited.push(about.filePath);
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						subscription(about.sourceText);
+					}
+				},
+				services: {},
+			}),
+		}),
+	});
+	const rule = new RuleCreator({
+		docs: (ruleId) => `https://example.com/${ruleId}`,
+		pluginId: "test",
+		presets: [],
+	}).createRule(language, {
+		about: { description: "Report the file text.", id: "test" },
+		messages: {
+			text: {
+				primary: "Text: {{ text }}",
+				secondary: ["The file text."],
+				suggestions: ["Check the file text."],
+			},
+		},
+		setup: (context) => ({
+			visitors: {
+				text(text): void {
+					context.report({
+						data: { text },
+						message: "text",
+						range: { begin: 0, end: 1 },
+					});
+				},
+			},
+		}),
+	});
+	const configDefinition = {
+		filePath: configFilePath,
+		use: [{ files: ["a.ts", "b.ts", "c.ts"], rules: [rule] }],
+	};
+
+	host.vfsUpsertFile(configFilePath, "");
+	// Cache config validation currently looks up this relative path.
+	host.vfsUpsertFile("package.json", "{}");
+	host.vfsUpsertFile(aPath, "a1");
+	host.vfsUpsertFile(bPath, "b1");
+	host.vfsUpsertFile(cPath, "c1");
+
+	async function lint(): Promise<LintResults> {
+		return await lintAndWriteCache(configDefinition, host, { cacheLocation });
+	}
+
+	return { clock, configDefinition, globalFilePaths, host, lint, visited };
+}
+
+async function lintAndWriteCache(
+	configDefinition: ProcessedConfigDefinition,
+	host: LinterHost,
+	options: { cacheLocation?: string; ignoreCache?: boolean } = {},
+): Promise<LintResults> {
+	const cacheLocation = options.cacheLocation || configDefinition.cacheLocation;
+	using session = await LintSession.create(configDefinition, host);
+	const results = await session.lint({
+		checkpoint: options.ignoreCache
+			? undefined
+			: await readFromCache(
+					host,
+					session.allFilePaths,
+					configDefinition.filePath,
+					cacheLocation,
+				),
+	});
+	await writeToCache(host, configDefinition.filePath, results, cacheLocation);
+	return results;
+}

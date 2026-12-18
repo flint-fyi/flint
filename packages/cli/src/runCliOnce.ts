@@ -1,10 +1,13 @@
 import { debugForFile } from "debug-for-file";
 
 import {
-	runConfig,
-	runConfigFixing,
+	LintSession,
+	readFromCache,
+	writeToCache,
 	type LinterHost,
 	type LintResults,
+	type LintResultsMaybeWithChanges,
+	type ProcessedConfigDefinition,
 } from "@flint.fyi/core";
 
 import { loadConfigDefinition } from "./loadConfigDefinition.ts";
@@ -37,20 +40,12 @@ export async function runCliOnce(
 
 	const ignoreCache = values["cache-ignore"] ?? false;
 
-	const skipLanguageReports = values["skip-language-reports"] ?? false;
-
-	const lintResults = await (values.fix
-		? runConfigFixing(configDefinition, host, {
-				cacheLocation: values["cache-location"],
-				ignoreCache,
-				requestedSuggestions: new Set(values["fix-suggestions"]),
-				skipLanguageReports,
-			})
-		: runConfig(configDefinition, host, {
-				cacheLocation: values["cache-location"],
-				ignoreCache,
-				skipLanguageReports,
-			}));
+	const lintResults = await lintConfig(
+		configDefinition,
+		host,
+		configFileName,
+		values,
+	);
 
 	const exitCode = await renderCliResults(host, lintResults, renderer, values, {
 		ignoreCache,
@@ -58,4 +53,44 @@ export async function runCliOnce(
 	});
 
 	return { exitCode, lintResults };
+}
+
+/**
+ * Lints, fixes, and writes the cache in a session that is disposed on return,
+ * so its language files are released before formatting and rendering.
+ */
+async function lintConfig(
+	configDefinition: ProcessedConfigDefinition,
+	host: LinterHost,
+	configFileName: string,
+	values: OptionsValues,
+): Promise<LintResultsMaybeWithChanges> {
+	const cacheLocation =
+		values["cache-location"] || configDefinition.cacheLocation;
+	const skipLanguageReports = values["skip-language-reports"] ?? false;
+
+	using session = await LintSession.create(configDefinition, host);
+	const { allFileResults } = await session.lint({
+		checkpoint: values["cache-ignore"]
+			? undefined
+			: await readFromCache(
+					host,
+					session.allFilePaths,
+					configFileName,
+					cacheLocation,
+				),
+		skipLanguageReports,
+	});
+	const changed = values.fix
+		? (
+				await session.fixFiles(allFileResults, {
+					requestedSuggestions: new Set(values["fix-suggestions"]),
+					skipLanguageReports,
+				})
+			).changed
+		: undefined;
+	const lintResults = { ...session.getResults(), ...(changed && { changed }) };
+	await writeToCache(host, configFileName, lintResults, cacheLocation);
+
+	return lintResults;
 }
