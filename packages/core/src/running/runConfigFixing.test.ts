@@ -200,12 +200,8 @@ describe(runConfigFixing, () => {
 					?.reports.map((report) => report.data),
 			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
 			expect(fixingHost.readFileSync(cachedFilePath)).toBe("5");
-			expect(
-				results.allFileResults
-					.get(cachedFilePath)
-					?.reports.map((report) => report.data),
-			).toEqual([{ value: "5" }]);
-			expect(visit).toHaveBeenCalledTimes(12);
+			expect(results.allFileResults.get(cachedFilePath)?.reports).toEqual([]);
+			expect(visit).toHaveBeenCalledTimes(11);
 			expect(
 				writeFixingFile.mock.calls.filter(
 					([writtenPath]) => writtenPath === filePath,
@@ -217,9 +213,7 @@ describe(runConfigFixing, () => {
 			expect(
 				cache.files[filePath]?.reports?.map((report) => report.data) ?? [],
 			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
-			expect(
-				cache.files[cachedFilePath]?.reports?.map((report) => report.data),
-			).toEqual([{ value: "5" }]);
+			expect(cache.files[cachedFilePath]?.reports).toBeUndefined();
 			expect(fixingHost.readFileSync("/root/unused.json")).toBeUndefined();
 		},
 	);
@@ -310,5 +304,26 @@ describe(runConfigFixing, () => {
 			expect(results.changed).toEqual(new Set());
 			expect(host.readFileSync(filePath)).toBe("xyz");
 		});
+	});
+
+	it("caches post-fix results for files whose fixes came from the cache", async () => {
+		getFix.mockReturnValue(fixes);
+		host.vfsUpsertFile(config.filePath, "");
+		host.vfsUpsertFile("package.json", "{}");
+		await runConfig(config, host, { cacheLocation, ignoreCache: true });
+		visit.mockClear();
+
+		const results = await runConfigFixing(config, host, {
+			...options,
+			ignoreCache: false,
+		});
+		const cache = cacheStorageSchema.decode(
+			host.readFileSync(cacheLocation) ?? "",
+		);
+
+		expect(visit).toHaveBeenCalledTimes(1);
+		expect(results.changed).toEqual(new Set([filePath]));
+		expect(host.readFileSync(filePath)).toBe("aBC");
+		expect(cache.files[filePath]?.reports).toBeUndefined();
 	});
 });
