@@ -635,8 +635,8 @@ catalogs:
       specifier: 0.7.0
       version: 0.7.0
     markdown-it:
-      specifier: 15.0.3
-      version: 15.0.3
+      specifier: 15.1.0
+      version: 15.1.0
     react:
       specifier: 19.3.1
       version: 19.3.1
@@ -1838,7 +1838,7 @@ importers:
         version: 0.7.0
       markdown-it:
         specifier: catalog:site
-        version: 15.0.3
+        version: 15.1.0
       react:
         specifier: catalog:site
         version: 19.3.1
@@ -6724,8 +6724,8 @@ packages:
     resolution: {integrity: sha512-o5vL7aDWatOTX8LzaS1WMoaoxIiLRQJuIKKe2wAw6IeULDHaqbiqiggmx+pKvZDb1Sj+pE46Sn1T7lCqfFtg1Q==}
     engines: {node: '>=16'}
 
-  markdown-it@15.0.3:
-    resolution: {integrity: sha512-+Az7Ojz3iRGu8KYMvJ6xVhvrxP3eE+vEtJX75Ow88XBpcQNV/0lGX5ZynIIBftREo4DC2jsveAMDaeltmm8QvQ==}
+  markdown-it@15.1.0:
+    resolution: {integrity: sha512-E6taz2PK9J4gjjLUWLEbUO3l6wnlxUMY4rD221N9SQgusthhVyumVewMFdH+qSnIvD6y4Gq5pcEpIhUCeVnsCQ==}
     hasBin: true
 
   markdown-table@3.1.0:
@@ -13265,7 +13265,7 @@ snapshots:
 
   markdown-extensions@2.0.0: {}
 
-  markdown-it@15.0.3:
+  markdown-it@15.1.0:
     dependencies:
       argparse: 3.0.4
       entities: 8.1.0
