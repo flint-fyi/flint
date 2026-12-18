@@ -100,6 +100,7 @@ describe.each([
 								{
 									dependencies: new Set(),
 									languageReports: [],
+									missingDependencies: new Set(),
 									reports,
 									timestamp: 0,
 								},
