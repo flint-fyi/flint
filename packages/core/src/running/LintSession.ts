@@ -5,6 +5,7 @@ import { resolve } from "pathe";
 import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
+import type { ValidatedCacheCheckpoint } from "../cache/readFromCache.ts";
 import { applyChangesToFiles } from "../changing/applyChangesToFiles.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
@@ -47,11 +48,43 @@ export interface LintSessionFixResults {
 	lintedFilePaths: Set<string>;
 }
 
+/**
+ * The public members of a lint session, such as a {@link HostLintSession}.
+ */
+export interface LintSession extends Disposable {
+	readonly allFilePaths: Set<string>;
+	fixFiles(
+		initialResults: Map<string, FinalizedFileResults>,
+		options: LintSessionFixOptions,
+	): Promise<LintSessionFixResults>;
+	getResults(): LintResults;
+	hasDependents(filePath: string): boolean;
+	hasFilePath(filePath: string): boolean;
+	lint(options?: LintSessionLintAllOptions): Promise<LintResults>;
+	lintChangedFiles(
+		filePaths: Iterable<string>,
+		options?: LintSessionChangedLintOptions,
+	): Promise<Map<string, FinalizedFileResults>>;
+	lintFiles(
+		filePaths: Iterable<string>,
+		options?: LintSessionLintOptions,
+	): Promise<Map<string, FinalizedFileResults>>;
+	readonly ruleCount: number;
+	readonly storedResults: Map<string, FinalizedFileResults>;
+}
+
+export interface LintSessionLintAllOptions extends LintSessionLintOptions {
+	/**
+	 * Cache checkpoint to restore, such as one from `readFromCache`.
+	 */
+	checkpoint?: undefined | ValidatedCacheCheckpoint;
+}
+
 export interface LintSessionLintOptions {
 	skipLanguageReports?: boolean;
 }
 
-export class LintSession implements Disposable {
+export class HostLintSession implements LintSession {
 	readonly allFilePaths: Set<string>;
 	readonly storedResults: Map<string, FinalizedFileResults> = new Map<
 		string,
@@ -114,7 +147,7 @@ export class LintSession implements Disposable {
 			configDefinition,
 		);
 
-		return new LintSession(
+		return new HostLintSession(
 			allFilePaths,
 			configDefinition.filePath,
 			collectRulesOptionsByFile(useDefinitions),
@@ -183,6 +216,24 @@ export class LintSession implements Disposable {
 
 	hasFilePath(filePath: string): boolean {
 		return this.#filePathsByKey.has(this.#key(filePath));
+	}
+
+	/**
+	 * Lints every file.
+	 * With a checkpoint, restores its results and lints only the files it reports as changed.
+	 */
+	async lint({
+		checkpoint,
+		...options
+	}: LintSessionLintAllOptions = {}): Promise<LintResults> {
+		if (checkpoint) {
+			this.#restoreCachedResults(checkpoint.files);
+			await this.lintChangedFiles(checkpoint.changedFilePaths, options);
+		} else {
+			await this.lintFiles(this.allFilePaths, options);
+		}
+
+		return this.getResults();
 	}
 
 	async lintChangedFiles(
@@ -272,29 +323,6 @@ export class LintSession implements Disposable {
 		return filesResults;
 	}
 
-	restoreCachedResults(cached: Map<string, FileCacheStorage>): void {
-		this.#cached = new Map();
-		for (const [filePath, result] of cached) {
-			if (result.isGlobalDependency) {
-				this.#globalDependencies.add(this.#key(filePath));
-			}
-			if (!this.hasFilePath(filePath)) {
-				this.#cached.set(filePath, result);
-				continue;
-			}
-			this.#storeResults(filePath, {
-				dependencies: new Set(
-					result.dependencies?.map((dependency) => this.#key(dependency)),
-				),
-				isGlobalDependency: result.isGlobalDependency ?? false,
-				languageReports: result.languageReports ?? [],
-				reports: result.reports ?? [],
-				timestamp: result.timestamp,
-			});
-			this.#cached.set(filePath, result);
-		}
-	}
-
 	[Symbol.dispose](): void {
 		for (const [, fileFactory] of this.#languageFileFactories.entries()) {
 			fileFactory[Symbol.dispose]?.();
@@ -344,6 +372,29 @@ export class LintSession implements Disposable {
 			}
 		}
 		return resolved;
+	}
+
+	#restoreCachedResults(cached: Map<string, FileCacheStorage>): void {
+		this.#cached = new Map();
+		for (const [filePath, result] of cached) {
+			if (result.isGlobalDependency) {
+				this.#globalDependencies.add(this.#key(filePath));
+			}
+			if (!this.hasFilePath(filePath)) {
+				this.#cached.set(filePath, result);
+				continue;
+			}
+			this.#storeResults(filePath, {
+				dependencies: new Set(
+					result.dependencies?.map((dependency) => this.#key(dependency)),
+				),
+				isGlobalDependency: result.isGlobalDependency ?? false,
+				languageReports: result.languageReports ?? [],
+				reports: result.reports ?? [],
+				timestamp: result.timestamp,
+			});
+			this.#cached.set(filePath, result);
+		}
 	}
 
 	#storeResults(filePath: string, result: FinalizedFileResults): void {
