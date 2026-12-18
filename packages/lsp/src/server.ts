@@ -17,11 +17,12 @@ import {
 	configFileNameCandidates,
 	createVFSLinterHost,
 	findConfigFileName,
+	HostLintSession,
 	isConfig,
-	LintSession,
 	validateConfigDefinition,
 	withFileSystemWatcher,
 	type FileResults,
+	type LintSession,
 	type VFSLinterHost,
 } from "@flint.fyi/core";
 import { createDiskBackedLinterHost } from "@flint.fyi/core/node";
@@ -193,7 +194,7 @@ export function startServer(): void {
 
 		const configFileName = await findConfigFileName(workspace.vfsHost);
 		const nextLintSession = configFileName
-			? await LintSession.create(
+			? await HostLintSession.create(
 					await loadConfigDefinition(workspace.root, configFileName),
 					workspace.vfsHost,
 				)

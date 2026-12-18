@@ -5,14 +5,15 @@ import { debugForFile } from "debug-for-file";
 
 import {
 	createRelayFileSystemWatcher,
+	HostLintSession,
 	isIgnoredRelativePath,
-	LintSession,
-	lintSessionWithCache,
 	nodeModulesCache,
+	readFromCache,
 	vcsDirectories,
 	withRelayFileSystemWatcher,
 	writeToCache,
 	type LinterHost,
+	type LintSession,
 	type ProcessedConfigDefinition,
 } from "@flint.fyi/core";
 import { addFlintAssertionContext, pathKey } from "@flint.fyi/utils";
@@ -103,7 +104,7 @@ export async function runCliWatch(
 				return;
 			}
 
-			lintSession = await LintSession.create(configDefinition, sessionHost);
+			lintSession = await HostLintSession.create(configDefinition, sessionHost);
 		}
 
 		async function run({
@@ -135,10 +136,16 @@ export async function runCliWatch(
 			const initialResults = filePaths
 				? await lintSession.lintChangedFiles(filePaths, lintOptions)
 				: (
-						await lintSessionWithCache(lintSession, configFileName, host, {
-							cacheLocation,
-							ignoreCache,
+						await lintSession.lint({
 							...lintOptions,
+							checkpoint: ignoreCache
+								? undefined
+								: await readFromCache(
+										host,
+										lintSession.allFilePaths,
+										configFileName,
+										cacheLocation,
+									),
 						})
 					).allFileResults;
 			const { changed, lintedFilePaths: formatFilePaths } = values.fix

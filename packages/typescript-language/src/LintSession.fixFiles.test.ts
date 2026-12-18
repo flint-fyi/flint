@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createEphemeralLinterHost,
 	createLanguage,
+	createRelayFileSystemWatcher,
 	getFileVisitorSubscriptions,
+	HostLintSession,
 	RuleCreator,
-	runConfigFixing,
+	withRelayFileSystemWatcher,
 } from "@flint.fyi/core";
 import { createDiskBackedLinterHost } from "@flint.fyi/core/node";
 import { normalizePath } from "@flint.fyi/utils";
@@ -70,7 +72,7 @@ const typescriptRule = ruleCreator.createRule(typescriptLanguage, {
 	setup: () => ({ visitors: {} }),
 });
 
-describe("runConfigFixing with TypeScript", () => {
+describe("HostLintSession.fixFiles with TypeScript", () => {
 	let directory: string;
 
 	beforeEach(async () => {
@@ -107,7 +109,10 @@ describe("runConfigFixing with TypeScript", () => {
 			}),
 		);
 
-		const results = await runConfigFixing(
+		const host = createEphemeralLinterHost(
+			createDiskBackedLinterHost(directory),
+		);
+		using session = await HostLintSession.create(
 			{
 				filePath: path.join(directory, "flint.config.ts"),
 				use: [
@@ -115,14 +120,19 @@ describe("runConfigFixing with TypeScript", () => {
 					{ files: ["package.json"], rules: [repositoryShorthandRule] },
 				],
 			},
-			createEphemeralLinterHost(createDiskBackedLinterHost(directory)),
-			{
-				cacheLocation: path.join(directory, "cache.json"),
-				ignoreCache: true,
-				requestedSuggestions: new Set(),
-				skipLanguageReports: false,
-			},
+			withRelayFileSystemWatcher(
+				host,
+				createRelayFileSystemWatcher(host, {
+					directoryPath: host.getCurrentDirectory(),
+					ignoredPaths: [],
+				}),
+			),
 		);
+		const { changed } = await session.fixFiles(
+			(await session.lint()).allFileResults,
+			{ requestedSuggestions: new Set() },
+		);
+		const results = { ...session.getResults(), changed };
 
 		expect(results.changed).toEqual(
 			new Set([normalizePath(path.join(directory, "package.json"))]),
