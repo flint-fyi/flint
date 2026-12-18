@@ -34,7 +34,7 @@ function createFileResults(message: string) {
 	};
 }
 
-const renameReport = {
+const renameReport: Core.FileReport = {
 	about: { id: "renamed" },
 	fix: [{ range: { begin: 6, end: 11 }, text: "renamed" }],
 	message: {

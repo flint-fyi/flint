@@ -43,10 +43,20 @@ const ruleWithOptionalOption = ruleCreator.createRule(stubLanguage, {
 	setup: vi.fn(),
 });
 
+const ruleWithoutPresets = ruleCreator.createRule(stubLanguage, {
+	about: {
+		description: "",
+		id: "withoutPresets",
+		presets: [],
+	},
+	messages: stubMessages,
+	setup: vi.fn(),
+});
+
 describe(createPlugin, () => {
 	const plugin = createPlugin({
 		name: "test",
-		rules: [ruleStandalone, ruleWithOptionalOption],
+		rules: [ruleStandalone, ruleWithOptionalOption, ruleWithoutPresets],
 	});
 
 	describe("presets", () => {

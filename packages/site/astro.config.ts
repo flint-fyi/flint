@@ -10,6 +10,41 @@ import starlightBlog from "starlight-blog";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
 
+interface HastNode {
+	children?: HastNode[];
+	tagName?: string;
+	type: string;
+	value?: string;
+}
+
+// rehype-raw (via hast-util-raw >=9.2) drops empty text nodes,
+// which leaves empty code blocks without the text child that rehype-expressive-code requires.
+function rehypeEmptyCodeText(): (tree: HastNode) => void {
+	return function restoreEmptyCodeText(node: HastNode): void {
+		if (!node.children) {
+			return;
+		}
+
+		const [onlyChild] = node.children;
+		if (
+			node.tagName === "pre" &&
+			node.children.length === 1 &&
+			onlyChild.tagName === "code" &&
+			onlyChild.children &&
+			!onlyChild.children.length
+		) {
+			onlyChild.children.push({ type: "text", value: "" });
+			return;
+		}
+
+		for (const child of node.children) {
+			restoreEmptyCodeText(child);
+		}
+	};
+}
+
+const astro2tsxStubId = "\0astro2tsx-stub";
+
 export default defineConfig({
 	image: {
 		domains: [
@@ -155,6 +190,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
+			rehypePlugins: [rehypeEmptyCodeText],
 			remarkPlugins: [
 				remarkAddTwoslash({
 					excludes: [/content\/docs\/blog/, /content\/docs\/rules\/\w+\/\w+/],
@@ -184,6 +220,20 @@ export default defineConfig({
 				],
 				processCSSVariables: true,
 			}),
+			{
+				// The site never converts .astro files to TSX, and once bundled,
+				// @astrojs/astro2tsx can't find the .wasm file it reads relative to itself.
+				enforce: "pre",
+				load(id) {
+					return id === astro2tsxStubId
+						? "export const AstroFrontmatterStatus = {}; export function convertToTsx() { throw new Error('@astrojs/astro2tsx is stubbed in the site build.'); }"
+						: undefined;
+				},
+				name: "flint:stub-astro2tsx",
+				resolveId(id) {
+					return id === "@astrojs/astro2tsx" ? astro2tsxStubId : undefined;
+				},
+			},
 		],
 		resolve: {
 			alias: {
