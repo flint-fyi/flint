@@ -1,7 +1,8 @@
 import { createProjectService } from "@typescript-eslint/project-service";
+import { getParsedConfigFile } from "@typescript-eslint/tsconfig-utils";
 import { debugForFile } from "debug-for-file";
-import { extname } from "pathe";
-import {
+import { extname, join } from "pathe";
+import ts, {
 	getPreEmitDiagnostics,
 	type Diagnostic,
 	type Program,
@@ -20,13 +21,17 @@ import { convertTypeScriptDiagnosticToLanguageReport } from "./convertTypeScript
 import { createNodeVisitorsForFile } from "./createNodeVisitorsForFile.ts";
 import { createTypeScriptServerHost } from "./createTypeScriptServerHost.ts";
 import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesFromTypeScriptFile.ts";
-import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
+import {
+	getProgramCacheImpacts,
+	getTypeScriptFileCacheImpacts,
+} from "./getTypeScriptFileCacheImpacts.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
 import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
 import type * as AST from "./types/ast.ts";
 import type { Checker } from "./types/checker.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
 
+const defaultProjectFileName = "tsconfig.json";
 const log = debugForFile(import.meta.url);
 
 interface GlobalLanguageState {
@@ -75,7 +80,23 @@ export const typescriptLanguage: Language<
 		const { service } = createProjectService({
 			host: createTypeScriptServerHost(host),
 		});
+		const missingConfigTargetWatchers = new Map<string, Disposable>();
 		const openClientFilePaths = new Set<string>();
+		const defaultProjectWatcher = host.watchFileSync(
+			join(process.cwd(), defaultProjectFileName),
+			(event) => {
+				// Creating or deleting it changes the file set, which rebuilds the whole session.
+				if (event !== "changed") {
+					return;
+				}
+
+				service.setCompilerOptionsForInferredProjects(
+					getParsedConfigFile(ts, defaultProjectFileName)
+						.options as ts.server.protocol.InferredProjectCompilerOptions,
+				);
+			},
+			{ ignoredPaths: [] },
+		);
 
 		function createFile(
 			data: FileAboutData,
@@ -104,6 +125,26 @@ export const typescriptLanguage: Language<
 				program.getSourceFile(data.filePathAbsolute),
 				`Could not retrieve source file for: ${data.filePathAbsolute}`,
 			);
+
+			// The project service doesn't watch every missing file a config names, such as generated includes and extends targets.
+			for (const filePath of getProgramCacheImpacts(program, host)
+				.missingConfigTargetPaths) {
+				if (missingConfigTargetWatchers.has(filePath)) {
+					continue;
+				}
+				missingConfigTargetWatchers.set(
+					filePath,
+					host.watchFileSync(
+						filePath,
+						(event) => {
+							if (event === "created") {
+								service.reloadProjects();
+							}
+						},
+						{ ignoredPaths: [] },
+					),
+				);
+			}
 
 			const fileExtension = extname(data.filePathAbsolute);
 			if (typeScriptCoreSupportedExtensions.has(fileExtension)) {
@@ -170,6 +211,11 @@ export const typescriptLanguage: Language<
 		return {
 			createFile,
 			[Symbol.dispose]() {
+				defaultProjectWatcher[Symbol.dispose]();
+				for (const watcher of missingConfigTargetWatchers.values()) {
+					watcher[Symbol.dispose]();
+				}
+				missingConfigTargetWatchers.clear();
 				for (const filePathAbsolute of openClientFilePaths) {
 					service.closeClientFile(filePathAbsolute);
 				}

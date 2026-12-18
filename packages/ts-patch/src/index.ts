@@ -1,4 +1,5 @@
 export {
+	getTSExtraSupportedExtensions,
 	setTSExtraSupportedExtensions,
 	setTSProgramCreationProxy,
 	setTSScriptKindProvider,
