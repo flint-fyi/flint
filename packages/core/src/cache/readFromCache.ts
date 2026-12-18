@@ -1,6 +1,6 @@
 import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
-import { resolve } from "pathe";
+import { dirname, join, resolve } from "pathe";
 
 import { pathKey } from "@flint.fyi/utils";
 
@@ -14,6 +14,56 @@ const log = debugForFile(import.meta.url);
 export interface ValidatedCacheCheckpoint {
 	changedFilePaths: Set<string>;
 	files: Map<string, FileCacheStorage>;
+
+	/**
+	 * Content hashes of the configs, linted files, and cached dependencies before linting, by path.
+	 */
+	hashes: Map<string, string>;
+}
+
+/**
+ * The config file and package.json are hardcoded to always be dependencies of all files.
+ */
+export function getCacheConfigFilePaths(configFilePath: string): string[] {
+	return [configFilePath, "package.json"];
+}
+
+/**
+ * Files package managers write on each install that change whenever the installed packages do,
+ * in the working directory and each directory above it up to the repository root.
+ * A project's lockfile isn't one, since it can change without an install.
+ * Changing, adding, or removing any of them invalidates every file.
+ */
+export function getInstallMarkerPaths(host: LinterHost): string[] {
+	const repositoryRoot = host.getRepositoryRoot();
+	const markerPaths: string[] = [];
+	let directory = host.getCurrentDirectory();
+	while (true) {
+		markerPaths.push(
+			// Yarn Plug'n'Play
+			join(directory, ".pnp.cjs"),
+			...[
+				// npm
+				".package-lock.json",
+				// pnpm
+				".pnpm/lock.yaml",
+				// upm
+				".upm.lock",
+				// vlt
+				".vlt-lock.json",
+				// Yarn 1
+				".yarn-integrity",
+				// Yarn 2+ with the node-modules linker
+				".yarn-state.yml",
+			].map((marker) => join(directory, "node_modules", marker)),
+		);
+
+		const parent = dirname(directory);
+		if (directory === repositoryRoot || parent === directory) {
+			return markerPaths;
+		}
+		directory = parent;
+	}
 }
 
 export async function readFromCache(
@@ -22,6 +72,8 @@ export async function readFromCache(
 	configFilePath: string,
 	cacheLocation: string | undefined,
 ): Promise<undefined | ValidatedCacheCheckpoint> {
+	const configFilePaths = getCacheConfigFilePaths(configFilePath);
+	const installMarkerPaths = getInstallMarkerPaths(host);
 	const rawCacheString = await host.readFile(getCacheFilePath(cacheLocation));
 	if (!rawCacheString) {
 		return undefined;
@@ -32,22 +84,33 @@ export async function readFromCache(
 		return undefined;
 	}
 	const cache = decoded.data;
+	const files = new Map(Object.entries(cache.files));
+	const hashes = await host.hashFiles([
+		...configFilePaths,
+		...installMarkerPaths,
+		...allFilePaths,
+		...files.keys(),
+		...Object.keys(cache.hashes),
+	]);
 
-	// The config file and package.json are hardcoded to always be dependencies of all files
-	for (const filePath of [configFilePath, "package.json"]) {
-		const timestamp = cache.configs[filePath];
-		const touchTime = await host.getFileTouchTime(filePath);
-		if (
-			timestamp === undefined ||
-			touchTime === undefined ||
-			touchTime > timestamp
-		) {
+	for (const filePath of configFilePaths) {
+		const hash = hashes.get(filePath);
+		if (hash === undefined || hash !== cache.configs[filePath]) {
+			return undefined;
+		}
+	}
+
+	for (const filePath of installMarkerPaths) {
+		if (hashes.get(filePath) !== cache.configs[filePath]) {
+			log(
+				"Ignoring the cache checkpoint because an install changed %s.",
+				filePath,
+			);
 			return undefined;
 		}
 	}
 
 	const changedFilePaths = new Set<string>();
-	const files = new Map(Object.entries(cache.files));
 	const keys = new CachedFactory((filePath: string) =>
 		pathKey(
 			resolve(host.getCurrentDirectory(), filePath),
@@ -57,21 +120,20 @@ export async function readFromCache(
 	const allFileKeys = new Set(
 		Array.from(allFilePaths, (filePath) => keys.get(filePath)),
 	);
-	const touchTimes = new Map<string, number | undefined>();
+	const isChangedDependency = (dependency: string): boolean => {
+		if (allFileKeys.has(keys.get(dependency))) {
+			return false;
+		}
+		// Dependencies that didn't exist when the cache was written have no stored hash.
+		const hash = cache.hashes[dependency];
+		return hash === undefined || hashes.get(dependency) !== hash;
+	};
 	for (const [filePath, file] of files) {
-		const touched = await host.getFileTouchTime(filePath);
-		if (touched === undefined || touched > file.timestamp) {
+		if (hashes.get(filePath) !== file.hash) {
 			changedFilePaths.add(filePath);
 		}
 		for (const dependency of file.dependencies ?? []) {
-			if (allFileKeys.has(keys.get(dependency))) {
-				continue;
-			}
-			if (!touchTimes.has(dependency)) {
-				touchTimes.set(dependency, await host.getFileTouchTime(dependency));
-			}
-			const touched = touchTimes.get(dependency);
-			if (touched === undefined || touched > file.timestamp) {
+			if (isChangedDependency(dependency)) {
 				changedFilePaths.add(dependency);
 			}
 		}
@@ -79,5 +141,5 @@ export async function readFromCache(
 	for (const filePath of allFilePaths.difference(files)) {
 		changedFilePaths.add(filePath);
 	}
-	return { changedFilePaths, files };
+	return { changedFilePaths, files, hashes };
 }

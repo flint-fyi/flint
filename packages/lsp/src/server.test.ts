@@ -23,6 +23,7 @@ import { startServer } from "./server.ts";
 function createFileResults(message: string): FinalizedFileResults {
 	return {
 		dependencies: new Set<string>(),
+		hash: "",
 		languageReports: [
 			{
 				kind: "semantic" as const,
@@ -33,7 +34,6 @@ function createFileResults(message: string): FinalizedFileResults {
 		],
 		missingDependencies: new Set<string>(),
 		reports: [],
-		timestamp: 0,
 	};
 }
 

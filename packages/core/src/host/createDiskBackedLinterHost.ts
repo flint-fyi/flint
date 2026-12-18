@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 
 import { findRootSync } from "@altano/repository-tools/findRootSync.js";
@@ -214,6 +215,41 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 				ignore: options.exclude,
 			});
 			return entries.map((entry) => normalizePath(entry));
+		},
+		async hashFiles(filePaths) {
+			// stat follows links, so its device and inode identify the file each path reaches.
+			// Thousands of promise-based stats cost over ten times as much as synchronous ones.
+			const pathsByFile = new Map<string, [string, ...string[]]>();
+			for (const filePath of new Set(filePaths)) {
+				const stat = fs.statSync(filePath, { throwIfNoEntry: false });
+				if (!stat?.isFile()) {
+					continue;
+				}
+				const fileId = `${stat.dev}:${stat.ino}`;
+				const paths = pathsByFile.get(fileId);
+				if (paths) {
+					paths.push(filePath);
+				} else {
+					pathsByFile.set(fileId, [filePath]);
+				}
+			}
+
+			const hashes = new Map<string, string>();
+			await Promise.all(
+				Array.from(pathsByFile.values(), async (paths) => {
+					try {
+						const hash = createHash("sha256")
+							.update(await fs.promises.readFile(paths[0]))
+							.digest("base64");
+						for (const filePath of paths) {
+							hashes.set(filePath, hash);
+						}
+					} catch {
+						return;
+					}
+				}),
+			);
+			return hashes;
 		},
 		isCaseSensitiveFS() {
 			return caseSensitiveFs;
