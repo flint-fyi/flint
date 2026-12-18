@@ -197,8 +197,8 @@ catalogs:
       specifier: 9.0.0
       version: 9.0.0
     '@next/eslint-plugin-next':
-      specifier: 16.5.1
-      version: 16.5.1
+      specifier: 16.5.2
+      version: 16.5.2
     '@nuxt/eslint-plugin':
       specifier: 1.17.0
       version: 1.17.0
@@ -1696,7 +1696,7 @@ importers:
         version: link:../vue
       '@next/eslint-plugin-next':
         specifier: catalog:comparisons
-        version: 16.5.1(eslint@10.17.0)
+        version: 16.5.2(eslint@10.17.0)
       '@nuxt/eslint-plugin':
         specifier: catalog:comparisons
         version: 1.17.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(typescript@7.1.0-dev.20261202.1)
@@ -3607,8 +3607,8 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3 || 2.0.0-beta.4 || 2.0.0-beta.5 || 2.0.0-beta.6
 
-  '@next/eslint-plugin-next@16.5.1':
-    resolution: {integrity: sha512-3OZEjHBzhqx7EdtYsF0H+u4uDoebQoCsZvnMudKtLV03CYk8dCf2RO+JrvneQHjjlSckQT8QAY7dDE9JRraqrg==}
+  '@next/eslint-plugin-next@16.5.2':
+    resolution: {integrity: sha512-YrZUYplFT3QX2YA8nxIPQcsCGnnv15e2oYXn/Mh3hJyf8Ausd/PlZem3DgmAIO/+POBfYhJGCzSmoLjtUDxFYg==}
 
   '@nodable/entities@3.1.0':
     resolution: {integrity: sha512-LsS/DjHr+uDM647Gru/cA8+J3a3HfhttwCKLyuoyN7yXTFCxKBtSgMQBvrW9yNPa2/zDRUNuGPaH5QUFoa4arQ==}
@@ -10033,7 +10033,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@next/eslint-plugin-next@16.5.1(eslint@10.17.0)':
+  '@next/eslint-plugin-next@16.5.2(eslint@10.17.0)':
     dependencies:
       '@eslint-community/eslint-utils': 4.9.1(eslint@10.17.0)
       fast-glob: 3.3.1
