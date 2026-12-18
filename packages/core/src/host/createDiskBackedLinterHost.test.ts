@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -17,6 +18,7 @@ import {
 import { normalizePath } from "@flint.fyi/utils";
 
 import { createDiskBackedLinterHost } from "./createDiskBackedLinterHost.ts";
+import { createVFSLinterHost } from "./createVFSLinterHost.ts";
 import { commonlyIgnoredGlobs } from "./watcher.ts";
 
 const INTEGRATION_DIR_NAME = ".flint-disk-backed-linter-host-integration-tests";
@@ -69,6 +71,38 @@ describe("createDiskBackedLinterHost", () => {
 		expect(host.fileTypeSync(filePath)).toEqual("file");
 		expect(host.fileTypeSync(dirPath)).toEqual("directory");
 		expect(host.fileTypeSync(missingPath)).toEqual(undefined);
+	});
+
+	it("hashes file bytes the same way as a VFS host over it, through links", async () => {
+		const diskHost = createDiskBackedLinterHost(integrationRoot);
+		const vfsHost = createVFSLinterHost({ baseHost: diskHost });
+		const diskPath = normalizePath(path.join(integrationRoot, "disk.ts"));
+		const linkPath = normalizePath(path.join(integrationRoot, "link.ts"));
+		const otherPath = normalizePath(path.join(integrationRoot, "other.ts"));
+		const missingPath = normalizePath(path.join(integrationRoot, "missing.ts"));
+		const vfsPath = normalizePath(path.join(integrationRoot, "vfs.ts"));
+		const content = "export const value = '\\u00E9\\u{1F600}';\\n";
+		fs.writeFileSync(diskPath, content);
+		fs.symlinkSync(diskPath, linkPath);
+		fs.writeFileSync(otherPath, "other");
+		vfsHost.vfsUpsertFile(vfsPath, content);
+		const expected = createHash("sha256").update(content).digest("base64");
+
+		expect(
+			await diskHost.hashFiles([diskPath, linkPath, otherPath, missingPath]),
+		).toEqual(
+			new Map([
+				[diskPath, expected],
+				[linkPath, expected],
+				[otherPath, createHash("sha256").update("other").digest("base64")],
+			]),
+		);
+		expect(await vfsHost.hashFiles([diskPath, vfsPath, missingPath])).toEqual(
+			new Map([
+				[diskPath, expected],
+				[vfsPath, expected],
+			]),
+		);
 	});
 
 	it.each(["missing/file.txt", "file.txt/child.txt"])(

@@ -41,13 +41,8 @@ describe(finalizeFileResults, () => {
 
 			expect(cwd).not.toBe(process.cwd());
 			expect(
-				finalizeFileResults(
-					file.about.filePath,
-					[{ file, language }],
-					[],
-					host,
-					0,
-				).dependencies,
+				finalizeFileResults(file.about.filePath, [{ file, language }], [], host)
+					.dependencies,
 			).toEqual(
 				new Set(
 					[

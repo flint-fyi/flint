@@ -379,6 +379,67 @@ describe("LintSession.lint", () => {
 		expect(visited.toSorted()).toEqual([aPath, bPath, cPath]);
 		expect(results.cached && Array.from(results.cached.keys())).toEqual([]);
 	});
+	it.each(["/root/a.ts", "/root/dependency.json"])(
+		"re-lints a file when %s changes while the file is linted",
+		async (editedPath) => {
+			const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+			const dependencyPath = "/root/dependency.json";
+			const visited: string[] = [];
+			const language = createLanguage<{ text: string }>({
+				about: { name: "test" },
+				createFileFactory: (fileHost) => ({
+					createFile: (about) => {
+						const dependencyText = fileHost.readFileSync(dependencyPath);
+						return {
+							about,
+							getFileCacheImpacts: () => ({
+								dependencies: [dependencyPath],
+								isGlobalDependency: false,
+							}),
+							runFileVisitors({ enter }): void {
+								visited.push(about.filePath);
+								if (visited.length === 1) {
+									host.vfsUpsertFile(editedPath, "edited during linting");
+								}
+								for (const subscription of getFileVisitorSubscriptions(
+									enter,
+									"text",
+								) ?? []) {
+									subscription(`${about.sourceText}${dependencyText}`);
+								}
+							},
+							services: {},
+						};
+					},
+				}),
+			});
+			const rule = ruleCreator.createRule(language, {
+				about: { description: "Test rule.", id: "test" },
+				messages: {},
+				setup: () => ({
+					visitors: {
+						text(): void {
+							return;
+						},
+					},
+				}),
+			});
+			const config = {
+				filePath: configFilePath,
+				use: [{ files: ["a.ts"], rules: [rule] }],
+			};
+			host.vfsUpsertFile(config.filePath, "");
+			host.vfsUpsertFile("package.json", "{}");
+			host.vfsUpsertFile(aPath, "a");
+			host.vfsUpsertFile(dependencyPath, "{}");
+
+			await lintAndWriteCache(config, host, { cacheLocation });
+			await lintAndWriteCache(config, host, { cacheLocation });
+			await lintAndWriteCache(config, host, { cacheLocation });
+
+			expect(visited).toEqual([aPath, aPath]);
+		},
+	);
 });
 
 function createCachedProject(): {
