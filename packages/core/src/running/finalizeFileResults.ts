@@ -14,6 +14,11 @@ const log = debugForFile(import.meta.url);
 
 export interface FinalizedFileResults {
 	dependencies: Set<string>;
+
+	/**
+	 * Content hash of the source text the file was linted with.
+	 */
+	hash: string;
 	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
 	reports: FileReport[];
@@ -23,11 +28,6 @@ export interface FinalizedFileResults {
 	 * Absent for results restored from the cache.
 	 */
 	sourceText?: string | undefined;
-
-	/**
-	 * Unix milliseconds the results were cached at, for results restored from the cache.
-	 */
-	timestamp?: number;
 }
 
 /**
@@ -42,7 +42,7 @@ export function finalizeFileResults(
 	reports: FileReport[],
 	host: LinterHost,
 	skipLanguageReports?: boolean,
-): FinalizedFileResults {
+): Omit<FinalizedFileResults, "hash"> {
 	const directivesFilterer = new DirectivesFilterer();
 	const fileDependencies = new Set<string>();
 	const languageReports: LanguageReport[] = [];
