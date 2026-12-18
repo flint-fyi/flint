@@ -7,8 +7,8 @@ import {
 	createRelayFileSystemWatcher,
 	isIgnoredRelativePath,
 	LintSession,
-	lintSessionWithCache,
 	nodeModulesCache,
+	readFromCache,
 	vcsDirectories,
 	withFileSystemWatcher,
 	writeToCache,
@@ -135,10 +135,16 @@ export async function runCliWatch(
 			const initialResults = filePaths
 				? await lintSession.lintChangedFiles(filePaths, lintOptions)
 				: (
-						await lintSessionWithCache(lintSession, configFileName, host, {
-							cacheLocation,
-							ignoreCache,
+						await lintSession.lint({
 							...lintOptions,
+							checkpoint: ignoreCache
+								? undefined
+								: await readFromCache(
+										host,
+										lintSession.allFilePaths,
+										configFileName,
+										cacheLocation,
+									),
 						})
 					).allFileResults;
 			const { changed, lintedFilePaths: formatFilePaths } = values.fix
