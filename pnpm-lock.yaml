@@ -480,6 +480,9 @@ catalogs:
     '@typescript-eslint/project-service':
       specifier: ^8.53.0
       version: 8.76.0
+    '@typescript-eslint/tsconfig-utils':
+      specifier: ^8.53.0
+      version: 8.76.0
     '@volar/language-core':
       specifier: 2.4.33
       version: 2.4.33
@@ -2097,12 +2100,18 @@ importers:
       '@flint.fyi/core':
         specifier: workspace:^
         version: link:../core
+      '@flint.fyi/ts-patch':
+        specifier: workspace:^
+        version: link:../ts-patch
       '@flint.fyi/utils':
         specifier: workspace:^
         version: link:../utils
       '@typescript-eslint/project-service':
         specifier: catalog:prod
         version: 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+      '@typescript-eslint/tsconfig-utils':
+        specifier: catalog:prod
+        version: 8.76.0(@typescript/typescript6@6.0.2)
       cached-factory:
         specifier: catalog:prod
         version: 0.3.0

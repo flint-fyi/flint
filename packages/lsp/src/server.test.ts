@@ -30,6 +30,7 @@ function createFileResults(message: string) {
 				text: message,
 			},
 		],
+		missingDependencies: new Set<string>(),
 		reports: [],
 		timestamp: 0,
 	};
