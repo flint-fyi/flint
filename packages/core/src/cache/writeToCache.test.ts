@@ -46,6 +46,7 @@ async function roundTrip(
 						...(isGlobalDependency !== undefined && { isGlobalDependency }),
 						languageReports,
 						reports,
+						timestamp: Date.now(),
 					},
 				],
 			]),

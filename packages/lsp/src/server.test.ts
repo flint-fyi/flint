@@ -12,13 +12,12 @@ import {
 } from "vscode-languageserver/node";
 
 import type * as Core from "@flint.fyi/core";
-import type {
-	FileResults,
-	LintSessionChangedLintOptions,
-} from "@flint.fyi/core";
+import type { LintSessionChangedLintOptions } from "@flint.fyi/core";
 import { normalizePath } from "@flint.fyi/utils";
 
 import { startServer } from "./server.ts";
+
+type SessionResults = Core.LintResults["allFileResults"];
 
 function createFileResults(message: string) {
 	return {
@@ -32,6 +31,7 @@ function createFileResults(message: string) {
 			},
 		],
 		reports: [],
+		timestamp: 0,
 	};
 }
 
@@ -56,13 +56,13 @@ async function flushQueuedWork() {
 
 const mocks = vi.hoisted(() => {
 	const callbacks = new Map<string, (params?: unknown) => unknown>();
-	const lintPasses: Map<string, FileResults>[][] = [];
+	const lintPasses: SessionResults[][] = [];
 	const lintChangedFiles = vi.fn(async function (
-		this: { storedResults: Map<string, FileResults> },
+		this: { storedResults: SessionResults },
 		_filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	) {
-		const allResults = new Map<string, FileResults>();
+		const allResults: SessionResults = new Map();
 
 		for (const passResults of lintPasses.shift() ?? []) {
 			for (const [filePath, fileResults] of passResults) {
@@ -114,7 +114,7 @@ const mocks = vi.hoisted(() => {
 		lintSessionCreate: vi.fn(() =>
 			Promise.resolve({
 				lintChangedFiles,
-				storedResults: new Map<string, FileResults>(),
+				storedResults: new Map(),
 				[Symbol.dispose]: disposeSession,
 			}),
 		),
