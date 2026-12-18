@@ -1,5 +1,11 @@
 # @flint.fyi/ts-patch
 
+## 0.17.2
+
+### Patch Changes
+
+- [#4164](https://github.com/flint-fyi/flint/pull/4164) [`0ee89b5`](https://github.com/flint-fyi/flint/commit/0ee89b5c4e18dd67497fad6b6dbbdc4954734c6a) - Support TypeScript installed as `npm:@typescript/typescript6@6.0.2`: patch the compiler it forwards to, and accept it as the `typescript` peer dependency (`^6.0.2`).
+
 ## 0.17.1
 
 ### Patch Changes
