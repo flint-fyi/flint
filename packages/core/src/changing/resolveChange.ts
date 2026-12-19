@@ -1,23 +1,18 @@
-import type { Change, ResolvedChange } from "../types/changes.ts";
+import type { Change, ResolvedChangeSet } from "../types/changes.ts";
 import { isSuggestionForFiles } from "../utils/predicates.ts";
 
 export function resolveChange(
 	change: Change,
 	sourceFilePath: string,
-): ResolvedChange | ResolvedChange[] {
+): ResolvedChangeSet {
 	if (!isSuggestionForFiles(change)) {
-		return {
-			...change,
-			filePath: sourceFilePath,
-		};
+		return new Map([[sourceFilePath, { patches: [change] }]]);
 	}
 
-	return Object.entries(change.files).flatMap(
-		([filePath, fileChanges = []]) => {
-			return fileChanges.map((fileChange) => ({
-				...fileChange,
-				filePath,
-			}));
-		},
+	return new Map(
+		Object.entries(change.files).map(([filePath, patches = []]) => [
+			filePath,
+			{ patches },
+		]),
 	);
 }

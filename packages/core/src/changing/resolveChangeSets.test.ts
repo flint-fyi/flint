@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveChangesByFile } from "./resolveChangesByFile.ts";
+import { resolveChangeSets } from "./resolveChangeSets.ts";
 
-describe(resolveChangesByFile, () => {
-	it("keeps each fix and each requested suggestion's changes per file as one change set", () => {
+describe(resolveChangeSets, () => {
+	it("keeps each fix and each requested suggestion as one change set across its files", () => {
 		const filesResults = new Map([
 			[
 				"/root/source.ts",
@@ -48,41 +48,34 @@ describe(resolveChangesByFile, () => {
 		]);
 
 		expect(
-			resolveChangesByFile(filesResults, new Set(["example:requested"])),
+			resolveChangeSets(filesResults, new Set(["example:requested"])),
 		).toEqual([
-			[
-				"/root/source.ts",
+			new Map([
 				[
-					[
-						{ range: { begin: 0, end: 0 }, text: "(" },
-						{ range: { begin: 5, end: 5 }, text: ")" },
-					],
-					[
-						{
-							filePath: "/root/source.ts",
-							range: { begin: 6, end: 7 },
-							text: "c",
-						},
-						{
-							filePath: "/root/source.ts",
-							range: { begin: 8, end: 9 },
-							text: "d",
-						},
-					],
+					"/root/source.ts",
+					{
+						patches: [
+							{ range: { begin: 0, end: 0 }, text: "(" },
+							{ range: { begin: 5, end: 5 }, text: ")" },
+						],
+					},
 				],
-			],
-			[
-				"/root/other.ts",
+			]),
+			new Map([
 				[
-					[
-						{
-							filePath: "/root/other.ts",
-							range: { begin: 0, end: 1 },
-							text: "b",
-						},
-					],
+					"/root/other.ts",
+					{ patches: [{ range: { begin: 0, end: 1 }, text: "b" }] },
 				],
-			],
+				[
+					"/root/source.ts",
+					{
+						patches: [
+							{ range: { begin: 6, end: 7 }, text: "c" },
+							{ range: { begin: 8, end: 9 }, text: "d" },
+						],
+					},
+				],
+			]),
 		]);
 	});
 });
