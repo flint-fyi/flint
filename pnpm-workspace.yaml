@@ -19,7 +19,7 @@ catalogs:
     "@eslint/markdown": 9.0.0
     "@humanwhocodes/momoa": 3.3.16
     "@ianvs/prettier-plugin-sort-imports": 4.7.1
-    "@prettier/plugin-oxc": 0.2.4
+    "@prettier/plugin-oxc": 0.2.5
     "@types/language-tags": 1.0.4
     "@types/mdast": 4.0.4
     "@types/node": 26.6.12
