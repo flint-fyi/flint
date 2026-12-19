@@ -73,11 +73,7 @@ describe.each([
 			let output = "";
 
 			if (renderer === "interactive") {
-				output = await printFile(linterHost, filePath, presenter, {
-					dependencies: new Set(),
-					languageReports: [],
-					reports,
-				});
+				output = await printFile(linterHost, filePath, presenter, reports);
 			} else {
 				vi.spyOn(process.stdout, "write").mockImplementation((text) => {
 					output += text.toString();

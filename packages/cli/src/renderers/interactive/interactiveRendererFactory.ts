@@ -48,10 +48,7 @@ export const interactiveRendererFactory: RendererFactory = {
 		async function render({ lintResults }: RendererContext) {
 			const filesWithReportResults = Array.from(
 				lintResults.allFileResults,
-			).filter(
-				([, results]) =>
-					results.reports.length || results.languageReports.length,
-			);
+			).filter(([, results]) => results.reports.length);
 
 			const events: Record<string, (() => boolean) | undefined> = {
 				left: () => setFile(Math.max(0, getFile() - 1)),
@@ -111,7 +108,7 @@ export const interactiveRendererFactory: RendererFactory = {
 						printHeader(getFile(), filesWithReportResults.length),
 						printControls(getFile(), filesWithReportResults.length),
 						"",
-						await printFile(host, filePath, presenter, fileResults),
+						await printFile(host, filePath, presenter, fileResults.reports),
 						"",
 						printSummary(filesWithReportResults),
 					].join("\n"),

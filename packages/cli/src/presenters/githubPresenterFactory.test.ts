@@ -10,6 +10,12 @@ import type {
 	PresenterVirtualFile,
 } from "./types.ts";
 
+vi.mock("./shared/presentLanguageReports.ts", () => ({
+	presentLanguageReports: vi.fn().mockImplementation(function* () {
+		yield "::language reports::\n";
+	}),
+}));
+
 vi.mock("./shared/summary.ts", () => ({
 	presentSummary: vi.fn().mockImplementation(function* () {
 		yield "::summary::\n";
@@ -42,9 +48,7 @@ async function renderFile(
 	file: PresenterVirtualFile,
 	reports: FileReport[],
 ) {
-	const lines = await Array.fromAsync(
-		presenter.renderFile({ file, languageReports: [], reports }),
-	);
+	const lines = await Array.fromAsync(presenter.renderFile({ file, reports }));
 
 	return lines.join("");
 }
@@ -148,49 +152,6 @@ describe("githubPresenterFactory", () => {
 		`);
 	});
 
-	it("renders language reports alongside rule reports by position", async () => {
-		const presenter = initializePresenter();
-		const lines = await Array.fromAsync(
-			presenter.renderFile({
-				file: {
-					filePath: "src/example.ts",
-					text: "const x = 1;\nlet y: string = 2;\n",
-				},
-				languageReports: [
-					{
-						code: "TS2322",
-						kind: "semantic",
-						range: { begin: 17, end: 18 },
-						source: "typescript",
-						text: "Type 'number' is not assignable to type 'string'.",
-					},
-					{
-						kind: "semantic",
-						source: "typescript",
-						text: "Cannot find tsconfig.",
-					},
-				],
-				reports: [
-					createReport({
-						about: { id: "rule-a" },
-						message: { primary: "First.", secondary: [], suggestions: [] },
-						range: {
-							begin: { column: 6, line: 0, raw: 6 },
-							end: { column: 7, line: 0, raw: 7 },
-						},
-					}),
-				],
-			}),
-		);
-
-		expect(lines.join("")).toMatchInlineSnapshot(`
-			"::error file=src/example.ts,line=1,col=7,endColumn=8,endLine=1,title=rule-a::rule-a: First. [src/example.ts:1:7]
-			::error file=src/example.ts,line=2,col=5,endColumn=6,endLine=2,title=TS2322::TS2322: Type 'number' is not assignable to type 'string'. [src/example.ts:2:5]
-			::error file=src/example.ts,title=typescript::typescript: Cannot find tsconfig. [src/example.ts]
-			"
-		`);
-	});
-
 	it("emits summary", async () => {
 		const presenter = initializePresenter();
 		const fileReports = [
@@ -216,6 +177,7 @@ describe("githubPresenterFactory", () => {
 		const summaryContext: PresenterSummarizeContext = {
 			duration: 1234,
 			formattingResults: undefined,
+			languageReportFiles: [],
 			lintResults: {
 				allFilePaths: new Set(["src/example.ts"]),
 				// @ts-expect-error -- mock result
@@ -230,7 +192,7 @@ describe("githubPresenterFactory", () => {
 
 		const summaryOutput = summaryLines.join("");
 
-		expect(summaryOutput).toEqual("::summary::\n");
+		expect(summaryOutput).toEqual("::summary::\n::language reports::\n");
 		expect(presentSummary).toHaveBeenCalledWith(
 			{ all: 2, files: 1, fixable: 0 },
 			summaryContext,

@@ -5,17 +5,11 @@ import stringWidth from "string-width";
 import { hasFix } from "@flint.fyi/core";
 
 import { presentHeader } from "../shared/header.ts";
-import {
-	compareReportPositions,
-	normalizeLanguageReport,
-} from "../shared/normalizeLanguageReport.ts";
+import { presentLanguageReports } from "../shared/presentLanguageReports.ts";
 import { presentSummary } from "../shared/summary.ts";
 import type { PresenterFactory } from "../types.ts";
 import { ColorCodes, indenter } from "./constants.ts";
-import {
-	createDetailedLanguageReport,
-	createDetailedReport,
-} from "./createDetailedReport.ts";
+import { createDetailedReport } from "./createDetailedReport.ts";
 import { wrapIfNeeded } from "./wrapIfNeeded.ts";
 
 export const detailedPresenterFactory: PresenterFactory = {
@@ -27,8 +21,8 @@ export const detailedPresenterFactory: PresenterFactory = {
 
 		return {
 			header: Array.from(presentHeader(context)),
-			async *renderFile({ file, languageReports, reports }) {
-				counts.all += reports.length + languageReports.length;
+			async *renderFile({ file, reports }) {
+				counts.all += reports.length;
 				counts.files += 1;
 				counts.fixable += reports.filter(hasFix).length;
 
@@ -45,36 +39,19 @@ export const detailedPresenterFactory: PresenterFactory = {
 					width,
 				);
 
-				const entries = [
-					...reports.map((report) => ({
-						messages: [
-							report.message.primary,
-							...report.message.suggestions,
-							...report.message.secondary,
-						],
-						range: report.range,
-						render: () => createDetailedReport(report, file.text, width),
-					})),
-					...languageReports.map((languageReport) => {
-						const report = normalizeLanguageReport(file, languageReport);
-						return {
-							messages: [report.message],
-							range: report.range,
-							render: () =>
-								createDetailedLanguageReport(report, file.text, width),
-						};
-					}),
-				].toSorted(compareReportPositions);
-
 				let widest = 16;
 
-				for (const { messages, render } of entries) {
+				for (const report of reports) {
 					yield `\n${indenter}\n`;
-					yield* render();
+					yield* createDetailedReport(report, file.text, width);
 
 					widest = Math.max(
 						widest,
-						...messages.map((message) => message.length + 3),
+						...[
+							report.message.primary,
+							...report.message.suggestions,
+							...report.message.secondary,
+						].map((suggestion) => suggestion.length + 3),
 					);
 				}
 
@@ -84,6 +61,7 @@ export const detailedPresenterFactory: PresenterFactory = {
 			},
 			*summarize(summaryContext) {
 				yield* presentSummary(counts, summaryContext);
+				yield* presentLanguageReports(summaryContext.languageReportFiles);
 			},
 		};
 	},

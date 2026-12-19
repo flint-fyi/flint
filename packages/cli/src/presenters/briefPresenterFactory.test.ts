@@ -4,6 +4,7 @@ import ansiSerializer from "vitest-ansi-serializer";
 import type { FileReport } from "@flint.fyi/core";
 
 import { briefPresenterFactory } from "./briefPresenterFactory.ts";
+import { presentLanguageReports } from "./shared/presentLanguageReports.ts";
 import { presentSummary } from "./shared/summary.ts";
 import type {
 	Presenter,
@@ -12,6 +13,12 @@ import type {
 } from "./types.ts";
 
 expect.addSnapshotSerializer(ansiSerializer);
+
+vi.mock("./shared/presentLanguageReports.ts", () => ({
+	presentLanguageReports: vi.fn().mockImplementation(function* () {
+		yield "::language reports::\n";
+	}),
+}));
 
 vi.mock("./shared/summary.ts", () => ({
 	presentSummary: vi.fn().mockImplementation(function* () {
@@ -45,9 +52,7 @@ async function renderFile(
 	file: PresenterVirtualFile,
 	reports: FileReport[],
 ): Promise<string> {
-	const lines = await Array.fromAsync(
-		presenter.renderFile({ file, languageReports: [], reports }),
-	);
+	const lines = await Array.fromAsync(presenter.renderFile({ file, reports }));
 
 	return lines.join("");
 }
@@ -210,51 +215,6 @@ describe("briefPresenterFactory", () => {
 		`);
 	});
 
-	it("renders language reports alongside rule reports by position", async () => {
-		const presenter = initializePresenter();
-		const lines = await Array.fromAsync(
-			presenter.renderFile({
-				file: {
-					filePath: "src/example.ts",
-					text: "const x = 1;\nlet y: string = 2;\n",
-				},
-				languageReports: [
-					{
-						code: "TS2322",
-						kind: "semantic",
-						range: { begin: 17, end: 18 },
-						source: "typescript",
-						text: "Type 'number' is not assignable to type 'string'.",
-					},
-					{
-						kind: "semantic",
-						source: "typescript",
-						text: "Cannot find tsconfig.",
-					},
-				],
-				reports: [
-					createReport({
-						about: { id: "rule-a" },
-						message: { primary: "First.", secondary: [], suggestions: [] },
-						range: {
-							begin: { column: 6, line: 0, raw: 6 },
-							end: { column: 7, line: 0, raw: 7 },
-						},
-					}),
-				],
-			}),
-		);
-
-		expect(lines.join("")).toMatchInlineSnapshot(`
-			"
-			<underline>src/example.ts</underline>
-			<grey></fg>       Cannot find tsconfig.                              <yellow>typescript</fg>
-			<grey>  1:7</fg>  First.                                             <yellow>rule-a</fg>
-			<grey>  2:5</fg>  Type 'number' is not assignable to type 'string'.  <yellow>TS2322</fg>
-			"
-		`);
-	});
-
 	it("summarizes counts including fixable reports", async () => {
 		const presenter = initializePresenter();
 		const fileReports = [
@@ -289,6 +249,7 @@ describe("briefPresenterFactory", () => {
 		const summaryContext: PresenterSummarizeContext = {
 			duration: 1234,
 			formattingResults: undefined,
+			languageReportFiles: [],
 			lintResults: {
 				allFilePaths: new Set(["src/example.ts"]),
 				// @ts-expect-error -- mock result
@@ -301,10 +262,15 @@ describe("briefPresenterFactory", () => {
 			presenter.summarize(summaryContext),
 		);
 
-		expect(summaryLines.join("")).toEqual("::summary::\n");
+		expect(summaryLines.join("")).toEqual(
+			"::summary::\n::language reports::\n",
+		);
 		expect(presentSummary).toHaveBeenCalledWith(
 			{ all: 2, files: 1, fixable: 1 },
 			summaryContext,
+		);
+		expect(presentLanguageReports).toHaveBeenCalledWith(
+			summaryContext.languageReportFiles,
 		);
 	});
 });

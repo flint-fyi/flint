@@ -10,4 +10,4 @@
 "@flint.fyi/yaml-language": patch
 ---
 
-Keep file locations and code frames out of language report text, so editors show only the message, and present language reports alongside rule reports in each CLI presenter, located from their file path and range.
+Keep file locations and code frames out of language report text, so editors show only the message, and have CLI presenters format each language report's location from its file path and range.

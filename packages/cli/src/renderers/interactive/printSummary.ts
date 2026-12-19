@@ -9,8 +9,7 @@ export function printSummary(
 ): string {
 	const counts = {
 		all: filesWithReportResults.reduce(
-			(sum, next) =>
-				sum + next[1].reports.length + next[1].languageReports.length,
+			(sum, next) => sum + next[1].reports.length,
 			0,
 		),
 		files: filesWithReportResults.length,

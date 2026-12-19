@@ -4,42 +4,39 @@ import { formatReport, type FileReport } from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
 
 import { formatUrl } from "../../formatUrl.ts";
-import type { PresentableReport } from "../shared/normalizeLanguageReport.ts";
 import { ColorCodes, indenter } from "./constants.ts";
 import { formatCode } from "./formatCode.ts";
 import { formatSuggestion } from "./formatSuggestion.ts";
 import { wrapIfNeeded } from "./wrapIfNeeded.ts";
-
-export async function* createDetailedLanguageReport(
-	{ id, message, range }: PresentableReport,
-	sourceFileText: string,
-	width: number,
-): AsyncGenerator<string, void, void> {
-	yield formatHeading(id, message, width);
-
-	if (!range) {
-		return;
-	}
-
-	yield `\n${indenter}\n`;
-	yield await formatCode(range, sourceFileText);
-}
 
 export async function* createDetailedReport(
 	report: FileReport,
 	sourceFileText: string,
 	width: number,
 ): AsyncGenerator<string, void, void> {
-	yield formatHeading(
-		report.about.url
-			? formatUrl(report.about.url, report.about.id)
-			: report.about.id,
-		formatReport(report.data, report.message.primary),
+	yield indenter;
+	yield wrapIfNeeded(
+		(text) => styleText(ColorCodes.primaryMessage, text),
+		[
+			styleText(ColorCodes.ruleBracket, "["),
+			styleText(
+				ColorCodes.reportAboutId,
+				styleText(
+					"bold",
+					report.about.url
+						? formatUrl(report.about.url, report.about.id)
+						: report.about.id,
+				),
+			),
+			styleText(ColorCodes.ruleBracket, "]"),
+			" ",
+			formatReport(report.data, report.message.primary),
+		].join(""),
 		width,
 	);
 	yield `\n${indenter}\n`;
 
-	yield await formatCode(report.range, sourceFileText);
+	yield await formatCode(report, sourceFileText);
 	yield `\n${indenter}\n`;
 
 	yield indenter;
@@ -84,22 +81,5 @@ export async function* createDetailedReport(
 			"italic",
 			`→ ${formatUrl(report.about.url, report.about.url.replace(/^https:\/\//, ""))}`,
 		),
-	);
-}
-
-function formatHeading(id: string, message: string, width: number): string {
-	return (
-		indenter +
-		wrapIfNeeded(
-			(text) => styleText(ColorCodes.primaryMessage, text),
-			[
-				styleText(ColorCodes.ruleBracket, "["),
-				styleText(ColorCodes.reportAboutId, styleText("bold", id)),
-				styleText(ColorCodes.ruleBracket, "]"),
-				" ",
-				message,
-			].join(""),
-			width,
-		)
 	);
 }

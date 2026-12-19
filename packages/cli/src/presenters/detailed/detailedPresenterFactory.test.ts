@@ -44,7 +44,6 @@ describe("detailedPresenterFactory", () => {
 					await Array.fromAsync(
 						presenter.renderFile({
 							file: { filePath: "example.ts", text: "debugger;" },
-							languageReports: [],
 							reports: [
 								{
 									about: { id: "example" },

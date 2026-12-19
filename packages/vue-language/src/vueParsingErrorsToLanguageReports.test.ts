@@ -11,7 +11,7 @@ describe("vueParsingErrorsToLanguageReports", () => {
 		expect(report).toMatchObject({
 			code: "VUE",
 			source: "vue",
-			text: "VUE: SyntaxError - broken",
+			text: "SyntaxError - broken",
 		});
 	});
 });
