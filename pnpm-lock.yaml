@@ -534,6 +534,9 @@ catalogs:
     package-json-validator:
       specifier: ^2.0.0
       version: 2.0.2
+    parse-standard-args:
+      specifier: ^0.6.0
+      version: 0.6.0
     pathe:
       specifier: ^2.0.3
       version: 2.0.3
@@ -985,6 +988,9 @@ importers:
       formatly:
         specifier: catalog:prod
         version: 0.12.3(@clack/prompts@1.9.0)
+      parse-standard-args:
+        specifier: catalog:prod
+        version: 0.6.0
       pathe:
         specifier: catalog:prod
         version: 2.0.3
@@ -1000,6 +1006,9 @@ importers:
       wrap-ansi:
         specifier: catalog:prod
         version: 10.0.2
+      zod:
+        specifier: catalog:prod
+        version: 4.6.7
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -7226,6 +7235,10 @@ packages:
     peerDependenciesMeta:
       '@clack/prompts':
         optional: true
+
+  parse-standard-args@0.6.0:
+    resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+    engines: {node: '>=18.7.0'}
 
   parse-statements@1.0.11:
     resolution: {integrity: sha512-HlsyYdMBnbPQ9Jr/VgJ1YF4scnldvJpJxCVx6KgqPL4dxppsWrJHCIIxQXMJrqGnsRkNPATbeMJ8Yxu7JMsYcA==}
@@ -14278,6 +14291,10 @@ snapshots:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:
       '@clack/prompts': 1.9.0
+
+  parse-standard-args@0.6.0:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
 
   parse-statements@1.0.11: {}
 
