@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project text-language"
+		"test": "vitest --config ../../vitest.config.ts --project text-language --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^"

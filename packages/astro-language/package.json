@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project astro-language"
+		"test": "vitest --config ../../vitest.config.ts --project astro-language"
 	},
 	"dependencies": {
 		"@astrojs/compiler": "catalog:prod",

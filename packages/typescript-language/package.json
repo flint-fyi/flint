@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project typescript-language"
+		"test": "vitest --config ../../vitest.config.ts --project typescript-language"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
