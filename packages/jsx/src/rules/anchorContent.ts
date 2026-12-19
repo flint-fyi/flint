@@ -58,11 +58,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						child.kind === SyntaxKind.JsxElement ? child.openingElement : child;
 
 					if (
-						!childElement.attributes.properties.some(
+						childElement.attributes.properties.every(
 							(attr) =>
-								attr.kind === SyntaxKind.JsxAttribute &&
-								attr.name.kind === SyntaxKind.Identifier &&
-								attr.name.text === "aria-hidden",
+								attr.kind !== SyntaxKind.JsxAttribute ||
+								attr.name.kind !== SyntaxKind.Identifier ||
+								attr.name.text !== "aria-hidden",
 						)
 					) {
 						return true;

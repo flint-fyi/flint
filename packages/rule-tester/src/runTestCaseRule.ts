@@ -32,7 +32,7 @@ export async function runTestCaseRule<
 	fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>,
 	linterHost: VFSLinterHost,
 	{ options, rule }: Required<TestCaseRuleConfiguration<OptionsSchema>>,
-	{ code, fileName, files }: TestCaseNormalized,
+	{ code, fileName, files = {} }: TestCaseNormalized,
 ): Promise<{ languageReports: LanguageReport[]; reports: FileReport[] }> {
 	const filePathAbsolute = normalizePath(
 		resolve(linterHost.getCurrentDirectory(), fileName),
@@ -44,7 +44,7 @@ export async function runTestCaseRule<
 			linterHost.vfsDeleteFile(oldFile);
 		}
 	}
-	for (const [name, content] of Object.entries(files ?? {})) {
+	for (const [name, content] of Object.entries(files)) {
 		const filePath = normalizePath(
 			resolve(linterHost.getCurrentDirectory(), name),
 		);
