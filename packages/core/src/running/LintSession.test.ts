@@ -1,4 +1,4 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -359,6 +359,33 @@ describe(LintSession, () => {
 		expect(factoryDispose).toHaveBeenCalledTimes(1);
 	});
 
+	it("hashes text read from generated packages but not installed ones", async () => {
+		const { configDefinition, host, readPathsByFilePath, root } =
+			await createTestProject();
+		const installedPath = path.posix.join(
+			root,
+			"node_modules/library/index.d.ts",
+		);
+		const generatedPath = path.posix.join(
+			root,
+			"node_modules/.prisma/client/index.d.ts",
+		);
+		await mkdir(path.dirname(installedPath), { recursive: true });
+		await mkdir(path.dirname(generatedPath), { recursive: true });
+		await writeFile(installedPath, "installed");
+		await writeFile(generatedPath, "generated");
+		readPathsByFilePath.set(path.posix.join(root, "a.txt"), [
+			installedPath,
+			generatedPath,
+		]);
+		using session = await LintSession.create(configDefinition, host);
+
+		await session.lintFiles([path.posix.join(root, "a.txt")]);
+
+		const hashes = await session.hashTextsRead([installedPath, generatedPath]);
+		expect(Array.from(hashes.keys())).toEqual([generatedPath]);
+	});
+
 	it("ignores unknown files", async () => {
 		const { configDefinition, host, root } = await createTestProject();
 		using session = await LintSession.create(configDefinition, host);
@@ -394,10 +421,14 @@ async function createTestProject({
 
 	const host = createDiskBackedLinterHost(root);
 	const dependenciesByFilePath = new Map<string, string[]>();
-	const createFileFactory = vi.fn(() => ({
+	const readPathsByFilePath = new Map<string, string[]>();
+	const createFileFactory = vi.fn((fileHost: LinterHost) => ({
 		...(factoryDispose && { [Symbol.dispose]: factoryDispose }),
 		createFile(data: FileAboutData) {
 			orderedCreatedFilePaths?.push(data.filePath);
+			for (const readPath of readPathsByFilePath.get(data.filePath) ?? []) {
+				fileHost.readFileSync(readPath);
+			}
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
@@ -483,6 +514,7 @@ async function createTestProject({
 		createFileFactory,
 		dependenciesByFilePath,
 		host,
+		readPathsByFilePath,
 		root,
 	};
 }
