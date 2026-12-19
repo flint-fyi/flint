@@ -55,6 +55,48 @@ describe(runConfig, () => {
 		expect(results.ruleCount).toBe(1);
 	});
 
+	it("writes the cache only when a file was linted or deleted since it was read", async () => {
+		vi.spyOn(Date, "now").mockReturnValue(1000);
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		const language = createLanguage<{ text: string }>({
+			about: { name: "test" },
+			createFileFactory: () => ({
+				createFile: (about) => ({
+					about,
+					runFileVisitors(): void {
+						return;
+					},
+					services: {},
+				}),
+			}),
+		});
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "Test rule.", id: "test" },
+			messages: {},
+			setup() {
+				return;
+			},
+		});
+		const config = {
+			filePath: "/root/flint.config.ts",
+			use: [{ files: ["*.ts"], rules: [rule] }],
+		};
+		const options = { cacheLocation: "/root/cache.json" };
+		host.vfsUpsertFile(config.filePath, "");
+		host.vfsUpsertFile("package.json", "{}");
+		host.vfsUpsertFile("/root/a.ts", "");
+		host.vfsUpsertFile("/root/b.ts", "");
+		await runConfig(config, host, options);
+		const writeFile = vi.spyOn(host, "writeFile");
+
+		await runConfig(config, host, options);
+		expect(writeFile).not.toHaveBeenCalled();
+
+		host.vfsDeleteFile("/root/b.ts");
+		await runConfig(config, host, options);
+		expect(writeFile).toHaveBeenCalledOnce();
+	});
+
 	it.each(["changed", "deleted"])(
 		"re-lints unrelated files when a global declaration is %s after a cache hit",
 		async (change) => {
