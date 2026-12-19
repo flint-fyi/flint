@@ -59,5 +59,16 @@ ruleTester.describe(rule, {
 `,
 			files: myComponentFixture,
 		},
+		{
+			code: `
+import MyComponent from "./MyComponent.svelte";
+
+export function foo() {
+	return MyComponent;
+}
+`,
+			fileName: "file.ts",
+			files: myComponentFixture,
+		},
 	],
 });
