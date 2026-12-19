@@ -89,6 +89,7 @@ function secondFunction() {}
 				"node_modules/module/index.ts": `
 					export const something = 42;
 				`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		`

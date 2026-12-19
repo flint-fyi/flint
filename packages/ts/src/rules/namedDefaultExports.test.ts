@@ -1,5 +1,3 @@
-import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
-
 import rule from "./namedDefaultExports.ts";
 import { ruleTester } from "./ruleTester.ts";
 
@@ -114,35 +112,19 @@ This default-exported class is missing an informative name.
 		`export default ["item"];`,
 		{
 			code: `export = function () {};`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 		{
 			code: `export = class {};`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 		{
 			code: `export = function named() {};`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 		{
 			code: `export = class Named {};`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 	],
 });

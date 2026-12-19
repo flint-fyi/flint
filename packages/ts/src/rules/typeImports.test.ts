@@ -5,7 +5,7 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -21,7 +21,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -54,19 +54,19 @@ export default Value;
 `,
 			},
 			output: `
-import { type Type } from "./types";
+import { type Type } from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			snapshot: `
-import { Type } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Alias = Type & { extra: boolean };
 `,
 		},
 		{
 			code: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 interface Component {
     property: Type;
 }
@@ -84,7 +84,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -117,14 +117,14 @@ export default Value;
 `,
 			},
 			output: `
-import { type Type } from "./types";
+import { type Type } from "./types.js";
 interface Component {
     property: Type;
 }
 `,
 			snapshot: `
-import { Type } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 interface Component {
     property: Type;
@@ -133,7 +133,7 @@ interface Component {
 		},
 		{
 			code: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 function setup(value: Type): void {}
 `,
 			files: {
@@ -149,7 +149,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -182,19 +182,19 @@ export default Value;
 `,
 			},
 			output: `
-import { type Type } from "./types";
+import { type Type } from "./types.js";
 function setup(value: Type): void {}
 `,
 			snapshot: `
-import { Type } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 function setup(value: Type): void {}
 `,
 		},
 		{
 			code: `
-import Type from "./types";
+import Type from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -210,7 +210,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -243,19 +243,19 @@ export default Value;
 `,
 			},
 			output: `
-import type Type from "./types";
+import type Type from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			snapshot: `
-import Type from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import Type from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Alias = Type & { extra: boolean };
 `,
 		},
 		{
 			code: `
-import * as Types from "./types";
+import * as Types from "./types.js";
 type Alias = Types.Type;
 `,
 			files: {
@@ -271,7 +271,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -304,19 +304,19 @@ export default Value;
 `,
 			},
 			output: `
-import type * as Types from "./types";
+import type * as Types from "./types.js";
 type Alias = Types.Type;
 `,
 			snapshot: `
-import * as Types from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import * as Types from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Alias = Types.Type;
 `,
 		},
 		{
 			code: `
-import { Type, createValue } from "./values";
+import { Type, createValue } from "./values.js";
 type Alias = Type & { extra: boolean };
 const value = createValue();
 `,
@@ -333,7 +333,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -366,14 +366,14 @@ export default Value;
 `,
 			},
 			output: `
-import type { Type} from "./values";
-import { createValue } from "./values";
+import type { Type} from "./values.js";
+import { createValue } from "./values.js";
 type Alias = Type & { extra: boolean };
 const value = createValue();
 `,
 			snapshot: `
-import { Type, createValue } from "./values";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type, createValue } from "./values.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Imports "Type" are only used as types.
 type Alias = Type & { extra: boolean };
 const value = createValue();
@@ -381,7 +381,7 @@ const value = createValue();
 		},
 		{
 			code: `
-import { Type as AliasType, Role as Access } from "./types";
+import { Type as AliasType, Role as Access } from "./types.js";
 type Alias = AliasType & { access: Access };
 `,
 			files: {
@@ -397,7 +397,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -430,19 +430,19 @@ export default Value;
 `,
 			},
 			output: `
-import { type Type as AliasType, type Role as Access } from "./types";
+import { type Type as AliasType, type Role as Access } from "./types.js";
 type Alias = AliasType & { access: Access };
 `,
 			snapshot: `
-import { Type as AliasType, Role as Access } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type as AliasType, Role as Access } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Alias = AliasType & { access: Access };
 `,
 		},
 		{
 			code: `
-import Type from "./types";
+import Type from "./types.js";
 type TypeConstructor = typeof Type;
 `,
 			files: {
@@ -458,7 +458,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -491,19 +491,19 @@ export default Value;
 `,
 			},
 			output: `
-import type Type from "./types";
+import type Type from "./types.js";
 type TypeConstructor = typeof Type;
 `,
 			snapshot: `
-import Type from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import Type from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type TypeConstructor = typeof Type;
 `,
 		},
 		{
 			code: `
-import types from "./types";
+import types from "./types.js";
 type Alias = types.Type;
 `,
 			files: {
@@ -519,7 +519,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -552,80 +552,80 @@ export default Value;
 `,
 			},
 			output: `
-import type types from "./types";
+import type types from "./types.js";
 type Alias = types.Type;
 `,
 			snapshot: `
-import types from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-All imports in this declaration are only used as types. Use 'import type'.
-type Alias = types.Type;
-`,
-		},
-		{
-			code: `
-import { Type } from "./types";
-export type { Type };
-`,
-			files: {
-				"component.ts": `
-export class Component {}
-`,
-				"constants.ts": `
-export const value = "value" as const;
-`,
-				"types.ts": `
-class Type {
-	name = "";
-}
-
-namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
-}
-
-export { Type };
-export class Role {
-	role = "";
-}
-export default Type;
-`,
-				"utils.ts": `
-export function format(value: string) {
-	return value;
-}
-`,
-				"values.ts": `
-export class Type {
-	name = "";
-}
-
-export class Role {
-	role = "";
-}
-
-export class Value {}
-
-export function createValue() {
-	return new Value();
-}
-
-export default Value;
-`,
-			},
-			output: `
-import { type Type } from "./types";
-export type { Type };
-`,
-			snapshot: `
-import { Type } from "./types";
+import types from "./types.js";
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
+type Alias = types.Type;
+`,
+		},
+		{
+			code: `
+import { Type } from "./types.js";
+export type { Type };
+`,
+			files: {
+				"component.ts": `
+export class Component {}
+`,
+				"constants.ts": `
+export const value = "value" as const;
+`,
+				"types.ts": `
+class Type {
+	name = "";
+}
+
+namespace Type {
+	export type Type = InstanceType<typeof import("./types.js").default>;
+}
+
+export { Type };
+export class Role {
+	role = "";
+}
+export default Type;
+`,
+				"utils.ts": `
+export function format(value: string) {
+	return value;
+}
+`,
+				"values.ts": `
+export class Type {
+	name = "";
+}
+
+export class Role {
+	role = "";
+}
+
+export class Value {}
+
+export function createValue() {
+	return new Value();
+}
+
+export default Value;
+`,
+			},
+			output: `
+import { type Type } from "./types.js";
+export type { Type };
+`,
+			snapshot: `
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+All imports in this declaration are only used as types. Use 'import type'.
 export type { Type };
 `,
 		},
 		{
 			code: `
-import Type from "./types";
+import Type from "./types.js";
 export = {} as Type;
 `,
 			fileName: "file.cts",
@@ -642,7 +642,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -675,19 +675,19 @@ export default Value;
 `,
 			},
 			output: `
-import type Type from "./types";
+import type Type from "./types.js";
 export = {} as Type;
 `,
 			snapshot: `
-import Type from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import Type from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 export = {} as Type;
 `,
 		},
 		{
 			code: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 class Value implements Type {
     name = "";
 }
@@ -705,7 +705,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -738,14 +738,14 @@ export default Value;
 `,
 			},
 			output: `
-import { type Type } from "./types";
+import { type Type } from "./types.js";
 class Value implements Type {
     name = "";
 }
 `,
 			snapshot: `
-import { Type } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 class Value implements Type {
     name = "";
@@ -754,7 +754,7 @@ class Value implements Type {
 		},
 		{
 			code: `
-import * as constants from "./constants";
+import * as constants from "./constants.js";
 type Values = {
     [constants.value]: readonly string[];
 };
@@ -772,7 +772,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -805,14 +805,14 @@ export default Value;
 `,
 			},
 			output: `
-import type * as constants from "./constants";
+import type * as constants from "./constants.js";
 type Values = {
     [constants.value]: readonly string[];
 };
 `,
 			snapshot: `
-import * as constants from "./constants";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import * as constants from "./constants.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Values = {
     [constants.value]: readonly string[];
@@ -821,7 +821,7 @@ type Values = {
 		},
 		{
 			code: `
-import type { Type } from "./types";
+import type { Type } from "./types.js";
 type Alias = Type;
 `,
 			files: {
@@ -837,7 +837,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -871,11 +871,11 @@ export default Value;
 			},
 			options: { prefer: "no-type-imports" },
 			output: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 type Alias = Type;
 `,
 			snapshot: `
-import type { Type } from "./types";
+import type { Type } from "./types.js";
        ~~~~
        Use a regular import instead of a type-only import.
 type Alias = Type;
@@ -883,7 +883,7 @@ type Alias = Type;
 		},
 		{
 			code: `
-import { type Type, createValue } from "./values";
+import { type Type, createValue } from "./values.js";
 type Alias = Type;
 const value = createValue();
 `,
@@ -900,7 +900,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -934,12 +934,12 @@ export default Value;
 			},
 			options: { prefer: "no-type-imports" },
 			output: `
-import { Type, createValue } from "./values";
+import { Type, createValue } from "./values.js";
 type Alias = Type;
 const value = createValue();
 `,
 			snapshot: `
-import { type Type, createValue } from "./values";
+import { type Type, createValue } from "./values.js";
          ~~~~~
          Use a regular import instead of a type-only import.
 type Alias = Type;
@@ -948,7 +948,7 @@ const value = createValue();
 		},
 		{
 			code: `
-import { Type, createValue, type Role } from "./values";
+import { Type, createValue, type Role } from "./values.js";
 type Alias = Type & { role: Role };
 const value = createValue();
 `,
@@ -965,7 +965,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -998,14 +998,14 @@ export default Value;
 `,
 			},
 			output: `
-import type { Type} from "./values";
-import { createValue, type Role } from "./values";
+import type { Type} from "./values.js";
+import { createValue, type Role } from "./values.js";
 type Alias = Type & { role: Role };
 const value = createValue();
 `,
 			snapshot: `
-import { Type, createValue, type Role } from "./values";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type, createValue, type Role } from "./values.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 Imports "Type" are only used as types.
 type Alias = Type & { role: Role };
 const value = createValue();
@@ -1013,7 +1013,7 @@ const value = createValue();
 		},
 		{
 			code: `
-import { Type, Role } from "./types";
+import { Type, Role } from "./types.js";
 type Alias = Type & { role: Role };
 `,
 			files: {
@@ -1029,7 +1029,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1063,19 +1063,19 @@ export default Value;
 			},
 			options: { fixStyle: "separate-type-imports" },
 			output: `
-import type { Type, Role } from "./types";
+import type { Type, Role } from "./types.js";
 type Alias = Type & { role: Role };
 `,
 			snapshot: `
-import { Type, Role } from "./types";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { Type, Role } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 type Alias = Type & { role: Role };
 `,
 		},
 		{
 			code: `
-import { base } from "./base";
+import { base } from "./base.js";
 
 export interface Globs {
 	base: typeof base;
@@ -1097,7 +1097,7 @@ export const base = {
 `,
 			},
 			output: `
-import { type base } from "./base";
+import { type base } from "./base.js";
 
 export interface Globs {
 	base: typeof base;
@@ -1111,8 +1111,8 @@ export const globs = () => {
 };
 `,
 			snapshot: `
-import { base } from "./base";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+import { base } from "./base.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 All imports in this declaration are only used as types. Use 'import type'.
 
 export interface Globs {
@@ -1131,7 +1131,7 @@ export const globs = () => {
 	valid: [
 		{
 			code: `
-import type { Type } from "./types";
+import type { Type } from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -1147,7 +1147,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1182,7 +1182,7 @@ export default Value;
 		},
 		{
 			code: `
-import type Type from "./types";
+import type Type from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -1198,7 +1198,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1233,7 +1233,7 @@ export default Value;
 		},
 		{
 			code: `
-import type * as Types from "./types";
+import type * as Types from "./types.js";
 type Alias = Types.Type & { extra: boolean };
 `,
 			files: {
@@ -1249,7 +1249,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1284,7 +1284,7 @@ export default Value;
 		},
 		{
 			code: `
-import { type Type } from "./types";
+import { type Type } from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -1300,7 +1300,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1335,7 +1335,7 @@ export default Value;
 		},
 		{
 			code: `
-import { type Type, createValue } from "./values";
+import { type Type, createValue } from "./values.js";
 type Alias = Type & { extra: boolean };
 const value = createValue();
 `,
@@ -1352,7 +1352,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1387,7 +1387,7 @@ export default Value;
 		},
 		{
 			code: `
-import { createValue } from "./values";
+import { createValue } from "./values.js";
 const value = createValue();
 `,
 			files: {
@@ -1403,7 +1403,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1438,7 +1438,7 @@ export default Value;
 		},
 		{
 			code: `
-import { Value } from "./values";
+import { Value } from "./values.js";
 const value = new Value();
 `,
 			files: {
@@ -1454,7 +1454,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1489,7 +1489,7 @@ export default Value;
 		},
 		{
 			code: `
-import { all } from "./all";
+import { all } from "./all.js";
 
 export interface Globs {
 	all: typeof all;
@@ -1510,7 +1510,7 @@ export const all = {
 		},
 		{
 			code: `
-import type { all } from "./all";
+import type { all } from "./all.js";
 
 export interface Globs {
 	all: typeof all;
@@ -1534,7 +1534,7 @@ export const all = {
 		},
 		{
 			code: `
-import { format } from "./utils";
+import { format } from "./utils.js";
 format("hello");
 `,
 			files: {
@@ -1550,7 +1550,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1585,7 +1585,7 @@ export default Value;
 		},
 		{
 			code: `
-import { Component } from "./component";
+import { Component } from "./component.js";
 export class MyComponent extends Component {}
 `,
 			files: {
@@ -1601,7 +1601,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1635,7 +1635,7 @@ export default Value;
 			},
 		},
 		{
-			code: `import { Type } from "./types";`,
+			code: `import { Type } from "./types.js";`,
 			files: {
 				"component.ts": `
 export class Component {}
@@ -1649,7 +1649,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1684,7 +1684,7 @@ export default Value;
 		},
 		{
 			code: `
-import Type from "./types";
+import Type from "./types.js";
 type Box<Type> = Type;
 `,
 			files: {
@@ -1700,7 +1700,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1735,7 +1735,7 @@ export default Value;
 		},
 		{
 			code: `
-import Type from "./types";
+import Type from "./types.js";
 function wrap() {
     type Type = { name: string };
     let value: Type;
@@ -1754,7 +1754,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1789,7 +1789,7 @@ export default Value;
 		},
 		{
 			code: `
-import Value from "./values";
+import Value from "./values.js";
 export { Value };
 export default Value;
 `,
@@ -1806,7 +1806,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1841,7 +1841,7 @@ export default Value;
 		},
 		{
 			code: `
-import type Type from "./types";
+import type Type from "./types.js";
 export type { Type };
 `,
 			files: {
@@ -1857,7 +1857,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1892,7 +1892,7 @@ export default Value;
 		},
 		{
 			code: `
-import * as values from "./values";
+import * as values from "./values.js";
 const value = values.createValue();
 `,
 			files: {
@@ -1908,7 +1908,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1943,7 +1943,7 @@ export default Value;
 		},
 		{
 			code: `
-import type * as constants from "./constants";
+import type * as constants from "./constants.js";
 export type Values = {
     [constants.value]: readonly string[];
 };
@@ -1961,7 +1961,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -1996,7 +1996,7 @@ export default Value;
 		},
 		{
 			code: `
-import Value from "./values";
+import Value from "./values.js";
 export = Value;
 `,
 			fileName: "file.cts",
@@ -2013,7 +2013,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
@@ -2048,7 +2048,7 @@ export default Value;
 		},
 		{
 			code: `
-import { Type } from "./types";
+import { Type } from "./types.js";
 type Alias = Type & { extra: boolean };
 `,
 			files: {
@@ -2064,7 +2064,7 @@ class Type {
 }
 
 namespace Type {
-	export type Type = InstanceType<typeof import("./types").default>;
+	export type Type = InstanceType<typeof import("./types.js").default>;
 }
 
 export { Type };
