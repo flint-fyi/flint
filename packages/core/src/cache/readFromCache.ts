@@ -22,10 +22,11 @@ export interface ValidatedCacheCheckpoint {
 }
 
 /**
- * The config file and package.json are hardcoded to always be dependencies of all files.
+ * The Flint config decides every file's rules and options, so it is a dependency of every file.
+ * Languages report other files, such as each file's package.json, as that file's dependencies.
  */
 export function getCacheConfigFilePaths(configFilePath: string): string[] {
-	return [configFilePath, "package.json"];
+	return [configFilePath];
 }
 
 /**
@@ -91,6 +92,7 @@ export async function readFromCache(
 		...allFilePaths,
 		...files.keys(),
 		...Object.keys(cache.hashes),
+		...files.values().flatMap((file) => file.missingDependencies ?? []),
 	]);
 
 	for (const filePath of configFilePaths) {
@@ -134,6 +136,11 @@ export async function readFromCache(
 		}
 		for (const dependency of file.dependencies ?? []) {
 			if (isChangedDependency(dependency)) {
+				changedFilePaths.add(dependency);
+			}
+		}
+		for (const dependency of file.missingDependencies ?? []) {
+			if (hashes.has(dependency)) {
 				changedFilePaths.add(dependency);
 			}
 		}

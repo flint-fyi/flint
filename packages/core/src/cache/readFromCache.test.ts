@@ -22,7 +22,6 @@ function createHostWithCache(
 
 	for (const [path, content] of Object.entries({
 		[configFilePath]: "config",
-		"package.json": "{}",
 		...files,
 	})) {
 		host.vfsUpsertFile(path, content);
@@ -31,10 +30,7 @@ function createHostWithCache(
 	host.vfsUpsertFile(
 		cacheFilePath,
 		cacheStorageSchema.encode({
-			configs: {
-				[configFilePath]: hash("config"),
-				"package.json": hash("{}"),
-			},
+			configs: { [configFilePath]: hash("config") },
 			hashes: {},
 			...cache,
 		}),
@@ -86,6 +82,80 @@ describe(readFromCache, () => {
 		);
 
 		expect(await read(host, [filePath])).toBeUndefined();
+	});
+
+	it("discards the cache when the config was deleted", async () => {
+		const host = createHostWithCache(
+			{ [filePath]: "a" },
+			{ files: { [filePath]: { hash: hash("a") } } },
+		);
+		host.vfsDeleteFile(configFilePath);
+
+		expect(await read(host, [filePath])).toBeUndefined();
+	});
+
+	it("discards the cache when it was written for a different config", async () => {
+		const otherConfigFilePath = "/root/flint.config.js";
+		const host = createHostWithCache(
+			{ [filePath]: "a", [otherConfigFilePath]: "config" },
+			{ files: { [filePath]: { hash: hash("a") } } },
+		);
+
+		expect(
+			await readFromCache(
+				host,
+				new Set([filePath]),
+				otherConfigFilePath,
+				cacheFilePath,
+			),
+		).toBeUndefined();
+	});
+
+	it("keeps the cache when a package.json no file depends on changes", async () => {
+		const host = createHostWithCache(
+			{ [filePath]: "a", "package.json": "{}" },
+			{
+				configs: {
+					[configFilePath]: hash("config"),
+					"package.json": hash("changed"),
+				},
+				files: { [filePath]: { hash: hash("a") } },
+			},
+		);
+
+		expect(await read(host, [filePath])).toEqual([]);
+	});
+
+	it("reports no changes when a missing dependency is still missing", async () => {
+		const host = createHostWithCache(
+			{ [filePath]: "a" },
+			{
+				files: {
+					[filePath]: {
+						hash: hash("a"),
+						missingDependencies: [dependencyPath],
+					},
+				},
+			},
+		);
+
+		expect(await read(host, [filePath])).toEqual([]);
+	});
+
+	it("reports a missing dependency that was created", async () => {
+		const host = createHostWithCache(
+			{ [dependencyPath]: "{}", [filePath]: "a" },
+			{
+				files: {
+					[filePath]: {
+						hash: hash("a"),
+						missingDependencies: [dependencyPath],
+					},
+				},
+			},
+		);
+
+		expect(await read(host, [filePath])).toEqual([dependencyPath]);
 	});
 
 	it("reports a global dependency whose content changed", async () => {

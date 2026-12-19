@@ -109,7 +109,7 @@ export class HostLintSession implements LintSession {
 	readonly #globalDependencies = new Set<string>();
 
 	/**
-	 * Keys of the config file and package.json, which every file depends on.
+	 * Keys of the config file, which every file depends on.
 	 */
 	readonly #globalDependencyKeys: Set<string>;
 
@@ -177,9 +177,7 @@ export class HostLintSession implements LintSession {
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(this.#host),
 		);
-		this.#globalDependencyKeys = new Set(
-			[configFilePath, "package.json"].map((filePath) => this.#key(filePath)),
-		);
+		this.#globalDependencyKeys = new Set([this.#key(configFilePath)]);
 		for (const filePath of allFilePaths) {
 			this.#filePathsByKey.set(this.#key(filePath), filePath);
 		}
@@ -486,7 +484,11 @@ export class HostLintSession implements LintSession {
 				hash: result.hash,
 				isGlobalDependency: result.isGlobalDependency ?? false,
 				languageReports: result.languageReports ?? [],
-				missingDependencies: new Set(),
+				missingDependencies: new Set(
+					result.missingDependencies?.map((dependency) =>
+						this.#key(dependency),
+					),
+				),
 				reports: result.reports ?? [],
 			});
 			this.#cached.set(filePath, result);
