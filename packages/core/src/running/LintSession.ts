@@ -149,6 +149,7 @@ export class LintSession implements Disposable {
 		filePaths: Iterable<string>,
 		options?: LintSessionLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
+		const timestamp = Date.now();
 		const filePathsToLint = this.#resolveFilePaths(filePaths);
 		if (!filePathsToLint.size) {
 			return new Map();
@@ -182,6 +183,7 @@ export class LintSession implements Disposable {
 				languageAndFiles,
 				reportsByFilePath.get(filePath),
 				this.#host,
+				timestamp,
 				options?.skipLanguageReports,
 			);
 
