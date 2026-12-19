@@ -3,7 +3,7 @@ import { debugForFile } from "debug-for-file";
 import { nullThrows } from "@flint.fyi/utils";
 
 import type { FinalizedFileResults } from "../running/finalizeFileResults.ts";
-import type { FileChange } from "../types/changes.ts";
+import type { ChangeSet } from "../types/changes.ts";
 import type { LinterHost } from "../types/host.ts";
 import { applyChangesToText } from "./applyChangesToText.ts";
 
@@ -17,7 +17,7 @@ const log = debugForFile(import.meta.url);
 export async function applyChangesToFile(
 	host: LinterHost,
 	absoluteFilePath: string,
-	changeSets: FileChange[][],
+	changeSets: ChangeSet[],
 	fileResults?: Pick<FinalizedFileResults, "sourceText" | "timestamp">,
 ): Promise<boolean> {
 	log(

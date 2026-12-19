@@ -1,6 +1,6 @@
 import { CachedFactory } from "cached-factory";
 
-import type { FileChange } from "../types/changes.ts";
+import type { ChangeSet } from "../types/changes.ts";
 import type { FileResults } from "../types/linting.ts";
 import type { FileReport } from "../types/reports.ts";
 import { flatten } from "../utils/arrays.ts";
@@ -10,8 +10,8 @@ import { resolveChange } from "./resolveChange.ts";
 export function resolveChangesByFile(
 	filesResults: Map<string, FileResults>,
 	requestedSuggestions: Set<string>,
-): [string, FileChange[][]][] {
-	const changeSetsByFile = new CachedFactory<string, FileChange[][]>(() => []);
+): [string, ChangeSet[]][] {
+	const changeSetsByFile = new CachedFactory<string, ChangeSet[]>(() => []);
 
 	function collectReportFix(absoluteFilePath: string, report: FileReport) {
 		if (report.fix?.length) {

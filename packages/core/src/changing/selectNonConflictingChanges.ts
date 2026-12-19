@@ -1,9 +1,7 @@
-import type { FileChange } from "../types/changes.ts";
-
-type ChangeSet = [FileChange, ...FileChange[]];
+import type { ChangeSet, FileChange } from "../types/changes.ts";
 
 export function selectNonConflictingChanges(
-	changeSets: FileChange[][],
+	changeSets: ChangeSet[],
 ): FileChange[] {
 	const orderedChangeSets = changeSets
 		.map((changes) => changes.toSorted(compareChanges))
@@ -31,8 +29,8 @@ function compareChanges(a: FileChange, b: FileChange): number {
 }
 
 function isChangeSetWithoutOverlaps(
-	changes: FileChange[],
-): changes is ChangeSet {
+	changes: ChangeSet,
+): changes is [FileChange, ...FileChange[]] {
 	if (!changes.length) {
 		return false;
 	}

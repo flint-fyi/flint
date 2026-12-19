@@ -1,8 +1,8 @@
-import type { FileChange } from "../types/changes.ts";
+import type { ChangeSet } from "../types/changes.ts";
 import { selectNonConflictingChanges } from "./selectNonConflictingChanges.ts";
 
 export function applyChangesToText(
-	changeSets: FileChange[][],
+	changeSets: ChangeSet[],
 	text: string,
 ): string {
 	let updatedText = "";
