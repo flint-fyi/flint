@@ -1,3 +1,4 @@
+export { type AnyLevelDeep, flatten } from "./arrays.ts";
 export {
 	addFlintAssertionContext,
 	assert,

@@ -6,7 +6,7 @@ export interface ChangeBase {
 	/**
 	 * User-facing identifier allowing the change to be referenced.
 	 */
-	id: string;
+	readonly id: string;
 }
 
 export interface ResolvedChange extends FileChange {
@@ -31,7 +31,7 @@ export interface FileChange {
 /**
  * Text changes to a file that are applied together or not at all.
  */
-export type ChangeSet = FileChange[];
+export type ChangeSet = readonly FileChange[];
 
 /**
  * A "fix" (direct text change) to be made to a file.
@@ -47,7 +47,7 @@ export type Suggestion = SuggestionForFile | SuggestionForFiles;
  * A suggestion that applies to one or more separate files.
  */
 export interface SuggestionForFiles extends ChangeBase {
-	files: Partial<Record<string, FileChange[]>>;
+	files: Partial<Record<string, readonly FileChange[]>>;
 }
 
 /**

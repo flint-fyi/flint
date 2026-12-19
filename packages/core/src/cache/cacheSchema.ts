@@ -35,20 +35,23 @@ const normalizedReportRangeObjectSchema: z.ZodType<NormalizedReportRangeObject> 
 		end: columnAndLineSchema,
 	});
 
-const fixSchema: z.ZodType<Fix> = z.object({
-	range: characterReportRangeSchema,
-	text: z.string(),
-});
+const fixSchema: z.ZodType<Fix> = z
+	.object({
+		range: characterReportRangeSchema,
+		text: z.string(),
+	})
+	.readonly();
 
 const changeBaseSchema = z.object({
 	id: z.string(),
 });
 
-const suggestionForFileSchema: z.ZodType<SuggestionForFile> =
-	changeBaseSchema.extend({
+const suggestionForFileSchema: z.ZodType<SuggestionForFile> = changeBaseSchema
+	.extend({
 		range: characterReportRangeSchema,
 		text: z.string(),
-	});
+	})
+	.readonly();
 
 const suggestionForFilesSchema: z.ZodType<SuggestionForFiles> =
 	changeBaseSchema.extend({

@@ -89,7 +89,7 @@ export function createCodeActions(
 function createAction(
 	diagnostic: Diagnostic,
 	title: string,
-	fileChangesByFilePath: [string, FileChange[] | undefined][],
+	fileChangesByFilePath: [string, readonly FileChange[] | undefined][],
 	options: CodeActionOptions,
 	isPreferred?: true,
 ): CodeAction | undefined {

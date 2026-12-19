@@ -1,8 +1,8 @@
+import { flatten, type AnyLevelDeep } from "@flint.fyi/utils";
+
 import { collectFilesValues } from "../globs/collectFilesValues.ts";
-import type { AnyLevelDeep } from "../types/arrays.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { FilesValue } from "../types/files.ts";
-import { flatten } from "../utils/arrays.ts";
 
 export interface FilesGlobObjectResolved {
 	exclude: string[];
