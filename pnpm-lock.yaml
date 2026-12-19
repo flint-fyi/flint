@@ -577,8 +577,8 @@ catalogs:
       specifier: ^5.2.0
       version: 5.2.0
     wrap-ansi:
-      specifier: ^10.0.0
-      version: 10.0.2
+      specifier: ^11.0.0
+      version: 11.0.0
     yaml-unist-parser:
       specifier: ^3.0.0
       version: 3.2.1
@@ -999,7 +999,7 @@ importers:
         version: '@typescript/typescript6@6.0.2'
       wrap-ansi:
         specifier: catalog:prod
-        version: 10.0.2
+        version: 11.0.0
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -4934,6 +4934,10 @@ packages:
     resolution: {integrity: sha512-4Dj6M28JB+oAH8kFkTLUo+a2jwOFkuqb3yucU0CANcRRUbxS0cP0nZYCGjcc3BNXwRIsUVmDGgzawme7zvJHvg==}
     engines: {node: '>=12'}
 
+  ansi-styles@7.0.0:
+    resolution: {integrity: sha512-kKvt3m4uwzqL0wlkPd09CmljPJGOZZ4D0fP65sqFSvPkMRKhNi+74MgIJ5QxE6SxqB4t4KyUFGg8+n5zjo6hew==}
+    engines: {node: '>=22'}
+
   ansis@4.6.0:
     resolution: {integrity: sha512-wz6SzXjMHELF8Q0dvMj3HKSRvnOxFwE91kH2BSgAf3ogDujfsjCdwUAsMfKtFonIIH8zSJHJXjeeDeyBkUP5ZQ==}
     engines: {node: '>=14'}
@@ -8604,9 +8608,9 @@ packages:
     resolution: {integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==}
     engines: {node: '>=0.10.0'}
 
-  wrap-ansi@10.0.2:
-    resolution: {integrity: sha512-6OLRNZqRntVGBm26ghZ5eZhCuWWyOkRCSn8XsOIuq5stpCE/tjLbdozd93naILZig0lmD8ANfRwnhn0DLeXGlg==}
-    engines: {node: '>=20'}
+  wrap-ansi@11.0.0:
+    resolution: {integrity: sha512-lhEX8rzE7NDwQTeWYNfmjkLjHboETVPTSwyILt8pJ6gYumUOGyTubEHoExHfM5tVd+WG34HYTeW2AGYdNdRkUQ==}
+    engines: {node: '>=22'}
 
   wrap-ansi@9.0.2:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
@@ -11115,6 +11119,8 @@ snapshots:
       color-convert: 2.0.1
 
   ansi-styles@6.2.3: {}
+
+  ansi-styles@7.0.0: {}
 
   ansis@4.6.0: {}
 
@@ -15791,10 +15797,10 @@ snapshots:
 
   word-wrap@1.2.5: {}
 
-  wrap-ansi@10.0.2:
+  wrap-ansi@11.0.0:
     dependencies:
-      ansi-styles: 6.2.3
-      string-width: 8.3.0
+      ansi-styles: 7.0.0
+      string-width: 9.0.0
 
   wrap-ansi@9.0.2:
     dependencies:
