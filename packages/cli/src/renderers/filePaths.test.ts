@@ -1,7 +1,7 @@
 import path from "node:path";
-import { stripVTControlCharacters } from "node:util";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import ansiSerializer from "vitest-ansi-serializer";
 
 import {
 	createVFSLinterHost,
@@ -14,6 +14,15 @@ import { detailedPresenterFactory } from "../presenters/detailed/detailedPresent
 import { githubPresenterFactory } from "../presenters/githubPresenterFactory.ts";
 import { printFile } from "./interactive/printFile.ts";
 import { singleRendererFactory } from "./singleRendererFactory.ts";
+
+// Colors in detailed/constants.ts are computed when that module loads.
+vi.hoisted(() => {
+	vi.stubEnv("FORCE_COLOR", "3");
+	vi.stubEnv("NO_COLOR", undefined);
+	vi.stubEnv("NODE_DISABLE_COLORS", undefined);
+});
+
+expect.addSnapshotSerializer(ansiSerializer);
 
 const reports: FileReport[] = [
 	{
@@ -97,21 +106,7 @@ describe.each([
 				});
 			}
 
-			const plainOutput = stripVTControlCharacters(output);
-			const displayPath = repository
-				? "packages/application/src/example.ts"
-				: "src/example.ts";
-			const fileHeader =
-				factory === githubPresenterFactory
-					? `::error file=${displayPath},`
-					: factory === detailedPresenterFactory
-						? `╭./${displayPath}\n`
-						: `${displayPath}\n`;
-			expect(plainOutput.trimStart()).toMatch(
-				new RegExp(`^${RegExp.escape(fileHeader)}`),
-			);
-			expect(plainOutput).not.toContain(repositoryRoot.replaceAll("\\", "/"));
-			expect(plainOutput).toContain("Example");
+			expect(output).toMatchSnapshot();
 		},
 	);
 });
