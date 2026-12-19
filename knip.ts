@@ -3,6 +3,11 @@ import type { KnipConfig } from "knip";
 const config: KnipConfig = {
 	ignore: ["packages/e2e/**/*"],
 	ignoreExportsUsedInFile: { interface: true, type: true },
+	ignoreIssues: {
+		// Knip reads `parent>name:peer` override keys as a package named `name:peer`.
+		// https://github.com/webpro-nl/knip/pull/2648
+		"pnpm-workspace.yaml": ["catalogReferences"],
+	},
 	treatConfigHintsAsErrors: true,
 	workspaces: {
 		".": {
