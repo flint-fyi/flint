@@ -69,6 +69,25 @@ describe("cacheStorageSchema decoding", () => {
 		expect(result.success).toBe(false);
 	});
 
+	it("rejects a language report without a kind", () => {
+		const invalidCache = {
+			configs: {},
+			files: {
+				"src/index.ts": {
+					languageReports: [{ text: "Error" }],
+					timestamp: 123,
+				},
+			},
+		};
+
+		const result = z.safeDecode(
+			cacheStorageSchema,
+			JSON.stringify(invalidCache),
+		);
+
+		expect(result.success).toBe(false);
+	});
+
 	it("rejects cache with invalid timestamp type", () => {
 		const invalidCache = {
 			configs: {},
@@ -90,7 +109,7 @@ describe("cacheStorageSchema decoding", () => {
 			files: {
 				"src/index.ts": {
 					dependencies: ["src/utils.ts"],
-					languageReports: [{ text: "Error" }],
+					languageReports: [{ kind: "semantic", text: "Error" }],
 					timestamp: 123,
 				},
 			},
@@ -111,7 +130,12 @@ describe("cacheStorageSchema decoding", () => {
 				"src/index.ts": {
 					dependencies: ["src/utils.ts"],
 					languageReports: [
-						{ code: "TS1234", source: "typescript", text: "Error message" },
+						{
+							code: "TS1234",
+							kind: "semantic",
+							source: "typescript",
+							text: "Error message",
+						},
 					],
 					reports: [
 						{
@@ -461,7 +485,12 @@ describe("cacheStorageSchema", () => {
 					dependencies: ["src/utils.ts"],
 					isGlobalDependency: true,
 					languageReports: [
-						{ code: "TS1234", source: "typescript", text: "Error message" },
+						{
+							code: "TS1234",
+							kind: "semantic",
+							source: "typescript",
+							text: "Error message",
+						},
 					],
 					reports: [
 						{
