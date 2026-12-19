@@ -1,3 +1,5 @@
+// Adapted from: https://github.com/ArnaudBarre/tsl/blob/742a6f1a956705239f2149f856b1f572ade79919/src/formatDiagnostic.ts
+// ...which notes:
 // Adapted from: https://github.com/microsoft/TypeScript/blob/78c16795cdee70b9d9f0f248b6dbb6ba50994a59/src/compiler/program.ts#L680-L811
 
 import { styleText } from "node:util";
@@ -56,7 +58,10 @@ export function formatCodeFrame(
 		output += `${gutter(String(line + 1))}${lineContent}\n${gutter("")}`;
 
 		if (line === firstLine) {
-			output += lineContent.slice(0, firstLineColumn).replaceAll(/\S/g, " ");
+			output += lineContent
+				.slice(0, firstLineColumn)
+				.replaceAll(/\S/g, " ")
+				.padEnd(firstLineColumn);
 			output += styleText(
 				"redBright",
 				lineContent
@@ -64,7 +69,7 @@ export function formatCodeFrame(
 						firstLineColumn,
 						line === lastLine ? lastLineColumn : undefined,
 					)
-					.replaceAll(/./g, "~"),
+					.replaceAll(/./g, "~") || "~",
 			);
 		} else {
 			output += styleText(

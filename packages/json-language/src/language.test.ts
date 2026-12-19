@@ -41,12 +41,25 @@ describe("jsonLanguage", () => {
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{
 				kind: "syntax",
-				range: { begin: 5, end: 5 },
+				range: { begin: 5, end: 6 },
 				source: "json",
-				text: "Unexpected token Comma found. (1:6)",
+				text: "Unexpected token Comma found.",
 			},
 		]);
 		expect(visitor).not.toHaveBeenCalled();
+	});
+
+	it("keeps an end-of-input parse error's range off the next line", () => {
+		const { file, host } = createFile(`{"a":1\n`);
+
+		expect(file.getLanguageReports?.(host)).toEqual([
+			{
+				kind: "syntax",
+				range: { begin: 6, end: 6 },
+				source: "json",
+				text: "Unexpected end of input found.",
+			},
+		]);
 	});
 
 	it("rethrows errors that are not parse errors", () => {
