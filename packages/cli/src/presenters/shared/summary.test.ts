@@ -24,7 +24,6 @@ describe(presentSummary, () => {
 						]),
 						written: false,
 					},
-					languageReportFiles: [],
 					lintResults: {
 						allFilePaths: new Set(["src/first.ts", "src/second.ts"]),
 						allFileResults: new Map(),

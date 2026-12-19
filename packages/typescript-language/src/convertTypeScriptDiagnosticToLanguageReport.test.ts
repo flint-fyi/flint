@@ -1,5 +1,3 @@
-import { stripVTControlCharacters } from "node:util";
-
 import { describe, expect, it } from "vitest";
 
 import { convertTypeScriptDiagnosticToLanguageReport } from "./convertTypeScriptDiagnosticToLanguageReport.ts";
@@ -24,7 +22,7 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 		});
 	});
 
-	it("leaves the diagnostic's own location out of the text", () => {
+	it("keeps only messages in the text", () => {
 		const report = convertTypeScriptDiagnosticToLanguageReport(
 			{
 				code: 1234,
@@ -47,16 +45,8 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 		);
 
 		expect(report.range).toEqual({ begin: 4, end: 5 });
-		expect(stripVTControlCharacters(report.text)).toMatchInlineSnapshot(`
-			"TS1234: TypeScript diagnostic
-
-			1 let a;
-			      ~
-
-			 src/b.ts:2:5
-			  2 let b;
-			        ~
-			  Related diagnostic"
-		`);
+		expect(report.text).toBe(
+			"TypeScript diagnostic\n  src/b.ts:2:5 - Related diagnostic",
+		);
 	});
 });

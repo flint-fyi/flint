@@ -1,6 +1,6 @@
 import { relative } from "pathe";
 
-import type { FileReport, LinterHost } from "@flint.fyi/core";
+import type { FileResults, LinterHost } from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
 
 import type { Presenter } from "../../presenters/types.ts";
@@ -9,7 +9,7 @@ export async function printFile(
 	host: LinterHost,
 	filePath: string,
 	presenter: Presenter,
-	reports: FileReport[],
+	{ languageReports, reports }: FileResults,
 ): Promise<string> {
 	return (
 		await Array.fromAsync(
@@ -24,6 +24,7 @@ export async function printFile(
 						"Expected reported file to exist.",
 					),
 				},
+				languageReports,
 				reports,
 			}),
 		)

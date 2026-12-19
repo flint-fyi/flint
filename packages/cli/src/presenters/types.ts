@@ -23,6 +23,7 @@ export interface PresenterFactory {
 
 export interface PresenterFileContext {
 	file: PresenterVirtualFile;
+	languageReports: LanguageReport[];
 	reports: FileReport[];
 }
 
@@ -32,15 +33,9 @@ export interface PresenterInitializeContext {
 	runMode: RunMode;
 }
 
-export interface PresenterLanguageReportsFile {
-	file: PresenterVirtualFile;
-	languageReports: LanguageReport[];
-}
-
 export interface PresenterSummarizeContext {
 	duration: number;
 	formattingResults: FormattingResults | undefined;
-	languageReportFiles: PresenterLanguageReportsFile[];
 	lintResults: LintResultsMaybeWithChanges;
 }
 

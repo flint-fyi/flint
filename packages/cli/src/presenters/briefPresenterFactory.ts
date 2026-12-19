@@ -6,7 +6,11 @@ import { formatReport, hasFix } from "@flint.fyi/core";
 
 import { formatUrl } from "../formatUrl.ts";
 import { presentHeader } from "./shared/header.ts";
-import { presentLanguageReports } from "./shared/presentLanguageReports.ts";
+import {
+	compareReportPositions,
+	normalizeLanguageReport,
+	type PresentableReport,
+} from "./shared/normalizeLanguageReport.ts";
 import { presentSummary } from "./shared/summary.ts";
 import type { PresenterFactory } from "./types.ts";
 
@@ -19,8 +23,8 @@ export const briefPresenterFactory: PresenterFactory = {
 
 		return {
 			header: Array.from(presentHeader(initializeContext)),
-			*renderFile({ file, reports }) {
-				counts.all += reports.length;
+			*renderFile({ file, languageReports, reports }) {
+				counts.all += reports.length + languageReports.length;
 				counts.files += 1;
 				counts.fixable += reports.filter(hasFix).length;
 
@@ -29,23 +33,29 @@ export const briefPresenterFactory: PresenterFactory = {
 				yield "\n";
 
 				yield textTable(
-					reports
-						.toSorted((a, b) =>
-							a.range.begin.line === b.range.begin.line
-								? a.range.begin.column - b.range.begin.column
-								: a.range.begin.line - b.range.begin.line,
-						)
-						.map((report) => [
+					[
+						...reports.map((report): PresentableReport => ({
+							id: report.about.id,
+							message: formatReport(report.data, report.message.primary),
+							range: report.range,
+							url: report.about.url,
+						})),
+						...languageReports.map((languageReport) =>
+							normalizeLanguageReport(file, languageReport),
+						),
+					]
+						.toSorted(compareReportPositions)
+						.map((row) => [
 							styleText(
 								"gray",
-								`  ${report.range.begin.line + 1}:${report.range.begin.column + 1}`,
+								row.range
+									? `  ${row.range.begin.line + 1}:${row.range.begin.column + 1}`
+									: "",
 							),
-							formatReport(report.data, report.message.primary),
+							row.message,
 							styleText(
 								"yellow",
-								report.about.url
-									? formatUrl(report.about.url, report.about.id)
-									: report.about.id,
+								row.url ? formatUrl(row.url, row.id) : row.id,
 							),
 							"\n",
 						]),
@@ -55,7 +65,6 @@ export const briefPresenterFactory: PresenterFactory = {
 			},
 			*summarize(summaryContext) {
 				yield* presentSummary(counts, summaryContext);
-				yield* presentLanguageReports(summaryContext.languageReportFiles);
 			},
 		};
 	},
