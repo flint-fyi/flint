@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { writeToCache } from "../cache/writeToCache.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { VFSLinterHost } from "../types/host.ts";
 import type { LintResults } from "../types/linting.ts";
@@ -73,10 +74,13 @@ function createTestProject(): {
 					dependencies: about.filePath === aPath ? [bPath] : [],
 					isGlobalDependency: globalFilePaths.has(about.filePath),
 				}),
-				runFileVisitors(fileVisitors): void {
+				runFileVisitors({ enter }): void {
 					visited.push(about.filePath);
-					for (const { services, visitors } of fileVisitors) {
-						visitors.text?.(about.sourceText, services);
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						visitor(about.sourceText, services);
 					}
 				},
 				services: {},
