@@ -1,3 +1,6 @@
+import { resolve } from "pathe";
+
+import { getCacheFilePath } from "../cache/getCacheFilePath.ts";
 import { writeToCache } from "../cache/writeToCache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
@@ -17,7 +20,14 @@ export async function runConfig(
 	host: LinterHost,
 	options: RunConfigOptions,
 ): Promise<LintResults> {
-	const cacheLocation = options.cacheLocation || configDefinition.cacheLocation;
+	configDefinition = {
+		...configDefinition,
+		filePath: resolve(host.getCurrentDirectory(), configDefinition.filePath),
+	};
+	const cacheLocation = resolve(
+		host.getCurrentDirectory(),
+		getCacheFilePath(options.cacheLocation || configDefinition.cacheLocation),
+	);
 
 	using session = await LintSession.create(configDefinition, host);
 
