@@ -11,7 +11,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports duplicate lifecycle hooks in the same scope.",
 		id: "hookDuplicates",
-		presets: ["logicalStrict"],
+		presets: ["stylisticStrict"],
 	},
 	messages: {
 		hookDuplicates: {
