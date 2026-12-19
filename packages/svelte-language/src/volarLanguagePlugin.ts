@@ -74,8 +74,8 @@ export function volarLanguagePlugin(
 					if (code.id === "tsx") {
 						return {
 							code,
-							extension: ".tsx",
-							scriptKind: typescript.ScriptKind.TSX,
+							extension: ".ts",
+							scriptKind: typescript.ScriptKind.TS,
 						};
 					}
 				}
@@ -260,7 +260,7 @@ function getEmbeddedTsCode(
 		return {
 			embeddedCodes: [],
 			id: "tsx",
-			languageId: "typescriptreact",
+			languageId: "typescript",
 			mappings,
 			snapshot: {
 				getChangeRange() {
@@ -279,7 +279,7 @@ function getEmbeddedTsCode(
 		const code: VirtualCode = {
 			embeddedCodes: [],
 			id: "tsx",
-			languageId: "typescriptreact",
+			languageId: "typescript",
 			mappings: [],
 			snapshot: {
 				getChangeRange() {
