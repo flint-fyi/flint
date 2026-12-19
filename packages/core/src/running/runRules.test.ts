@@ -187,7 +187,7 @@ describe(runRules, () => {
 			[setupOnlyRule, new Map([["/first.ts", {}]])],
 		]);
 
-		const reportsByFilePath = await runRules(
+		const { reportsByFilePath } = await runRules(
 			languageFilesByFilePath,
 			rulesOptionsByFile,
 			host,
@@ -234,15 +234,15 @@ describe(runRules, () => {
 			[replacement, "a\nbcdef", { column: 1, line: 1 }, { column: 4, line: 1 }],
 		] as const) {
 			currentFile.about.sourceText = sourceText;
-			const reports = await runRules(
+			const { reportsByFilePath } = await runRules(
 				new Map([["/file.ts", [{ file: currentFile, language }]]]),
 				new Map([[rule, new Map([["/file.ts", {}]])]]),
 				host,
 			);
 
-			expect(reports.get("/file.ts").map((report) => report.range)).toEqual([
-				{ begin: { ...begin, raw: 3 }, end: { ...end, raw: 6 } },
-			]);
+			expect(
+				reportsByFilePath.get("/file.ts").map((report) => report.range),
+			).toEqual([{ begin: { ...begin, raw: 3 }, end: { ...end, raw: 6 } }]);
 		}
 	});
 

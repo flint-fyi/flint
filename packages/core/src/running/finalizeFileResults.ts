@@ -33,7 +33,7 @@ export interface FinalizedFileResults {
 
 /**
  * For a single file path, collects its:
- *   - Cache dependencies: from each language file
+ *   - Cache dependencies: from each language file and each rule run on it
  *   - LanguageReport: from each language file (if not skipped)
  *   - Reports: from rules reports by file path.
  */
@@ -41,6 +41,7 @@ export function finalizeFileResults(
 	filePath: string,
 	languageAndFiles: LanguageAndFile[],
 	reports: FileReport[],
+	ruleDependencies: ReadonlySet<string>,
 	host: LinterHost,
 	skipLanguageReports?: boolean,
 ): Omit<FinalizedFileResults, "hash"> {
@@ -49,6 +50,23 @@ export function finalizeFileResults(
 	const missingDependencies = new Set<string>();
 	const languageReports: LanguageReport[] = [];
 	let isGlobalDependency = false;
+
+	function addDependency(dependency: string): void {
+		const normalized = pathKey(
+			resolve(host.getCurrentDirectory(), dependency),
+			host.isCaseSensitiveFS(),
+		);
+		if (fileDependencies.has(normalized)) {
+			return;
+		}
+
+		log("Adding file dependency %s for file %s", normalized, filePath);
+		fileDependencies.add(normalized);
+	}
+
+	for (const dependency of ruleDependencies) {
+		addDependency(dependency);
+	}
 
 	for (const { file, language } of languageAndFiles) {
 		if (file.directives) {
@@ -67,14 +85,7 @@ export function finalizeFileResults(
 		}
 
 		for (const dependency of cacheImpacts?.dependencies ?? []) {
-			const normalized = pathKey(
-				resolve(host.getCurrentDirectory(), dependency),
-				host.isCaseSensitiveFS(),
-			);
-			if (!fileDependencies.has(normalized)) {
-				log("Adding file dependency %s for file %s", normalized, filePath);
-				fileDependencies.add(normalized);
-			}
+			addDependency(dependency);
 		}
 
 		for (const dependency of cacheImpacts?.missingDependencies ?? []) {

@@ -330,7 +330,7 @@ export class LintSession implements Disposable {
 			}
 		}
 
-		const reportsByFilePath = await runRules(
+		const { dependenciesByFilePath, reportsByFilePath } = await runRules(
 			languageFilesByFilePath,
 			this.#rulesOptionsByFile,
 			this.#host,
@@ -358,6 +358,7 @@ export class LintSession implements Disposable {
 					filePath,
 					languageAndFiles,
 					reportsByFilePath.get(filePath),
+					dependenciesByFilePath.get(filePath),
 					this.#host,
 					options?.skipLanguageReports,
 				),
