@@ -13,10 +13,11 @@ import {
 import type * as AST from "./types/ast.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
 import { containsGlobalDeclarations } from "./utils/containsGlobalDeclarations.ts";
+import { isInstalledPath } from "./utils/isInstalledPath.ts";
 
 export interface ProgramCacheImpacts {
 	/**
-	 * Program files with global declarations that aren't default libraries, such as installed `@types` packages.
+	 * Program files with global declarations that aren't default libraries or in installed packages.
 	 */
 	globalDeclarationFilePaths: string[];
 
@@ -55,7 +56,9 @@ export function getTypeScriptFileCacheImpacts(
 	const dependencies = new Set(
 		[
 			configFilePath,
-			...(configFile?.extendedSourceFiles ?? []),
+			...(configFile?.extendedSourceFiles ?? []).filter(
+				(filePath) => !isInstalledPath(filePath),
+			),
 			packageJsonPath,
 			...referenced.dependencies,
 			...programCacheImpacts.globalDeclarationFilePaths,
@@ -120,6 +123,7 @@ export function getProgramCacheImpacts(
 		? [configFilePath, ...(configFile?.extendedSourceFiles ?? []).toReversed()]
 		: [];
 	const listPackageFiles = (packageDirectory: string): boolean =>
+		!isInstalledPath(packageDirectory) &&
 		host.fileTypeSync(packageDirectory) === "directory" &&
 		host.fileTypeSync(join(packageDirectory, "package.json")) === undefined;
 
@@ -128,11 +132,12 @@ export function getProgramCacheImpacts(
 			.getSourceFiles()
 			.filter(
 				(sourceFile) =>
+					!isInstalledPath(sourceFile.fileName) &&
 					!program.isSourceFileDefaultLibrary(sourceFile) &&
 					containsGlobalDeclarations(sourceFile as AST.SourceFile),
 			)
 			.map((sourceFile) => sourceFile.fileName),
-		missingConfigTargetPaths: configFilePath
+		missingConfigTargetPaths: (configFilePath
 			? [
 					...getLiteralIncludedFilePaths(configFilePaths, host).filter(
 						(filePath) =>
@@ -156,7 +161,8 @@ export function getProgramCacheImpacts(
 							),
 						),
 				]
-			: [],
+			: []
+		).filter((filePath) => !isInstalledPath(filePath)),
 	};
 	programCacheImpactsByProgram.set(program, programCacheImpacts);
 

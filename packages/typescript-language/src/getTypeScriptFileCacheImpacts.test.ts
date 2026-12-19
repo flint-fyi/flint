@@ -40,7 +40,7 @@ const baseCompilerOptions = {
 };
 
 describe(getTypeScriptFileCacheImpacts, () => {
-	it("depends on the file's configs, package.json files, imports, and global declarations", () => {
+	it("depends on the file's configs, package.json files, imports, and global declarations, but not installed packages", () => {
 		const host = createTestHost();
 		const factory = typescriptLanguage.createFileFactory(host);
 		using file = factory.createFile({
@@ -55,17 +55,12 @@ describe(getTypeScriptFileCacheImpacts, () => {
 			`${root}/tsconfig.json`,
 			`${root}/tsconfig.base.json`,
 			`${root}/package.json`,
-			`${root}/node_modules/library/package.json`,
-			`${root}/node_modules/missing/index.d.ts`,
-			`${root}/node_modules/@types/ambient/index.d.ts`,
 		]);
 		expect(impacts?.missingDependencies).toEqual(
 			expect.arrayContaining([
 				`${root}/.astro/types.d.ts`,
 				`${root}/generated/mapped.ts`,
 				`${root}/generated/scheme.ts`,
-				`${root}/node_modules/missing/package.json`,
-				`${root}/src/node_modules/library/package.json`,
 				`${root}/src/jsconfig.json`,
 				`${root}/src/package.json`,
 				`${root}/src/relative.ts`,
@@ -74,9 +69,11 @@ describe(getTypeScriptFileCacheImpacts, () => {
 		);
 		expect(impacts?.missingDependencies).not.toContain(`${root}/package.json`);
 		expect(impacts?.missingDependencies).not.toContain(`${root}/jsconfig.json`);
-		expect(impacts?.missingDependencies).not.toContain(
-			`${root}/node_modules/@types/library/package.json`,
-		);
+		expect(
+			impacts?.missingDependencies?.filter((filePath) =>
+				filePath.includes("/node_modules/"),
+			),
+		).toEqual([]);
 
 		factory[Symbol.dispose]?.();
 	});
@@ -130,18 +127,6 @@ describe(getTypeScriptFileCacheImpacts, () => {
 			"TS7006",
 		],
 		[
-			"an imported package's exports change",
-			"node_modules/library/package.json",
-			{ exports: { ".": { types: "./other.d.ts" } }, name: "library" },
-			"TS2305",
-		],
-		[
-			"a missing package is installed",
-			"node_modules/missing/package.json",
-			{ name: "missing", types: "./index.d.ts" },
-			"TS2322",
-		],
-		[
 			"a file named by the tsconfig's include is generated",
 			".astro/types.d.ts",
 			'declare module "virtual:generated" {\n\texport const generated: string;\n}\n',
@@ -163,12 +148,6 @@ describe(getTypeScriptFileCacheImpacts, () => {
 			"a relatively imported module is created",
 			"src/relative.ts",
 			'export const relative = "text";\n',
-			"TS2322",
-		],
-		[
-			"an external global declaration changes",
-			"node_modules/@types/ambient/index.d.ts",
-			"declare const ambientValue: string;\n",
 			"TS2322",
 		],
 	])(
@@ -322,37 +301,6 @@ describe(getTypeScriptFileCacheImpacts, () => {
 		expect(afterRootChange).toEqual([rootFilePath]);
 	});
 
-	it("relints after a package that the tsconfig's types names is installed", async () => {
-		const host = createVFSLinterHost({ caseSensitive: true, cwd: root });
-		const typesPath = `${root}/node_modules/@types/generated/index.d.ts`;
-		host.vfsUpsertFile(`${root}/flint.config.ts`, "");
-		host.vfsUpsertFile(
-			`${root}/tsconfig.json`,
-			JSON.stringify({
-				compilerOptions: { module: "nodenext", types: ["generated"] },
-				files: ["src/a.ts"],
-			}),
-		);
-		host.vfsUpsertFile(
-			`${root}/src/a.ts`,
-			"export const value: number = generatedValue;\n",
-		);
-		using session = await LintSession.create(
-			{
-				filePath: `${root}/flint.config.ts`,
-				use: [{ files: ["src/*.ts"], rules: [rule] }],
-			},
-			host,
-		);
-		const initial = await session.lintFiles(session.allFilePaths);
-		expect(getLanguageReportCodes(initial)).not.toContain("TS2322");
-
-		host.vfsUpsertFile(typesPath, "declare const generatedValue: string;\n");
-		const results = await session.lintChangedFiles([typesPath]);
-
-		expect(getLanguageReportCodes(results)).toContain("TS2322");
-	});
-
 	it("reports each module suffix of a missing types entry's lookups", () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: root });
 		host.vfsUpsertFile(
@@ -361,7 +309,7 @@ describe(getTypeScriptFileCacheImpacts, () => {
 				compilerOptions: {
 					module: "nodenext",
 					moduleSuffixes: [".ios", ""],
-					types: ["generated"],
+					types: ["$generated"],
 				},
 				files: ["src/a.ts"],
 			}),
@@ -378,13 +326,13 @@ describe(getTypeScriptFileCacheImpacts, () => {
 
 		expect(impacts?.missingDependencies).toEqual(
 			expect.arrayContaining([
-				`${root}/node_modules/@types/generated/index.ios.d.ts`,
-				`${root}/node_modules/@types/generated/index.d.ts`,
-				`${root}/node_modules/@types/generated/package.json`,
+				`${root}/node_modules/@types/$generated/index.ios.d.ts`,
+				`${root}/node_modules/@types/$generated/index.d.ts`,
+				`${root}/node_modules/@types/$generated/package.json`,
 			]),
 		);
 		expect(impacts?.missingDependencies).not.toContain(
-			`${root}/node_modules/@types/generated/package.ios.json`,
+			`${root}/node_modules/@types/$generated/package.ios.json`,
 		);
 
 		factory[Symbol.dispose]?.();

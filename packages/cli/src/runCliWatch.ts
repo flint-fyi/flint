@@ -5,6 +5,7 @@ import { debugForFile } from "debug-for-file";
 
 import {
 	createRelayFileSystemWatcher,
+	getInstallMarkerPaths,
 	isIgnoredRelativePath,
 	LintSession,
 	nodeModulesCache,
@@ -38,6 +39,12 @@ export async function runCliWatch(
 	};
 
 	const ignoredPaths = [nodeModulesCache, ...vcsDirectories];
+	const installMarkerPaths = getInstallMarkerPaths(host);
+	const installMarkerKeys = new Set(
+		installMarkerPaths.map((filePath) =>
+			pathKey(path.resolve(cwd, filePath), isCaseSensitiveFS),
+		),
+	);
 	const sessionWatcher = createRelayFileSystemWatcher(host, {
 		directoryPath: cwd,
 		ignoredPaths,
@@ -180,14 +187,15 @@ export async function runCliWatch(
 
 		// The cwd watcher misses dependencies outside cwd or in ignored paths, such as a shared tsconfig.
 		function watchDependencies(session: LintSession): void {
-			const dependencies = new Set(
-				session.storedResults
+			const dependencies = new Set([
+				...installMarkerPaths,
+				...session.storedResults
 					.values()
 					.flatMap((fileResults) => [
 						...fileResults.dependencies,
 						...fileResults.missingDependencies,
 					]),
-			);
+			]);
 			for (const [dependency, dependencyWatcher] of dependencyWatchers) {
 				if (!dependencies.has(dependency)) {
 					dependencyWatcher[Symbol.dispose]();
@@ -214,6 +222,19 @@ export async function runCliWatch(
 		async function processChanges(changedFilePaths: string[]) {
 			if (changedFilePaths.includes(path.resolve(cwd, configFileName))) {
 				log("Rebuilding watch session after a config file change.");
+				await run({ rebuild: true });
+				return;
+			}
+
+			// An install can change any file's resolutions, so the session's programs start over.
+			if (
+				changedFilePaths.some((filePath) =>
+					installMarkerKeys.has(
+						pathKey(path.resolve(cwd, filePath), isCaseSensitiveFS),
+					),
+				)
+			) {
+				log("Rebuilding watch session after an install.");
 				await run({ rebuild: true });
 				return;
 			}
