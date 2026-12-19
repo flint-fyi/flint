@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import { RuleEquivalents } from "~/components/RuleEquivalents";
 import RuleSummary from "~/components/RuleSummary.astro";
 
-<RuleSummary plugin="performance" rule="spreadAccumulators" />
+<RuleSummary plugin="ts" rule="spreadAccumulators" />
 
 Using spread operations to accumulate values in a loop creates a new array or object on each iteration by copying all previous elements.
 This results in quadratic time complexity (O(n²)) because each iteration does more work than the last.
@@ -89,4 +89,4 @@ However, even when immutability is required, consider collecting items first and
 
 ## Equivalents in Other Linters
 
-<RuleEquivalents pluginId="performance" ruleId="spreadAccumulators" />
+<RuleEquivalents pluginId="ts" ruleId="spreadAccumulators" />

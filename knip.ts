@@ -40,9 +40,6 @@ const config: KnipConfig = {
 		"packages/package-json": {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],
 		},
-		"packages/performance": {
-			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
-		},
 		"packages/performance-testing": {
 			entry: ["src/{generate,measure}.ts!"],
 			ignoreDependencies: [

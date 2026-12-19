@@ -8,7 +8,7 @@ import { TabItem, Tabs } from "@astrojs/starlight/components";
 import { RuleEquivalents } from "~/components/RuleEquivalents";
 import RuleSummary from "~/components/RuleSummary.astro";
 
-<RuleSummary plugin="performance" rule="importedNamespaceDynamicAccesses" />
+<RuleSummary plugin="ts" rule="importedNamespaceDynamicAccesses" />
 
 Using computed member access (bracket notation) on namespace imports prevents bundlers from performing tree-shaking optimizations.
 When you dynamically access properties on a namespace import, bundlers cannot determine at build time which exports are actually used, forcing them to include the entire module in the final bundle.
@@ -75,6 +75,6 @@ However, even without tree-shaking concerns, static property access is generally
 ## Equivalents in Other Linters
 
 <RuleEquivalents
-	pluginId="performance"
+	pluginId="ts"
 	ruleId="importedNamespaceDynamicAccesses"
 />

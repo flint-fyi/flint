@@ -69,7 +69,6 @@ const mocks = vi.hoisted(() => {
 				allResults.set(filePath, fileResults);
 				this.storedResults.set(filePath, fileResults);
 			}
-			// flint-disable-next-line performance/loopAwaits
 			await options?.onResults?.(passResults);
 		}
 

@@ -231,7 +231,6 @@ describe(runRules, () => {
 			[replacement, "a\nbcdef", { column: 1, line: 1 }, { column: 4, line: 1 }],
 		] as const) {
 			currentFile.about.sourceText = sourceText;
-			// flint-disable-next-line performance/loopAwaits
 			const reports = await runRules(
 				new Map([["/file.ts", [{ file: currentFile, language }]]]),
 				new Map([[rule, new Map([["/file.ts", {}]])]]),

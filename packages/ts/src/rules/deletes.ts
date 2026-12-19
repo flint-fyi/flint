@@ -1,12 +1,12 @@
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 
-import { ruleCreator } from "../ruleCreator.ts";
+import { ruleCreator } from "./ruleCreator.ts";
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports using the delete operator.",
 		id: "deletes",
-		presets: ["logical"],
+		presets: ["performanceStrict"],
 	},
 	messages: {
 		noDelete: {

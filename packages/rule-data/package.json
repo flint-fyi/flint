@@ -39,7 +39,6 @@
 		"@flint.fyi/md": "workspace:^",
 		"@flint.fyi/node": "workspace:^",
 		"@flint.fyi/package-json": "workspace:^",
-		"@flint.fyi/performance": "workspace:^",
 		"@flint.fyi/plugin-flint": "workspace:^",
 		"@flint.fyi/spelling": "workspace:^",
 		"@flint.fyi/ts": "workspace:^",

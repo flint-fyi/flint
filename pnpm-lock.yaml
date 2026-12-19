@@ -705,9 +705,6 @@ importers:
       '@flint.fyi/node':
         specifier: workspace:^
         version: link:packages/node
-      '@flint.fyi/performance':
-        specifier: workspace:^
-        version: link:packages/performance
       '@flint.fyi/plugin-flint':
         specifier: workspace:^
         version: link:packages/plugin-flint
@@ -1461,34 +1458,6 @@ importers:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
 
-  packages/performance:
-    dependencies:
-      '@flint.fyi/core':
-        specifier: workspace:^
-        version: link:../core
-      '@flint.fyi/typescript-language':
-        specifier: workspace:^
-        version: link:../typescript-language
-      ts-api-utils:
-        specifier: catalog:prod
-        version: 2.5.0(@typescript/typescript6@6.0.2)
-      typescript:
-        specifier: catalog:prod
-        version: '@typescript/typescript6@6.0.2'
-    devDependencies:
-      '@flint.fyi/build':
-        specifier: workspace:^
-        version: link:../build
-      '@flint.fyi/rule-tester':
-        specifier: workspace:^
-        version: link:../rule-tester
-      tsdown:
-        specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
-      vitest:
-        specifier: catalog:dev
-        version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
-
   packages/performance-testing:
     dependencies:
       '@flint.fyi/core':
@@ -1633,9 +1602,6 @@ importers:
       '@flint.fyi/package-json':
         specifier: workspace:^
         version: link:../package-json
-      '@flint.fyi/performance':
-        specifier: workspace:^
-        version: link:../performance
       '@flint.fyi/plugin-flint':
         specifier: workspace:^
         version: link:../plugin-flint

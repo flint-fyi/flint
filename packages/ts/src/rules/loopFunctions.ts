@@ -8,14 +8,14 @@ import {
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
 
-import { ruleCreator } from "../ruleCreator.ts";
+import { ruleCreator } from "./ruleCreator.ts";
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description:
 			"Reports function declarations and expressions inside loops that reference variables modified by the loop.",
 		id: "loopFunctions",
-		presets: ["logical"],
+		presets: ["performanceStrict"],
 	},
 	messages: {
 		noFunctionInLoop: {

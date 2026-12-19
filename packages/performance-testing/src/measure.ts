@@ -27,9 +27,7 @@ for (const files of testCaseEntries[0].values) {
 	for (const rules of testCaseEntries[1].values) {
 		const testCase = { files, rules };
 		const testCaseSlug = createTestCaseSlug(testCase);
-		// flint-disable-next-line performance/loopAwaits
 		const eslint = await runInHyperfine(eslintCommand, "ESLint", testCaseSlug);
-		// flint-disable-next-line performance/loopAwaits
 		const flint = await runInHyperfine(flintCommand, "Flint", testCaseSlug);
 
 		// Measurements run one at a time: linters sharing the machine would
