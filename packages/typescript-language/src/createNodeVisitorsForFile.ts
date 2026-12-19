@@ -1,11 +1,10 @@
 import type { Node, SyntaxKind } from "typescript";
 
-import {
-	groupFileVisitors,
-	type FileVisitors,
-	type FileVisitorSubscription,
-	type RuleVisitor,
-	type SubscriptionsByName,
+import type {
+	FileVisitorSubscription,
+	GroupedFileVisitors,
+	RuleVisitor,
+	SubscriptionsByName,
 } from "@flint.fyi/core";
 
 import type { TypeScriptNodesByName, TypeScriptNodeVisitors } from "./nodes.ts";
@@ -30,21 +29,6 @@ export type NodeVisitorSubscriptions = FileVisitorSubscription<
 >[];
 
 /**
- * Each entry's `kind` must be the SyntaxKind of the same name.
- */
-type NodesKeyedByKind<NodesByName> = {
-	[Name in keyof NodesByName]: Name extends keyof typeof SyntaxKind
-		? { kind: (typeof SyntaxKind)[Name] }
-		: never;
-};
-
-/**
- * Fails to compile if a node map has an entry whose `kind` doesn't match its name.
- */
-type CheckedNodesByKind<NodesByName extends NodesKeyedByKind<NodesByName>> =
-	NodesByName;
-
-/**
  * For each node kind that has visitors registered, its associated subscriptions.
  */
 type NodeVisitorSubscriptionsByKind = Partial<
@@ -55,15 +39,8 @@ type NodeVisitorSubscriptionsByKind = Partial<
  * Given all rule visitors for a file, collects them into a single {@link NodeVisitorsForFile}.
  */
 export function createNodeVisitorsForFile(
-	fileVisitors: readonly FileVisitors<
-		TypeScriptNodeVisitors,
-		TypeScriptFileServices
-	>[],
+	grouped: GroupedFileVisitors<TypeScriptNodeVisitors, TypeScriptFileServices>,
 ): NodeVisitorsForFile | undefined {
-	const grouped = groupFileVisitors<
-		CheckedNodesByKind<TypeScriptNodesByName>,
-		TypeScriptFileServices
-	>(fileVisitors);
 	const enter = grouped.enter && createSubscriptionsByKind(grouped.enter);
 	const exit = grouped.exit && createSubscriptionsByKind(grouped.exit);
 
@@ -117,15 +94,15 @@ export function runNodeVisitorSubscriptions(
 	subscriptions: NodeVisitorSubscriptions,
 	node: Node,
 ): void {
-	// Callers pass the subscriptions registered under node.kind's name, and CheckedNodesByKind
+	// Callers pass the subscriptions registered under node.kind's name, and TypeScriptNodeVisitors
 	// ensures that name's AST type has that kind, but typescript's Node isn't a union TypeScript can narrow.
 	for (const { services, visitor } of subscriptions) {
 		(visitor as RuleVisitor<Node, TypeScriptFileServices>)(node, services);
 	}
 }
 
-function createSubscriptionsByKind(
-	group: SubscriptionsByName<TypeScriptNodesByName, TypeScriptFileServices>,
+function createSubscriptionsByKind<NodesByName>(
+	group: SubscriptionsByName<NodesByName, TypeScriptFileServices>,
 ): NodeVisitorSubscriptionsByKind {
 	const byKind = Object.create(null) as NodeVisitorSubscriptionsByKind;
 

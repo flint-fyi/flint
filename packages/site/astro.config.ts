@@ -9,6 +9,7 @@ import { remarkHeadingId } from "remark-custom-heading-id";
 import starlightBlog from "starlight-blog";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
+import Macros from "unplugin-macros/vite";
 
 interface HastNode {
 	children?: HastNode[];
@@ -217,6 +218,7 @@ export default defineConfig({
 			__filename: "import.meta.filename",
 		},
 		plugins: [
+			Macros(),
 			fontless({
 				defaults: { styles: ["normal"] },
 				families: [
