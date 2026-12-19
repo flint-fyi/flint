@@ -153,7 +153,7 @@ describe(collectReferencedFilePaths, () => {
 		);
 	});
 
-	it("reports the node_modules lookups each import checks before its result", async () => {
+	it("reports the generated node_modules lookups each import checks before its result, but not installed packages' lookups", async () => {
 		const root = await realpath(
 			await mkdtemp(path.join(os.tmpdir(), "flint-ts-deps-")),
 		);
@@ -202,27 +202,20 @@ describe(collectReferencedFilePaths, () => {
 			normalize(path.join(root, filePath));
 
 		expect(dependencies).toEqual(
-			new Set([
-				inRoot("node_modules/$generated/types/index.d.ts"),
-				inRoot("node_modules/installed/package.json"),
-			]),
+			new Set([inRoot("node_modules/$generated/types/index.d.ts")]),
 		);
 		for (const filePath of [
 			"node_modules/$generated/types.d.ts",
 			"node_modules/$generated/types/package.json",
-			"node_modules/@types/missing/package.json",
-			"node_modules/missing/package.json",
 			"packages/app/later.ts",
-			"packages/app/node_modules/@types/installed/package.json",
-			"packages/app/node_modules/installed/package.json",
-			"packages/node_modules/installed/package.json",
 		]) {
 			expect(missingDependencies).toContain(inRoot(filePath));
 		}
 		for (const filePath of [
 			"node_modules/$generated/types/index.d.ts",
-			"node_modules/@types/installed/package.json",
-			"node_modules/installed/index.d.ts",
+			"node_modules/@types/missing/package.json",
+			"node_modules/missing/package.json",
+			"packages/app/node_modules/installed/package.json",
 		]) {
 			expect(missingDependencies).not.toContain(inRoot(filePath));
 		}

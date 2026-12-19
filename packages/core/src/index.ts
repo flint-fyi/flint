@@ -1,5 +1,6 @@
 export { getCacheFilePath } from "./cache/getCacheFilePath.ts";
 export {
+	getInstallMarkerPaths,
 	readFromCache,
 	type ValidatedCacheCheckpoint,
 } from "./cache/readFromCache.ts";

@@ -114,6 +114,7 @@ const mocks = vi.hoisted(() => {
 					(params: { diagnostics: unknown[]; uri: string }) => Promise<void>
 				>(),
 		},
+		currentDirectory: "/",
 		disposeSession,
 		fileTypeSync: vi.fn((): "file" | undefined => "file"),
 		lintChangedFiles,
@@ -144,6 +145,8 @@ vi.mock("@flint.fyi/core", async (importOriginal) => {
 		...(await importOriginal<typeof Core>()),
 		createVFSLinterHost: vi.fn(() => ({
 			fileTypeSync: mocks.fileTypeSync,
+			getCurrentDirectory: () => mocks.currentDirectory,
+			getRepositoryRoot: () => mocks.currentDirectory,
 			readFileSync: vi.fn(() => "const value = 1;\n"),
 			vfsDeleteFile: vi.fn(),
 			vfsUpsertFile: vi.fn(),
@@ -207,6 +210,7 @@ describe(startServer, () => {
 		);
 		mocks.lintPasses.length = 0;
 		mocks.configFileName = "flint.config.mjs";
+		mocks.currentDirectory = normalizePath(workspaceRoot);
 	});
 
 	afterEach(() => {
@@ -559,7 +563,16 @@ describe(startServer, () => {
 
 		expect(mocks.connection.client.register).toHaveBeenCalledExactlyOnceWith(
 			DidChangeWatchedFilesNotification.type,
-			{ watchers: [{ globPattern: "**/*" }] },
+			{
+				watchers: expect.arrayContaining([
+					{ globPattern: "**/*" },
+					{
+						globPattern: normalizePath(
+							path.join(workspaceRoot, "node_modules/.pnpm/lock.yaml"),
+						),
+					},
+				]) as unknown,
+			},
 		);
 	});
 
@@ -757,6 +770,18 @@ describe(startServer, () => {
 		await flushQueuedWork();
 
 		expect(mocks.lintSessionCreate).toHaveBeenCalledTimes(2);
+	});
+
+	it("rebuilds after an install changes node_modules", async () => {
+		await startInitializedServer();
+		mocks.lintSessionCreate.mockClear();
+
+		changeWatchedFile(
+			path.join(workspaceRoot, "node_modules/.package-lock.json"),
+		);
+		await flushQueuedWork();
+
+		expect(mocks.lintSessionCreate).toHaveBeenCalledOnce();
 	});
 
 	it("rebuilds when an external watched file is created", async () => {
