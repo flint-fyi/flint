@@ -5,10 +5,12 @@ import { SyntaxKind } from "typescript";
 import { getModuleLookups } from "./getModuleLookups.ts";
 import type * as AST from "./types/ast.ts";
 import { forEachChild } from "./utils/forEachChild.ts";
+import { isInstalledPath } from "./utils/isInstalledPath.ts";
 
 export interface ReferencedFilePaths {
 	/**
 	 * Workspace modules the file imports, and existing files that decide how its imports resolve.
+	 * Installed packages' files are left out, since installs change package managers' install state files.
 	 */
 	dependencies: Set<string>;
 
@@ -52,11 +54,22 @@ export function collectReferencedFilePaths(
 			sourceFile.fileName,
 			compilerOptions,
 			(packageDirectory) =>
+				!isInstalledPath(packageDirectory) &&
 				!!moduleResolutionHost.directoryExists?.(packageDirectory) &&
 				!moduleResolutionHost.fileExists(
 					join(packageDirectory, "package.json"),
 				),
 		)) {
+			// Skipping installed lookups before any file system call keeps resolution walks cheap.
+			if (isInstalledPath(lookup.path)) {
+				if (
+					lookup.path === resolvedPath ||
+					(lookup.scope && resolvedPath?.startsWith(`${lookup.scope}/`))
+				) {
+					return;
+				}
+				continue;
+			}
 			// Reaching the result here means no package.json decided it, so the file itself is what can change.
 			if (lookup.path === resolvedPath) {
 				dependencies.add(resolvedPath);

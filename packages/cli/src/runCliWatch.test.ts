@@ -329,6 +329,41 @@ describe(runCliWatch, () => {
 		expect(renderCount).toBe(2);
 	});
 
+	it("rebuilds the lint session after each install", async () => {
+		const project = createTestProject();
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						renderCount += 1;
+
+						if (renderCount < 3) {
+							project.host.vfsUpsertFile(
+								path.join(project.root, "node_modules/.package-lock.json"),
+								`{"install":${renderCount}}`,
+							);
+						} else {
+							quit?.();
+						}
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(loadConfigDefinition).toHaveBeenCalledTimes(3);
+	});
+
 	it("relints dependents of a changed dependency without rebuilding", async () => {
 		const project = createTestProject({ dependencies: ["tsconfig.json"] });
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
@@ -569,6 +604,7 @@ function createTestProject({
 	const aPath = path.posix.join(root, "a.txt");
 	const bPath = path.posix.join(root, "b.txt");
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: root });
+	vi.spyOn(host, "getRepositoryRoot").mockReturnValue(root);
 	host.vfsUpsertFile(aPath, global ? "global-a1" : "a1");
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile("flint.config.ts", "");
