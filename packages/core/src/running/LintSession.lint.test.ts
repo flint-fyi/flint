@@ -62,8 +62,6 @@ describe("LintSession.lint", () => {
 			],
 		};
 		host.vfsUpsertFile(config.filePath, "");
-		// Cache config validation currently looks up this relative path.
-		host.vfsUpsertFile("package.json", "{}");
 		host.vfsUpsertFile("/root/a.txt", "a1");
 		host.vfsUpsertFile("/root/b.txt", "b1");
 		using session = await LintSession.create(config, host);
@@ -305,8 +303,6 @@ describe("LintSession.lint", () => {
 			};
 			const options = { cacheLocation: "/root/cache.json" };
 			host.vfsUpsertFile(config.filePath, "");
-			// Cache config validation currently looks up this relative path.
-			host.vfsUpsertFile("package.json", "{}");
 			host.vfsUpsertFile(globalPath, initialDeclaration);
 			host.vfsUpsertFile(unrelatedPath, "value;");
 
@@ -429,7 +425,6 @@ describe("LintSession.lint", () => {
 				use: [{ files: ["a.ts"], rules: [rule] }],
 			};
 			host.vfsUpsertFile(config.filePath, "");
-			host.vfsUpsertFile("package.json", "{}");
 			host.vfsUpsertFile(aPath, "a");
 			host.vfsUpsertFile(dependencyPath, "{}");
 
@@ -507,8 +502,6 @@ function createCachedProject(): {
 	};
 
 	host.vfsUpsertFile(configFilePath, "");
-	// Cache config validation currently looks up this relative path.
-	host.vfsUpsertFile("package.json", "{}");
 	host.vfsUpsertFile(aPath, "a1");
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile(cPath, "c1");
