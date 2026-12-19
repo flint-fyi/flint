@@ -100,7 +100,10 @@ describe(LintSession, () => {
 
 		await session.lintFiles([aPath, bPath, cPath]);
 
-		expect(orderFilePaths).toHaveBeenCalledWith([aPath, bPath, cPath], host);
+		expect(orderFilePaths).toHaveBeenCalledWith(
+			[aPath, bPath, cPath],
+			expect.anything(),
+		);
 		expect(orderedCreatedFilePaths).toEqual([cPath, bPath, aPath]);
 	});
 
@@ -501,12 +504,12 @@ async function lintIntoCachedResults(
 	return new Map(
 		Array.from(
 			session.storedResults,
-			([filePath, { dependencies, isGlobalDependency }]) => [
+			([filePath, { dependencies, hash, isGlobalDependency }]) => [
 				filePath,
 				{
 					dependencies: Array.from(dependencies),
+					hash,
 					...(isGlobalDependency && { isGlobalDependency }),
-					timestamp: 0,
 				},
 			],
 		),
