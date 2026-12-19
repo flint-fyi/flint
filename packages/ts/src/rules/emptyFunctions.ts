@@ -1,4 +1,8 @@
-import { SyntaxKind, type Node } from "typescript";
+import {
+	isParameterPropertyDeclaration,
+	SyntaxKind,
+	type Node,
+} from "typescript";
 
 import {
 	getTSNodeRange,
@@ -66,6 +70,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 				},
 				Constructor: (node, { sourceFile }) => {
+					if (
+						node.parameters.some((parameter) =>
+							isParameterPropertyDeclaration(parameter, node),
+						)
+					) {
+						return;
+					}
+
 					checkFunctionBody(node, node.body, sourceFile);
 				},
 				FunctionDeclaration: (node, { sourceFile }) => {
