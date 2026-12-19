@@ -11,8 +11,10 @@ export function isInBooleanContext(node: AST.AnyNode): boolean {
 
 		case SyntaxKind.BinaryExpression: {
 			return (
-				node.parent.operatorToken.kind === SyntaxKind.AmpersandAmpersandToken ||
-				node.parent.operatorToken.kind === SyntaxKind.BarBarToken
+				(node.parent.operatorToken.kind ===
+					SyntaxKind.AmpersandAmpersandToken ||
+					node.parent.operatorToken.kind === SyntaxKind.BarBarToken) &&
+				isInBooleanContext(node.parent)
 			);
 		}
 
