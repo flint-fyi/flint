@@ -31,16 +31,19 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 		createFileFactory: () => {
 			return {
 				createFile: (data) => {
-					const { languageReports, root } = parseJson(data);
+					const parsed = parseJson(data);
+					if (parsed.languageReports) {
+						return {
+							about: data,
+							getLanguageReports: () => parsed.languageReports,
+						};
+					}
+
+					const { root } = parsed;
 
 					return {
 						about: data,
-						getLanguageReports: () => languageReports,
 						runFileVisitors: (fileVisitors) => {
-							if (languageReports.length) {
-								return;
-							}
-
 							const { enter, exit } = groupFileVisitors<
 								JsonNodesByName,
 								JsonFileServices
@@ -72,21 +75,27 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 		},
 	});
 
+interface JsonParseFailure {
+	languageReports: LanguageReports;
+	root?: never;
+}
+
+type JsonParseResult = JsonParseFailure | JsonParseSuccess;
+
+interface JsonParseSuccess {
+	languageReports?: never;
+	root: DocumentNode;
+}
+
 function isMomoaError(
 	error: unknown,
 ): error is Error & { column: number; line: number; offset: number } {
 	return error instanceof Error && "offset" in error && "line" in error;
 }
 
-function parseJson({ filePath, sourceText }: FileAboutData): {
-	languageReports: LanguageReports;
-	root: DocumentNode;
-} {
+function parseJson({ filePath, sourceText }: FileAboutData): JsonParseResult {
 	try {
-		return {
-			languageReports: [],
-			root: parse(sourceText, { mode: "json", ranges: true }),
-		};
+		return { root: parse(sourceText, { mode: "json", ranges: true }) };
 	} catch (error) {
 		if (!isMomoaError(error)) {
 			throw error;
@@ -101,8 +110,6 @@ function parseJson({ filePath, sourceText }: FileAboutData): {
 					text: `${filePath}:${error.line}:${error.column} - ${error.message}`,
 				},
 			],
-			// momoa can't recover from parse errors, so rules don't visit this placeholder.
-			root: parse("null", { mode: "json", ranges: true }),
 		};
 	}
 }

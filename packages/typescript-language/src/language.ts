@@ -12,6 +12,7 @@ import {
 	type FileAboutData,
 	type Language,
 	type LanguageFileDefinition,
+	type LanguageFileParsedDefinition,
 } from "@flint.fyi/core";
 import { assert, nullThrows } from "@flint.fyi/utils";
 
@@ -38,7 +39,10 @@ type VolarCreateFile = (
 	data: FileAboutData,
 	program: Program,
 	sourceFile: AST.SourceFile,
-) => LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices>;
+) => LanguageFileParsedDefinition<
+	TypeScriptNodeVisitors,
+	TypeScriptFileServices
+>;
 
 const stateSymbol = Symbol.for("@flint.fyi/typescript-language/state");
 

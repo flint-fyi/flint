@@ -202,6 +202,40 @@ describe(runRules, () => {
 		expect(reportsByFilePath.get("/filtered.ts")).toEqual([]);
 	});
 
+	it("doesn't visit files that failed to parse", async () => {
+		const language = createLanguage<{ Node: string }, { marker: string }>({
+			about: { name: "unparsed" },
+			createFileFactory: () => ({
+				createFile: (about: FileAboutData) => ({
+					about,
+					getLanguageReports: () => [{ kind: "syntax", text: "Parse error." }],
+				}),
+			}),
+		});
+		const visitor = vi.fn();
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "unparsed" },
+			messages,
+			setup() {
+				return { visitors: { Node: visitor } };
+			},
+		});
+		const file = language.createFileFactory(host).createFile({
+			filePath: "/file.json",
+			filePathAbsolute: "/file.json",
+			sourceText: "{",
+		});
+
+		const reportsByFilePath = await runRules(
+			new Map([["/file.json", [{ file, language }]]]),
+			new Map([[rule, new Map([["/file.json", {}]])]]),
+			host,
+		);
+
+		expect(visitor).not.toHaveBeenCalled();
+		expect(reportsByFilePath.get("/file.json")).toEqual([]);
+	});
+
 	it("uses each file's current source text for report coordinates across runs", async () => {
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },

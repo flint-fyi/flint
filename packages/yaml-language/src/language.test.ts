@@ -24,29 +24,22 @@ describe("yamlLanguage", () => {
 	it("reports no language reports for valid source text", () => {
 		const { file, host } = createFile(`a: 1`);
 
-		expect(file.getLanguageReports?.(host)).toEqual([]);
+		expect(file.getLanguageReports?.(host) ?? []).toEqual([]);
 	});
 
-	it("reports a parse error as a syntax report without visiting nodes", () => {
+	it("reports a parse error as an unparsed file", () => {
 		const { file, host } = createFile(`a: b: c`);
-		const visitor = vi.fn();
 
-		file.runFileVisitors([
-			{
-				options: undefined,
-				visitors: new Proxy({}, { get: () => visitor }),
-			},
-		]);
-
+		expect(file.runFileVisitors).toBeUndefined();
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{
+				code: "BLOCK_AS_IMPLICIT_KEY",
 				kind: "syntax",
 				range: { begin: 3, end: 4 },
 				source: "yaml",
 				text: "file.yaml:1:4 - Nested mappings are not allowed in compact mappings",
 			},
 		]);
-		expect(visitor).not.toHaveBeenCalled();
 	});
 
 	it("rethrows errors that are not parse errors", () => {

@@ -123,7 +123,7 @@ export async function runRules(
 	for (const [filePath, languageAndFiles] of languageFilesByFilePath) {
 		for (const { file, language } of languageAndFiles) {
 			const statesForLanguage = statesByLanguage.get(language);
-			if (!statesForLanguage) {
+			if (!statesForLanguage || !file.runFileVisitors) {
 				continue;
 			}
 

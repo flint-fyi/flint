@@ -77,7 +77,7 @@ export async function runTestCaseRule<
 	});
 
 	if (ruleRuntime) {
-		if (ruleRuntime.visitors) {
+		if (ruleRuntime.visitors && file.runFileVisitors) {
 			file.runFileVisitors([
 				{
 					options,

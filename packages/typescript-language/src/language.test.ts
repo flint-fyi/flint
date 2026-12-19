@@ -40,7 +40,7 @@ const bPath = "/root/b.ts";
 function getSourceText(file: LanguageFile) {
 	let sourceText: string | undefined;
 
-	file.runFileVisitors([
+	file.runFileVisitors?.([
 		{
 			options: undefined,
 			visitors: {
