@@ -8,10 +8,14 @@ import { normalizePath } from "@flint.fyi/utils";
 
 import { createDiskBackedLinterHost } from "../host/createDiskBackedLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type { FileAboutData, FileVisitors } from "../types/languages.ts";
+import type { FileAboutData } from "../types/languages.ts";
 import { LintSession } from "./LintSession.ts";
 
 interface TestNodes {
@@ -63,6 +67,38 @@ describe(LintSession, () => {
 			{ kind: "semantic", text: "b1" },
 		]);
 	});
+
+	it.each(["add", "remove"])(
+		"keeps reverse dependencies independent after a shared edge is %s",
+		async (change) => {
+			const { configDefinition, dependenciesByFilePath, host, root } =
+				await createTestProject();
+			const aPath = path.posix.join(root, "a.txt");
+			const bPath = path.posix.join(root, "b.txt");
+			const cPath = path.posix.join(root, "c.txt");
+			const first = path.posix.join(root, "first.external");
+			const second = path.posix.join(root, "second.external");
+			dependenciesByFilePath.set(aPath, [first, second]);
+			dependenciesByFilePath.set(bPath, [first, second]);
+			using session = await LintSession.create(configDefinition, host);
+			session.restoreCachedResults(
+				new Map([
+					[aPath, { dependencies: [first, second], timestamp: 1 }],
+					[bPath, { dependencies: [first, second], timestamp: 1 }],
+					[cPath, { timestamp: 1 }],
+				]),
+			);
+			const changed = change === "add" ? cPath : aPath;
+			dependenciesByFilePath.set(changed, [change === "add" ? first : second]);
+			await session.lintFiles([changed]);
+			expect(lintedFileNames(await session.lintChangedFiles([first]))).toEqual(
+				new Set(change === "add" ? ["a.txt", "b.txt", "c.txt"] : ["b.txt"]),
+			);
+			expect(lintedFileNames(await session.lintChangedFiles([second]))).toEqual(
+				new Set(["a.txt", "b.txt"]),
+			);
+		},
+	);
 
 	it("accepts a one-shot iterator of changed files", async () => {
 		const { configDefinition, host, root } = await createTestProject();
@@ -402,11 +438,14 @@ async function createTestProject({
 				getLanguageReports: () => [
 					{ kind: "semantic" as const, text: data.sourceText },
 				],
-				runFileVisitors: (
-					fileVisitors: readonly FileVisitors<TestNodes, TestServices>[],
-				) => {
-					for (const { services, visitors } of fileVisitors) {
-						visitors.Root?.({ filePath: data.filePath }, services);
+				runFileVisitors: ({
+					enter,
+				}: GroupedFileVisitors<TestNodes, TestServices>) => {
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"Root",
+					) ?? []) {
+						visitor({ filePath: data.filePath }, services);
 					}
 				},
 				services: {
