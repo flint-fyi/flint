@@ -30,7 +30,7 @@ export interface CodeActionOptions {
 export function createCodeActions(
 	filePath: string,
 	context: CodeActionContext,
-	reports: FileReport[],
+	reports: readonly FileReport[],
 	options: CodeActionOptions,
 ): CodeAction[] {
 	const reportsByKey = new Map(
