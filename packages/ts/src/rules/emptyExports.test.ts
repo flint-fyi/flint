@@ -1,5 +1,3 @@
-import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
-
 import rule from "./emptyExports.ts";
 import { ruleTester } from "./ruleTester.ts";
 
@@ -133,10 +131,8 @@ Empty export does nothing and can be removed.
 import value = require('module');
 export {};
 `,
+			fileName: "file.cts",
 			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
 				"types.d.ts": `
 declare module 'module' {
     const value: unknown;
@@ -161,10 +157,8 @@ import value = require('module');
 export {};
 export {};
 `,
+			fileName: "file.cts",
 			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
 				"types.d.ts": `
 declare module 'module' {
     const value: unknown;
@@ -248,11 +242,7 @@ Empty export does nothing and can be removed.
 export = {};
 export {};
 `,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 			output: `
 export = {};
 
@@ -293,19 +283,11 @@ export const value: unknown;
 		},
 		{
 			code: `export = {};`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 		{
 			code: `export = 3;`,
-			files: {
-				...createRuleTesterTSConfig({
-					module: "commonjs",
-				}),
-			},
+			fileName: "file.cts",
 		},
 		`export const value = {};`,
 		`const value = {}; export default value;`,

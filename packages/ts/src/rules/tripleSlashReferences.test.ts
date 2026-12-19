@@ -51,7 +51,7 @@ const value = 1;
 	],
 	valid: [
 		{
-			code: `import { foo } from "./foo";`,
+			code: `import { foo } from "./foo.js";`,
 			files: {
 				"foo.ts": `
 export const foo = 1;
@@ -59,7 +59,7 @@ export const foo = 1;
 			},
 		},
 		{
-			code: `import type { Foo } from "./types";`,
+			code: `import type { Foo } from "./types.js";`,
 			files: {
 				"types.ts": `
 export type Foo = string;

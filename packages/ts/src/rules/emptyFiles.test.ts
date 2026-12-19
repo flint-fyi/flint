@@ -110,6 +110,7 @@ This file contains no meaningful code.
 				"node_modules/module/index.d.ts": `
 export const x: unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		`function getValue() { return 42; }`,
