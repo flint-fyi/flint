@@ -1,4 +1,5 @@
-import type { AnyLevelDeep } from "../types/arrays.ts";
+import type { AnyLevelDeep } from "@flint.fyi/utils";
+
 import type {
 	ConfigDefinition,
 	ConfigRuleDefinition,

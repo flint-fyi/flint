@@ -49,7 +49,12 @@ import {
 	type TypeScriptFileServices,
 	type TypeScriptNodesByName,
 } from "@flint.fyi/typescript-language";
-import { assert, FlintAssertionError, nullThrows } from "@flint.fyi/utils";
+import {
+	assert,
+	flatten,
+	FlintAssertionError,
+	nullThrows,
+} from "@flint.fyi/utils";
 
 import packageJson from "../package.json" with { type: "json" };
 
@@ -604,13 +609,12 @@ export function reportSourceCode<T extends string>(
 ): void {
 	context.report({
 		...report,
-		fix: (report.fix && !Array.isArray(report.fix)
-			? [report.fix]
-			: report.fix
-		)?.map((change) => ({
-			...change,
-			range: sourceCodeRange(change.range),
-		})),
+		fix: report.fix
+			? flatten(report.fix).map((change) => ({
+					...change,
+					range: sourceCodeRange(change.range),
+				}))
+			: undefined,
 		range: sourceCodeRange(report.range),
 		suggestions: report.suggestions
 			?.map((suggestion) => {

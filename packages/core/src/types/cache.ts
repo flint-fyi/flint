@@ -17,7 +17,7 @@ export interface FileCacheStorage extends FileCacheImpacts {
 	/**
 	 * Reports from the last time the file was linted.
 	 */
-	reports?: FileReport[];
+	reports?: readonly FileReport[];
 
 	/**
 	 * Unix milliseconds (`Date.now()`) of the last time the file was linted.
