@@ -8,7 +8,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-access-key",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-access-key"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-access-key/"
 			}
 		]
 	},
@@ -21,7 +21,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/alt-text",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/alt-text"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/alt-text/"
 			}
 		]
 	},
@@ -34,7 +34,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/anchor-ambiguous-text",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-ambiguous-text"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-ambiguous-text/"
 			}
 		]
 	},
@@ -47,7 +47,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/anchor-has-content",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-has-content"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-has-content/"
 			}
 		]
 	},
@@ -60,7 +60,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/anchor-is-valid",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-is-valid"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/anchor-is-valid/"
 			}
 		]
 	},
@@ -73,7 +73,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/aria-activedescendant-has-tabindex",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-activedescendant-has-tabindex"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-activedescendant-has-tabindex/"
 			}
 		]
 	},
@@ -86,7 +86,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-aria-hidden-on-focusable",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-aria-hidden-on-focusable"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-aria-hidden-on-focusable/"
 			}
 		]
 	},
@@ -99,7 +99,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/aria-props",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-props"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-props/"
 			}
 		]
 	},
@@ -112,7 +112,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/aria-proptypes",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-proptypes"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-proptypes/"
 			}
 		]
 	},
@@ -125,7 +125,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/aria-role",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-role"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-role/"
 			}
 		]
 	},
@@ -138,7 +138,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/aria-unsupported-elements",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-unsupported-elements"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/aria-unsupported-elements/"
 			}
 		]
 	},
@@ -151,7 +151,7 @@
 		"eslint": [
 			{
 				"name": "astro/sort-attributes",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/sort-attributes"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/sort-attributes/"
 			}
 		]
 	},
@@ -164,7 +164,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/autocomplete-valid",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/autocomplete-valid"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/autocomplete-valid/"
 			}
 		]
 	},
@@ -177,7 +177,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-autofocus",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-autofocus"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-autofocus/"
 			}
 		]
 	},
@@ -190,7 +190,7 @@
 		"eslint": [
 			{
 				"name": "astro/prefer-object-class-list",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-object-class-list"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-object-class-list/"
 			}
 		]
 	},
@@ -203,7 +203,7 @@
 		"eslint": [
 			{
 				"name": "astro/prefer-class-list-directive",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-class-list-directive"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-class-list-directive/"
 			}
 		]
 	},
@@ -216,7 +216,7 @@
 		"eslint": [
 			{
 				"name": "astro/prefer-split-class-list",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-split-class-list"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/prefer-split-class-list/"
 			}
 		]
 	},
@@ -229,7 +229,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/click-events-have-key-events",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/click-events-have-key-events"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/click-events-have-key-events/"
 			}
 		]
 	},
@@ -249,7 +249,7 @@
 		"eslint": [
 			{
 				"name": "astro/missing-client-only-directive-value",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/missing-client-only-directive-value"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/missing-client-only-directive-value/"
 			}
 		]
 	},
@@ -262,7 +262,7 @@
 		"eslint": [
 			{
 				"name": "astro/valid-compile",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/valid-compile"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/valid-compile/"
 			}
 		],
 		"notes": "Handled by the Astro compiler."
@@ -276,7 +276,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-exports-from-components",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-exports-from-components"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-exports-from-components/"
 			}
 		]
 	},
@@ -289,7 +289,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/control-has-associated-label",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/control-has-associated-label"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/control-has-associated-label/"
 			}
 		]
 	},
@@ -302,7 +302,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-deprecated-astro-canonicalurl",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-canonicalurl"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-canonicalurl/"
 			}
 		],
 		"notes": "Superseded by deprecated."
@@ -316,7 +316,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-deprecated-astro-fetchcontent",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-fetchcontent"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-fetchcontent/"
 			}
 		],
 		"notes": "Superseded by deprecated."
@@ -330,7 +330,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-deprecated-astro-resolve",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-resolve"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-astro-resolve/"
 			}
 		],
 		"notes": "Superseded by deprecated."
@@ -344,7 +344,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-deprecated-getentrybyslug",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-getentrybyslug"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-deprecated-getentrybyslug/"
 			}
 		],
 		"notes": "Superseded by deprecated."
@@ -358,7 +358,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-distracting-elements",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-distracting-elements"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-distracting-elements/"
 			}
 		]
 	},
@@ -371,7 +371,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/heading-has-content",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/heading-has-content"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/heading-has-content/"
 			}
 		]
 	},
@@ -384,7 +384,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/html-has-lang",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/html-has-lang"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/html-has-lang/"
 			}
 		]
 	},
@@ -397,7 +397,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/iframe-has-title",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/iframe-has-title"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/iframe-has-title/"
 			}
 		]
 	},
@@ -410,7 +410,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/img-redundant-alt",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/img-redundant-alt"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/img-redundant-alt/"
 			}
 		]
 	},
@@ -423,7 +423,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-interactive-element-to-noninteractive-role",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-interactive-element-to-noninteractive-role"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-interactive-element-to-noninteractive-role/"
 			}
 		]
 	},
@@ -436,7 +436,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/interactive-supports-focus",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/interactive-supports-focus"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/interactive-supports-focus/"
 			}
 		]
 	},
@@ -449,7 +449,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/label-has-associated-control",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/label-has-associated-control"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/label-has-associated-control/"
 			}
 		]
 	},
@@ -462,7 +462,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/lang",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/lang"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/lang/"
 			}
 		]
 	},
@@ -475,7 +475,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/media-has-caption",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/media-has-caption"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/media-has-caption/"
 			}
 		]
 	},
@@ -488,7 +488,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/mouse-events-have-key-events",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/mouse-events-have-key-events"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/mouse-events-have-key-events/"
 			}
 		]
 	},
@@ -501,7 +501,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-noninteractive-element-interactions",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-element-interactions"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-element-interactions/"
 			}
 		]
 	},
@@ -514,7 +514,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-noninteractive-element-to-interactive-role",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-element-to-interactive-role"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-element-to-interactive-role/"
 			}
 		]
 	},
@@ -527,7 +527,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-noninteractive-tabindex",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-tabindex"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-noninteractive-tabindex/"
 			}
 		]
 	},
@@ -540,7 +540,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-omitted-end-tags",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-omitted-end-tags"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-omitted-end-tags/"
 			}
 		],
 		"notes": "Handled by the Astro compiler."
@@ -554,7 +554,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-prerender-export-outside-pages",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-prerender-export-outside-pages"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-prerender-export-outside-pages/"
 			}
 		]
 	},
@@ -567,7 +567,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-redundant-roles",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-redundant-roles"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-redundant-roles/"
 			}
 		]
 	},
@@ -580,7 +580,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/role-has-required-aria-props",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/role-has-required-aria-props"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/role-has-required-aria-props/"
 			}
 		]
 	},
@@ -593,7 +593,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/role-supports-aria-props",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/role-supports-aria-props"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/role-supports-aria-props/"
 			}
 		]
 	},
@@ -606,7 +606,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/prefer-tag-over-role",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/prefer-tag-over-role"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/prefer-tag-over-role/"
 			}
 		]
 	},
@@ -619,7 +619,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/scope",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/scope"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/scope/"
 			}
 		]
 	},
@@ -632,7 +632,7 @@
 		"eslint": [
 			{
 				"name": "astro/semi",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/semi"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/semi/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -652,7 +652,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-conflict-set-directives",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-conflict-set-directives"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-conflict-set-directives/"
 			}
 		]
 	},
@@ -672,7 +672,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-set-html-directive",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-set-html-directive"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-set-html-directive/"
 			}
 		]
 	},
@@ -685,7 +685,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-set-text-directive",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-set-text-directive"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-set-text-directive/"
 			}
 		]
 	},
@@ -698,7 +698,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/no-static-element-interactions",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-static-element-interactions"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/no-static-element-interactions/"
 			}
 		]
 	},
@@ -711,7 +711,7 @@
 		"eslint": [
 			{
 				"name": "astro/jsx-a11y/tabindex-no-positive",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/tabindex-no-positive"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/jsx-a11y/tabindex-no-positive/"
 			}
 		]
 	},
@@ -724,7 +724,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-unsafe-inline-scripts",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unsafe-inline-scripts"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unsafe-inline-scripts/"
 			}
 		]
 	},
@@ -737,7 +737,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-unused-css-selector",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unused-css-selector"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unused-css-selector/"
 			}
 		]
 	},
@@ -750,7 +750,7 @@
 		"eslint": [
 			{
 				"name": "astro/no-unused-define-vars-in-style",
-				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unused-define-vars-in-style"
+				"url": "https://ota-meshi.github.io/eslint-plugin-astro/rules/no-unused-define-vars-in-style/"
 			}
 		]
 	},
@@ -1426,7 +1426,7 @@
 		"stylelint": [
 			{
 				"name": "alpha-value-notation",
-				"url": "https://stylelint.io/user-guide/rules/alpha-value-notation"
+				"url": "https://stylelint.io/user-guide/rules/alpha-value-notation/"
 			}
 		]
 	},
@@ -1439,7 +1439,7 @@
 		"stylelint": [
 			{
 				"name": "no-unknown-animations",
-				"url": "https://stylelint.io/user-guide/rules/no-unknown-animations"
+				"url": "https://stylelint.io/user-guide/rules/no-unknown-animations/"
 			}
 		]
 	},
@@ -1452,7 +1452,7 @@
 		"stylelint": [
 			{
 				"name": "annotation-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/annotation-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/annotation-no-unknown/"
 			}
 		]
 	},
@@ -1465,7 +1465,7 @@
 		"stylelint": [
 			{
 				"name": "at-rule-no-deprecated",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-no-deprecated"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-no-deprecated/"
 			}
 		]
 	},
@@ -1478,7 +1478,7 @@
 		"stylelint": [
 			{
 				"name": "at-rule-empty-line-before",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-empty-line-before"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-empty-line-before/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -1504,7 +1504,7 @@
 		"stylelint": [
 			{
 				"name": "no-invalid-position-at-import-rule",
-				"url": "https://stylelint.io/user-guide/rules/no-invalid-position-at-import-rule"
+				"url": "https://stylelint.io/user-guide/rules/no-invalid-position-at-import-rule/"
 			}
 		]
 	},
@@ -1516,7 +1516,7 @@
 		"stylelint": [
 			{
 				"name": "at-rule-property-required-list",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-property-required-list"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-property-required-list/"
 			}
 		]
 	},
@@ -1528,11 +1528,11 @@
 		"stylelint": [
 			{
 				"name": "at-rule-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-allowed-list/"
 			},
 			{
 				"name": "at-rule-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-disallowed-list/"
 			}
 		]
 	},
@@ -1557,19 +1557,19 @@
 		"stylelint": [
 			{
 				"name": "at-rule-descriptor-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-descriptor-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-descriptor-no-unknown/"
 			},
 			{
 				"name": "at-rule-descriptor-value-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-descriptor-value-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-descriptor-value-no-unknown/"
 			},
 			{
 				"name": "at-rule-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-no-unknown/"
 			},
 			{
 				"name": "at-rule-prelude-no-invalid",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-prelude-no-invalid"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-prelude-no-invalid/"
 			}
 		]
 	},
@@ -1582,7 +1582,7 @@
 		"stylelint": [
 			{
 				"name": "at-rule-no-vendor-prefix",
-				"url": "https://stylelint.io/user-guide/rules/at-rule-no-vendor-prefix"
+				"url": "https://stylelint.io/user-guide/rules/at-rule-no-vendor-prefix/"
 			}
 		]
 	},
@@ -1614,7 +1614,7 @@
 		"stylelint": [
 			{
 				"name": "function-calc-no-unspaced-operator",
-				"url": "https://stylelint.io/user-guide/rules/function-calc-no-unspaced-operator"
+				"url": "https://stylelint.io/user-guide/rules/function-calc-no-unspaced-operator/"
 			}
 		]
 	},
@@ -1663,7 +1663,7 @@
 		"stylelint": [
 			{
 				"name": "color-function-alias-notation",
-				"url": "https://stylelint.io/user-guide/rules/color-function-alias-notation"
+				"url": "https://stylelint.io/user-guide/rules/color-function-alias-notation/"
 			}
 		]
 	},
@@ -1676,7 +1676,7 @@
 		"stylelint": [
 			{
 				"name": "color-function-notation",
-				"url": "https://stylelint.io/user-guide/rules/color-function-notation"
+				"url": "https://stylelint.io/user-guide/rules/color-function-notation/"
 			}
 		]
 	},
@@ -1689,7 +1689,7 @@
 		"stylelint": [
 			{
 				"name": "comment-empty-line-before",
-				"url": "https://stylelint.io/user-guide/rules/comment-empty-line-before"
+				"url": "https://stylelint.io/user-guide/rules/comment-empty-line-before/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -1702,7 +1702,7 @@
 		"stylelint": [
 			{
 				"name": "comment-pattern",
-				"url": "https://stylelint.io/user-guide/rules/comment-pattern"
+				"url": "https://stylelint.io/user-guide/rules/comment-pattern/"
 			}
 		]
 	},
@@ -1715,7 +1715,7 @@
 		"stylelint": [
 			{
 				"name": "comment-whitespace-inside",
-				"url": "https://stylelint.io/user-guide/rules/comment-whitespace-inside"
+				"url": "https://stylelint.io/user-guide/rules/comment-whitespace-inside/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -1728,7 +1728,7 @@
 		"stylelint": [
 			{
 				"name": "comment-word-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/comment-word-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/comment-word-disallowed-list/"
 			}
 		]
 	},
@@ -1740,7 +1740,7 @@
 		"stylelint": [
 			{
 				"name": "container-name-pattern",
-				"url": "https://stylelint.io/user-guide/rules/container-name-pattern"
+				"url": "https://stylelint.io/user-guide/rules/container-name-pattern/"
 			}
 		]
 	},
@@ -1752,7 +1752,7 @@
 		"stylelint": [
 			{
 				"name": "custom-media-pattern",
-				"url": "https://stylelint.io/user-guide/rules/custom-media-pattern"
+				"url": "https://stylelint.io/user-guide/rules/custom-media-pattern/"
 			}
 		]
 	},
@@ -1765,7 +1765,7 @@
 		"stylelint": [
 			{
 				"name": "no-unknown-custom-media",
-				"url": "https://stylelint.io/user-guide/rules/no-unknown-custom-media"
+				"url": "https://stylelint.io/user-guide/rules/no-unknown-custom-media/"
 			}
 		]
 	},
@@ -1784,7 +1784,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-block-no-duplicate-custom-properties",
-				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-custom-properties"
+				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-custom-properties/"
 			}
 		]
 	},
@@ -1797,7 +1797,7 @@
 		"stylelint": [
 			{
 				"name": "custom-property-empty-line-before",
-				"url": "https://stylelint.io/user-guide/rules/custom-property-empty-line-before"
+				"url": "https://stylelint.io/user-guide/rules/custom-property-empty-line-before/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -1810,7 +1810,7 @@
 		"stylelint": [
 			{
 				"name": "custom-property-pattern",
-				"url": "https://stylelint.io/user-guide/rules/custom-property-pattern"
+				"url": "https://stylelint.io/user-guide/rules/custom-property-pattern/"
 			}
 		]
 	},
@@ -1829,7 +1829,7 @@
 		"stylelint": [
 			{
 				"name": "no-unknown-custom-properties",
-				"url": "https://stylelint.io/user-guide/rules/no-unknown-custom-properties"
+				"url": "https://stylelint.io/user-guide/rules/no-unknown-custom-properties/"
 			}
 		]
 	},
@@ -1848,7 +1848,7 @@
 		"stylelint": [
 			{
 				"name": "custom-property-no-missing-var-function",
-				"url": "https://stylelint.io/user-guide/rules/custom-property-no-missing-var-function"
+				"url": "https://stylelint.io/user-guide/rules/custom-property-no-missing-var-function/"
 			}
 		]
 	},
@@ -1861,7 +1861,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-empty-line-before",
-				"url": "https://stylelint.io/user-guide/rules/declaration-empty-line-before"
+				"url": "https://stylelint.io/user-guide/rules/declaration-empty-line-before/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -1875,7 +1875,7 @@
 		"stylelint": [
 			{
 				"name": "no-invalid-position-declaration",
-				"url": "https://stylelint.io/user-guide/rules/no-invalid-position-declaration"
+				"url": "https://stylelint.io/user-guide/rules/no-invalid-position-declaration/"
 			}
 		]
 	},
@@ -1894,7 +1894,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-block-no-duplicate-properties",
-				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-properties"
+				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-duplicate-properties/"
 			}
 		]
 	},
@@ -1906,11 +1906,11 @@
 		"stylelint": [
 			{
 				"name": "declaration-property-unit-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-unit-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-unit-allowed-list/"
 			},
 			{
 				"name": "declaration-property-unit-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-unit-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-unit-disallowed-list/"
 			}
 		]
 	},
@@ -1923,7 +1923,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-property-value-keyword-no-deprecated",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-keyword-no-deprecated"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-keyword-no-deprecated/"
 			}
 		]
 	},
@@ -1936,7 +1936,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-property-max-values",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-max-values"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-max-values/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -1949,11 +1949,11 @@
 		"stylelint": [
 			{
 				"name": "declaration-property-value-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-allowed-list/"
 			},
 			{
 				"name": "declaration-property-value-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-disallowed-list/"
 			}
 		]
 	},
@@ -1972,7 +1972,7 @@
 		"stylelint": [
 			{
 				"name": "no-descending-specificity",
-				"url": "https://stylelint.io/user-guide/rules/no-descending-specificity"
+				"url": "https://stylelint.io/user-guide/rules/no-descending-specificity/"
 			}
 		]
 	},
@@ -1985,7 +1985,7 @@
 		"stylelint": [
 			{
 				"name": "display-notation",
-				"url": "https://stylelint.io/user-guide/rules/display-notation"
+				"url": "https://stylelint.io/user-guide/rules/display-notation/"
 			}
 		]
 	},
@@ -1998,7 +1998,7 @@
 		"stylelint": [
 			{
 				"name": "no-invalid-double-slash-comments",
-				"url": "https://stylelint.io/user-guide/rules/no-invalid-double-slash-comments"
+				"url": "https://stylelint.io/user-guide/rules/no-invalid-double-slash-comments/"
 			}
 		]
 	},
@@ -2023,7 +2023,7 @@
 		"stylelint": [
 			{
 				"name": "block-no-empty",
-				"url": "https://stylelint.io/user-guide/rules/block-no-empty"
+				"url": "https://stylelint.io/user-guide/rules/block-no-empty/"
 			}
 		]
 	},
@@ -2036,7 +2036,7 @@
 		"stylelint": [
 			{
 				"name": "comment-no-empty",
-				"url": "https://stylelint.io/user-guide/rules/comment-no-empty"
+				"url": "https://stylelint.io/user-guide/rules/comment-no-empty/"
 			}
 		]
 	},
@@ -2055,7 +2055,7 @@
 		"stylelint": [
 			{
 				"name": "no-empty-source",
-				"url": "https://stylelint.io/user-guide/rules/no-empty-source"
+				"url": "https://stylelint.io/user-guide/rules/no-empty-source/"
 			}
 		]
 	},
@@ -2107,7 +2107,7 @@
 		"stylelint": [
 			{
 				"name": "font-family-no-missing-generic-family-keyword",
-				"url": "https://stylelint.io/user-guide/rules/font-family-no-missing-generic-family-keyword"
+				"url": "https://stylelint.io/user-guide/rules/font-family-no-missing-generic-family-keyword/"
 			}
 		]
 	},
@@ -2126,7 +2126,7 @@
 		"stylelint": [
 			{
 				"name": "font-family-no-duplicate-names",
-				"url": "https://stylelint.io/user-guide/rules/font-family-no-duplicate-names"
+				"url": "https://stylelint.io/user-guide/rules/font-family-no-duplicate-names/"
 			}
 		]
 	},
@@ -2139,7 +2139,7 @@
 		"stylelint": [
 			{
 				"name": "font-family-name-quotes",
-				"url": "https://stylelint.io/user-guide/rules/font-family-name-quotes"
+				"url": "https://stylelint.io/user-guide/rules/font-family-name-quotes/"
 			}
 		]
 	},
@@ -2171,7 +2171,7 @@
 		"stylelint": [
 			{
 				"name": "font-weight-notation",
-				"url": "https://stylelint.io/user-guide/rules/font-weight-notation"
+				"url": "https://stylelint.io/user-guide/rules/font-weight-notation/"
 			}
 		]
 	},
@@ -2196,7 +2196,7 @@
 		"stylelint": [
 			{
 				"name": "function-name-case",
-				"url": "https://stylelint.io/user-guide/rules/function-name-case"
+				"url": "https://stylelint.io/user-guide/rules/function-name-case/"
 			}
 		]
 	},
@@ -2208,11 +2208,11 @@
 		"stylelint": [
 			{
 				"name": "function-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/function-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/function-allowed-list/"
 			},
 			{
 				"name": "function-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/function-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/function-disallowed-list/"
 			}
 		]
 	},
@@ -2231,7 +2231,7 @@
 		"stylelint": [
 			{
 				"name": "function-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/function-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/function-no-unknown/"
 			}
 		]
 	},
@@ -2244,7 +2244,7 @@
 		"stylelint": [
 			{
 				"name": "color-hex-alpha",
-				"url": "https://stylelint.io/user-guide/rules/color-hex-alpha"
+				"url": "https://stylelint.io/user-guide/rules/color-hex-alpha/"
 			}
 		]
 	},
@@ -2263,7 +2263,7 @@
 		"stylelint": [
 			{
 				"name": "color-no-hex",
-				"url": "https://stylelint.io/user-guide/rules/color-no-hex"
+				"url": "https://stylelint.io/user-guide/rules/color-no-hex/"
 			}
 		]
 	},
@@ -2282,7 +2282,7 @@
 		"stylelint": [
 			{
 				"name": "color-hex-length",
-				"url": "https://stylelint.io/user-guide/rules/color-hex-length"
+				"url": "https://stylelint.io/user-guide/rules/color-hex-length/"
 			}
 		]
 	},
@@ -2302,7 +2302,7 @@
 		"stylelint": [
 			{
 				"name": "color-no-invalid-hex",
-				"url": "https://stylelint.io/user-guide/rules/color-no-invalid-hex"
+				"url": "https://stylelint.io/user-guide/rules/color-no-invalid-hex/"
 			}
 		]
 	},
@@ -2315,7 +2315,7 @@
 		"stylelint": [
 			{
 				"name": "hue-degree-notation",
-				"url": "https://stylelint.io/user-guide/rules/hue-degree-notation"
+				"url": "https://stylelint.io/user-guide/rules/hue-degree-notation/"
 			}
 		]
 	},
@@ -2344,11 +2344,11 @@
 		"stylelint": [
 			{
 				"name": "declaration-no-important",
-				"url": "https://stylelint.io/user-guide/rules/declaration-no-important"
+				"url": "https://stylelint.io/user-guide/rules/declaration-no-important/"
 			},
 			{
 				"name": "keyframe-declaration-no-important",
-				"url": "https://stylelint.io/user-guide/rules/keyframe-declaration-no-important"
+				"url": "https://stylelint.io/user-guide/rules/keyframe-declaration-no-important/"
 			}
 		],
 		"notes": "Stylelint splits !important declarations in keyframes into a separate rule."
@@ -2387,7 +2387,7 @@
 		"stylelint": [
 			{
 				"name": "no-duplicate-at-import-rules",
-				"url": "https://stylelint.io/user-guide/rules/no-duplicate-at-import-rules"
+				"url": "https://stylelint.io/user-guide/rules/no-duplicate-at-import-rules/"
 			}
 		]
 	},
@@ -2400,7 +2400,7 @@
 		"stylelint": [
 			{
 				"name": "import-notation",
-				"url": "https://stylelint.io/user-guide/rules/import-notation"
+				"url": "https://stylelint.io/user-guide/rules/import-notation/"
 			}
 		]
 	},
@@ -2438,7 +2438,7 @@
 		"stylelint": [
 			{
 				"name": "keyframe-block-no-duplicate-selectors",
-				"url": "https://stylelint.io/user-guide/rules/keyframe-block-no-duplicate-selectors"
+				"url": "https://stylelint.io/user-guide/rules/keyframe-block-no-duplicate-selectors/"
 			}
 		]
 	},
@@ -2451,7 +2451,7 @@
 		"stylelint": [
 			{
 				"name": "keyframe-selector-notation",
-				"url": "https://stylelint.io/user-guide/rules/keyframe-selector-notation"
+				"url": "https://stylelint.io/user-guide/rules/keyframe-selector-notation/"
 			}
 		]
 	},
@@ -2463,7 +2463,7 @@
 		"stylelint": [
 			{
 				"name": "keyframes-name-pattern",
-				"url": "https://stylelint.io/user-guide/rules/keyframes-name-pattern"
+				"url": "https://stylelint.io/user-guide/rules/keyframes-name-pattern/"
 			}
 		]
 	},
@@ -2475,7 +2475,7 @@
 		"stylelint": [
 			{
 				"name": "layer-name-pattern",
-				"url": "https://stylelint.io/user-guide/rules/layer-name-pattern"
+				"url": "https://stylelint.io/user-guide/rules/layer-name-pattern/"
 			}
 		]
 	},
@@ -2506,7 +2506,7 @@
 		"stylelint": [
 			{
 				"name": "lightness-notation",
-				"url": "https://stylelint.io/user-guide/rules/lightness-notation"
+				"url": "https://stylelint.io/user-guide/rules/lightness-notation/"
 			}
 		]
 	},
@@ -2525,7 +2525,7 @@
 		"stylelint": [
 			{
 				"name": "function-linear-gradient-no-nonstandard-direction",
-				"url": "https://stylelint.io/user-guide/rules/function-linear-gradient-no-nonstandard-direction"
+				"url": "https://stylelint.io/user-guide/rules/function-linear-gradient-no-nonstandard-direction/"
 			}
 		]
 	},
@@ -2557,7 +2557,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-block-no-redundant-longhand-properties",
-				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-redundant-longhand-properties"
+				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-redundant-longhand-properties/"
 			}
 		]
 	},
@@ -2569,11 +2569,11 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-allowed-list/"
 			},
 			{
 				"name": "media-feature-name-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-disallowed-list/"
 			}
 		]
 	},
@@ -2592,7 +2592,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-no-unknown/"
 			}
 		]
 	},
@@ -2604,7 +2604,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-value-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-value-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-value-allowed-list/"
 			}
 		]
 	},
@@ -2617,7 +2617,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-value-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-value-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-value-no-unknown/"
 			}
 		]
 	},
@@ -2630,7 +2630,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-no-vendor-prefix",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-no-vendor-prefix"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-no-vendor-prefix/"
 			}
 		]
 	},
@@ -2643,7 +2643,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-range-notation",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-range-notation"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-range-notation/"
 			}
 		]
 	},
@@ -2655,7 +2655,7 @@
 		"stylelint": [
 			{
 				"name": "media-feature-name-unit-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/media-feature-name-unit-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/media-feature-name-unit-allowed-list/"
 			}
 		]
 	},
@@ -2668,7 +2668,7 @@
 		"stylelint": [
 			{
 				"name": "media-query-no-invalid",
-				"url": "https://stylelint.io/user-guide/rules/media-query-no-invalid"
+				"url": "https://stylelint.io/user-guide/rules/media-query-no-invalid/"
 			}
 		]
 	},
@@ -2687,7 +2687,7 @@
 		"stylelint": [
 			{
 				"name": "media-type-no-deprecated",
-				"url": "https://stylelint.io/user-guide/rules/media-type-no-deprecated"
+				"url": "https://stylelint.io/user-guide/rules/media-type-no-deprecated/"
 			}
 		]
 	},
@@ -2706,7 +2706,7 @@
 		"stylelint": [
 			{
 				"name": "time-min-milliseconds",
-				"url": "https://stylelint.io/user-guide/rules/time-min-milliseconds"
+				"url": "https://stylelint.io/user-guide/rules/time-min-milliseconds/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -2726,7 +2726,7 @@
 		"stylelint": [
 			{
 				"name": "color-named",
-				"url": "https://stylelint.io/user-guide/rules/color-named"
+				"url": "https://stylelint.io/user-guide/rules/color-named/"
 			}
 		]
 	},
@@ -2751,7 +2751,7 @@
 		"stylelint": [
 			{
 				"name": "named-grid-areas-no-invalid",
-				"url": "https://stylelint.io/user-guide/rules/named-grid-areas-no-invalid"
+				"url": "https://stylelint.io/user-guide/rules/named-grid-areas-no-invalid/"
 			}
 		]
 	},
@@ -2764,7 +2764,7 @@
 		"stylelint": [
 			{
 				"name": "block-no-redundant-nested-style-rules",
-				"url": "https://stylelint.io/user-guide/rules/block-no-redundant-nested-style-rules"
+				"url": "https://stylelint.io/user-guide/rules/block-no-redundant-nested-style-rules/"
 			}
 		]
 	},
@@ -2776,7 +2776,7 @@
 		"stylelint": [
 			{
 				"name": "rule-nesting-at-rule-required-list",
-				"url": "https://stylelint.io/user-guide/rules/rule-nesting-at-rule-required-list"
+				"url": "https://stylelint.io/user-guide/rules/rule-nesting-at-rule-required-list/"
 			}
 		]
 	},
@@ -2795,7 +2795,7 @@
 		"stylelint": [
 			{
 				"name": "max-nesting-depth",
-				"url": "https://stylelint.io/user-guide/rules/max-nesting-depth"
+				"url": "https://stylelint.io/user-guide/rules/max-nesting-depth/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -2809,7 +2809,7 @@
 		"stylelint": [
 			{
 				"name": "nesting-selector-no-missing-scoping-root",
-				"url": "https://stylelint.io/user-guide/rules/nesting-selector-no-missing-scoping-root"
+				"url": "https://stylelint.io/user-guide/rules/nesting-selector-no-missing-scoping-root/"
 			}
 		]
 	},
@@ -2835,7 +2835,7 @@
 		"stylelint": [
 			{
 				"name": "number-max-precision",
-				"url": "https://stylelint.io/user-guide/rules/number-max-precision"
+				"url": "https://stylelint.io/user-guide/rules/number-max-precision/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -2861,11 +2861,11 @@
 		"stylelint": [
 			{
 				"name": "property-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/property-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/property-allowed-list/"
 			},
 			{
 				"name": "property-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/property-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/property-disallowed-list/"
 			}
 		]
 	},
@@ -2891,7 +2891,7 @@
 		"stylelint": [
 			{
 				"name": "property-no-deprecated",
-				"url": "https://stylelint.io/user-guide/rules/property-no-deprecated"
+				"url": "https://stylelint.io/user-guide/rules/property-no-deprecated/"
 			}
 		]
 	},
@@ -2915,7 +2915,7 @@
 		"stylelint": [
 			{
 				"name": "property-layout-mappings",
-				"url": "https://stylelint.io/user-guide/rules/property-layout-mappings"
+				"url": "https://stylelint.io/user-guide/rules/property-layout-mappings/"
 			}
 		]
 	},
@@ -2940,11 +2940,11 @@
 		"stylelint": [
 			{
 				"name": "declaration-property-value-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/declaration-property-value-no-unknown/"
 			},
 			{
 				"name": "property-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/property-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/property-no-unknown/"
 			}
 		]
 	},
@@ -2957,7 +2957,7 @@
 		"stylelint": [
 			{
 				"name": "property-no-vendor-prefix",
-				"url": "https://stylelint.io/user-guide/rules/property-no-vendor-prefix"
+				"url": "https://stylelint.io/user-guide/rules/property-no-vendor-prefix/"
 			}
 		]
 	},
@@ -2969,11 +2969,11 @@
 		"stylelint": [
 			{
 				"name": "selector-pseudo-class-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-allowed-list/"
 			},
 			{
 				"name": "selector-pseudo-class-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-disallowed-list/"
 			}
 		]
 	},
@@ -2992,7 +2992,7 @@
 		"stylelint": [
 			{
 				"name": "selector-pseudo-class-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-class-no-unknown/"
 			}
 		]
 	},
@@ -3004,11 +3004,11 @@
 		"stylelint": [
 			{
 				"name": "selector-pseudo-element-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-allowed-list/"
 			},
 			{
 				"name": "selector-pseudo-element-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-disallowed-list/"
 			}
 		]
 	},
@@ -3027,7 +3027,7 @@
 		"stylelint": [
 			{
 				"name": "selector-pseudo-element-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-no-unknown/"
 			}
 		]
 	},
@@ -3040,7 +3040,7 @@
 		"stylelint": [
 			{
 				"name": "selector-no-qualifying-type",
-				"url": "https://stylelint.io/user-guide/rules/selector-no-qualifying-type"
+				"url": "https://stylelint.io/user-guide/rules/selector-no-qualifying-type/"
 			}
 		]
 	},
@@ -3053,7 +3053,7 @@
 		"stylelint": [
 			{
 				"name": "rule-empty-line-before",
-				"url": "https://stylelint.io/user-guide/rules/rule-empty-line-before"
+				"url": "https://stylelint.io/user-guide/rules/rule-empty-line-before/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -3066,7 +3066,7 @@
 		"stylelint": [
 			{
 				"name": "rule-selector-property-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/rule-selector-property-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/rule-selector-property-disallowed-list/"
 			}
 		]
 	},
@@ -3102,7 +3102,7 @@
 		"stylelint": [
 			{
 				"name": "selector-attribute-name-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-attribute-name-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-attribute-name-disallowed-list/"
 			}
 		]
 	},
@@ -3114,11 +3114,11 @@
 		"stylelint": [
 			{
 				"name": "selector-attribute-operator-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-attribute-operator-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-attribute-operator-allowed-list/"
 			},
 			{
 				"name": "selector-attribute-operator-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-attribute-operator-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-attribute-operator-disallowed-list/"
 			}
 		]
 	},
@@ -3131,7 +3131,7 @@
 		"stylelint": [
 			{
 				"name": "selector-attribute-quotes",
-				"url": "https://stylelint.io/user-guide/rules/selector-attribute-quotes"
+				"url": "https://stylelint.io/user-guide/rules/selector-attribute-quotes/"
 			}
 		]
 	},
@@ -3170,7 +3170,7 @@
 		"stylelint": [
 			{
 				"name": "selector-class-pattern",
-				"url": "https://stylelint.io/user-guide/rules/selector-class-pattern"
+				"url": "https://stylelint.io/user-guide/rules/selector-class-pattern/"
 			}
 		]
 	},
@@ -3182,11 +3182,11 @@
 		"stylelint": [
 			{
 				"name": "selector-combinator-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-combinator-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-combinator-allowed-list/"
 			},
 			{
 				"name": "selector-combinator-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-combinator-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-combinator-disallowed-list/"
 			}
 		]
 	},
@@ -3211,35 +3211,35 @@
 		"stylelint": [
 			{
 				"name": "selector-max-attribute",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-attribute"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-attribute/"
 			},
 			{
 				"name": "selector-max-class",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-class"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-class/"
 			},
 			{
 				"name": "selector-max-combinators",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-combinators"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-combinators/"
 			},
 			{
 				"name": "selector-max-compound-selectors",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-compound-selectors"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-compound-selectors/"
 			},
 			{
 				"name": "selector-max-id",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-id"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-id/"
 			},
 			{
 				"name": "selector-max-pseudo-class",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-pseudo-class"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-pseudo-class/"
 			},
 			{
 				"name": "selector-max-type",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-type"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-type/"
 			},
 			{
 				"name": "selector-max-universal",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-universal"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-universal/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -3253,7 +3253,7 @@
 		"stylelint": [
 			{
 				"name": "selector-no-deprecated",
-				"url": "https://stylelint.io/user-guide/rules/selector-no-deprecated"
+				"url": "https://stylelint.io/user-guide/rules/selector-no-deprecated/"
 			}
 		]
 	},
@@ -3272,7 +3272,7 @@
 		"stylelint": [
 			{
 				"name": "no-duplicate-selectors",
-				"url": "https://stylelint.io/user-guide/rules/no-duplicate-selectors"
+				"url": "https://stylelint.io/user-guide/rules/no-duplicate-selectors/"
 			}
 		]
 	},
@@ -3284,7 +3284,7 @@
 		"stylelint": [
 			{
 				"name": "selector-id-pattern",
-				"url": "https://stylelint.io/user-guide/rules/selector-id-pattern"
+				"url": "https://stylelint.io/user-guide/rules/selector-id-pattern/"
 			}
 		]
 	},
@@ -3309,7 +3309,7 @@
 		"stylelint": [
 			{
 				"name": "selector-anb-no-unmatchable",
-				"url": "https://stylelint.io/user-guide/rules/selector-anb-no-unmatchable"
+				"url": "https://stylelint.io/user-guide/rules/selector-anb-no-unmatchable/"
 			}
 		]
 	},
@@ -3321,7 +3321,7 @@
 		"stylelint": [
 			{
 				"name": "selector-nested-pattern",
-				"url": "https://stylelint.io/user-guide/rules/selector-nested-pattern"
+				"url": "https://stylelint.io/user-guide/rules/selector-nested-pattern/"
 			}
 		]
 	},
@@ -3334,7 +3334,7 @@
 		"stylelint": [
 			{
 				"name": "relative-selector-nesting-notation",
-				"url": "https://stylelint.io/user-guide/rules/relative-selector-nesting-notation"
+				"url": "https://stylelint.io/user-guide/rules/relative-selector-nesting-notation/"
 			}
 		]
 	},
@@ -3347,7 +3347,7 @@
 		"stylelint": [
 			{
 				"name": "selector-not-notation",
-				"url": "https://stylelint.io/user-guide/rules/selector-not-notation"
+				"url": "https://stylelint.io/user-guide/rules/selector-not-notation/"
 			}
 		]
 	},
@@ -3360,7 +3360,7 @@
 		"stylelint": [
 			{
 				"name": "selector-pseudo-element-colon-notation",
-				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-colon-notation"
+				"url": "https://stylelint.io/user-guide/rules/selector-pseudo-element-colon-notation/"
 			}
 		]
 	},
@@ -3372,7 +3372,7 @@
 		"stylelint": [
 			{
 				"name": "selector-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/selector-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/selector-disallowed-list/"
 			}
 		]
 	},
@@ -3385,7 +3385,7 @@
 		"stylelint": [
 			{
 				"name": "selector-max-specificity",
-				"url": "https://stylelint.io/user-guide/rules/selector-max-specificity"
+				"url": "https://stylelint.io/user-guide/rules/selector-max-specificity/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -3399,7 +3399,7 @@
 		"stylelint": [
 			{
 				"name": "selector-type-case",
-				"url": "https://stylelint.io/user-guide/rules/selector-type-case"
+				"url": "https://stylelint.io/user-guide/rules/selector-type-case/"
 			}
 		]
 	},
@@ -3418,7 +3418,7 @@
 		"stylelint": [
 			{
 				"name": "selector-type-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/selector-type-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/selector-type-no-unknown/"
 			}
 		]
 	},
@@ -3431,7 +3431,7 @@
 		"stylelint": [
 			{
 				"name": "selector-no-invalid",
-				"url": "https://stylelint.io/user-guide/rules/selector-no-invalid"
+				"url": "https://stylelint.io/user-guide/rules/selector-no-invalid/"
 			}
 		]
 	},
@@ -3444,7 +3444,7 @@
 		"stylelint": [
 			{
 				"name": "selector-no-vendor-prefix",
-				"url": "https://stylelint.io/user-guide/rules/selector-no-vendor-prefix"
+				"url": "https://stylelint.io/user-guide/rules/selector-no-vendor-prefix/"
 			}
 		]
 	},
@@ -3463,7 +3463,7 @@
 		"stylelint": [
 			{
 				"name": "declaration-block-no-shorthand-property-overrides",
-				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-shorthand-property-overrides"
+				"url": "https://stylelint.io/user-guide/rules/declaration-block-no-shorthand-property-overrides/"
 			}
 		]
 	},
@@ -3482,7 +3482,7 @@
 		"stylelint": [
 			{
 				"name": "shorthand-property-no-redundant-values",
-				"url": "https://stylelint.io/user-guide/rules/shorthand-property-no-redundant-values"
+				"url": "https://stylelint.io/user-guide/rules/shorthand-property-no-redundant-values/"
 			}
 		]
 	},
@@ -3501,7 +3501,7 @@
 		"stylelint": [
 			{
 				"name": "string-no-newline",
-				"url": "https://stylelint.io/user-guide/rules/string-no-newline"
+				"url": "https://stylelint.io/user-guide/rules/string-no-newline/"
 			}
 		]
 	},
@@ -3514,7 +3514,7 @@
 		"stylelint": [
 			{
 				"name": "syntax-string-no-invalid",
-				"url": "https://stylelint.io/user-guide/rules/syntax-string-no-invalid"
+				"url": "https://stylelint.io/user-guide/rules/syntax-string-no-invalid/"
 			}
 		]
 	},
@@ -3539,7 +3539,7 @@
 		"stylelint": [
 			{
 				"name": "unit-layout-mappings",
-				"url": "https://stylelint.io/user-guide/rules/unit-layout-mappings"
+				"url": "https://stylelint.io/user-guide/rules/unit-layout-mappings/"
 			}
 		]
 	},
@@ -3551,11 +3551,11 @@
 		"stylelint": [
 			{
 				"name": "unit-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/unit-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/unit-allowed-list/"
 			},
 			{
 				"name": "unit-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/unit-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/unit-disallowed-list/"
 			}
 		]
 	},
@@ -3574,7 +3574,7 @@
 		"stylelint": [
 			{
 				"name": "unit-no-unknown",
-				"url": "https://stylelint.io/user-guide/rules/unit-no-unknown"
+				"url": "https://stylelint.io/user-guide/rules/unit-no-unknown/"
 			}
 		]
 	},
@@ -3599,7 +3599,7 @@
 		"stylelint": [
 			{
 				"name": "function-url-quotes",
-				"url": "https://stylelint.io/user-guide/rules/function-url-quotes"
+				"url": "https://stylelint.io/user-guide/rules/function-url-quotes/"
 			}
 		]
 	},
@@ -3612,7 +3612,7 @@
 		"stylelint": [
 			{
 				"name": "function-url-no-scheme-relative",
-				"url": "https://stylelint.io/user-guide/rules/function-url-no-scheme-relative"
+				"url": "https://stylelint.io/user-guide/rules/function-url-no-scheme-relative/"
 			}
 		]
 	},
@@ -3624,11 +3624,11 @@
 		"stylelint": [
 			{
 				"name": "function-url-scheme-allowed-list",
-				"url": "https://stylelint.io/user-guide/rules/function-url-scheme-allowed-list"
+				"url": "https://stylelint.io/user-guide/rules/function-url-scheme-allowed-list/"
 			},
 			{
 				"name": "function-url-scheme-disallowed-list",
-				"url": "https://stylelint.io/user-guide/rules/function-url-scheme-disallowed-list"
+				"url": "https://stylelint.io/user-guide/rules/function-url-scheme-disallowed-list/"
 			}
 		]
 	},
@@ -3654,7 +3654,7 @@
 		"stylelint": [
 			{
 				"name": "value-keyword-case",
-				"url": "https://stylelint.io/user-guide/rules/value-keyword-case"
+				"url": "https://stylelint.io/user-guide/rules/value-keyword-case/"
 			}
 		]
 	},
@@ -3666,7 +3666,7 @@
 		"stylelint": [
 			{
 				"name": "value-keyword-layout-mappings",
-				"url": "https://stylelint.io/user-guide/rules/value-keyword-layout-mappings"
+				"url": "https://stylelint.io/user-guide/rules/value-keyword-layout-mappings/"
 			}
 		]
 	},
@@ -3679,7 +3679,7 @@
 		"stylelint": [
 			{
 				"name": "value-no-vendor-prefix",
-				"url": "https://stylelint.io/user-guide/rules/value-no-vendor-prefix"
+				"url": "https://stylelint.io/user-guide/rules/value-no-vendor-prefix/"
 			}
 		]
 	},
@@ -3698,7 +3698,7 @@
 		"stylelint": [
 			{
 				"name": "no-irregular-whitespace",
-				"url": "https://stylelint.io/user-guide/rules/no-irregular-whitespace"
+				"url": "https://stylelint.io/user-guide/rules/no-irregular-whitespace/"
 			}
 		]
 	},
@@ -3723,7 +3723,7 @@
 		"stylelint": [
 			{
 				"name": "length-zero-no-unit",
-				"url": "https://stylelint.io/user-guide/rules/length-zero-no-unit"
+				"url": "https://stylelint.io/user-guide/rules/length-zero-no-unit/"
 			}
 		]
 	},
@@ -3775,7 +3775,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-schema-description",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-schema-description.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-schema-description.md"
 			}
 		]
 	},
@@ -3788,7 +3788,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-schema",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-schema.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-schema.md"
 			}
 		]
 	},
@@ -3801,7 +3801,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-has-suggestions",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-has-suggestions.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-has-suggestions.md"
 			}
 		]
 	},
@@ -3814,7 +3814,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-type",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-type.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-type.md"
 			}
 		]
 	},
@@ -3866,7 +3866,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-deprecated-context-methods",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-deprecated-context-methods.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-deprecated-context-methods.md"
 			}
 		]
 	},
@@ -3879,7 +3879,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/prefer-placeholders",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/prefer-placeholders.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/prefer-placeholders.md"
 			}
 		]
 	},
@@ -3892,7 +3892,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/prefer-message-ids",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/prefer-message-ids.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/prefer-message-ids.md"
 			}
 		]
 	},
@@ -3905,7 +3905,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-meta-replaced-by",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-meta-replaced-by.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-meta-replaced-by.md"
 			}
 		]
 	},
@@ -3918,7 +3918,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-deprecated-report-api",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-deprecated-report-api.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-deprecated-report-api.md"
 			}
 		]
 	},
@@ -3931,7 +3931,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/prefer-object-rule",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/prefer-object-rule.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/prefer-object-rule.md"
 			}
 		]
 	},
@@ -3944,7 +3944,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-meta-schema-default",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-meta-schema-default.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-meta-schema-default.md"
 			}
 		]
 	},
@@ -3957,7 +3957,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/prefer-replace-text",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/prefer-replace-text.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/prefer-replace-text.md"
 			}
 		]
 	},
@@ -3970,7 +3970,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/fixer-return",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/fixer-return.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/fixer-return.md"
 			}
 		]
 	},
@@ -3999,7 +3999,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-missing-message-ids",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-missing-message-ids.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-missing-message-ids.md"
 			}
 		]
 	},
@@ -4012,7 +4012,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/report-message-format",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/report-message-format.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/report-message-format.md"
 			}
 		]
 	},
@@ -4026,7 +4026,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-missing-placeholders",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-missing-placeholders.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-missing-placeholders.md"
 			}
 		]
 	},
@@ -4040,7 +4040,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-property-in-node",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-property-in-node.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-property-in-node.md"
 			}
 		]
 	},
@@ -4053,7 +4053,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-default-options",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-default-options.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-default-options.md"
 			}
 		]
 	},
@@ -4082,7 +4082,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/meta-property-ordering",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/meta-property-ordering.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/meta-property-ordering.md"
 			}
 		]
 	},
@@ -4095,7 +4095,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-fixable",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-fixable.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-fixable.md"
 			}
 		]
 	},
@@ -4116,7 +4116,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-docs-description",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-docs-description.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-docs-description.md"
 			}
 		]
 	},
@@ -4129,7 +4129,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-docs-recommended",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-docs-recommended.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-docs-recommended.md"
 			}
 		]
 	},
@@ -4142,7 +4142,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-meta-docs-url",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-meta-docs-url.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-meta-docs-url.md"
 			}
 		]
 	},
@@ -4163,7 +4163,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-matching-violation-suggest-message-ids",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/tree/HEAD/docs/rules/no-matching-violation-suggest-message-ids.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-matching-violation-suggest-message-ids.md"
 			}
 		]
 	},
@@ -4177,7 +4177,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-identical-tests",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-identical-tests.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-identical-tests.md"
 			}
 		]
 	},
@@ -4191,7 +4191,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/unique-test-case-names",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/unique-test-case-names.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/unique-test-case-names.md"
 			}
 		]
 	},
@@ -4213,7 +4213,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-only-tests",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-only-tests.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-only-tests.md"
 			}
 		]
 	},
@@ -4226,7 +4226,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/require-test-case-name",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/require-test-case-name.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/require-test-case-name.md"
 			}
 		]
 	},
@@ -4239,7 +4239,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/prefer-output-null",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/prefer-output-null.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/prefer-output-null.md"
 			}
 		]
 	},
@@ -4252,7 +4252,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/consistent-output",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/consistent-output.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/consistent-output.md"
 			}
 		]
 	},
@@ -4265,7 +4265,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/test-case-property-ordering",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/test-case-property-ordering.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/test-case-property-ordering.md"
 			}
 		]
 	},
@@ -4279,7 +4279,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/test-case-shorthand-strings",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/test-case-shorthand-strings.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/test-case-shorthand-strings.md"
 			}
 		]
 	},
@@ -4292,7 +4292,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-useless-token-range",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-useless-token-range.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-useless-token-range.md"
 			}
 		]
 	},
@@ -4306,7 +4306,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-unused-message-ids",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-unused-message-ids.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-unused-message-ids.md"
 			}
 		]
 	},
@@ -4319,7 +4319,7 @@
 		"eslint": [
 			{
 				"name": "eslint-plugin/no-unused-placeholders",
-				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/main/docs/rules/no-unused-placeholders.md"
+				"url": "https://github.com/eslint-community/eslint-plugin-eslint-plugin/blob/HEAD/docs/rules/no-unused-placeholders.md"
 			}
 		]
 	},
@@ -11161,7 +11161,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-attribution",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-attribution"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-attribution/"
 			}
 		]
 	},
@@ -11174,7 +11174,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-author",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-author"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-author/"
 			}
 		]
 	},
@@ -11188,7 +11188,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-author",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-author"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-author/"
 			}
 		]
 	},
@@ -11202,7 +11202,7 @@
 		"eslint": [
 			{
 				"name": "package-json/bin-name-casing",
-				"url": "https://eslint-plugin-package-json.dev/rules/bin-name-casing"
+				"url": "https://eslint-plugin-package-json.dev/rules/bin-name-casing/"
 			}
 		]
 	},
@@ -11215,7 +11215,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-bin",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bin"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bin/"
 			}
 		]
 	},
@@ -11229,7 +11229,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-bin",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bin"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bin/"
 			}
 		]
 	},
@@ -11242,7 +11242,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-browser",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-browser"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-browser/"
 			}
 		]
 	},
@@ -11256,7 +11256,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-browser",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-browser"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-browser/"
 			}
 		]
 	},
@@ -11269,7 +11269,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-bugs",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bugs"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bugs/"
 			}
 		]
 	},
@@ -11283,7 +11283,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-bugs",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bugs"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bugs/"
 			}
 		]
 	},
@@ -11296,7 +11296,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-bundleDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bundleDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-bundleDependencies/"
 			}
 		]
 	},
@@ -11310,7 +11310,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-bundleDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bundleDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-bundleDependencies/"
 			}
 		]
 	},
@@ -11323,7 +11323,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-config",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-config"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-config/"
 			}
 		]
 	},
@@ -11337,7 +11337,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-config",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-config"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-config/"
 			}
 		]
 	},
@@ -11350,7 +11350,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-contributors",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-contributors"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-contributors/"
 			}
 		]
 	},
@@ -11364,7 +11364,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-contributors",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-contributors"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-contributors/"
 			}
 		]
 	},
@@ -11383,7 +11383,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-cpu",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-cpu"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-cpu/"
 			}
 		]
 	},
@@ -11403,7 +11403,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-cpu",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-cpu"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-cpu/"
 			}
 		]
 	},
@@ -11416,7 +11416,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-dependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-dependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-dependencies/"
 			}
 		]
 	},
@@ -11430,7 +11430,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-dependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-dependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-dependencies/"
 			}
 		]
 	},
@@ -11442,7 +11442,7 @@
 		"eslint": [
 			{
 				"name": "package-json/restrict-dependency-ranges",
-				"url": "https://eslint-plugin-package-json.dev/rules/restrict-dependency-ranges"
+				"url": "https://eslint-plugin-package-json.dev/rules/restrict-dependency-ranges/"
 			}
 		]
 	},
@@ -11462,7 +11462,7 @@
 		"eslint": [
 			{
 				"name": "package-json/unique-dependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/unique-dependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/unique-dependencies/"
 			}
 		]
 	},
@@ -11476,7 +11476,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-description",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-description"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-description/"
 			}
 		]
 	},
@@ -11490,7 +11490,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-description",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-description"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-description/"
 			}
 		]
 	},
@@ -11503,7 +11503,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-devDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-devDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-devDependencies/"
 			}
 		]
 	},
@@ -11517,7 +11517,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-devDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-devDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-devDependencies/"
 			}
 		]
 	},
@@ -11530,7 +11530,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-devEngines",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-devEngines"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-devEngines/"
 			}
 		]
 	},
@@ -11544,7 +11544,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-devEngines",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-devEngines"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-devEngines/"
 			}
 		]
 	},
@@ -11557,7 +11557,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-directories",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-directories"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-directories/"
 			}
 		]
 	},
@@ -11571,7 +11571,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-directories",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-directories"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-directories/"
 			}
 		]
 	},
@@ -11583,7 +11583,7 @@
 		"eslint": [
 			{
 				"name": "package-json/restrict-dist-tags",
-				"url": "https://eslint-plugin-package-json.dev/rules/restrict-dist-tags"
+				"url": "https://eslint-plugin-package-json.dev/rules/restrict-dist-tags/"
 			}
 		]
 	},
@@ -11597,7 +11597,7 @@
 		"eslint": [
 			{
 				"name": "package-json/no-empty-fields",
-				"url": "https://eslint-plugin-package-json.dev/rules/no-empty-fields"
+				"url": "https://eslint-plugin-package-json.dev/rules/no-empty-fields/"
 			}
 		]
 	},
@@ -11616,7 +11616,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-engines",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-engines"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-engines/"
 			}
 		]
 	},
@@ -11636,7 +11636,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-engines",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-engines"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-engines/"
 			}
 		]
 	},
@@ -11649,7 +11649,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-exports",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-exports"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-exports/"
 			}
 		]
 	},
@@ -11663,7 +11663,7 @@
 		"eslint": [
 			{
 				"name": "package-json/exports-subpaths-style",
-				"url": "https://eslint-plugin-package-json.dev/rules/exports-subpaths-style"
+				"url": "https://eslint-plugin-package-json.dev/rules/exports-subpaths-style/"
 			}
 		]
 	},
@@ -11677,7 +11677,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-exports",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-exports"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-exports/"
 			}
 		]
 	},
@@ -11690,7 +11690,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-files",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-files"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-files/"
 			}
 		]
 	},
@@ -11704,7 +11704,7 @@
 		"eslint": [
 			{
 				"name": "package-json/no-redundant-files",
-				"url": "https://eslint-plugin-package-json.dev/rules/no-redundant-files"
+				"url": "https://eslint-plugin-package-json.dev/rules/no-redundant-files/"
 			}
 		]
 	},
@@ -11718,7 +11718,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-files",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-files"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-files/"
 			}
 		]
 	},
@@ -11731,7 +11731,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-funding",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-funding"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-funding/"
 			}
 		]
 	},
@@ -11745,7 +11745,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-funding",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-funding"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-funding/"
 			}
 		]
 	},
@@ -11758,7 +11758,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-gypfile",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-gypfile"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-gypfile/"
 			}
 		]
 	},
@@ -11772,7 +11772,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-gypfile",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-gypfile"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-gypfile/"
 			}
 		]
 	},
@@ -11785,7 +11785,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-homepage",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-homepage"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-homepage/"
 			}
 		]
 	},
@@ -11799,7 +11799,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-homepage",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-homepage"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-homepage/"
 			}
 		]
 	},
@@ -11812,7 +11812,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-keywords",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-keywords"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-keywords/"
 			}
 		]
 	},
@@ -11826,7 +11826,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-keywords",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-keywords"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-keywords/"
 			}
 		]
 	},
@@ -11839,7 +11839,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-libc",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-libc"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-libc/"
 			}
 		]
 	},
@@ -11853,7 +11853,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-libc",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-libc"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-libc/"
 			}
 		]
 	},
@@ -11867,7 +11867,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-license",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-license"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-license/"
 			}
 		]
 	},
@@ -11900,7 +11900,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-license",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-license"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-license/"
 			}
 		]
 	},
@@ -11926,7 +11926,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-main",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-main"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-main/"
 			}
 		]
 	},
@@ -11940,7 +11940,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-main",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-main"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-main/"
 			}
 		]
 	},
@@ -11953,7 +11953,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-man",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-man"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-man/"
 			}
 		]
 	},
@@ -11967,7 +11967,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-man",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-man"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-man/"
 			}
 		]
 	},
@@ -11980,7 +11980,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-module",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-module"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-module/"
 			}
 		]
 	},
@@ -11994,7 +11994,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-module",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-module"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-module/"
 			}
 		]
 	},
@@ -12008,7 +12008,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-name",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-name"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-name/"
 			}
 		]
 	},
@@ -12022,7 +12022,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-name",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-name"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-name/"
 			}
 		]
 	},
@@ -12035,7 +12035,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-optionalDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-optionalDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-optionalDependencies/"
 			}
 		]
 	},
@@ -12049,7 +12049,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-optionalDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-optionalDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-optionalDependencies/"
 			}
 		]
 	},
@@ -12062,7 +12062,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-os",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-os"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-os/"
 			}
 		]
 	},
@@ -12076,7 +12076,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-os",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-os"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-os/"
 			}
 		]
 	},
@@ -12088,7 +12088,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-override-restrictions",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-override-restrictions"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-override-restrictions/"
 			}
 		]
 	},
@@ -12101,7 +12101,7 @@
 		"eslint": [
 			{
 				"name": "package-json/sort-collections",
-				"url": "https://eslint-plugin-package-json.dev/rules/sort-collections"
+				"url": "https://eslint-plugin-package-json.dev/rules/sort-collections/"
 			}
 		]
 	},
@@ -12114,7 +12114,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-package-json-export",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-package-json-export"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-package-json-export/"
 			}
 		]
 	},
@@ -12127,7 +12127,7 @@
 		"eslint": [
 			{
 				"name": "package-json/consistent-package-manager-declaration",
-				"url": "https://eslint-plugin-package-json.dev/rules/consistent-package-manager-declaration"
+				"url": "https://eslint-plugin-package-json.dev/rules/consistent-package-manager-declaration/"
 			}
 		]
 	},
@@ -12140,7 +12140,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-packageManager",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-packagemanager"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-packagemanager/"
 			}
 		]
 	},
@@ -12154,7 +12154,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-packageManager",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-packageManager"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-packageManager/"
 			}
 		]
 	},
@@ -12168,7 +12168,7 @@
 		"eslint": [
 			{
 				"name": "package-json/specify-peers-locally",
-				"url": "https://eslint-plugin-package-json.dev/rules/specify-peers-locally"
+				"url": "https://eslint-plugin-package-json.dev/rules/specify-peers-locally/"
 			}
 		]
 	},
@@ -12181,7 +12181,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-peerDependenciesMeta",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-peerDependenciesMeta"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-peerDependenciesMeta/"
 			}
 		]
 	},
@@ -12195,7 +12195,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-peerDependenciesMeta-relationship",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-peerdependenciesmeta-relationship"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-peerdependenciesmeta-relationship/"
 			}
 		]
 	},
@@ -12209,7 +12209,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-peerDependenciesMeta",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-peerDependenciesMeta"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-peerDependenciesMeta/"
 			}
 		]
 	},
@@ -12222,7 +12222,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-peerDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-peerDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-peerDependencies/"
 			}
 		]
 	},
@@ -12236,7 +12236,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-peerDependencies",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-peerDependencies"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-peerDependencies/"
 			}
 		]
 	},
@@ -12249,7 +12249,7 @@
 		"eslint": [
 			{
 				"name": "package-json/restrict-private-properties",
-				"url": "https://eslint-plugin-package-json.dev/rules/restrict-private-properties"
+				"url": "https://eslint-plugin-package-json.dev/rules/restrict-private-properties/"
 			}
 		]
 	},
@@ -12262,7 +12262,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-private",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-private"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-private/"
 			}
 		]
 	},
@@ -12276,7 +12276,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-private",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-private"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-private/"
 			}
 		]
 	},
@@ -12289,7 +12289,7 @@
 		"eslint": [
 			{
 				"name": "package-json/consistent-property-aliases",
-				"url": "https://eslint-plugin-package-json.dev/rules/consistent-property-aliases"
+				"url": "https://eslint-plugin-package-json.dev/rules/consistent-property-aliases/"
 			}
 		]
 	},
@@ -12303,7 +12303,7 @@
 		"eslint": [
 			{
 				"name": "package-json/order-properties",
-				"url": "https://eslint-plugin-package-json.dev/rules/order-properties"
+				"url": "https://eslint-plugin-package-json.dev/rules/order-properties/"
 			}
 		]
 	},
@@ -12316,7 +12316,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-publishConfig",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-publishconfig"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-publishconfig/"
 			}
 		]
 	},
@@ -12330,7 +12330,7 @@
 		"eslint": [
 			{
 				"name": "package-json/no-redundant-publishConfig",
-				"url": "https://eslint-plugin-package-json.dev/rules/no-redundant-publishconfig"
+				"url": "https://eslint-plugin-package-json.dev/rules/no-redundant-publishconfig/"
 			}
 		]
 	},
@@ -12344,7 +12344,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-publishConfig",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-publishConfig"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-publishConfig/"
 			}
 		]
 	},
@@ -12358,7 +12358,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-repository-directory",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-repository-directory"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-repository-directory/"
 			}
 		]
 	},
@@ -12371,7 +12371,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-repository",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-repository"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-repository/"
 			}
 		]
 	},
@@ -12384,7 +12384,7 @@
 		"eslint": [
 			{
 				"name": "package-json/repository-shorthand",
-				"url": "https://eslint-plugin-package-json.dev/rules/repository-shorthand"
+				"url": "https://eslint-plugin-package-json.dev/rules/repository-shorthand/"
 			}
 		]
 	},
@@ -12398,7 +12398,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-repository",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-repository"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-repository/"
 			}
 		]
 	},
@@ -12410,7 +12410,7 @@
 		"eslint": [
 			{
 				"name": "package-json/prefer-rolling-workspace-spec",
-				"url": "https://eslint-plugin-package-json.dev/rules/prefer-rolling-workspace-spec"
+				"url": "https://eslint-plugin-package-json.dev/rules/prefer-rolling-workspace-spec/"
 			}
 		]
 	},
@@ -12422,7 +12422,7 @@
 		"eslint": [
 			{
 				"name": "package-json/prefer-scoped-name",
-				"url": "https://eslint-plugin-package-json.dev/rules/prefer-scoped-name"
+				"url": "https://eslint-plugin-package-json.dev/rules/prefer-scoped-name/"
 			}
 		]
 	},
@@ -12436,7 +12436,7 @@
 		"eslint": [
 			{
 				"name": "package-json/scripts-name-casing",
-				"url": "https://eslint-plugin-package-json.dev/rules/scripts-name-casing"
+				"url": "https://eslint-plugin-package-json.dev/rules/scripts-name-casing/"
 			}
 		]
 	},
@@ -12448,7 +12448,7 @@
 		"eslint": [
 			{
 				"name": "package-json/no-nonportable-scripts",
-				"url": "https://eslint-plugin-package-json.dev/rules/no-nonportable-scripts"
+				"url": "https://eslint-plugin-package-json.dev/rules/no-nonportable-scripts/"
 			}
 		]
 	},
@@ -12467,7 +12467,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-scripts",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-scripts"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-scripts/"
 			}
 		]
 	},
@@ -12481,7 +12481,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-scripts",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-scripts"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-scripts/"
 			}
 		]
 	},
@@ -12494,7 +12494,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-sideEffects",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-sideEffects"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-sideEffects/"
 			}
 		]
 	},
@@ -12508,7 +12508,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-sideEffects",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-sideEffects"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-sideEffects/"
 			}
 		]
 	},
@@ -12520,7 +12520,7 @@
 		"eslint": [
 			{
 				"name": "package-json/restrict-top-level-properties",
-				"url": "https://eslint-plugin-package-json.dev/rules/restrict-top-level-properties"
+				"url": "https://eslint-plugin-package-json.dev/rules/restrict-top-level-properties/"
 			}
 		]
 	},
@@ -12534,7 +12534,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-type",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-type"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-type/"
 			}
 		]
 	},
@@ -12547,7 +12547,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-types",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-types"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-types/"
 			}
 		]
 	},
@@ -12561,7 +12561,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-type",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-type"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-type/"
 			}
 		]
 	},
@@ -12575,7 +12575,7 @@
 		"eslint": [
 			{
 				"name": "package-json/require-version",
-				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-version"
+				"url": "https://eslint-plugin-package-json.dev/rules/require-properties/require-version/"
 			}
 		]
 	},
@@ -12589,7 +12589,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-version",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-version"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-version/"
 			}
 		]
 	},
@@ -12610,7 +12610,7 @@
 		"eslint": [
 			{
 				"name": "package-json/valid-workspaces",
-				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-workspaces"
+				"url": "https://eslint-plugin-package-json.dev/rules/valid-properties/valid-workspaces/"
 			}
 		]
 	},
@@ -15359,7 +15359,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-store-async",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-store-async"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-store-async/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15378,7 +15378,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-at-const-tags",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-const-tags"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-const-tags/"
 			}
 		]
 	},
@@ -15397,7 +15397,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-at-debug-tags",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-debug-tags"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-debug-tags/"
 			}
 		]
 	},
@@ -15416,7 +15416,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-at-html-tags",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-html-tags"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-at-html-tags/"
 			}
 		]
 	},
@@ -15429,7 +15429,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-spaces-around-equal-signs-in-attribute",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-spaces-around-equal-signs-in-attribute"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-spaces-around-equal-signs-in-attribute/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15443,7 +15443,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-attribute-interpolation",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-attribute-interpolation"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-attribute-interpolation/"
 			}
 		]
 	},
@@ -15456,7 +15456,7 @@
 		"eslint": [
 			{
 				"name": "svelte/sort-attributes",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/sort-attributes"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/sort-attributes/"
 			}
 		],
 		"notes": "Superseded by the sorting plugin's jsxProps rules."
@@ -15470,7 +15470,7 @@
 		"eslint": [
 			{
 				"name": "svelte/max-attributes-per-line",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/max-attributes-per-line"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/max-attributes-per-line/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15490,7 +15490,7 @@
 		"eslint": [
 			{
 				"name": "svelte/block-lang",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/block-lang"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/block-lang/"
 			}
 		]
 	},
@@ -15503,7 +15503,7 @@
 		"eslint": [
 			{
 				"name": "svelte/button-has-type",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/button-has-type"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/button-has-type/"
 			}
 		]
 	},
@@ -15521,7 +15521,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-bind-value-on-checkable-inputs",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-bind-value-on-checkable-inputs"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-bind-value-on-checkable-inputs/"
 			}
 		]
 	},
@@ -15534,7 +15534,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-class-directive",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-class-directive"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-class-directive/"
 			}
 		]
 	},
@@ -15559,7 +15559,7 @@
 		"eslint": [
 			{
 				"name": "svelte/comment-directive",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/comment-directive"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/comment-directive/"
 			}
 		],
 		"notes": "Generally handled by parsers."
@@ -15573,7 +15573,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-conflicting-module-names",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-conflicting-module-names"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-conflicting-module-names/"
 			}
 		]
 	},
@@ -15586,7 +15586,7 @@
 		"eslint": [
 			{
 				"name": "svelte/derived-has-same-inputs-outputs",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/derived-has-same-inputs-outputs"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/derived-has-same-inputs-outputs/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15600,7 +15600,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-destructured-store-props",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-destructured-store-props"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-destructured-store-props/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15614,7 +15614,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dupe-else-if-blocks",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-else-if-blocks"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-else-if-blocks/"
 			}
 		]
 	},
@@ -15627,7 +15627,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dupe-on-directives",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-on-directives"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-on-directives/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15641,7 +15641,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dupe-style-properties",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-style-properties"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-style-properties/"
 			}
 		]
 	},
@@ -15654,7 +15654,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dupe-use-directives",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-use-directives"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dupe-use-directives/"
 			}
 		]
 	},
@@ -15667,7 +15667,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dynamic-slot-name",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dynamic-slot-name"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dynamic-slot-name/"
 			}
 		],
 		"notes": "Deprecated. Now handled by the Svelte compiler."
@@ -15687,7 +15687,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-each-key",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-each-key"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-each-key/"
 			}
 		]
 	},
@@ -15706,7 +15706,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-event-dispatcher-types",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-event-dispatcher-types"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-event-dispatcher-types/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15720,7 +15720,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-event-prefix",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-event-prefix"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-event-prefix/"
 			}
 		]
 	},
@@ -15745,7 +15745,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-extra-reactive-curlies",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-extra-reactive-curlies"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-extra-reactive-curlies/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15759,7 +15759,7 @@
 		"eslint": [
 			{
 				"name": "svelte/first-attribute-linebreak",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/first-attribute-linebreak"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/first-attribute-linebreak/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15773,7 +15773,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-reactive-functions",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-functions"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-functions/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15787,7 +15787,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-goto-without-base",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-goto-without-base"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-goto-without-base/"
 			}
 		],
 		"notes": "Deprecated. Superseded by unresolvedNavigations."
@@ -15801,7 +15801,7 @@
 		"eslint": [
 			{
 				"name": "svelte/html-closing-bracket-new-line",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-closing-bracket-new-line"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-closing-bracket-new-line/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15815,7 +15815,7 @@
 		"eslint": [
 			{
 				"name": "svelte/html-closing-bracket-spacing",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-closing-bracket-spacing"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-closing-bracket-spacing/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15829,7 +15829,7 @@
 		"eslint": [
 			{
 				"name": "svelte/spaced-html-comment",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/spaced-html-comment"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/spaced-html-comment/"
 			}
 		]
 	},
@@ -15842,7 +15842,7 @@
 		"eslint": [
 			{
 				"name": "svelte/html-quotes",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-quotes"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-quotes/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15862,7 +15862,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-ignored-unsubscribe",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-ignored-unsubscribe"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-ignored-unsubscribe/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15876,7 +15876,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-immutable-reactive-statements",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-immutable-reactive-statements"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-immutable-reactive-statements/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15890,7 +15890,7 @@
 		"eslint": [
 			{
 				"name": "svelte/indent",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/indent"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/indent/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -15904,7 +15904,7 @@
 		"eslint": [
 			{
 				"name": "svelte/infinite-reactive-loop",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/infinite-reactive-loop"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/infinite-reactive-loop/"
 			}
 		]
 	},
@@ -15923,7 +15923,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-inline-styles",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inline-styles"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inline-styles/"
 			}
 		]
 	},
@@ -15942,7 +15942,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-inspect",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inspect"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inspect/"
 			}
 		]
 	},
@@ -15955,7 +15955,7 @@
 		"eslint": [
 			{
 				"name": "svelte/valid-prop-names-in-kit-pages",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-prop-names-in-kit-pages"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-prop-names-in-kit-pages/"
 			}
 		]
 	},
@@ -15968,7 +15968,7 @@
 		"eslint": [
 			{
 				"name": "svelte/max-lines-per-block",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/max-lines-per-block"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/max-lines-per-block/"
 			}
 		],
 		"notes": "Overly opinionated."
@@ -15982,7 +15982,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-reactive-literals",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-literals"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-literals/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -15996,7 +15996,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-dom-manipulating",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dom-manipulating"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-dom-manipulating/"
 			}
 		]
 	},
@@ -16015,7 +16015,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-add-event-listener",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-add-event-listener"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-add-event-listener/"
 			}
 		]
 	},
@@ -16034,7 +16034,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-object-in-text-mustaches",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-object-in-text-mustaches"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-object-in-text-mustaches/"
 			}
 		]
 	},
@@ -16047,7 +16047,7 @@
 		"eslint": [
 			{
 				"name": "svelte/mustache-spacing",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/mustache-spacing"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/mustache-spacing/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -16061,7 +16061,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-navigation-without-base",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-navigation-without-base"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-navigation-without-base/"
 			}
 		],
 		"notes": "Deprecated. Superseded by unresolvedNavigations."
@@ -16075,7 +16075,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-nested-style-tag",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-nested-style-tag"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-nested-style-tag/"
 			}
 		]
 	},
@@ -16088,7 +16088,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-not-function-handler",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-not-function-handler"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-not-function-handler/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16102,7 +16102,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-optimized-style-attribute",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-optimized-style-attribute"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-optimized-style-attribute/"
 			}
 		]
 	},
@@ -16115,7 +16115,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-export-load-in-svelte-module-in-kit-pages",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-export-load-in-svelte-module-in-kit-pages"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-export-load-in-svelte-module-in-kit-pages/"
 			}
 		]
 	},
@@ -16129,7 +16129,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-raw-special-elements",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-raw-special-elements"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-raw-special-elements/"
 			}
 		]
 	},
@@ -16142,7 +16142,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-reactive-reassign",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-reassign"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-reactive-reassign/"
 			}
 		]
 	},
@@ -16155,7 +16155,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-restricted-html-elements",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-restricted-html-elements"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-restricted-html-elements/"
 			}
 		],
 		"notes": "Superseded by js plugin's restrictedSyntax rule."
@@ -16169,7 +16169,7 @@
 		"eslint": [
 			{
 				"name": "svelte/consistent-selector-style",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/consistent-selector-style"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/consistent-selector-style/"
 			}
 		]
 	},
@@ -16182,7 +16182,7 @@
 		"eslint": [
 			{
 				"name": "svelte/html-self-closing",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-self-closing"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/html-self-closing/"
 			}
 		]
 	},
@@ -16195,7 +16195,7 @@
 		"eslint": [
 			{
 				"name": "svelte/shorthand-attribute",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/shorthand-attribute"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/shorthand-attribute/"
 			}
 		]
 	},
@@ -16214,7 +16214,7 @@
 		"eslint": [
 			{
 				"name": "svelte/shorthand-directive",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/shorthand-directive"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/shorthand-directive/"
 			}
 		]
 	},
@@ -16227,7 +16227,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-shorthand-style-property-overrides",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-shorthand-style-property-overrides"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-shorthand-style-property-overrides/"
 			}
 		]
 	},
@@ -16240,7 +16240,7 @@
 		"eslint": [
 			{
 				"name": "svelte/experimental-require-slot-types",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/experimental-require-slot-types"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/experimental-require-slot-types/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16254,7 +16254,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-store-callbacks-use-set-param",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-store-callbacks-use-set-param"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-store-callbacks-use-set-param/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16274,7 +16274,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-stores-init",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-stores-init"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-stores-init/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16288,7 +16288,7 @@
 		"eslint": [
 			{
 				"name": "svelte/require-store-reactive-access",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-store-reactive-access"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/require-store-reactive-access/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16302,7 +16302,7 @@
 		"eslint": [
 			{
 				"name": "svelte/experimental-require-strict-events",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/experimental-require-strict-events"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/experimental-require-strict-events/"
 			}
 		],
 		"notes": "Svelte 4-exclusive rule."
@@ -16316,7 +16316,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-style-directive",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-style-directive"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-style-directive/"
 			}
 		]
 	},
@@ -16335,7 +16335,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-svelte-internal",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-svelte-internal"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-svelte-internal/"
 			}
 		]
 	},
@@ -16354,7 +16354,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-svelte-reactivity",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-svelte-reactivity"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-svelte-reactivity/"
 			}
 		]
 	},
@@ -16367,7 +16367,7 @@
 		"eslint": [
 			{
 				"name": "svelte/system",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/system"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/system/"
 			}
 		],
 		"notes": "Generally handled by parsers."
@@ -16381,7 +16381,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-target-blank",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-target-blank"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-target-blank/"
 			}
 		]
 	},
@@ -16394,7 +16394,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-top-level-browser-globals",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-top-level-browser-globals"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-top-level-browser-globals/"
 			}
 		]
 	},
@@ -16407,7 +16407,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-trailing-spaces",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-trailing-spaces"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-trailing-spaces/"
 			}
 		],
 		"notes": "Formatting rule."
@@ -16421,7 +16421,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-unknown-style-directive-property",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unknown-style-directive-property"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unknown-style-directive-property/"
 			}
 		]
 	},
@@ -16439,7 +16439,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-derived-over-derived-by",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-derived-over-derived-by"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-derived-over-derived-by/"
 			}
 		]
 	},
@@ -16458,7 +16458,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-unnecessary-state-wrap",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unnecessary-state-wrap"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unnecessary-state-wrap/"
 			}
 		]
 	},
@@ -16477,7 +16477,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-navigation-without-resolve",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-navigation-without-resolve"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-navigation-without-resolve/"
 			}
 		]
 	},
@@ -16490,7 +16490,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-unused-class-name",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-class-name"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-class-name/"
 			}
 		]
 	},
@@ -16503,7 +16503,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-unused-props",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-props"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-props/"
 			}
 		]
 	},
@@ -16516,7 +16516,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-unused-svelte-ignore",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-svelte-ignore"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-unused-svelte-ignore/"
 			}
 		]
 	},
@@ -16529,7 +16529,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-useless-children-snippet",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-useless-children-snippet"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-useless-children-snippet/"
 			}
 		]
 	},
@@ -16542,7 +16542,7 @@
 		"eslint": [
 			{
 				"name": "svelte/no-useless-mustaches",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-useless-mustaches"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-useless-mustaches/"
 			}
 		]
 	},
@@ -16555,7 +16555,7 @@
 		"eslint": [
 			{
 				"name": "svelte/valid-compile",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-compile"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-compile/"
 			}
 		],
 		"notes": "Provided by language reports."
@@ -16569,7 +16569,7 @@
 		"eslint": [
 			{
 				"name": "svelte/valid-each-key",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-each-key"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-each-key/"
 			}
 		]
 	},
@@ -16582,7 +16582,7 @@
 		"eslint": [
 			{
 				"name": "svelte/valid-style-parse",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-style-parse"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/valid-style-parse/"
 			}
 		]
 	},
@@ -16595,7 +16595,7 @@
 		"eslint": [
 			{
 				"name": "svelte/prefer-writable-derived",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-writable-derived"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-writable-derived/"
 			}
 		]
 	},
@@ -16686,7 +16686,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/related-getter-setter-pairs",
-				"url": "https://typescript-eslint.io/rules/related-getter-setter-pairs"
+				"url": "https://typescript-eslint.io/rules/related-getter-setter-pairs/"
 			}
 		],
 		"oxlint": [
@@ -16757,7 +16757,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-argument",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-argument"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-argument/"
 			}
 		],
 		"oxlint": [
@@ -16777,7 +16777,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-assignment",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-assignment"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-assignment/"
 			}
 		],
 		"oxlint": [
@@ -16797,7 +16797,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-call",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-call"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-call/"
 			}
 		],
 		"oxlint": [
@@ -16817,7 +16817,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-member-access",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-member-access"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-member-access/"
 			}
 		],
 		"oxlint": [
@@ -16843,7 +16843,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-return",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-return"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-return/"
 			}
 		],
 		"oxlint": [
@@ -16992,7 +16992,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-array-constructor",
-				"url": "https://typescript-eslint.io/rules/no-array-constructor"
+				"url": "https://typescript-eslint.io/rules/no-array-constructor/"
 			},
 			{
 				"name": "unicorn/no-new-array",
@@ -17059,7 +17059,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-array-delete",
-				"url": "https://typescript-eslint.io/rules/no-array-delete"
+				"url": "https://typescript-eslint.io/rules/no-array-delete/"
 			}
 		],
 		"oxlint": [
@@ -17164,7 +17164,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-find",
-				"url": "https://typescript-eslint.io/rules/prefer-find"
+				"url": "https://typescript-eslint.io/rules/prefer-find/"
 			}
 		],
 		"oxlint": [
@@ -17346,7 +17346,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-includes",
-				"url": "https://typescript-eslint.io/rules/prefer-includes"
+				"url": "https://typescript-eslint.io/rules/prefer-includes/"
 			}
 		],
 		"oxlint": [
@@ -17489,7 +17489,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-for-of",
-				"url": "https://typescript-eslint.io/rules/prefer-for-of"
+				"url": "https://typescript-eslint.io/rules/prefer-for-of/"
 			},
 			{
 				"name": "unicorn/no-for-each",
@@ -17638,7 +17638,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-reduce-type-parameter",
-				"url": "https://typescript-eslint.io/rules/prefer-reduce-type-parameter"
+				"url": "https://typescript-eslint.io/rules/prefer-reduce-type-parameter/"
 			}
 		],
 		"oxlint": [
@@ -17738,7 +17738,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/require-array-sort-compare",
-				"url": "https://typescript-eslint.io/rules/require-array-sort-compare"
+				"url": "https://typescript-eslint.io/rules/require-array-sort-compare/"
 			},
 			{
 				"name": "unicorn/require-array-sort-compare",
@@ -17820,7 +17820,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/array-type",
-				"url": "https://typescript-eslint.io/rules/array-type"
+				"url": "https://typescript-eslint.io/rules/array-type/"
 			}
 		],
 		"oxlint": [
@@ -17932,7 +17932,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-as-const",
-				"url": "https://typescript-eslint.io/rules/prefer-as-const"
+				"url": "https://typescript-eslint.io/rules/prefer-as-const/"
 			}
 		],
 		"oxlint": [
@@ -18038,7 +18038,7 @@
 			},
 			{
 				"name": "@typescript-eslint/require-await",
-				"url": "https://typescript-eslint.io/rules/require-await"
+				"url": "https://typescript-eslint.io/rules/require-await/"
 			}
 		],
 		"oxlint": [
@@ -18245,7 +18245,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/await-thenable",
-				"url": "https://typescript-eslint.io/rules/await-thenable"
+				"url": "https://typescript-eslint.io/rules/await-thenable/"
 			},
 			{
 				"name": "unicorn/no-unnecessary-await",
@@ -18687,7 +18687,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/use-unknown-in-catch-callback-variable",
-				"url": "https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable"
+				"url": "https://typescript-eslint.io/rules/use-unknown-in-catch-callback-variable/"
 			}
 		],
 		"oxlint": [
@@ -18893,7 +18893,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/class-literal-property-style",
-				"url": "https://typescript-eslint.io/rules/class-literal-property-style"
+				"url": "https://typescript-eslint.io/rules/class-literal-property-style/"
 			}
 		],
 		"oxlint": [
@@ -18929,7 +18929,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-dupe-class-members",
-				"url": "https://typescript-eslint.io/rules/no-dupe-class-members"
+				"url": "https://typescript-eslint.io/rules/no-dupe-class-members/"
 			}
 		],
 		"oxlint": [
@@ -18972,7 +18972,7 @@
 			},
 			{
 				"name": "@typescript-eslint/class-methods-use-this",
-				"url": "https://typescript-eslint.io/rules/class-methods-use-this"
+				"url": "https://typescript-eslint.io/rules/class-methods-use-this/"
 			}
 		],
 		"oxlint": [
@@ -19312,7 +19312,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-extra-non-null-assertion",
-				"url": "https://typescript-eslint.io/rules/no-extra-non-null-assertion"
+				"url": "https://typescript-eslint.io/rules/no-extra-non-null-assertion/"
 			}
 		],
 		"oxlint": [
@@ -19335,7 +19335,7 @@
 			},
 			{
 				"name": "@typescript-eslint/consistent-return",
-				"url": "https://typescript-eslint.io/rules/consistent-return"
+				"url": "https://typescript-eslint.io/rules/consistent-return/"
 			}
 		],
 		"oxlint": [
@@ -19516,7 +19516,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-generic-constructors",
-				"url": "https://typescript-eslint.io/rules/consistent-generic-constructors"
+				"url": "https://typescript-eslint.io/rules/consistent-generic-constructors/"
 			}
 		],
 		"oxlint": [
@@ -19623,7 +19623,7 @@
 			},
 			{
 				"name": "svelte/prefer-const",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-const"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/prefer-const/"
 			}
 		],
 		"oxlint": [
@@ -19918,7 +19918,7 @@
 			},
 			{
 				"name": "@typescript-eslint/default-param-last",
-				"url": "https://typescript-eslint.io/rules/default-param-last"
+				"url": "https://typescript-eslint.io/rules/default-param-last/"
 			}
 		],
 		"oxlint": [
@@ -19977,7 +19977,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-deprecated",
-				"url": "https://typescript-eslint.io/rules/no-deprecated"
+				"url": "https://typescript-eslint.io/rules/no-deprecated/"
 			}
 		],
 		"oxlint": [
@@ -20024,7 +20024,7 @@
 			},
 			{
 				"name": "@typescript-eslint/prefer-destructuring",
-				"url": "https://typescript-eslint.io/rules/prefer-destructuring"
+				"url": "https://typescript-eslint.io/rules/prefer-destructuring/"
 			}
 		],
 		"oxlint": [
@@ -20359,7 +20359,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-dynamic-delete",
-				"url": "https://typescript-eslint.io/rules/no-dynamic-delete"
+				"url": "https://typescript-eslint.io/rules/no-dynamic-delete/"
 			}
 		],
 		"oxlint": [
@@ -20611,7 +20611,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-useless-empty-export",
-				"url": "https://typescript-eslint.io/rules/no-useless-empty-export"
+				"url": "https://typescript-eslint.io/rules/no-useless-empty-export/"
 			}
 		],
 		"oxlint": [
@@ -20667,7 +20667,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-empty-function",
-				"url": "https://typescript-eslint.io/rules/no-empty-function"
+				"url": "https://typescript-eslint.io/rules/no-empty-function/"
 			}
 		],
 		"oxlint": [
@@ -20727,11 +20727,11 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-empty-interface",
-				"url": "https://typescript-eslint.io/rules/no-empty-interface"
+				"url": "https://typescript-eslint.io/rules/no-empty-interface/"
 			},
 			{
 				"name": "@typescript-eslint/no-empty-object-type",
-				"url": "https://typescript-eslint.io/rules/no-empty-object-type"
+				"url": "https://typescript-eslint.io/rules/no-empty-object-type/"
 			}
 		],
 		"oxlint": [
@@ -20824,7 +20824,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-enum-initializers",
-				"url": "https://typescript-eslint.io/rules/prefer-enum-initializers"
+				"url": "https://typescript-eslint.io/rules/prefer-enum-initializers/"
 			}
 		],
 		"oxlint": [
@@ -20850,7 +20850,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-literal-enum-member",
-				"url": "https://typescript-eslint.io/rules/prefer-literal-enum-member"
+				"url": "https://typescript-eslint.io/rules/prefer-literal-enum-member/"
 			}
 		],
 		"oxlint": [
@@ -20901,7 +20901,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-mixed-enums",
-				"url": "https://typescript-eslint.io/rules/no-mixed-enums"
+				"url": "https://typescript-eslint.io/rules/no-mixed-enums/"
 			}
 		],
 		"oxlint": [
@@ -20927,7 +20927,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-duplicate-enum-values",
-				"url": "https://typescript-eslint.io/rules/no-duplicate-enum-values"
+				"url": "https://typescript-eslint.io/rules/no-duplicate-enum-values/"
 			}
 		],
 		"oxlint": [
@@ -21215,7 +21215,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-explicit-any",
-				"url": "https://typescript-eslint.io/rules/no-explicit-any"
+				"url": "https://typescript-eslint.io/rules/no-explicit-any/"
 			}
 		],
 		"oxlint": [
@@ -21494,7 +21494,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-extraneous-class",
-				"url": "https://typescript-eslint.io/rules/no-extraneous-class"
+				"url": "https://typescript-eslint.io/rules/no-extraneous-class/"
 			},
 			{
 				"name": "unicorn/no-static-only-class",
@@ -21629,7 +21629,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-floating-promises",
-				"url": "https://typescript-eslint.io/rules/no-floating-promises"
+				"url": "https://typescript-eslint.io/rules/no-floating-promises/"
 			},
 			{
 				"name": "promise/catch-or-return",
@@ -21695,7 +21695,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-for-in-array",
-				"url": "https://typescript-eslint.io/rules/no-for-in-array"
+				"url": "https://typescript-eslint.io/rules/no-for-in-array/"
 			}
 		],
 		"oxlint": [
@@ -21980,7 +21980,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/explicit-function-return-type",
-				"url": "https://typescript-eslint.io/rules/explicit-function-return-type"
+				"url": "https://typescript-eslint.io/rules/explicit-function-return-type/"
 			}
 		],
 		"oxlint": [
@@ -22019,7 +22019,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-function-type",
-				"url": "https://typescript-eslint.io/rules/prefer-function-type"
+				"url": "https://typescript-eslint.io/rules/prefer-function-type/"
 			}
 		],
 		"oxlint": [
@@ -22038,7 +22038,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-generated-empty-object-type",
-				"url": "https://typescript-eslint.io/rules/no-generated-empty-object-type"
+				"url": "https://typescript-eslint.io/rules/no-generated-empty-object-type/"
 			}
 		],
 		"oxlint": [
@@ -22436,7 +22436,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-implied-eval",
-				"url": "https://typescript-eslint.io/rules/no-implied-eval"
+				"url": "https://typescript-eslint.io/rules/no-implied-eval/"
 			}
 		],
 		"oxlint": [
@@ -22918,7 +22918,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-import-type-side-effects",
-				"url": "https://typescript-eslint.io/rules/no-import-type-side-effects"
+				"url": "https://typescript-eslint.io/rules/no-import-type-side-effects/"
 			}
 		],
 		"oxlint": [
@@ -22977,7 +22977,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-indexed-object-style",
-				"url": "https://typescript-eslint.io/rules/consistent-indexed-object-style"
+				"url": "https://typescript-eslint.io/rules/consistent-indexed-object-style/"
 			}
 		],
 		"oxlint": [
@@ -23031,7 +23031,7 @@
 			},
 			{
 				"name": "svelte/no-inner-declarations",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inner-declarations"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/no-inner-declarations/"
 			}
 		],
 		"oxlint": [
@@ -23142,7 +23142,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-invalid-this",
-				"url": "https://typescript-eslint.io/rules/no-invalid-this"
+				"url": "https://typescript-eslint.io/rules/no-invalid-this/"
 			}
 		]
 	},
@@ -23161,7 +23161,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-invalid-void-type",
-				"url": "https://typescript-eslint.io/rules/no-invalid-void-type"
+				"url": "https://typescript-eslint.io/rules/no-invalid-void-type/"
 			}
 		],
 		"oxlint": [
@@ -24694,7 +24694,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-loop-func",
-				"url": "https://typescript-eslint.io/rules/no-loop-func"
+				"url": "https://typescript-eslint.io/rules/no-loop-func/"
 			}
 		],
 		"oxlint": [
@@ -24736,7 +24736,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-magic-numbers",
-				"url": "https://typescript-eslint.io/rules/no-magic-numbers"
+				"url": "https://typescript-eslint.io/rules/no-magic-numbers/"
 			}
 		],
 		"oxlint": [
@@ -25114,7 +25114,7 @@
 			},
 			{
 				"name": "@typescript-eslint/max-params",
-				"url": "https://typescript-eslint.io/rules/max-params"
+				"url": "https://typescript-eslint.io/rules/max-params/"
 			}
 		],
 		"oxlint": [
@@ -25186,7 +25186,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-meaningless-void-operator",
-				"url": "https://typescript-eslint.io/rules/no-meaningless-void-operator"
+				"url": "https://typescript-eslint.io/rules/no-meaningless-void-operator/"
 			}
 		],
 		"oxlint": [
@@ -25211,7 +25211,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/explicit-member-accessibility",
-				"url": "https://typescript-eslint.io/rules/explicit-member-accessibility"
+				"url": "https://typescript-eslint.io/rules/explicit-member-accessibility/"
 			}
 		],
 		"oxlint": [
@@ -25230,7 +25230,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/member-ordering",
-				"url": "https://typescript-eslint.io/rules/member-ordering"
+				"url": "https://typescript-eslint.io/rules/member-ordering/"
 			}
 		],
 		"notes": "Superseded by sorting plugin rules."
@@ -25250,7 +25250,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/method-signature-style",
-				"url": "https://typescript-eslint.io/rules/method-signature-style"
+				"url": "https://typescript-eslint.io/rules/method-signature-style/"
 			}
 		],
 		"oxlint": [
@@ -25321,7 +25321,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-confusing-void-expression",
-				"url": "https://typescript-eslint.io/rules/no-confusing-void-expression"
+				"url": "https://typescript-eslint.io/rules/no-confusing-void-expression/"
 			}
 		],
 		"oxlint": [
@@ -25365,7 +25365,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-misused-promises",
-				"url": "https://typescript-eslint.io/rules/no-misused-promises"
+				"url": "https://typescript-eslint.io/rules/no-misused-promises/"
 			}
 		],
 		"oxlint": [
@@ -25390,7 +25390,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-misused-spread",
-				"url": "https://typescript-eslint.io/rules/no-misused-spread"
+				"url": "https://typescript-eslint.io/rules/no-misused-spread/"
 			}
 		],
 		"oxlint": [
@@ -25421,7 +25421,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/explicit-module-boundary-types",
-				"url": "https://typescript-eslint.io/rules/explicit-module-boundary-types"
+				"url": "https://typescript-eslint.io/rules/explicit-module-boundary-types/"
 			}
 		],
 		"oxlint": [
@@ -25728,7 +25728,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-namespace",
-				"url": "https://typescript-eslint.io/rules/no-namespace"
+				"url": "https://typescript-eslint.io/rules/no-namespace/"
 			}
 		],
 		"oxlint": [
@@ -25786,7 +25786,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-namespace-keyword",
-				"url": "https://typescript-eslint.io/rules/prefer-namespace-keyword"
+				"url": "https://typescript-eslint.io/rules/prefer-namespace-keyword/"
 			}
 		],
 		"oxlint": [
@@ -25822,7 +25822,7 @@
 			},
 			{
 				"name": "@typescript-eslint/naming-convention",
-				"url": "https://typescript-eslint.io/rules/naming-convention"
+				"url": "https://typescript-eslint.io/rules/naming-convention/"
 			},
 			{
 				"name": "vue/camelcase",
@@ -26027,7 +26027,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-misused-new",
-				"url": "https://typescript-eslint.io/rules/no-misused-new"
+				"url": "https://typescript-eslint.io/rules/no-misused-new/"
 			}
 		],
 		"oxlint": [
@@ -26152,7 +26152,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/non-nullable-type-assertion-style",
-				"url": "https://typescript-eslint.io/rules/non-nullable-type-assertion-style"
+				"url": "https://typescript-eslint.io/rules/non-nullable-type-assertion-style/"
 			}
 		],
 		"oxlint": [
@@ -26172,7 +26172,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-non-null-asserted-nullish-coalescing",
-				"url": "https://typescript-eslint.io/rules/no-non-null-asserted-nullish-coalescing"
+				"url": "https://typescript-eslint.io/rules/no-non-null-asserted-nullish-coalescing/"
 			}
 		],
 		"oxlint": [
@@ -26204,7 +26204,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-non-null-asserted-optional-chain",
-				"url": "https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain"
+				"url": "https://typescript-eslint.io/rules/no-non-null-asserted-optional-chain/"
 			}
 		],
 		"oxlint": [
@@ -26224,7 +26224,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-confusing-non-null-assertion",
-				"url": "https://typescript-eslint.io/rules/no-confusing-non-null-assertion"
+				"url": "https://typescript-eslint.io/rules/no-confusing-non-null-assertion/"
 			}
 		],
 		"oxlint": [
@@ -26255,7 +26255,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-non-null-assertion",
-				"url": "https://typescript-eslint.io/rules/no-non-null-assertion"
+				"url": "https://typescript-eslint.io/rules/no-non-null-assertion/"
 			}
 		],
 		"oxlint": [
@@ -26345,7 +26345,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-nullish-coalescing",
-				"url": "https://typescript-eslint.io/rules/prefer-nullish-coalescing"
+				"url": "https://typescript-eslint.io/rules/prefer-nullish-coalescing/"
 			}
 		],
 		"oxlint": [
@@ -26590,7 +26590,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-loss-of-precision",
-				"url": "https://typescript-eslint.io/rules/no-loss-of-precision"
+				"url": "https://typescript-eslint.io/rules/no-loss-of-precision/"
 			},
 			{
 				"name": "vue/no-loss-of-precision",
@@ -27020,7 +27020,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-type-definitions",
-				"url": "https://typescript-eslint.io/rules/consistent-type-definitions"
+				"url": "https://typescript-eslint.io/rules/consistent-type-definitions/"
 			}
 		],
 		"oxlint": [
@@ -27173,7 +27173,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-optional-chain",
-				"url": "https://typescript-eslint.io/rules/prefer-optional-chain"
+				"url": "https://typescript-eslint.io/rules/prefer-optional-chain/"
 			}
 		],
 		"oxlint": [
@@ -27205,7 +27205,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/adjacent-overload-signatures",
-				"url": "https://typescript-eslint.io/rules/adjacent-overload-signatures"
+				"url": "https://typescript-eslint.io/rules/adjacent-overload-signatures/"
 			}
 		],
 		"oxlint": [
@@ -27230,7 +27230,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/parameter-properties",
-				"url": "https://typescript-eslint.io/rules/parameter-properties"
+				"url": "https://typescript-eslint.io/rules/parameter-properties/"
 			},
 			{
 				"name": "erasable-syntax-only/parameter-properties",
@@ -27259,7 +27259,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-parameter-property-assignment",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-parameter-property-assignment"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-parameter-property-assignment/"
 			}
 		],
 		"oxlint": [
@@ -27354,7 +27354,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/restrict-plus-operands",
-				"url": "https://typescript-eslint.io/rules/restrict-plus-operands"
+				"url": "https://typescript-eslint.io/rules/restrict-plus-operands/"
 			}
 		],
 		"oxlint": [
@@ -27599,7 +27599,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/promise-function-async",
-				"url": "https://typescript-eslint.io/rules/promise-function-async"
+				"url": "https://typescript-eslint.io/rules/promise-function-async/"
 			}
 		],
 		"oxlint": [
@@ -27737,7 +27737,7 @@
 			},
 			{
 				"name": "@typescript-eslint/prefer-promise-reject-errors",
-				"url": "https://typescript-eslint.io/rules/prefer-promise-reject-errors"
+				"url": "https://typescript-eslint.io/rules/prefer-promise-reject-errors/"
 			}
 		],
 		"oxlint": [
@@ -27873,7 +27873,7 @@
 			},
 			{
 				"name": "@typescript-eslint/dot-notation",
-				"url": "https://typescript-eslint.io/rules/dot-notation"
+				"url": "https://typescript-eslint.io/rules/dot-notation/"
 			},
 			{
 				"name": "vue/dot-notation",
@@ -27934,7 +27934,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-readonly",
-				"url": "https://typescript-eslint.io/rules/prefer-readonly"
+				"url": "https://typescript-eslint.io/rules/prefer-readonly/"
 			}
 		],
 		"oxlint": [
@@ -27954,7 +27954,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-readonly-parameter-types",
-				"url": "https://typescript-eslint.io/rules/prefer-readonly-parameter-types"
+				"url": "https://typescript-eslint.io/rules/prefer-readonly-parameter-types/"
 			}
 		],
 		"oxlint": [
@@ -28001,7 +28001,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-redundant-type-constituents",
-				"url": "https://typescript-eslint.io/rules/no-redundant-type-constituents"
+				"url": "https://typescript-eslint.io/rules/no-redundant-type-constituents/"
 			}
 		],
 		"oxlint": [
@@ -28472,7 +28472,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-regexp-exec",
-				"url": "https://typescript-eslint.io/rules/prefer-regexp-exec"
+				"url": "https://typescript-eslint.io/rules/prefer-regexp-exec/"
 			},
 			{
 				"name": "regexp/prefer-regexp-exec",
@@ -29475,11 +29475,11 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-require-imports",
-				"url": "https://typescript-eslint.io/rules/no-require-imports"
+				"url": "https://typescript-eslint.io/rules/no-require-imports/"
 			},
 			{
 				"name": "@typescript-eslint/no-var-requires",
-				"url": "https://typescript-eslint.io/rules/no-var-requires"
+				"url": "https://typescript-eslint.io/rules/no-var-requires/"
 			}
 		],
 		"oxlint": [
@@ -29645,7 +29645,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-restricted-imports",
-				"url": "https://typescript-eslint.io/rules/no-restricted-imports"
+				"url": "https://typescript-eslint.io/rules/no-restricted-imports/"
 			}
 		],
 		"oxlint": [
@@ -29726,7 +29726,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-restricted-types",
-				"url": "https://typescript-eslint.io/rules/no-restricted-types"
+				"url": "https://typescript-eslint.io/rules/no-restricted-types/"
 			}
 		],
 		"oxlint": [
@@ -29784,7 +29784,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/return-await",
-				"url": "https://typescript-eslint.io/rules/return-await"
+				"url": "https://typescript-eslint.io/rules/return-await/"
 			}
 		],
 		"oxlint": [
@@ -29804,7 +29804,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-return-this-type",
-				"url": "https://typescript-eslint.io/rules/prefer-return-this-type"
+				"url": "https://typescript-eslint.io/rules/prefer-return-this-type/"
 			}
 		],
 		"oxlint": [
@@ -29836,7 +29836,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/strict-void-return",
-				"url": "https://typescript-eslint.io/rules/strict-void-return"
+				"url": "https://typescript-eslint.io/rules/strict-void-return/"
 			}
 		],
 		"oxlint": [
@@ -30071,7 +30071,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-shadow",
-				"url": "https://typescript-eslint.io/rules/no-shadow"
+				"url": "https://typescript-eslint.io/rules/no-shadow/"
 			}
 		],
 		"oxlint": [
@@ -30412,7 +30412,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/strict-boolean-expressions",
-				"url": "https://typescript-eslint.io/rules/strict-boolean-expressions"
+				"url": "https://typescript-eslint.io/rules/strict-boolean-expressions/"
 			}
 		],
 		"oxlint": [
@@ -30630,7 +30630,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/prefer-string-starts-ends-with",
-				"url": "https://typescript-eslint.io/rules/prefer-string-starts-ends-with"
+				"url": "https://typescript-eslint.io/rules/prefer-string-starts-ends-with/"
 			},
 			{
 				"name": "unicorn/prefer-string-starts-ends-with",
@@ -30804,7 +30804,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/switch-exhaustiveness-check",
-				"url": "https://typescript-eslint.io/rules/switch-exhaustiveness-check"
+				"url": "https://typescript-eslint.io/rules/switch-exhaustiveness-check/"
 			}
 		],
 		"oxlint": [
@@ -30923,7 +30923,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/restrict-template-expressions",
-				"url": "https://typescript-eslint.io/rules/restrict-template-expressions"
+				"url": "https://typescript-eslint.io/rules/restrict-template-expressions/"
 			}
 		],
 		"oxlint": [
@@ -31119,7 +31119,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-this-alias",
-				"url": "https://typescript-eslint.io/rules/no-this-alias"
+				"url": "https://typescript-eslint.io/rules/no-this-alias/"
 			}
 		],
 		"oxlint": [
@@ -31255,7 +31255,7 @@
 			},
 			{
 				"name": "@typescript-eslint/only-throw-error",
-				"url": "https://typescript-eslint.io/rules/only-throw-error"
+				"url": "https://typescript-eslint.io/rules/only-throw-error/"
 			},
 			{
 				"name": "unicorn/throw-new-error",
@@ -31364,7 +31364,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/triple-slash-reference",
-				"url": "https://typescript-eslint.io/rules/triple-slash-reference"
+				"url": "https://typescript-eslint.io/rules/triple-slash-reference/"
 			}
 		],
 		"oxlint": [
@@ -31424,11 +31424,11 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/ban-ts-comment",
-				"url": "https://typescript-eslint.io/rules/ban-ts-comment"
+				"url": "https://typescript-eslint.io/rules/ban-ts-comment/"
 			},
 			{
 				"name": "@typescript-eslint/prefer-ts-expect-error",
-				"url": "https://typescript-eslint.io/rules/prefer-ts-expect-error"
+				"url": "https://typescript-eslint.io/rules/prefer-ts-expect-error/"
 			},
 			{
 				"name": "jsdoc/ts-ban-ts-comment",
@@ -31456,7 +31456,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/ban-tslint-comment",
-				"url": "https://typescript-eslint.io/rules/ban-tslint-comment"
+				"url": "https://typescript-eslint.io/rules/ban-tslint-comment/"
 			}
 		],
 		"oxlint": [
@@ -31494,7 +31494,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-type-alias",
-				"url": "https://typescript-eslint.io/rules/no-type-alias"
+				"url": "https://typescript-eslint.io/rules/no-type-alias/"
 			}
 		],
 		"notes": "Deprecated by typescript-eslint."
@@ -31508,7 +31508,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/typedef",
-				"url": "https://typescript-eslint.io/rules/typedef"
+				"url": "https://typescript-eslint.io/rules/typedef/"
 			}
 		],
 		"notes": "Deprecated by typescript-eslint."
@@ -31529,7 +31529,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-type-assertions",
-				"url": "https://typescript-eslint.io/rules/consistent-type-assertions"
+				"url": "https://typescript-eslint.io/rules/consistent-type-assertions/"
 			}
 		],
 		"oxlint": [
@@ -31573,7 +31573,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-duplicate-type-constituents",
-				"url": "https://typescript-eslint.io/rules/no-duplicate-type-constituents"
+				"url": "https://typescript-eslint.io/rules/no-duplicate-type-constituents/"
 			}
 		],
 		"oxlint": [
@@ -31592,7 +31592,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/sort-type-constituents",
-				"url": "https://typescript-eslint.io/rules/sort-type-constituents"
+				"url": "https://typescript-eslint.io/rules/sort-type-constituents/"
 			}
 		]
 	},
@@ -31611,7 +31611,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-type-exports",
-				"url": "https://typescript-eslint.io/rules/consistent-type-exports"
+				"url": "https://typescript-eslint.io/rules/consistent-type-exports/"
 			}
 		],
 		"oxlint": [
@@ -31637,7 +31637,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/consistent-type-imports",
-				"url": "https://typescript-eslint.io/rules/consistent-type-imports"
+				"url": "https://typescript-eslint.io/rules/consistent-type-imports/"
 			},
 			{
 				"name": "import/consistent-type-specifier-style",
@@ -31774,7 +31774,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/unbound-method",
-				"url": "https://typescript-eslint.io/rules/unbound-method"
+				"url": "https://typescript-eslint.io/rules/unbound-method/"
 			},
 			{
 				"name": "vitest/unbound-method",
@@ -31983,7 +31983,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/unified-signatures",
-				"url": "https://typescript-eslint.io/rules/unified-signatures"
+				"url": "https://typescript-eslint.io/rules/unified-signatures/"
 			}
 		],
 		"oxlint": [
@@ -32289,11 +32289,11 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-condition",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-condition"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-condition/"
 			},
 			{
 				"name": "svelte/@typescript-eslint/no-unnecessary-condition",
-				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/@typescript-eslint/no-unnecessary-condition"
+				"url": "https://sveltejs.github.io/eslint-plugin-svelte/rules/@typescript-eslint/no-unnecessary-condition/"
 			}
 		],
 		"oxlint": [
@@ -32322,7 +32322,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-useless-constructor",
-				"url": "https://typescript-eslint.io/rules/no-useless-constructor"
+				"url": "https://typescript-eslint.io/rules/no-useless-constructor/"
 			}
 		],
 		"oxlint": [
@@ -32460,7 +32460,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-boolean-literal-compare",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-boolean-literal-compare"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-boolean-literal-compare/"
 			}
 		],
 		"oxlint": [
@@ -32558,7 +32558,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-qualifier",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-qualifier"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-qualifier/"
 			}
 		],
 		"oxlint": [
@@ -32720,7 +32720,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-template-expression",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-template-expression"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-template-expression/"
 			}
 		],
 		"oxlint": [
@@ -32785,7 +32785,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-inferrable-types",
-				"url": "https://typescript-eslint.io/rules/no-inferrable-types"
+				"url": "https://typescript-eslint.io/rules/no-inferrable-types/"
 			}
 		],
 		"oxlint": [
@@ -32804,7 +32804,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-type-arguments",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-arguments"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-arguments/"
 			}
 		],
 		"oxlint": [
@@ -32829,7 +32829,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-type-assertion",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-assertion"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-assertion/"
 			},
 			{
 				"name": "jsdoc/no-unnecessary-type-assertion",
@@ -32858,7 +32858,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-type-constraint",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-constraint"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-constraint/"
 			}
 		],
 		"oxlint": [
@@ -32883,7 +32883,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-type-conversion",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-conversion"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-conversion/"
 			}
 		],
 		"oxlint": [
@@ -32902,7 +32902,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unnecessary-type-parameters",
-				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-parameters"
+				"url": "https://typescript-eslint.io/rules/no-unnecessary-type-parameters/"
 			}
 		],
 		"oxlint": [
@@ -33086,7 +33086,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-declaration-merging",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-declaration-merging"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-declaration-merging/"
 			}
 		],
 		"oxlint": [
@@ -33105,7 +33105,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-enum-assignment",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-enum-assignment"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-enum-assignment/"
 			}
 		],
 		"oxlint": [
@@ -33124,7 +33124,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-enum-comparison",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-enum-comparison"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-enum-comparison/"
 			}
 		],
 		"oxlint": [
@@ -33143,7 +33143,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-function-type",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-function-type"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-function-type/"
 			}
 		],
 		"oxlint": [
@@ -33264,7 +33264,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-base-to-string",
-				"url": "https://typescript-eslint.io/rules/no-base-to-string"
+				"url": "https://typescript-eslint.io/rules/no-base-to-string/"
 			}
 		],
 		"oxlint": [
@@ -33283,7 +33283,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-type-assertion",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-type-assertion"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-type-assertion/"
 			}
 		],
 		"oxlint": [
@@ -33308,7 +33308,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-unsafe-unary-minus",
-				"url": "https://typescript-eslint.io/rules/no-unsafe-unary-minus"
+				"url": "https://typescript-eslint.io/rules/no-unsafe-unary-minus/"
 			}
 		],
 		"oxlint": [
@@ -33376,7 +33376,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-unused-expressions",
-				"url": "https://typescript-eslint.io/rules/no-unused-expressions"
+				"url": "https://typescript-eslint.io/rules/no-unused-expressions/"
 			}
 		],
 		"oxlint": [
@@ -33474,7 +33474,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-unused-private-class-members",
-				"url": "https://typescript-eslint.io/rules/no-unused-private-class-members"
+				"url": "https://typescript-eslint.io/rules/no-unused-private-class-members/"
 			}
 		],
 		"oxlint": [
@@ -33563,7 +33563,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-unused-vars",
-				"url": "https://typescript-eslint.io/rules/no-unused-vars"
+				"url": "https://typescript-eslint.io/rules/no-unused-vars/"
 			},
 			{
 				"name": "vue/no-unused-vars",
@@ -33668,7 +33668,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-use-before-define",
-				"url": "https://typescript-eslint.io/rules/no-use-before-define"
+				"url": "https://typescript-eslint.io/rules/no-use-before-define/"
 			}
 		],
 		"oxlint": [
@@ -33726,7 +33726,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-useless-default-assignment",
-				"url": "https://typescript-eslint.io/rules/no-useless-default-assignment"
+				"url": "https://typescript-eslint.io/rules/no-useless-default-assignment/"
 			}
 		],
 		"oxlint": [
@@ -33896,7 +33896,7 @@
 			},
 			{
 				"name": "@typescript-eslint/init-declarations",
-				"url": "https://typescript-eslint.io/rules/init-declarations"
+				"url": "https://typescript-eslint.io/rules/init-declarations/"
 			}
 		],
 		"oxlint": [
@@ -33989,7 +33989,7 @@
 			},
 			{
 				"name": "@typescript-eslint/no-redeclare",
-				"url": "https://typescript-eslint.io/rules/no-redeclare"
+				"url": "https://typescript-eslint.io/rules/no-redeclare/"
 			}
 		],
 		"oxlint": [
@@ -34193,7 +34193,7 @@
 		"eslint": [
 			{
 				"name": "@typescript-eslint/no-wrapper-object-types",
-				"url": "https://typescript-eslint.io/rules/no-wrapper-object-types"
+				"url": "https://typescript-eslint.io/rules/no-wrapper-object-types/"
 			}
 		],
 		"oxlint": [
