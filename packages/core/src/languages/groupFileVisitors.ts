@@ -53,8 +53,8 @@ export interface SubscriptionsByName<NodesByName> {
 }
 
 interface VisitorEntry {
-	phase: VisitorPhase;
 	name: string;
+	phase: VisitorPhase;
 	visitor: FileVisitorSubscription<never>;
 }
 
