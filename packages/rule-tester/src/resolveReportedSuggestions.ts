@@ -52,10 +52,11 @@ export function resolveReportedSuggestions(
 
 		return {
 			id: suggestionReported.id,
-			updated: applyChangesToText(
-				[suggestionReported],
-				testCaseNormalized.code,
-			),
+			updated:
+				applyChangesToText(
+					[{ patches: [suggestionReported] }],
+					testCaseNormalized.code,
+				).updatedFileContent ?? "",
 		};
 	});
 }
@@ -93,13 +94,26 @@ function resolveReportedSuggestionForFiles(
 				);
 				return [
 					filePath,
-					suggestionCasesExpected.map((suggestionCaseExpected) => ({
-						original: suggestionCaseExpected.original,
-						updated: applyChangesToText(
-							changes,
-							suggestionCaseExpected.original,
-						),
-					})),
+					suggestionCasesExpected.map((suggestionCaseExpected) => {
+						const fileChanges = suggestionReported.files[filePath];
+
+						const changes = Array.isArray(fileChanges)
+							? fileChanges
+							: fileChanges?.patches;
+
+						const updated =
+							changes === undefined
+								? suggestionCaseExpected.original
+								: applyChangesToText(
+										[{ patches: changes }],
+										suggestionCaseExpected.original,
+									).updatedFileContent;
+
+						return {
+							original: suggestionCaseExpected.original,
+							updated: updated ?? "",
+						};
+					}),
 				];
 			},
 		),

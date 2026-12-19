@@ -75,7 +75,9 @@ export function createCodeActions(
 									normalizePath(
 										path.resolve(options.workspaceRoot, suggestionFilePath),
 									),
-									fileChanges,
+									Array.isArray(fileChanges)
+										? fileChanges
+										: fileChanges.patches,
 								],
 							)
 						: [[filePath, [suggestion]]],

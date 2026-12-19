@@ -50,9 +50,19 @@ const suggestionForFileSchema: z.ZodType<SuggestionForFile> =
 		text: z.string(),
 	});
 
+const metaChange = z.object({
+	newPath: z.string().exactOptional(),
+});
+
 const suggestionForFilesSchema: z.ZodType<SuggestionForFiles> =
 	changeBaseSchema.extend({
-		files: z.record(z.string(), z.array(fixSchema).exactOptional()),
+		files: z.record(
+			z.string(),
+			z.union([
+				z.array(fixSchema),
+				metaChange.extend({ patches: z.array(fixSchema).exactOptional() }),
+			]),
+		),
 	});
 
 const suggestionSchema: z.ZodType<Suggestion> = z.union([

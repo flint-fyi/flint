@@ -110,6 +110,19 @@ export function createVFSLinterHost(
 		}
 	}
 	const host: VFSLinterHost = {
+		async fileType(pathAbsolute) {
+			const key = pathKey(pathAbsolute, caseSensitiveFs);
+			const keySlash = dirnameKey(pathAbsolute, caseSensitiveFs);
+			for (const fileKey of fileMap.keys()) {
+				if (key === fileKey) {
+					return "file";
+				}
+				if (fileKey.startsWith(keySlash)) {
+					return "directory";
+				}
+			}
+			return await baseHost?.fileType(pathAbsolute);
+		},
 		fileTypeSync(pathAbsolute) {
 			const key = pathKey(pathAbsolute, caseSensitiveFs);
 			const keySlash = dirnameKey(pathAbsolute, caseSensitiveFs);
@@ -229,6 +242,23 @@ export function createVFSLinterHost(
 			if (baseHost?.fileTypeSync(filePathAbsolute) === "file") {
 				return baseHost.readFileSync(filePathAbsolute);
 			}
+			return;
+		},
+		async renameFile(filePathAbsolute, target) {
+			const [content, targetExists] = await Promise.all([
+				host.readFile(filePathAbsolute),
+				host.fileType(target),
+			]);
+
+			if (targetExists) {
+				return false;
+			}
+
+			if (content && !target) {
+				host.vfsDeleteFile(filePathAbsolute);
+				host.vfsUpsertFile(target, content);
+			}
+
 			return;
 		},
 		vfsDeleteFile(filePathAbsolute) {

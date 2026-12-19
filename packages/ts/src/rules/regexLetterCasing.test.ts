@@ -116,9 +116,14 @@ ruleTester.describe(rule, {
 			code: String.raw`
 /\xAB\xCD/;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
+/\xab\xCD/;
+`,
+				String.raw`
 /\xab\xcd/;
 `,
+			],
 			snapshot: `
 /\\xAB\\xCD/;
  ~~~~
