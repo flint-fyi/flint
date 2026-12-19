@@ -368,13 +368,13 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	messages: {
 		preferGroups: {
 			primary:
-				"Use `.groups.{{ name }}` instead of numeric index for the named capturing group '{{ name }}'.",
+				"Use `.{{ access }}` instead of numeric index for the named capturing group '{{ name }}'.",
 			secondary: [
 				"When a regex has named capturing groups, accessing them by name is more readable and maintainable.",
 				"Numeric indices are fragile and can break if the regex pattern is modified.",
 			],
 			suggestions: [
-				"Replace the indexed access with `.groups.{{ name }}`.",
+				"Replace the indexed access with `.{{ access }}`.",
 				"Use the named capturing group syntax for better code clarity.",
 			],
 		},
@@ -418,14 +418,24 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
+					const isJavaScriptFile =
+						(sourceFile.flags & ts.NodeFlags.JavaScriptFile) !== 0;
+					const access = `${isJavaScriptFile ? "groups" : "groups!"}.${namedGroup.name}`;
+					const change = {
+						range: getTSNodeRange(node, sourceFile),
+						text: `${object.getText(sourceFile)}${node.questionDotToken ? "?" : ""}.${access}`,
+					};
+
 					context.report({
 						data: {
+							access,
 							name: namedGroup.name,
 						},
-						fix: {
-							range: getTSNodeRange(node, sourceFile),
-							text: `${object.getText(sourceFile)}${node.questionDotToken ? "?" : ""}.groups.${namedGroup.name}`,
-						},
+						// JavaScript has no non-null assertion, so type-checked JS would report `groups` as possibly undefined:
+						// https://github.com/microsoft/TypeScript/issues/23405
+						...(isJavaScriptFile
+							? { suggestions: [{ id: "useNamedGroup", ...change }] }
+							: { fix: change }),
 						message: "preferGroups",
 						range: {
 							begin: node.argumentExpression.getStart(sourceFile),
