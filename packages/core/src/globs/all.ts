@@ -1,5 +1,6 @@
+import { flatten } from "@flint.fyi/utils";
+
 import type { FilesComputer, FilesGlobObject } from "../types/files.ts";
-import { flatten } from "../utils/arrays.ts";
 import { collectFilesValues } from "./collectFilesValues.ts";
 
 /**

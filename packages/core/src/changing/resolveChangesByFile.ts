@@ -3,7 +3,6 @@ import { CachedFactory } from "cached-factory";
 import type { ChangeSet } from "../types/changes.ts";
 import type { FileResults } from "../types/linting.ts";
 import type { FileReport } from "../types/reports.ts";
-import { flatten } from "../utils/arrays.ts";
 import { createReportSuggestionKey } from "./createReportSuggestionKey.ts";
 import { resolveChange } from "./resolveChange.ts";
 
@@ -26,10 +25,8 @@ export function resolveChangesByFile(
 		for (const suggestion of report.suggestions ?? []) {
 			const key = createReportSuggestionKey(report, suggestion);
 			if (requestedSuggestions.has(key)) {
-				const resolved = resolveChange(suggestion, absoluteFilePath);
-
 				for (const [filePath, changes] of Map.groupBy(
-					flatten(resolved),
+					resolveChange(suggestion, absoluteFilePath),
 					(change) => change.filePath,
 				)) {
 					changeSetsByFile.get(filePath).push(changes);

@@ -17,7 +17,7 @@ const log = debugForFile(import.meta.url);
 export async function applyChangesToFile(
 	host: LinterHost,
 	absoluteFilePath: string,
-	changeSets: ChangeSet[],
+	changeSets: readonly ChangeSet[],
 	fileResults?: Pick<FinalizedFileResults, "sourceText" | "timestamp">,
 ): Promise<boolean> {
 	log(
