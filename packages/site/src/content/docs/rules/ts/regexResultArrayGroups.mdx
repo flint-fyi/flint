@@ -16,6 +16,7 @@ Numeric indices are fragile because they can break if the regex pattern is modif
 This rule reports indexed access on regex result arrays when the index corresponds to a named capturing group.
 Its fix replaces the indexed access with `.groups!.name`.
 TypeScript types `groups` as possibly `undefined`, but a match from a regular expression with named capturing groups always has a `groups` object, so the non-null assertion keeps the value's type and runtime behavior the same as the indexed access.
+In JavaScript files, where non-null assertions are a syntax error, the fix uses `.groups.name` instead.
 
 ## Examples
 

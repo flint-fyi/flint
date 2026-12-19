@@ -1,3 +1,5 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./regexResultArrayGroups.ts";
 import { ruleTester } from "./ruleTester.ts";
 
@@ -265,6 +267,34 @@ if (!match) {
     match[1];
           ~~
           Use \`.groups!.qux\` instead of numeric index for the named capturing group 'qux'.
+}
+`,
+		},
+		{
+			code: `
+const match = /(?<foo>test)/u.exec("text");
+if (match) {
+    match[1];
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: false,
+				noEmit: true,
+			}),
+			output: `
+const match = /(?<foo>test)/u.exec("text");
+if (match) {
+    match.groups.foo;
+}
+`,
+			snapshot: `
+const match = /(?<foo>test)/u.exec("text");
+if (match) {
+    match[1];
+          ~~
+          Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
 		},
