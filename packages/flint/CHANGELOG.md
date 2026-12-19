@@ -1,5 +1,21 @@
 # flint
 
+## 0.20.2
+
+### Patch Changes
+
+- [#4196](https://github.com/flint-fyi/flint/pull/4196) [`20fa896`](https://github.com/flint-fyi/flint/commit/20fa8966d8ee336ec20030ec9543cafe4cb13d5e) - Move the TypeScript patch for Vue, Svelte, and Astro support from `@flint.fyi/cli` into the `flint` bin.
+  The bin now registers the patch as a Node.js module hook before anything else loads, so every command, including `flint lsp`, shares one patch instead of each entry point installing its own.
+- Updated dependencies [[`0296522`](https://github.com/flint-fyi/flint/commit/0296522105ea64956eb5165f3d3d963f2f649967), [`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`0e8f81e`](https://github.com/flint-fyi/flint/commit/0e8f81ee01cb147b98cab00cb2f96d624a93d3a8), [`e9cd5cd`](https://github.com/flint-fyi/flint/commit/e9cd5cddeaaaaa0eb644c948f734adc09bb09633), [`bdbebdd`](https://github.com/flint-fyi/flint/commit/bdbebdde99626102dc2d72714137489f7fd2c593), [`e051faa`](https://github.com/flint-fyi/flint/commit/e051faac3a7b8733d9274993c1b0db2e0ca466f1), [`c2e44aa`](https://github.com/flint-fyi/flint/commit/c2e44aaf724356a2edf7b7dea4af07bfc3d9cdce), [`20fa896`](https://github.com/flint-fyi/flint/commit/20fa8966d8ee336ec20030ec9543cafe4cb13d5e), [`f4cdf59`](https://github.com/flint-fyi/flint/commit/f4cdf592cb8aab25947f28530b88b89d585dc486), [`94b0bc1`](https://github.com/flint-fyi/flint/commit/94b0bc175c75c3f7543a3021b006731d23d0b69c), [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3)]:
+  - @flint.fyi/core@0.32.0
+  - @flint.fyi/ts@0.26.0
+  - @flint.fyi/cli@0.25.1
+  - @flint.fyi/ts-patch@0.17.3
+  - @flint.fyi/json@0.18.8
+  - @flint.fyi/md@0.17.8
+  - @flint.fyi/package-json@0.21.8
+  - @flint.fyi/yaml@0.17.8
+
 ## 0.20.1
 
 ### Patch Changes

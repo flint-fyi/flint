@@ -1,5 +1,11 @@
 # @flint.fyi/ts-patch
 
+## 0.17.3
+
+### Patch Changes
+
+- [#4014](https://github.com/flint-fyi/flint/pull/4014) [`94b0bc1`](https://github.com/flint-fyi/flint/commit/94b0bc175c75c3f7543a3021b006731d23d0b69c) - Reports each Volar.js-based file to TypeScript with its generated code's script kind, such as TSX for `.astro` and `.svelte` files, so rebuilding a program after one of their imports changes no longer fails with `Script kind should match provided ScriptKind`.
+
 ## 0.17.2
 
 ### Patch Changes
