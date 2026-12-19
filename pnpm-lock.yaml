@@ -321,8 +321,8 @@ catalogs:
       specifier: 4.7.1
       version: 4.7.1
     '@prettier/plugin-oxc':
-      specifier: 0.2.4
-      version: 0.2.4
+      specifier: 0.2.5
+      version: 0.2.5
     '@types/language-tags':
       specifier: 1.0.4
       version: 1.0.4
@@ -722,10 +722,10 @@ importers:
         version: link:packages/vitest
       '@ianvs/prettier-plugin-sort-imports':
         specifier: catalog:dev
-        version: 4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)
+        version: 4.7.1(@prettier/plugin-oxc@0.2.5)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)
       '@prettier/plugin-oxc':
         specifier: catalog:dev
-        version: 0.2.4
+        version: 0.2.5
       '@types/node':
         specifier: catalog:dev
         version: 26.6.12
@@ -4142,8 +4142,8 @@ packages:
   '@prettier/parse-srcset@3.1.0':
     resolution: {integrity: sha512-FIRv2rZotO9NP/r66taYqD1zICpPiBbrECqjKV/xqNotqDxF7fLzzUeK+1RSRx9Tenk0DajR/GcRmTJ2qtHaKQ==}
 
-  '@prettier/plugin-oxc@0.2.4':
-    resolution: {integrity: sha512-XiXCHZIJ/Xrrc40rQAjXzNcCig8piVImL0tBvakuHGWGqSN7c+hA7Dli79ZbIwOeeSG+8gT6JRZr2hMQAuP+jA==}
+  '@prettier/plugin-oxc@0.2.5':
+    resolution: {integrity: sha512-JRrlbge1UbdPCMkBcVlt1Q80GN/OqisA59I+rYHR5MrTjUnmw4M37yxQWbE//vox+p7GoXApU+DV2SetlrgKHQ==}
     engines: {node: '>=14'}
 
   '@quansync/fs@1.1.0':
@@ -9891,7 +9891,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@ianvs/prettier-plugin-sort-imports@4.7.1(@prettier/plugin-oxc@0.2.4)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)':
+  '@ianvs/prettier-plugin-sort-imports@4.7.1(@prettier/plugin-oxc@0.2.5)(@vue/compiler-sfc@3.5.47)(prettier@3.10.3)(supports-color@10.2.2)':
     dependencies:
       '@babel/generator': 7.29.20
       '@babel/parser': 7.29.20
@@ -9900,7 +9900,7 @@ snapshots:
       prettier: 3.10.3
       semver: 7.8.6
     optionalDependencies:
-      '@prettier/plugin-oxc': 0.2.4
+      '@prettier/plugin-oxc': 0.2.5
       '@vue/compiler-sfc': 3.5.47
     transitivePeerDependencies:
       - supports-color
@@ -10424,7 +10424,7 @@ snapshots:
 
   '@prettier/parse-srcset@3.1.0': {}
 
-  '@prettier/plugin-oxc@0.2.4':
+  '@prettier/plugin-oxc@0.2.5':
     dependencies:
       oxc-parser: 0.158.0
 
