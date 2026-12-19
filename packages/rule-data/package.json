@@ -26,7 +26,7 @@
 		"file-missing-rules-issues": "node scripts/file-missing-rules-issues.ts",
 		"report-missing-rules": "node scripts/report-missing-rules.ts",
 		"sort-data": "node scripts/sort-data.ts",
-		"test": "vitest --project rule-data"
+		"test": "vitest --config ../../vitest.config.ts --project rule-data"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

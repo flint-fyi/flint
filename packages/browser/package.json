@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project browser"
+		"test": "vitest --config ../../vitest.config.ts --project browser"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

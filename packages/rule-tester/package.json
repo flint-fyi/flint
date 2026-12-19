@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project rule-tester"
+		"test": "vitest --config ../../vitest.config.ts --project rule-tester"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

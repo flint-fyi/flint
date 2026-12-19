@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project volar-language"
+		"test": "vitest --config ../../vitest.config.ts --project volar-language --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project markdown-language"
+		"test": "vitest --config ../../vitest.config.ts --project markdown-language"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
