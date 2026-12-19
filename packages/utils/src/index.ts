@@ -4,6 +4,7 @@ export {
 	FlintAssertionError,
 	nullThrows,
 } from "./assert.ts";
+export { isInstalledPath } from "./isInstalledPath.ts";
 export { isTruthy } from "./isTruthy.ts";
 export {
 	dirnameKey,

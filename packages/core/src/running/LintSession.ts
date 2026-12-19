@@ -1,7 +1,12 @@
 import { CachedFactory } from "cached-factory";
 import { isAbsolute, resolve } from "pathe";
 
-import { nullThrows, pathKey, type PromiseOrSync } from "@flint.fyi/utils";
+import {
+	isInstalledPath,
+	nullThrows,
+	pathKey,
+	type PromiseOrSync,
+} from "@flint.fyi/utils";
 
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
@@ -60,7 +65,8 @@ export class LintSession implements Disposable {
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
 	/**
-	 * Text the session first read from each path that isn't a linted file, by path key.
+	 * Text the session first read from each path that isn't a linted file or in an installed package, by path key.
+	 * Install state files already invalidate the cache for installed packages, so they're never cache dependencies.
 	 */
 	readonly #textsRead = new Map<string, string>();
 
@@ -76,7 +82,8 @@ export class LintSession implements Disposable {
 			if (
 				text !== undefined &&
 				!this.#filePathByKey.has(key) &&
-				!this.#textsRead.has(key)
+				!this.#textsRead.has(key) &&
+				!isInstalledPath(key)
 			) {
 				this.#textsRead.set(key, text);
 			}
@@ -132,7 +139,7 @@ export class LintSession implements Disposable {
 	}
 
 	/**
-	 * Content hashes of the text the session first read from each path, for the paths it read that aren't linted files.
+	 * Content hashes of the text the session first read from each path, for the paths it read that aren't linted files or in installed packages.
 	 */
 	async hashTextsRead(
 		filePaths: Iterable<string>,
