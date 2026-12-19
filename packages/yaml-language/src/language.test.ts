@@ -38,7 +38,7 @@ describe("yamlLanguage", () => {
 		}).createRule(yamlLanguage, {
 			about: { description: "", id: "test" },
 			messages: {},
-			setup: () => ({ visitors: new Proxy({}, { get: () => visitor }) }),
+			setup: () => ({ visitors: { root: visitor } }),
 		});
 		const runtime = await rule.setup({ host, report: vi.fn() });
 

@@ -53,7 +53,7 @@ export interface SubscriptionsByName<NodesByName> {
 }
 
 interface VisitorEntry {
-	group: VisitorPhase;
+	phase: VisitorPhase;
 	name: string;
 	visitor: FileVisitorSubscription<never>;
 }
@@ -74,8 +74,8 @@ const visitorEntries = new WeakCachedFactory<object, readonly VisitorEntry[]>(
 			if (visitor) {
 				entries.push({
 					...(key.endsWith(exitSuffix)
-						? { group: "exit", name: key.slice(0, -exitSuffix.length) }
-						: { group: "enter", name: key }),
+						? { name: key.slice(0, -exitSuffix.length), phase: "exit" }
+						: { name: key, phase: "enter" }),
 					visitor,
 				});
 			}
@@ -93,7 +93,7 @@ export function groupFileVisitors<NodeVisitors>(
 
 	for (const visitors of fileVisitors) {
 		for (const entry of visitorEntries.get(visitors)) {
-			const group = entry.group === "enter" ? enter : exit;
+			const group = entry.phase === "enter" ? enter : exit;
 			const subscriptions = group.get(entry.name);
 
 			if (subscriptions) {

@@ -38,7 +38,7 @@ describe("jsonLanguage", () => {
 		}).createRule(jsonLanguage, {
 			about: { description: "", id: "test" },
 			messages: {},
-			setup: () => ({ visitors: new Proxy({}, { get: () => visitor }) }),
+			setup: () => ({ visitors: { Document: visitor } }),
 		});
 		const runtime = await rule.setup({ host, report: vi.fn() });
 
