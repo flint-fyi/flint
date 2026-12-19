@@ -53,6 +53,7 @@ export class LintSession implements Disposable {
 		LanguageBase,
 		LanguageFileFactory
 	>;
+	readonly #pendingFilePaths = new Set<string>();
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
 	private constructor(
@@ -101,11 +102,19 @@ export class LintSession implements Disposable {
 		filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
-		const changedPaths = Array.from(filePaths);
+		const changedPaths = [...filePaths, ...this.#pendingFilePaths];
 		const changedKeys = new Set(
 			changedPaths.map((filePath) => this.#toPathKey(filePath)),
 		);
 		const changedFilePaths = this.#resolveFilePaths(changedPaths);
+		const dependentFilePaths = collectTransitiveDependents(
+			changedKeys,
+			(dependencyKey) => this.#dependentsByDependencyKey.get(dependencyKey),
+			(filePath) => this.#toPathKey(filePath),
+		);
+		for (const filePath of dependentFilePaths) {
+			this.#pendingFilePaths.add(filePath);
+		}
 		const allResults = new Map<string, FinalizedFileResults>();
 		let changedGlobalDependency = Array.from(changedFilePaths).some(
 			(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
@@ -126,13 +135,7 @@ export class LintSession implements Disposable {
 		await lintPass(changedFilePaths);
 
 		if (!changedGlobalDependency) {
-			await lintPass(
-				collectTransitiveDependents(
-					changedKeys,
-					(dependencyKey) => this.#dependentsByDependencyKey.get(dependencyKey),
-					(filePath) => this.#toPathKey(filePath),
-				).difference(allResults),
-			);
+			await lintPass(dependentFilePaths.difference(allResults));
 		}
 
 		if (changedGlobalDependency) {
@@ -149,6 +152,9 @@ export class LintSession implements Disposable {
 		const filePathsToLint = this.#resolveFilePaths(filePaths);
 		if (!filePathsToLint.size) {
 			return new Map();
+		}
+		for (const filePath of filePathsToLint) {
+			this.#pendingFilePaths.add(filePath);
 		}
 
 		const languageFilesByFilePath = collectLanguageFilesByFilePath(
@@ -184,6 +190,9 @@ export class LintSession implements Disposable {
 
 			filesResults.set(filePath, fileResults);
 			this.#storeResults(filePath, fileResults);
+		}
+		for (const filePath of filePathsToLint) {
+			this.#pendingFilePaths.delete(filePath);
 		}
 
 		return filesResults;
