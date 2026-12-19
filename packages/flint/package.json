@@ -35,6 +35,7 @@
 		"@flint.fyi/md": "workspace:*",
 		"@flint.fyi/package-json": "workspace:*",
 		"@flint.fyi/ts": "workspace:*",
+		"@flint.fyi/ts-patch": "workspace:*",
 		"@flint.fyi/yaml": "workspace:*",
 		"typescript": "catalog:prod"
 	},

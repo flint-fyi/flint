@@ -10,7 +10,6 @@ export async function runCli(
 	packageVersion: string,
 ): Promise<number> {
 	if (args[0] === "lsp") {
-		await import("@flint.fyi/ts-patch/install-patch");
 		const { startServer } = await import("@flint.fyi/lsp");
 		startServer();
 		return 0;
