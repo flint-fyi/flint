@@ -1,15 +1,25 @@
+import { createHash } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cacheStorageSchema } from "../cache/cacheFormat.ts";
+import { readFromCache } from "../cache/readFromCache.ts";
+import { writeToCache } from "../cache/writeToCache.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
 import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { Fix } from "../types/changes.ts";
+import type { ProcessedConfigDefinition } from "../types/configs.ts";
+import type { LinterHost } from "../types/host.ts";
 import type { LanguageReport } from "../types/languages.ts";
+import type { LintResultsWithChanges } from "../types/linting.ts";
 import type { CharacterReportRange } from "../types/ranges.ts";
-import { runConfig } from "./runConfig.ts";
-import { runConfigFixing } from "./runConfigFixing.ts";
+import { LintSession, type LintSessionFixOptions } from "./LintSession.ts";
+
+function hash(content: string): string {
+	return createHash("sha256").update(content).digest("base64");
+}
 
 const filePath = "/root/file.txt";
 const cacheLocation = "/root/cache.json";
@@ -80,7 +90,7 @@ const options = {
 	skipLanguageReports: false,
 };
 
-describe(runConfigFixing, () => {
+describe("LintSession.fixFiles", () => {
 	beforeEach(() => {
 		getFix.mockReset();
 		getLanguageReports.mockReset();
@@ -89,7 +99,7 @@ describe(runConfigFixing, () => {
 	});
 
 	it("does not write or repeat fixing for explicit empty fixes", async () => {
-		const results = await runConfigFixing(config, host, options);
+		const results = await fixAndWriteCache(config, host, options);
 
 		expect(visit).toHaveBeenCalledTimes(1);
 		expect(results.changed).toEqual(new Set());
@@ -109,7 +119,7 @@ describe(runConfigFixing, () => {
 			.mockReturnValue(null)
 			.mockReturnValueOnce({ begin: 0, end: 1 });
 
-		const results = await runConfigFixing(config, host, options);
+		const results = await fixAndWriteCache(config, host, options);
 
 		expect(visit).toHaveBeenCalledTimes(1);
 		expect(results.changed).toEqual(new Set());
@@ -138,15 +148,12 @@ describe(runConfigFixing, () => {
 			fixingHost.vfsUpsertFile(filePath, "0");
 			fixingHost.vfsUpsertFile(cachedFilePath, "5");
 			fixingHost.vfsUpsertFile(config.filePath, "");
-			fixingHost.vfsUpsertFile("package.json", "{}");
 			fixingHost.vfsUpsertFile(
 				cacheLocation,
 				cacheStorageSchema.encode({
-					configs: {
-						[config.filePath]: Date.now(),
-						"package.json": Date.now(),
-					},
-					files: { [cachedFilePath]: { timestamp: Date.now() } },
+					configs: { [config.filePath]: hash("") },
+					files: { [cachedFilePath]: { hash: hash("5") } },
+					hashes: {},
 				}),
 			);
 			const incrementRule = ruleCreator.createRule(language, {
@@ -178,7 +185,7 @@ describe(runConfigFixing, () => {
 				}),
 			});
 
-			const results = await runConfigFixing(
+			const results = await fixAndWriteCache(
 				{
 					...config,
 					cacheLocation: limit === 10 ? cacheLocation : "/root/unused.json",
@@ -204,12 +211,8 @@ describe(runConfigFixing, () => {
 					?.reports.map((report) => report.data),
 			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
 			expect(fixingHost.readFileSync(cachedFilePath)).toBe("5");
-			expect(
-				results.allFileResults
-					.get(cachedFilePath)
-					?.reports.map((report) => report.data),
-			).toEqual([{ value: "5" }]);
-			expect(visit).toHaveBeenCalledTimes(12);
+			expect(results.allFileResults.get(cachedFilePath)?.reports).toEqual([]);
+			expect(visit).toHaveBeenCalledTimes(11);
 			expect(
 				writeFixingFile.mock.calls.filter(
 					([writtenPath]) => writtenPath === filePath,
@@ -221,9 +224,7 @@ describe(runConfigFixing, () => {
 			expect(
 				cache.files[filePath]?.reports?.map((report) => report.data) ?? [],
 			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
-			expect(
-				cache.files[cachedFilePath]?.reports?.map((report) => report.data),
-			).toEqual([{ value: "5" }]);
+			expect(cache.files[cachedFilePath]?.reports).toBeUndefined();
 			expect(fixingHost.readFileSync("/root/unused.json")).toBeUndefined();
 		},
 	);
@@ -231,7 +232,7 @@ describe(runConfigFixing, () => {
 	it("writes nonempty fixes and lints the changed file again", async () => {
 		getFix.mockReturnValue(fixes);
 
-		const results = await runConfigFixing(config, host, options);
+		const results = await fixAndWriteCache(config, host, options);
 
 		expect(visit).toHaveBeenCalledTimes(2);
 		expect(results.changed).toEqual(new Set([filePath]));
@@ -252,7 +253,7 @@ describe(runConfigFixing, () => {
 			return fixes;
 		});
 
-		const results = await runConfigFixing(config, host, options);
+		const results = await fixAndWriteCache(config, host, options);
 
 		expect(results.changed).toEqual(new Set());
 		expect(host.readFileSync(filePath)).toBe("xyz");
@@ -271,7 +272,15 @@ describe(runConfigFixing, () => {
 			host.vfsUpsertFile(config.filePath, "");
 			host.vfsUpsertFile("package.json", "{}");
 			host.vfsUpsertFile(filePath, "abc");
-			await runConfig(config, host, { cacheLocation, ignoreCache: true });
+			{
+				using session = await LintSession.create(config, host);
+				await writeToCache(
+					host,
+					config.filePath,
+					await session.lint(),
+					cacheLocation,
+				);
+			}
 			visit.mockClear();
 			writeFile.mockClear();
 		}
@@ -284,7 +293,7 @@ describe(runConfigFixing, () => {
 			await cacheFixes();
 			vi.spyOn(Date, "now").mockReturnValue(cachedAt + 1000);
 
-			const results = await runConfigFixing(config, host, {
+			const results = await fixAndWriteCache(config, host, {
 				...options,
 				ignoreCache: false,
 			});
@@ -305,7 +314,7 @@ describe(runConfigFixing, () => {
 				return await readFile(path);
 			});
 
-			const results = await runConfigFixing(config, host, {
+			const results = await fixAndWriteCache(config, host, {
 				...options,
 				ignoreCache: false,
 			});
@@ -315,4 +324,72 @@ describe(runConfigFixing, () => {
 			expect(host.readFileSync(filePath)).toBe("xyz");
 		});
 	});
+
+	it("caches post-fix results for files whose fixes came from the cache", async () => {
+		getFix.mockReturnValue(fixes);
+		host.vfsUpsertFile(config.filePath, "");
+		{
+			using session = await LintSession.create(config, host);
+			await writeToCache(
+				host,
+				config.filePath,
+				await session.lint(),
+				cacheLocation,
+			);
+		}
+		visit.mockClear();
+
+		const results = await fixAndWriteCache(config, host, {
+			...options,
+			ignoreCache: false,
+		});
+		const cache = cacheStorageSchema.decode(
+			host.readFileSync(cacheLocation) ?? "",
+		);
+
+		expect(visit).toHaveBeenCalledTimes(1);
+		expect(results.changed).toEqual(new Set([filePath]));
+		expect(host.readFileSync(filePath)).toBe("aBC");
+		expect(cache.files[filePath]?.reports).toBeUndefined();
+	});
 });
+
+async function fixAndWriteCache(
+	configDefinition: ProcessedConfigDefinition,
+	host: LinterHost,
+	{
+		cacheLocation,
+		ignoreCache,
+		...fixOptions
+	}: LintSessionFixOptions & {
+		cacheLocation?: string | undefined;
+		ignoreCache: boolean;
+	},
+): Promise<LintResultsWithChanges> {
+	const resolvedCacheLocation = cacheLocation || configDefinition.cacheLocation;
+	using session = await LintSession.create(configDefinition, host);
+	const { changed } = await session.fixFiles(
+		(
+			await session.lint({
+				...fixOptions,
+				checkpoint: ignoreCache
+					? undefined
+					: await readFromCache(
+							host,
+							session.allFilePaths,
+							configDefinition.filePath,
+							resolvedCacheLocation,
+						),
+			})
+		).allFileResults,
+		fixOptions,
+	);
+	const results = { ...session.getResults(), changed };
+	await writeToCache(
+		host,
+		configDefinition.filePath,
+		results,
+		resolvedCacheLocation,
+	);
+	return results;
+}

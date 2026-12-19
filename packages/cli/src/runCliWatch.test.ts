@@ -6,8 +6,10 @@ import {
 	createLanguage,
 	createVFSLinterHost,
 	getFileVisitorSubscriptions,
+	LintSession,
 	maximumFixIterations,
 	RuleCreator,
+	writeToCache,
 	type FileAboutData,
 	type GroupedFileVisitors,
 	type LinterHost,
@@ -37,6 +39,100 @@ describe(runCliWatch, () => {
 	afterEach(() => {
 		vi.mocked(loadConfigDefinition).mockReset();
 	});
+
+	it.each([
+		{
+			affected: ["a.txt"],
+			change: "/root/content.dependency",
+			global: false,
+			warm: false,
+		},
+		{
+			affected: ["a.txt"],
+			change: "/root/content.dependency",
+			global: false,
+			warm: true,
+		},
+		{
+			affected: ["a.txt", "b.txt"],
+			change: "/root/a.txt",
+			global: true,
+			warm: false,
+		},
+		{
+			affected: ["a.txt", "b.txt"],
+			change: "/root/a.txt",
+			global: true,
+			warm: true,
+		},
+		{
+			affected: [],
+			change: "/root/tsconfig.unrelated.json",
+			global: false,
+			warm: false,
+		},
+		{
+			affected: [],
+			change: "/root/tsconfig.unrelated.json",
+			global: false,
+			warm: true,
+		},
+	])(
+		"relints $affected for $change after a warm start: $warm",
+		async ({ affected, change, global, warm }) => {
+			const project = createTestProject({
+				contentDependency: "/root/content.dependency",
+				global,
+			});
+			vi.mocked(loadConfigDefinition).mockResolvedValue(
+				project.configDefinition,
+			);
+			if (warm) {
+				using session = await LintSession.create(
+					project.configDefinition,
+					project.host,
+				);
+				await session.lint();
+				await writeToCache(
+					project.host,
+					project.configDefinition.filePath,
+					session.getResults(),
+					project.configDefinition.cacheLocation,
+				);
+				project.visitedFilePaths.length = 0;
+			}
+			let quit: (() => void) | undefined;
+			let renderCount = 0;
+			let finalFileCount = 0;
+			await runCliWatch(
+				project.host,
+				"flint.config.ts",
+				() =>
+					({
+						announce: vi.fn(),
+						onQuit(callback) {
+							quit = callback;
+						},
+						render(context) {
+							if (++renderCount === 1) {
+								project.visitedFilePaths.length = 0;
+								project.host.vfsUpsertFile(change, "updated");
+								return;
+							}
+							finalFileCount = context.lintResults.allFileResults.size;
+							quit?.();
+						},
+					}) satisfies Renderer,
+				values,
+				[],
+			);
+			expect(renderCount).toBe(2);
+			expect(
+				project.visitedFilePaths.map((filePath) => path.basename(filePath)),
+			).toEqual(affected);
+			expect(finalFileCount).toBe(2);
+		},
+	);
 
 	it("reuses a lint session for ordinary file changes", async () => {
 		const project = createTestProject();
@@ -153,7 +249,7 @@ describe(runCliWatch, () => {
 		]);
 	});
 
-	it("rebuilds the lint session after a structural file changes", async () => {
+	it("rebuilds the lint session after the config file changes", async () => {
 		const project = createTestProject();
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
 		let quit: (() => void) | undefined;
@@ -173,8 +269,8 @@ describe(runCliWatch, () => {
 
 						if (renderCount === 1) {
 							project.host.vfsUpsertFile(
-								path.join(project.root, "package.json"),
-								"{}",
+								path.join(project.root, "flint.config.ts"),
+								"export default {};",
 							);
 						} else {
 							quit?.();
@@ -231,6 +327,126 @@ describe(runCliWatch, () => {
 
 		expect(loadConfigDefinition).toHaveBeenCalledTimes(1);
 		expect(renderCount).toBe(2);
+	});
+
+	it("rebuilds the lint session after each install", async () => {
+		const project = createTestProject();
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						renderCount += 1;
+
+						if (renderCount < 3) {
+							project.host.vfsUpsertFile(
+								path.join(project.root, "node_modules/.package-lock.json"),
+								`{"install":${renderCount}}`,
+							);
+						} else {
+							quit?.();
+						}
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(loadConfigDefinition).toHaveBeenCalledTimes(3);
+	});
+
+	it("relints dependents of a changed dependency without rebuilding", async () => {
+		const project = createTestProject({ dependencies: ["tsconfig.json"] });
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						renderCount += 1;
+
+						if (renderCount === 1) {
+							project.host.vfsUpsertFile(
+								path.join(project.root, "tsconfig.json"),
+								"{}",
+							);
+						} else {
+							quit?.();
+						}
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(loadConfigDefinition).toHaveBeenCalledTimes(1);
+		expect(project.visitedFilePaths).toEqual([
+			project.aPath,
+			project.bPath,
+			project.aPath,
+			project.bPath,
+		]);
+	});
+
+	it.each([
+		["a changed dependency", { dependencies: ["/shared/tsconfig.base.json"] }],
+		[
+			"a created missing dependency",
+			{ missingDependencies: ["/shared/tsconfig.base.json"] },
+		],
+	])("relints dependents of %s outside cwd", async (_description, impacts) => {
+		const project = createTestProject(impacts);
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						renderCount += 1;
+
+						if (renderCount === 1) {
+							project.host.vfsUpsertFile("/shared/tsconfig.base.json", "{}");
+						} else {
+							quit?.();
+						}
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(loadConfigDefinition).toHaveBeenCalledTimes(1);
+		expect(project.visitedFilePaths).toEqual([
+			project.aPath,
+			project.bPath,
+			project.aPath,
+			project.bPath,
+		]);
 	});
 
 	it("serves language file watchers from the cwd watcher", async () => {
@@ -369,21 +585,33 @@ describe(runCliWatch, () => {
 
 function createTestProject({
 	appendFixText,
+	contentDependency,
+	dependencies = [],
 	fixText,
+	global,
+	missingDependencies = [],
 	watchedFilePath,
 }: {
 	appendFixText?: string;
+	contentDependency?: string;
+	dependencies?: string[];
 	fixText?: string;
+	global?: boolean;
+	missingDependencies?: string[];
 	watchedFilePath?: string;
 } = {}) {
 	const root = "/root";
 	const aPath = path.posix.join(root, "a.txt");
 	const bPath = path.posix.join(root, "b.txt");
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: root });
-	host.vfsUpsertFile(aPath, "a1");
+	vi.spyOn(host, "getRepositoryRoot").mockReturnValue(root);
+	host.vfsUpsertFile(aPath, global ? "global-a1" : "a1");
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile("flint.config.ts", "");
 	host.vfsUpsertFile("package.json", "{}");
+	if (contentDependency) {
+		host.vfsUpsertFile(contentDependency, "original");
+	}
 	const visitedFilePaths: string[] = [];
 	const visitedSourceTexts: string[] = [];
 	const watchedFileEvents: LinterHostFileWatcherEvent[] = [];
@@ -400,6 +628,14 @@ function createTestProject({
 			createFile(data: FileAboutData) {
 				return {
 					about: data,
+					getFileCacheImpacts: () => ({
+						dependencies:
+							data.filePath === aPath && contentDependency
+								? [...dependencies, contentDependency]
+								: dependencies,
+						isGlobalDependency: data.sourceText.startsWith("global"),
+						missingDependencies,
+					}),
 					runFileVisitors: ({
 						enter,
 					}: GroupedFileVisitors<TestNodes, object>) => {

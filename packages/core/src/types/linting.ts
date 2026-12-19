@@ -13,6 +13,12 @@ export interface LintResults {
 	allFilePaths: Set<string>;
 	allFileResults: Map<string, FinalizedFileResults>;
 	cached: Map<string, FileCacheStorage> | undefined;
+
+	/**
+	 * Content hashes of configs and dependencies, by path, from before linting or from the text linting read.
+	 * Writing the cache hashes any others it needs.
+	 */
+	hashes?: ReadonlyMap<string, string>;
 	ruleCount: number;
 }
 

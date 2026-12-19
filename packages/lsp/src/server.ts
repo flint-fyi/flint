@@ -17,6 +17,7 @@ import {
 	configFileNameCandidates,
 	createVFSLinterHost,
 	findConfigFileName,
+	getInstallMarkerPaths,
 	isConfig,
 	LintSession,
 	validateConfigDefinition,
@@ -61,6 +62,7 @@ export function startServer(): void {
 	let lintSession: LintSession | undefined;
 	let rebuildPending = false;
 	let watchedFilesRegistrationSupported = false;
+	let installMarkerSubscriptions: Disposable[] = [];
 	let watchedFilesSubscription: Disposable | undefined;
 	let workspace: undefined | { root: string; vfsHost: VFSLinterHost };
 	let workspaceRoot: string | undefined;
@@ -112,11 +114,22 @@ export function startServer(): void {
 			},
 			{ ignoredPaths: commonlyIgnoredPaths, recursive: true },
 		);
+		// The workspace watcher ignores node_modules, which holds most install state files.
+		// An install can change any file's resolutions, so the session's programs start over.
+		const installMarkerPaths = getInstallMarkerPaths(workspace.vfsHost);
+		installMarkerSubscriptions = installMarkerPaths.map((filePath) =>
+			fileSystemWatcher.watchFileSync(filePath, requestRebuild, {
+				ignoredPaths: [],
+			}),
+		);
 
 		if (watchedFilesRegistrationSupported) {
 			connection.client
 				.register(DidChangeWatchedFilesNotification.type, {
-					watchers: [{ globPattern: "**/*" }],
+					watchers: [
+						{ globPattern: "**/*" },
+						...installMarkerPaths.map((globPattern) => ({ globPattern })),
+					],
 				})
 				.catch((error: unknown) => {
 					connection.console.error(
@@ -319,6 +332,9 @@ export function startServer(): void {
 	connection.onShutdown(() => {
 		clearTimeout(debounceTimer);
 		watchedFilesSubscription?.[Symbol.dispose]();
+		for (const subscription of installMarkerSubscriptions) {
+			subscription[Symbol.dispose]();
+		}
 		lintSession?.[Symbol.dispose]();
 	});
 

@@ -1,4 +1,9 @@
 export { getCacheFilePath } from "./cache/getCacheFilePath.ts";
+export {
+	getInstallMarkerPaths,
+	readFromCache,
+	type ValidatedCacheCheckpoint,
+} from "./cache/readFromCache.ts";
 export { writeToCache } from "./cache/writeToCache.ts";
 export { applyChangesToFiles } from "./changing/applyChangesToFiles.ts";
 export { applyChangesToText } from "./changing/applyChangesToText.ts";
@@ -51,19 +56,14 @@ export { RuleCreator, type RuleCreatorOptions } from "./rules/RuleCreator.ts";
 export {
 	LintSession,
 	type LintSessionChangedLintOptions,
+	type LintSessionFixOptions,
+	type LintSessionFixResults,
+	type LintSessionLintAllOptions,
 	type LintSessionLintOptions,
+	maximumFixIterations,
 } from "./running/LintSession.ts";
-export {
-	lintSessionWithCache,
-	type LintSessionWithCacheOptions,
-} from "./running/lintSessionWithCache.ts";
 export { parseOptions } from "./running/parseOptions.ts";
 export { processRuleReport } from "./running/processRuleReport.ts";
-export { runConfig } from "./running/runConfig.ts";
-export {
-	maximumFixIterations,
-	runConfigFixing,
-} from "./running/runConfigFixing.ts";
 export type { BaseAbout } from "./types/about.ts";
 export type {
 	CacheStorage,

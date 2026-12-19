@@ -4,19 +4,16 @@ import debounce from "debounce";
 import { debugForFile } from "debug-for-file";
 
 import {
-	applyChangesToFiles,
 	createRelayFileSystemWatcher,
+	getInstallMarkerPaths,
 	isIgnoredRelativePath,
 	LintSession,
-	lintSessionWithCache,
-	maximumFixIterations,
 	nodeModulesCache,
+	readFromCache,
 	vcsDirectories,
 	withFileSystemWatcher,
 	writeToCache,
 	type LinterHost,
-	type LintResults,
-	type LintResultsWithChanges,
 	type ProcessedConfigDefinition,
 } from "@flint.fyi/core";
 import { addFlintAssertionContext, pathKey } from "@flint.fyi/utils";
@@ -42,6 +39,12 @@ export async function runCliWatch(
 	};
 
 	const ignoredPaths = [nodeModulesCache, ...vcsDirectories];
+	const installMarkerPaths = getInstallMarkerPaths(host);
+	const installMarkerKeys = new Set(
+		installMarkerPaths.map((filePath) =>
+			pathKey(path.resolve(cwd, filePath), isCaseSensitiveFS),
+		),
+	);
 	const sessionWatcher = createRelayFileSystemWatcher(host, {
 		directoryPath: cwd,
 		ignoredPaths,
@@ -58,6 +61,7 @@ export async function runCliWatch(
 
 		const knownUnrelatedFilePaths = new Set<string>();
 		const pendingChanges = new Map<string, string>();
+		const dependencyWatchers = new Map<string, Disposable>();
 
 		function finish() {
 			if (quitting) {
@@ -68,6 +72,9 @@ export async function runCliWatch(
 			processPendingChanges.clear();
 			pendingChanges.clear();
 			watcher[Symbol.dispose]();
+			for (const dependencyWatcher of dependencyWatchers.values()) {
+				dependencyWatcher[Symbol.dispose]();
+			}
 
 			currentTask = currentTask.finally(() => {
 				currentRenderer?.dispose?.();
@@ -110,63 +117,6 @@ export async function runCliWatch(
 			lintSession = await LintSession.create(configDefinition, sessionHost);
 		}
 
-		function createLintResults(
-			session: LintSession,
-			changed: Set<string>,
-		): LintResultsWithChanges {
-			return {
-				allFilePaths: session.allFilePaths,
-				allFileResults: new Map(session.storedResults),
-				cached: undefined,
-				changed,
-				ruleCount: session.ruleCount,
-			};
-		}
-
-		async function applyFixes(
-			session: LintSession,
-			initialResults: LintResults["allFileResults"],
-		) {
-			const changed = new Set<string>();
-			const formatFilePaths = new Set<string>();
-
-			async function runIteration(
-				filesResults: LintResults["allFileResults"],
-				iteration: number,
-			): Promise<void> {
-				for (const filePath of filesResults.keys()) {
-					formatFilePaths.add(filePath);
-				}
-
-				if (!values.fix || iteration >= maximumFixIterations) {
-					return;
-				}
-
-				const fixedFilePaths = await applyChangesToFiles(
-					host,
-					filesResults,
-					new Set(values["fix-suggestions"]),
-				);
-				if (!fixedFilePaths.length) {
-					return;
-				}
-
-				for (const filePath of fixedFilePaths) {
-					changed.add(filePath);
-					formatFilePaths.add(filePath);
-				}
-
-				await runIteration(
-					await session.lintChangedFiles(new Set(fixedFilePaths), lintOptions),
-					iteration + 1,
-				);
-			}
-
-			await runIteration(initialResults, 0);
-
-			return { changed, formatFilePaths };
-		}
-
 		async function run({
 			filePaths,
 			ignoreCache = false,
@@ -193,19 +143,32 @@ export async function runCliWatch(
 			const startTime = performance.now();
 			const cacheLocation =
 				values["cache-location"] || configDefinition.cacheLocation;
-			const { changed, formatFilePaths } = await applyFixes(
-				lintSession,
-				filePaths
-					? await lintSession.lintChangedFiles(filePaths, lintOptions)
-					: (
-							await lintSessionWithCache(lintSession, configFileName, host, {
-								cacheLocation,
-								ignoreCache,
-								...lintOptions,
-							})
-						).allFileResults,
-			);
-			const lintResults = createLintResults(lintSession, changed);
+			const initialResults = filePaths
+				? await lintSession.lintChangedFiles(filePaths, lintOptions)
+				: (
+						await lintSession.lint({
+							...lintOptions,
+							checkpoint: ignoreCache
+								? undefined
+								: await readFromCache(
+										host,
+										lintSession.allFilePaths,
+										configFileName,
+										cacheLocation,
+									),
+						})
+					).allFileResults;
+			const { changed, lintedFilePaths: formatFilePaths } = values.fix
+				? await lintSession.fixFiles(initialResults, {
+						...lintOptions,
+						requestedSuggestions: new Set(values["fix-suggestions"]),
+					})
+				: {
+						changed: new Set<string>(),
+						lintedFilePaths: new Set(initialResults.keys()),
+					};
+			const lintResults = { ...lintSession.getResults(), changed };
+			watchDependencies(lintSession);
 
 			await writeToCache(host, configFileName, lintResults, cacheLocation);
 
@@ -222,13 +185,56 @@ export async function runCliWatch(
 			return lintSession;
 		}
 
+		// The cwd watcher misses dependencies outside cwd or in ignored paths, such as a shared tsconfig.
+		function watchDependencies(session: LintSession): void {
+			const dependencies = new Set([
+				...installMarkerPaths,
+				...session.storedResults
+					.values()
+					.flatMap((fileResults) => [
+						...fileResults.dependencies,
+						...fileResults.missingDependencies,
+					]),
+			]);
+			for (const [dependency, dependencyWatcher] of dependencyWatchers) {
+				if (!dependencies.has(dependency)) {
+					dependencyWatcher[Symbol.dispose]();
+					dependencyWatchers.delete(dependency);
+				}
+			}
+			for (const dependency of dependencies) {
+				if (!dependencyWatchers.has(dependency)) {
+					dependencyWatchers.set(
+						dependency,
+						sessionWatcher.watchFileSync(
+							dependency,
+							() => {
+								pendingChanges.set(dependency, dependency);
+								processPendingChanges();
+							},
+							{ ignoredPaths: [] },
+						),
+					);
+				}
+			}
+		}
+
 		async function processChanges(changedFilePaths: string[]) {
+			if (changedFilePaths.includes(path.resolve(cwd, configFileName))) {
+				log("Rebuilding watch session after a config file change.");
+				await run({ rebuild: true });
+				return;
+			}
+
+			// An install can change any file's resolutions, so the session's programs start over.
 			if (
 				changedFilePaths.some((filePath) =>
-					isStructuralFile(filePath, configFileName, cwd),
+					installMarkerKeys.has(
+						pathKey(path.resolve(cwd, filePath), isCaseSensitiveFS),
+					),
 				)
 			) {
-				log("Rebuilding watch session after a structural file change.");
+				log("Rebuilding watch session after an install.");
 				await run({ rebuild: true });
 				return;
 			}
@@ -317,20 +323,6 @@ export async function runCliWatch(
 			run({ ignoreCache: values["cache-ignore"] ?? false, rebuild: true }),
 		);
 	});
-}
-
-function isStructuralFile(
-	filePath: string,
-	configFileName: string,
-	cwd: string,
-) {
-	const baseName = path.basename(filePath);
-
-	return (
-		filePath === path.resolve(cwd, configFileName) ||
-		baseName === "package.json" ||
-		/^tsconfig(?:\..+)?\.json$/u.test(baseName)
-	);
 }
 
 // A directory such as node_modules created by the cache write holds nothing the session can see.
