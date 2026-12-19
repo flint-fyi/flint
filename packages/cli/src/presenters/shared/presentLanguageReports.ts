@@ -4,6 +4,7 @@ import { getColumnAndLineOfPosition } from "@flint.fyi/core";
 
 import { pluralize } from "../pluralize.ts";
 import type { PresenterLanguageReportsFile } from "../types.ts";
+import { formatCodeFrame } from "./formatCodeFrame.ts";
 
 export function* presentLanguageReports(
 	languageReportFiles: PresenterLanguageReportsFile[],
@@ -43,6 +44,11 @@ export function* presentLanguageReports(
 			}
 			yield languageReport.text;
 			yield "\n";
+
+			if (languageReport.range) {
+				yield formatCodeFrame(file, languageReport.range);
+				yield "\n";
+			}
 		}
 	}
 

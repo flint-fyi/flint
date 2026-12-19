@@ -7,7 +7,7 @@ describe(presentLanguageReports, () => {
 		vi.unstubAllEnvs();
 	});
 
-	it("prefixes each report with its file path and one-indexed location", () => {
+	it("prefixes each report with its location and follows it with a code frame", () => {
 		vi.stubEnv("NO_COLOR", "1");
 		vi.stubEnv("FORCE_COLOR", undefined);
 		const output = Array.from(
@@ -43,8 +43,14 @@ describe(presentLanguageReports, () => {
 				"⚠️  Additionally found 3 language reports:",
 				"",
 				"src/first.json:2:3 - TS1005: Unexpected token.",
+				"",
+				"2   [1, 2]",
+				"    ~",
 				"src/first.json - Could not parse.",
 				"src/second.json:1:1 - Expected an array.",
+				"",
+				"1 {}",
+				"  ~~",
 				"",
 				"",
 			].join("\n"),
