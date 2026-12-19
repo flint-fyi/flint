@@ -66,7 +66,10 @@ function parseYaml({ filePath, sourceText }: FileAboutData): {
 	root: Root;
 } {
 	try {
-		return { languageReports: [], root: parse(sourceText) };
+		return {
+			languageReports: [],
+			root: parse(sourceText, { uniqueKeys: false }),
+		};
 	} catch (error) {
 		if (!(error instanceof YAMLSyntaxError)) {
 			throw error;
