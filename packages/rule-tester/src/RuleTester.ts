@@ -67,6 +67,8 @@ export type TesterSetupIt = (
 	setup: () => Promise<void>,
 ) => void;
 
+type SeenTestCases = Map<string, TestCaseUniqueProperties[]>;
+
 type TestCaseUniqueProperties = Pick<
 	TestCaseNormalized,
 	"code" | "fileName" | "files" | "options"
@@ -152,14 +154,14 @@ export class RuleTester {
 
 		this.#testerOptions.describe(rule.about.id, () => {
 			this.#testerOptions.describe("invalid", () => {
-				const seenTestCases: TestCaseUniqueProperties[] = [];
+				const seenTestCases: SeenTestCases = new Map();
 				for (const testCase of invalid) {
 					this.#itInvalidCase(rule, testCase, seenTestCases, callSite);
 				}
 			});
 
 			this.#testerOptions.describe("valid", () => {
-				const seenTestCases: TestCaseUniqueProperties[] = [];
+				const seenTestCases: SeenTestCases = new Map();
 				for (const testCase of valid) {
 					this.#itValidCase(rule, testCase, seenTestCases, callSite);
 				}
@@ -200,7 +202,7 @@ export class RuleTester {
 	#itInvalidCase<OptionsSchema extends AnyOptionalSchema | undefined>(
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCase: InvalidTestCase<InferredInputObject<OptionsSchema>>,
-		seenTestCases: TestCaseUniqueProperties[],
+		seenTestCases: SeenTestCases,
 		callSite: string | undefined,
 	) {
 		const testCaseNormalized = normalizeTestCase(
@@ -252,7 +254,7 @@ export class RuleTester {
 
 	#itTestCase(
 		testCase: TestCaseNormalized,
-		seenTestCases: TestCaseUniqueProperties[],
+		seenTestCases: SeenTestCases,
 		callSite: string | undefined,
 		setup: () => Promise<void>,
 	) {
@@ -300,7 +302,7 @@ export class RuleTester {
 	#itValidCase<OptionsSchema extends AnyOptionalSchema | undefined>(
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCaseRaw: ValidTestCase<InferredInputObject<OptionsSchema>>,
-		seenTestCases: TestCaseUniqueProperties[],
+		seenTestCases: SeenTestCases,
 		callSite: string | undefined,
 	) {
 		const testCase =
@@ -331,7 +333,7 @@ export class RuleTester {
 
 function assertNoDuplicateTestCase(
 	testCase: TestCaseNormalized,
-	seenTestCases: TestCaseUniqueProperties[],
+	seenTestCases: SeenTestCases,
 ): void {
 	const duplicateProperties = {
 		code: testCase.code,
@@ -340,8 +342,15 @@ function assertNoDuplicateTestCase(
 		options: testCase.options,
 	} satisfies TestCaseUniqueProperties;
 
+	const key = JSON.stringify([testCase.code, testCase.fileName]);
+	const sameKeyTestCases = seenTestCases.get(key);
+	if (!sameKeyTestCases) {
+		seenTestCases.set(key, [duplicateProperties]);
+		return;
+	}
+
 	if (
-		seenTestCases.some((seenTestCase) =>
+		sameKeyTestCases.some((seenTestCase) =>
 			isDeepStrictEqual(seenTestCase, duplicateProperties),
 		)
 	) {
@@ -350,7 +359,7 @@ function assertNoDuplicateTestCase(
 		);
 	}
 
-	seenTestCases.push(duplicateProperties);
+	sameKeyTestCases.push(duplicateProperties);
 }
 
 function assertNoLanguageReports(languageReports: LanguageReports) {
