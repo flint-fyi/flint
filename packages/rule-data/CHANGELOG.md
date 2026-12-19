@@ -1,5 +1,21 @@
 # @flint.fyi/rule-data
 
+## 0.6.0
+
+### Minor Changes
+
+- [#4128](https://github.com/flint-fyi/flint/pull/4128) [`882be81`](https://github.com/flint-fyi/flint/commit/882be81b552962e4baa633fa8e8361714e5ab920) - Replace `getRuleForPlugin` and `getRuleForPluginSafe` with `getRuleAbout` and `getRuleAboutSafe`, which return each rule's `about` data inlined at build time, so the package no longer depends on Flint plugins at runtime.
+
+- [#4310](https://github.com/flint-fyi/flint/pull/4310) [`f4cdf59`](https://github.com/flint-fyi/flint/commit/f4cdf592cb8aab25947f28530b88b89d585dc486) - Move the `deletes`, `importedNamespaceDynamicAccesses`, `loopAwaits`, `loopFunctions`, and `spreadAccumulators` rules from `@flint.fyi/performance` into a new `ts.presets.performanceStrict` preset, replacing the standalone performance plugin.
+
+### Patch Changes
+
+- [#4344](https://github.com/flint-fyi/flint/pull/4344) [`006a132`](https://github.com/flint-fyi/flint/commit/006a132cb5cb18725bb4cde3bb14a9363315a148) - Use redirect-free documentation URLs for ESLint Plugin, Package JSON, Stylelint, typescript-eslint, Astro, and Svelte rule mappings.
+
+- [#4283](https://github.com/flint-fyi/flint/pull/4283) [`816cbf3`](https://github.com/flint-fyi/flint/commit/816cbf33d33d0c3b89e389f70ccaf7fc34f18038) - Added a `hookDuplicates` rule, which reports duplicate lifecycle hooks in the same scope.
+- Updated dependencies [[`0296522`](https://github.com/flint-fyi/flint/commit/0296522105ea64956eb5165f3d3d963f2f649967), [`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`bdbebdd`](https://github.com/flint-fyi/flint/commit/bdbebdde99626102dc2d72714137489f7fd2c593), [`e051faa`](https://github.com/flint-fyi/flint/commit/e051faac3a7b8733d9274993c1b0db2e0ca466f1), [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3)]:
+  - @flint.fyi/core@0.32.0
+
 ## 0.5.10
 
 ### Patch Changes
