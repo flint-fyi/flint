@@ -1,0 +1,128 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`detailedPresenterFactory > renders a report with 0 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with 1 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m]</fg></fg>
+<grey>│ </fg> [38;2;238;170;119mExample</fg>
+<grey>│ </fg> [38;2;238;170;119mreport.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion:</fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221m[38;2;187;204;221mRemove</fg></fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221mit.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰─</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with 2 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m]</fg></fg>
+<grey>│ </fg> [38;2;238;170;119mExample</fg>
+<grey>│ </fg> [38;2;238;170;119mreport.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion:</fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221m[38;2;187;204;221mRemove</fg></fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221mit.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰─</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with 3 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m]</fg></fg>
+<grey>│ </fg> [38;2;238;170;119mExample</fg>
+<grey>│ </fg> [38;2;238;170;119mreport.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion:</fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221m[38;2;187;204;221mRemove</fg></fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221mit.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰─</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with 16 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m]</fg></fg>
+<grey>│ </fg> [38;2;238;170;119mExample</fg>
+<grey>│ </fg> [38;2;238;170;119mreport.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion:</fg>
+<grey>│ </fg> [38;2;187;238;255m[38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with 80 terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+"
+`;
+
+exports[`detailedPresenterFactory > renders a report with undefined terminal columns 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mexample.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+"
+`;
