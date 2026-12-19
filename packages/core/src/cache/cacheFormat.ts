@@ -14,21 +14,28 @@ interface InternTable<Value> {
 }
 
 interface StoredCache {
-	configs: StoredConfig[];
+	configs: StoredHash[];
+
+	/**
+	 * Distinct content hashes, since many paths can share one file's contents.
+	 */
+	contentHashes: string[];
 	files: StoredFile[];
 	flintCoreVersion: string;
+	hashes: StoredHash[];
 	pathLists: StoredPathList[];
 	paths: StoredPath[];
 }
 
-type StoredConfig = [path: number, timestamp: number];
-
 type StoredFile = [
 	path: number,
-	timestamp: number,
+	contentHash: number,
 	dependenciesPathList: number,
+	missingDependenciesPathList: number,
 	metadata?: Record<string, unknown>,
 ];
+
+type StoredHash = [path: number, contentHash: number];
 
 type StoredPath = [prefix: number, suffix: string];
 
@@ -104,27 +111,37 @@ function hasValidReferences(stored: StoredCache): boolean {
 		}
 		previousLength = prefix + references.length;
 	}
+	const isHash = ([path, contentHash]: StoredHash): boolean =>
+		isPath(path) && contentHash < stored.contentHashes.length;
 	return (
-		stored.configs.every(([path]) => isPath(path)) &&
+		stored.configs.every(isHash) &&
+		stored.hashes.every(isHash) &&
 		stored.files.every(
-			([path, , dependencies]) => isPath(path) && isPathList(dependencies),
+			([path, contentHash, dependencies, missingDependencies]) =>
+				isHash([path, contentHash]) &&
+				isPathList(dependencies) &&
+				isPathList(missingDependencies),
 		)
 	);
 }
 
 const referenceSchema = z.int().nonnegative();
+const storedHashSchema = z.tuple([referenceSchema, referenceSchema]);
 const storedCacheSchema: z.ZodType<StoredCache> = z
 	.object({
-		configs: z.array(z.tuple([referenceSchema, z.number()])),
+		configs: z.array(storedHashSchema),
+		contentHashes: z.array(z.string()),
 		files: z.array(
 			z.tuple([
 				referenceSchema,
-				z.number(),
+				referenceSchema,
+				z.int().min(-1),
 				z.int().min(-1),
 				z.record(z.string(), z.unknown()).exactOptional(),
 			]),
 		),
 		flintCoreVersion: z.literal(packageJson.version),
+		hashes: z.array(storedHashSchema),
 		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
 	})
@@ -150,28 +167,41 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 			);
 		pathLists.push(previousPathList);
 	}
+	const getContentHash = (contentHash: number): string =>
+		nullThrows(stored.contentHashes[contentHash], "Cached hash exists");
+	const decodeHashes = (hashes: StoredHash[]): Record<string, string> =>
+		Object.fromEntries(
+			hashes.map(([path, contentHash]) => [
+				nullThrows(paths[path], "Cached hash path exists"),
+				getContentHash(contentHash),
+			]),
+		);
 	return {
-		configs: Object.fromEntries(
-			stored.configs.map(([path, timestamp]) => [
-				nullThrows(paths[path], "Cached config path exists"),
-				timestamp,
-			]),
-		),
+		configs: decodeHashes(stored.configs),
 		files: Object.fromEntries(
-			stored.files.map(([path, timestamp, dependencies, metadata]) => [
-				nullThrows(paths[path], "Cached file path exists"),
-				{
-					...metadata,
-					...(dependencies !== -1 && {
-						dependencies: nullThrows(
-							pathLists[dependencies],
-							"Cached dependencies exist",
-						),
-					}),
-					timestamp,
-				},
-			]),
+			stored.files.map(
+				([path, contentHash, dependencies, missingDependencies, metadata]) => [
+					nullThrows(paths[path], "Cached file path exists"),
+					{
+						...metadata,
+						...(dependencies !== -1 && {
+							dependencies: nullThrows(
+								pathLists[dependencies],
+								"Cached dependencies exist",
+							),
+						}),
+						hash: getContentHash(contentHash),
+						...(missingDependencies !== -1 && {
+							missingDependencies: nullThrows(
+								pathLists[missingDependencies],
+								"Cached missing dependencies exist",
+							),
+						}),
+					},
+				],
+			),
 		),
+		hashes: decodeHashes(stored.hashes),
 	};
 }
 
@@ -180,22 +210,44 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 	const pathListTable = createInternTable((pathIds: number[]) =>
 		pathIds.join(","),
 	);
+	const contentHashTable = createInternTable((hash: string) => hash);
+
+	// Sorting paths lets each one share a longer prefix with the one before it.
+	const allPaths = new Set([
+		...Object.keys(storage.configs),
+		...Object.keys(storage.hashes),
+	]);
+	for (const [path, { dependencies, missingDependencies }] of Object.entries(
+		storage.files,
+	)) {
+		allPaths.add(path);
+		for (const dependency of [
+			...(dependencies ?? []),
+			...(missingDependencies ?? []),
+		]) {
+			allPaths.add(dependency);
+		}
+	}
+	for (const path of Array.from(allPaths).toSorted()) {
+		pathTable.getId(path);
+	}
+
+	const getPathListId = (paths: readonly string[] | undefined): number =>
+		paths ? pathListTable.getId(paths.map(pathTable.getId)) : -1;
+	const encodeHashes = (hashes: Record<string, string>): StoredHash[] =>
+		Object.entries(hashes).map(([path, hash]) => [
+			pathTable.getId(path),
+			contentHashTable.getId(hash),
+		]);
 
 	const files = Object.entries(storage.files).map(
-		([path, { dependencies, timestamp, ...metadata }]) => {
-			const pathId = pathTable.getId(path);
-			return {
-				dependenciesPathListId: dependencies
-					? pathListTable.getId(dependencies.map(pathTable.getId))
-					: -1,
-				metadata,
-				pathId,
-				timestamp,
-			};
-		},
-	);
-	const configs = Object.entries(storage.configs).map(
-		([path, timestamp]): StoredConfig => [pathTable.getId(path), timestamp],
+		([path, { dependencies, hash, missingDependencies, ...metadata }]) => ({
+			contentHashId: contentHashTable.getId(hash),
+			dependenciesPathListId: getPathListId(dependencies),
+			metadata,
+			missingDependenciesPathListId: getPathListId(missingDependencies),
+			pathId: pathTable.getId(path),
+		}),
 	);
 
 	// Sorting path lists lets each one share a longer prefix with the one before it.
@@ -210,20 +262,27 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			sortedIndex,
 		]),
 	);
+	const toSortedIndex = (pathListId: number): number =>
+		pathListId === -1
+			? -1
+			: nullThrows(sortedIndexByPathListId.get(pathListId), "Path list exists");
 
 	return {
-		configs,
+		configs: encodeHashes(storage.configs),
+		contentHashes: contentHashTable.values,
 		files: files.map(
-			({ dependenciesPathListId, metadata, pathId, timestamp }): StoredFile => {
+			({
+				contentHashId,
+				dependenciesPathListId,
+				metadata,
+				missingDependenciesPathListId,
+				pathId,
+			}): StoredFile => {
 				const entry: StoredFile = [
 					pathId,
-					timestamp,
-					dependenciesPathListId === -1
-						? -1
-						: nullThrows(
-								sortedIndexByPathListId.get(dependenciesPathListId),
-								"Path list exists",
-							),
+					contentHashId,
+					toSortedIndex(dependenciesPathListId),
+					toSortedIndex(missingDependenciesPathListId),
 				];
 				if (Object.keys(metadata).length) {
 					entry.push(metadata);
@@ -232,6 +291,7 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			},
 		),
 		flintCoreVersion: packageJson.version,
+		hashes: encodeHashes(storage.hashes),
 		pathLists: sortedPathLists.map(({ pathIds }, index): StoredPathList => {
 			const sharedLength = countSharedPrefix(
 				sortedPathLists[index - 1]?.pathIds ?? [],

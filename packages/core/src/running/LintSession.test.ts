@@ -85,10 +85,11 @@ describe(LintSession, () => {
 				checkpoint: {
 					changedFilePaths: new Set(),
 					files: new Map([
-						[aPath, { dependencies: [first, second], timestamp: 1 }],
-						[bPath, { dependencies: [first, second], timestamp: 1 }],
-						[cPath, { timestamp: 1 }],
+						[aPath, { dependencies: [first, second], hash: "a" }],
+						[bPath, { dependencies: [first, second], hash: "b" }],
+						[cPath, { hash: "c" }],
 					]),
+					hashes: new Map(),
 				},
 			});
 			const changed = change === "add" ? cPath : aPath;
@@ -135,7 +136,10 @@ describe(LintSession, () => {
 
 		await session.lintFiles([aPath, bPath, cPath]);
 
-		expect(orderFilePaths).toHaveBeenCalledWith([aPath, bPath, cPath], host);
+		expect(orderFilePaths).toHaveBeenCalledWith(
+			[aPath, bPath, cPath],
+			expect.anything(),
+		);
 		expect(orderedCreatedFilePaths).toEqual([cPath, bPath, aPath]);
 	});
 
@@ -351,7 +355,11 @@ describe(LintSession, () => {
 		using session = await LintSession.create(configDefinition, host);
 
 		await session.lint({
-			checkpoint: { changedFilePaths: new Set(), files: cached },
+			checkpoint: {
+				changedFilePaths: new Set(),
+				files: cached,
+				hashes: new Map(),
+			},
 		});
 
 		expect(lintedFileNames(await session.lintChangedFiles([bPath]))).toEqual(
@@ -368,7 +376,11 @@ describe(LintSession, () => {
 		using session = await LintSession.create(configDefinition, host);
 
 		await session.lint({
-			checkpoint: { changedFilePaths: new Set(), files: cached },
+			checkpoint: {
+				changedFilePaths: new Set(),
+				files: cached,
+				hashes: new Map(),
+			},
 		});
 		invalidatingFileNames.clear();
 
@@ -540,12 +552,12 @@ async function lintIntoCachedResults(
 	return new Map(
 		Array.from(
 			session.storedResults,
-			([filePath, { dependencies, isGlobalDependency }]) => [
+			([filePath, { dependencies, hash, isGlobalDependency }]) => [
 				filePath,
 				{
 					dependencies: Array.from(dependencies),
+					hash,
 					...(isGlobalDependency && { isGlobalDependency }),
-					timestamp: 0,
 				},
 			],
 		),

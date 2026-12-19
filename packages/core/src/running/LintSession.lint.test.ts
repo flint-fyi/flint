@@ -62,8 +62,6 @@ describe("LintSession.lint", () => {
 			],
 		};
 		host.vfsUpsertFile(config.filePath, "");
-		// Cache config validation currently looks up this relative path.
-		host.vfsUpsertFile("package.json", "{}");
 		host.vfsUpsertFile("/root/a.txt", "a1");
 		host.vfsUpsertFile("/root/b.txt", "b1");
 		using session = await LintSession.create(config, host);
@@ -305,8 +303,6 @@ describe("LintSession.lint", () => {
 			};
 			const options = { cacheLocation: "/root/cache.json" };
 			host.vfsUpsertFile(config.filePath, "");
-			// Cache config validation currently looks up this relative path.
-			host.vfsUpsertFile("package.json", "{}");
 			host.vfsUpsertFile(globalPath, initialDeclaration);
 			host.vfsUpsertFile(unrelatedPath, "value;");
 
@@ -379,6 +375,66 @@ describe("LintSession.lint", () => {
 		expect(visited.toSorted()).toEqual([aPath, bPath, cPath]);
 		expect(results.cached && Array.from(results.cached.keys())).toEqual([]);
 	});
+	it.each(["/root/a.ts", "/root/dependency.json"])(
+		"re-lints a file when %s changes while the file is linted",
+		async (editedPath) => {
+			const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+			const dependencyPath = "/root/dependency.json";
+			const visited: string[] = [];
+			const language = createLanguage<{ text: string }>({
+				about: { name: "test" },
+				createFileFactory: (fileHost) => ({
+					createFile: (about) => {
+						const dependencyText = fileHost.readFileSync(dependencyPath);
+						return {
+							about,
+							getFileCacheImpacts: () => ({
+								dependencies: [dependencyPath],
+								isGlobalDependency: false,
+							}),
+							runFileVisitors({ enter }): void {
+								visited.push(about.filePath);
+								if (visited.length === 1) {
+									host.vfsUpsertFile(editedPath, "edited during linting");
+								}
+								for (const { services, visitor } of getFileVisitorSubscriptions(
+									enter,
+									"text",
+								) ?? []) {
+									visitor(`${about.sourceText}${dependencyText}`, services);
+								}
+							},
+							services: {},
+						};
+					},
+				}),
+			});
+			const rule = ruleCreator.createRule(language, {
+				about: { description: "Test rule.", id: "test" },
+				messages: {},
+				setup: () => ({
+					visitors: {
+						text(): void {
+							return;
+						},
+					},
+				}),
+			});
+			const config = {
+				filePath: configFilePath,
+				use: [{ files: ["a.ts"], rules: [rule] }],
+			};
+			host.vfsUpsertFile(config.filePath, "");
+			host.vfsUpsertFile(aPath, "a");
+			host.vfsUpsertFile(dependencyPath, "{}");
+
+			await lintAndWriteCache(config, host, { cacheLocation });
+			await lintAndWriteCache(config, host, { cacheLocation });
+			await lintAndWriteCache(config, host, { cacheLocation });
+
+			expect(visited).toEqual([aPath, aPath]);
+		},
+	);
 });
 
 function createCachedProject(): {
@@ -446,8 +502,6 @@ function createCachedProject(): {
 	};
 
 	host.vfsUpsertFile(configFilePath, "");
-	// Cache config validation currently looks up this relative path.
-	host.vfsUpsertFile("package.json", "{}");
 	host.vfsUpsertFile(aPath, "a1");
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile(cPath, "c1");
