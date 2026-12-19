@@ -490,8 +490,8 @@ catalogs:
       specifier: ^3.5.0
       version: 3.5.47
     '@vue/language-core':
-      specifier: 3.3.14
-      version: 3.3.14
+      specifier: 3.4.1
+      version: 3.4.1
     cached-factory:
       specifier: ^0.3.0
       version: 0.3.0
@@ -803,7 +803,7 @@ importers:
         version: 2.14.0
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
@@ -852,7 +852,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -889,7 +889,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -917,7 +917,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -929,7 +929,7 @@ importers:
         version: typescript@7.1.0-dev.20261202.1
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(typescript@7.1.0-dev.20261202.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(typescript@7.1.0-dev.20261202.1)
 
   packages/changesets:
     dependencies:
@@ -954,7 +954,7 @@ importers:
         version: 4.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1009,7 +1009,7 @@ importers:
         version: 3.10.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/core:
     dependencies:
@@ -1052,7 +1052,7 @@ importers:
         version: 4.0.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1077,7 +1077,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1102,7 +1102,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1179,7 +1179,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/json:
     dependencies:
@@ -1204,7 +1204,7 @@ importers:
         version: 3.3.16
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1223,7 +1223,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1257,7 +1257,7 @@ importers:
         version: 1.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1282,7 +1282,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1313,7 +1313,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1344,7 +1344,7 @@ importers:
         version: 4.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1363,7 +1363,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/node:
     dependencies:
@@ -1388,7 +1388,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1407,7 +1407,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/package-json:
     dependencies:
@@ -1453,7 +1453,7 @@ importers:
         version: 3.3.16
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
@@ -1539,7 +1539,7 @@ importers:
         version: link:../volar-language
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1571,7 +1571,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/rule-data:
     dependencies:
@@ -1746,7 +1746,7 @@ importers:
         version: 1.98.0
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       unplugin-macros:
         specifier: catalog:dev
         version: 0.23.4(rolldown@1.5.1)(vite@8.4.4)(vitest@5.1.2)
@@ -1777,7 +1777,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1902,7 +1902,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/spelling:
     dependencies:
@@ -1933,7 +1933,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -1970,7 +1970,7 @@ importers:
         version: 5.61.1(@typescript-eslint/types@8.76.0)
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2016,7 +2016,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2032,7 +2032,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
 
   packages/ts:
     dependencies:
@@ -2075,7 +2075,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2087,7 +2087,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
@@ -2124,7 +2124,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2140,7 +2140,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2171,7 +2171,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2205,7 +2205,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2245,7 +2245,7 @@ importers:
         version: link:../typescript-language
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2275,7 +2275,7 @@ importers:
         version: 3.5.47
       '@vue/language-core':
         specifier: catalog:prod
-        version: 3.3.14
+        version: 3.4.1
       typescript:
         specifier: catalog:prod
         version: '@typescript/typescript6@6.0.2'
@@ -2288,7 +2288,7 @@ importers:
         version: link:../core
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2313,7 +2313,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -2341,7 +2341,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
@@ -4708,9 +4708,6 @@ packages:
     peerDependencies:
       typescript: <7
 
-  '@volar/language-core@2.4.30':
-    resolution: {integrity: sha512-73fjwEV8wat6aOZ6U/y/hqtE30ocrIWECg67b0txGczOMNw+MffLmvJ5fnFfN9drVUEYZzLdaNo6VAy6G6avMw==}
-
   '@volar/language-core@2.4.33':
     resolution: {integrity: sha512-L9ca3VBXO/2kmch+W9DZScEPbtRgHMG1bI+ok9an6bRrV3faaLZMO6pv+H65VHkO2DGWXeRMu+06kl6TYrm7DA==}
 
@@ -4729,9 +4726,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  '@volar/source-map@2.4.30':
-    resolution: {integrity: sha512-zym1ob/KwDDyN+0jGVtxwbxJSRRnUvv5HspCtz3yEfVVdCG4/dzxJktMGPAgemqRuVs81O0o/y0q3qOUErR8kg==}
 
   '@volar/source-map@2.4.33':
     resolution: {integrity: sha512-wyixlrG2LrwZ3SdQSMn5MZV4++j5BjD7Q0gxaHW1I3XBjXfMN5Dvs7vQvaJJu5n6+xFi0ruGyZK5sprlcYzCsw==}
@@ -4762,8 +4756,8 @@ packages:
   '@vue/compiler-ssr@3.5.47':
     resolution: {integrity: sha512-7Ck+2eIkftCCw/07GaGJhPoH5UB2GLmP4XQz5BjyVyuL0CEKw0WQvLVb0iTdhMsSdcvcWfKTC+/Tf/NJGOa27w==}
 
-  '@vue/language-core@3.3.14':
-    resolution: {integrity: sha512-kRB+3hHg0c+BdD1XLAvwjVMQd5pC05zijSlPDRI3ERvC/s04JlRs5upy2KjeMg/9m9oD5zuMVh9yVvkKfZqoJg==}
+  '@vue/language-core@3.4.1':
+    resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
 
   '@vue/reactivity@3.5.47':
     resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
@@ -9633,7 +9627,7 @@ snapshots:
   '@ec-ts/twoslash-vue@1.0.1(@typescript/typescript6@6.0.2)':
     dependencies:
       '@ec-ts/twoslash': 1.0.1(@typescript/typescript6@6.0.2)
-      '@vue/language-core': 3.3.14
+      '@vue/language-core': 3.4.1
       twoslash-protocol: 0.3.9
       typescript: '@typescript/typescript6@6.0.2'
 
@@ -10898,10 +10892,6 @@ snapshots:
       vscode-languageserver-textdocument: 1.0.16
       vscode-uri: 3.2.0
 
-  '@volar/language-core@2.4.30':
-    dependencies:
-      '@volar/source-map': 2.4.30
-
   '@volar/language-core@2.4.33':
     dependencies:
       '@volar/source-map': 2.4.33
@@ -10928,8 +10918,6 @@ snapshots:
       vscode-uri: 3.2.0
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
-
-  '@volar/source-map@2.4.30': {}
 
   '@volar/source-map@2.4.33': {}
 
@@ -10982,9 +10970,9 @@ snapshots:
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
 
-  '@vue/language-core@3.3.14':
+  '@vue/language-core@3.4.1':
     dependencies:
-      '@volar/language-core': 2.4.30
+      '@volar/language-core': 2.4.33
       '@vue/compiler-dom': 3.5.47
       '@vue/shared': 3.5.47
       alien-signals: 3.2.1
@@ -14656,7 +14644,7 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  rolldown-plugin-dts@0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(rolldown@1.5.1):
+  rolldown-plugin-dts@0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(rolldown@1.5.1):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -14664,12 +14652,12 @@ snapshots:
       yuku: 0.30.2
     optionalDependencies:
       '@volar/typescript': 2.4.33(@typescript/typescript6@6.0.2)
-      '@vue/language-core': 3.3.14
+      '@vue/language-core': 3.4.1
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
-  rolldown-plugin-dts@0.31.2(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(rolldown@1.5.1)(typescript@7.1.0-dev.20261202.1):
+  rolldown-plugin-dts@0.31.2(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(rolldown@1.5.1)(typescript@7.1.0-dev.20261202.1):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -14677,7 +14665,7 @@ snapshots:
       yuku: 0.30.2
     optionalDependencies:
       '@volar/typescript': 2.4.33(@typescript/typescript6@6.0.2)
-      '@vue/language-core': 3.3.14
+      '@vue/language-core': 3.4.1
       typescript: 7.1.0-dev.20261202.1
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
@@ -15246,7 +15234,7 @@ snapshots:
       minimist: 1.2.8
       strip-bom: 3.0.0
 
-  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14):
+  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -15256,7 +15244,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.1
-      rolldown-plugin-dts: 0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(rolldown@1.5.1)
+      rolldown-plugin-dts: 0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(rolldown@1.5.1)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -15272,7 +15260,7 @@ snapshots:
       - tsrs
       - vue-tsc
 
-  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(typescript@7.1.0-dev.20261202.1):
+  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(typescript@7.1.0-dev.20261202.1):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -15282,7 +15270,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.1
-      rolldown-plugin-dts: 0.31.2(@volar/typescript@2.4.33)(@vue/language-core@3.3.14)(rolldown@1.5.1)(typescript@7.1.0-dev.20261202.1)
+      rolldown-plugin-dts: 0.31.2(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(rolldown@1.5.1)(typescript@7.1.0-dev.20261202.1)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
