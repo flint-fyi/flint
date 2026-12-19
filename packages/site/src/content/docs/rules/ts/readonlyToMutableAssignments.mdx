@@ -1,0 +1,193 @@
+---
+description: "Reports values with readonly properties flowing into types where those properties are mutable."
+title: "readonlyToMutableAssignments"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="ts" rule="readonlyToMutableAssignments" />
+
+TypeScript's `readonly` modifier prevents assigning to a property through the type that declares it.
+TypeScript still allows a type with a `readonly` property to be assigned to a type where the same property is mutable.
+Code holding the mutable type can then modify a property that was declared readonly, and that change is visible through every other reference to the same object.
+
+This rule reports values that flow into a type where a property, index signature, or mapped type modifier loses its `readonly`.
+It follows the semantics of TypeScript's proposed `--enforceReadonly` compiler option:
+
+- Readonly properties, getter-only accessors, `const` namespace exports, and enum members all count as readonly.
+- Methods are not compared, since TypeScript treats method declarations as replaceable.
+- Under `strictFunctionTypes`, function type parameters are compared contravariantly, while method and constructor parameters are compared bivariantly, as TypeScript does for compatibility with existing code.
+  The [`strictMethodParameters`](#strictmethodparameters) option compares method and constructor parameters contravariantly too.
+- Array and tuple elements are compared covariantly, as TypeScript does.
+  The [`invariantArrays`](#invariantarrays) option also compares the elements of mutable arrays and tuples in the other direction.
+- Generic mapped types such as `Readonly<T>` may not be related to types with fewer `readonly` modifiers, such as `T` or `{ -readonly [K in keyof T]: T[K] }`.
+- Interfaces and classes may not make a property readonly that is mutable in a type they extend or implement.
+- An `as const` assertion or `const` type parameter written directly at an assignment keeps properties mutable where the receiving type declares them mutable.
+
+The rule checks variable, parameter, and property initializers, assignments, call and `new` arguments, `return` and `yield` values, `satisfies` expressions, and JSX attributes.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+interface Point {
+	x: number;
+}
+
+function move(point: Point): void {
+	point.x += 1;
+}
+
+const origin: Readonly<Point> = { x: 0 };
+move(origin);
+```
+
+```ts
+interface Settings {
+	theme: string;
+}
+
+const defaults = { theme: "dark" } as const;
+const settings: Settings = defaults;
+```
+
+```ts
+interface Point {
+	x: number;
+}
+
+class FixedPoint implements Point {
+	readonly x = 0;
+}
+```
+
+```ts
+function reset<T>(values: T, frozen: Readonly<T>): void {
+	values = frozen;
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+interface Point {
+	x: number;
+}
+
+function move(point: Readonly<Point>): Point {
+	return { x: point.x + 1 };
+}
+
+const origin: Readonly<Point> = { x: 0 };
+move(origin);
+```
+
+```ts
+interface Settings {
+	theme: string;
+}
+
+const defaults = { theme: "dark" } as const;
+const settings: Settings = { ...defaults };
+```
+
+```ts
+interface Settings {
+	theme: string;
+}
+
+const settings: Settings = { theme: "dark" } as const;
+```
+
+```ts
+interface Point {
+	readonly x: number;
+}
+
+class FixedPoint implements Point {
+	readonly x = 0;
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `invariantArrays`
+
+Whether to also report mutable arrays and tuples whose elements are mutable in the source but readonly in the target.
+
+- Type: `boolean`
+- Default: `false`
+
+A mutable array of readonly elements accepts readonly values through `push` and index assignments.
+Code holding the original array of mutable elements can then modify those values.
+Array literals written directly at an assignment are not reported, since no other code holds them.
+
+```ts
+interface Point {
+	x: number;
+}
+
+declare const points: Point[];
+
+// ❌ Reported with option enabled
+const readonlyPoints: Readonly<Point>[] = points;
+
+// ✅ OK with option enabled
+const readonlyView: readonly Readonly<Point>[] = points;
+```
+
+### `strictMethodParameters`
+
+Whether to compare method parameters contravariantly under `strictFunctionTypes`, like function type parameters.
+
+- Type: `boolean`
+- Default: `false`
+
+TypeScript compares method and constructor parameters bivariantly, even under `strictFunctionTypes` and `--enforceReadonly`.
+That bivariance lets a `Map<string, { id: string }>` be used as a `Map<string, { readonly id: string }>`, whose `set` method can then store a readonly value that the original map hands back as mutable.
+This option has no effect without `strictFunctionTypes`, where every parameter is compared bivariantly.
+
+With this option, read-only views such as `ReadonlySet` and `ReadonlyMap` also cannot add `readonly` to their elements.
+Their `has` method and their iterators' helper methods, such as `reduce`, take elements as method parameters, which code holding the original collection may treat as mutable.
+
+```ts
+interface Point {
+	x: number;
+}
+
+declare const points: Map<string, Point>;
+
+// ❌ Reported with option enabled
+const readonlyPoints: Map<string, Readonly<Point>> = points;
+
+// ✅ OK with option enabled
+const readonlyCopy = new Map<string, Readonly<Point>>(points);
+```
+
+## When Not To Use It
+
+Many existing type definitions, including some in popular packages, declare properties as mutable even though no code writes to them.
+If your project passes readonly values to those definitions often, this rule reports each of those calls, and fixing them may require changes to types you do not control.
+Both options report more of these, since many types declare mutable arrays and methods that never modify their contents.
+You might consider enabling this rule only in parts of your codebase whose types you own, or using disable comments where a dependency's types are too loose.
+
+## Further Reading
+
+- [TypeScript Handbook: `readonly` Properties](https://www.typescriptlang.org/docs/handbook/2/objects.html#readonly-properties)
+- [TypeScript Handbook: Mapping Modifiers](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html#mapping-modifiers)
+- [TypeScript pull request #58296: `--enforceReadonly`](https://github.com/microsoft/TypeScript/pull/58296)
+- [TypeScript issue #13347: readonly properties are assignable to mutable ones](https://github.com/microsoft/TypeScript/issues/13347)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="ts" ruleId="readonlyToMutableAssignments" />
