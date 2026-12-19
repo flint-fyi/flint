@@ -11,9 +11,9 @@ export function hasSameTokens(
 	const queueA: AST.AnyNode[] = [unwrapParenthesizedNode(nodeA)];
 	const queueB: AST.AnyNode[] = [unwrapParenthesizedNode(nodeB)];
 
-	while (true) {
-		const currentA = queueA.shift();
-		const currentB = queueB.shift();
+	for (let index = 0; index < queueA.length; index++) {
+		const currentA = queueA[index];
+		const currentB = queueB[index];
 
 		if (!currentA || !currentB) {
 			break;
