@@ -1,8 +1,9 @@
-import * as tsutils from "ts-api-utils";
-import ts, { SyntaxKind } from "typescript";
+import type ts from "typescript";
+import { SyntaxKind } from "typescript";
 
 import {
 	getTSNodeRange,
+	isBlockScopedDeclaration,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
@@ -35,26 +36,16 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			statements: ts.NodeArray<AST.Statement>,
 			sourceFile: AST.SourceFile,
 		): ts.Node | undefined {
-			for (const statement of statements) {
-				if (
-					statement.kind === SyntaxKind.VariableStatement &&
-					tsutils.isNodeFlagSet(
-						statement.declarationList,
-						ts.NodeFlags.Let | ts.NodeFlags.Const,
-					)
-				) {
-					return statement.declarationList.getChildAt(0, sourceFile);
-				}
+			const statement = statements.find(
+				(statement) =>
+					isBlockScopedDeclaration(statement) &&
+					statement.kind !== SyntaxKind.InterfaceDeclaration &&
+					statement.kind !== SyntaxKind.TypeAliasDeclaration,
+			);
 
-				if (
-					statement.kind === SyntaxKind.ClassDeclaration ||
-					statement.kind === SyntaxKind.FunctionDeclaration
-				) {
-					return statement.getChildAt(0, sourceFile);
-				}
-			}
-
-			return undefined;
+			return statement?.kind === SyntaxKind.VariableStatement
+				? statement.declarationList.getChildAt(0, sourceFile)
+				: statement?.getChildAt(0, sourceFile);
 		}
 
 		function checkClause(
