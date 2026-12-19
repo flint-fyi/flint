@@ -29,6 +29,11 @@ export interface FileChange {
 }
 
 /**
+ * Text changes to a file that are applied together or not at all.
+ */
+export type ChangeSet = FileChange[];
+
+/**
  * A "fix" (direct text change) to be made to a file.
  */
 export type Fix = FileChange;
