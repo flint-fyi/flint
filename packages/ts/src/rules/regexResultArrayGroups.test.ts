@@ -283,12 +283,6 @@ if (match) {
 				checkJs: false,
 				noEmit: true,
 			}),
-			output: `
-const match = /(?<foo>test)/u.exec("text");
-if (match) {
-    match.groups.foo;
-}
-`,
 			snapshot: `
 const match = /(?<foo>test)/u.exec("text");
 if (match) {
@@ -297,6 +291,17 @@ if (match) {
           Use \`.groups.foo\` instead of numeric index for the named capturing group 'foo'.
 }
 `,
+			suggestions: [
+				{
+					id: "useNamedGroup",
+					updated: `
+const match = /(?<foo>test)/u.exec("text");
+if (match) {
+    match.groups.foo;
+}
+`,
+				},
+			],
 		},
 	],
 	valid: [
