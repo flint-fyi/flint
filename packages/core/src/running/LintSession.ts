@@ -449,7 +449,11 @@ export class LintSession implements Disposable {
 				hash: result.hash,
 				isGlobalDependency: result.isGlobalDependency ?? false,
 				languageReports: result.languageReports ?? [],
-				missingDependencies: new Set(),
+				missingDependencies: new Set(
+					result.missingDependencies?.map((dependency) =>
+						this.#key(dependency),
+					),
+				),
 				reports: result.reports ?? [],
 			});
 			this.#cached.set(filePath, result);

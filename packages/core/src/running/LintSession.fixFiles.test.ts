@@ -146,14 +146,10 @@ describe("LintSession.fixFiles", () => {
 			fixingHost.vfsUpsertFile(filePath, "0");
 			fixingHost.vfsUpsertFile(cachedFilePath, "5");
 			fixingHost.vfsUpsertFile(config.filePath, "");
-			fixingHost.vfsUpsertFile("package.json", "{}");
 			fixingHost.vfsUpsertFile(
 				cacheLocation,
 				cacheStorageSchema.encode({
-					configs: {
-						[config.filePath]: hash(""),
-						"package.json": hash("{}"),
-					},
+					configs: { [config.filePath]: hash("") },
 					files: { [cachedFilePath]: { hash: hash("5") } },
 					hashes: {},
 				}),
@@ -394,7 +390,6 @@ describe("LintSession.fixFiles", () => {
 	it("caches post-fix results for files whose fixes came from the cache", async () => {
 		getFix.mockReturnValue(fixes);
 		host.vfsUpsertFile(config.filePath, "");
-		host.vfsUpsertFile("package.json", "{}");
 		{
 			using session = await LintSession.create(config, host);
 			await writeToCache(

@@ -43,6 +43,11 @@ export async function writeToCache(
 					...(fileResults.languageReports.length && {
 						languageReports: fileResults.languageReports,
 					}),
+					...(fileResults.missingDependencies.size && {
+						missingDependencies: Array.from(
+							fileResults.missingDependencies,
+						).toSorted((a, b) => a.localeCompare(b, "en-US")),
+					}),
 					...(fileResults.reports.length && {
 						reports: fileResults.reports,
 					}),

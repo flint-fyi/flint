@@ -23,7 +23,6 @@ describe(runCliOnce, () => {
 			const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 			host.vfsUpsertFile("/root/a.txt", "a1");
 			host.vfsUpsertFile("flint.config.ts", "");
-			host.vfsUpsertFile("package.json", "{}");
 			const language = createLanguage<object>({
 				about: { name: "Test" },
 				createFileFactory: () => ({

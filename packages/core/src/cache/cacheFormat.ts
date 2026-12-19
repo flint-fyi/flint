@@ -31,6 +31,7 @@ type StoredFile = [
 	path: number,
 	contentHash: number,
 	dependenciesPathList: number,
+	missingDependenciesPathList: number,
 	metadata?: Record<string, unknown>,
 ];
 
@@ -116,8 +117,10 @@ function hasValidReferences(stored: StoredCache): boolean {
 		stored.configs.every(isHash) &&
 		stored.hashes.every(isHash) &&
 		stored.files.every(
-			([path, contentHash, dependencies]) =>
-				isHash([path, contentHash]) && isPathList(dependencies),
+			([path, contentHash, dependencies, missingDependencies]) =>
+				isHash([path, contentHash]) &&
+				isPathList(dependencies) &&
+				isPathList(missingDependencies),
 		)
 	);
 }
@@ -132,6 +135,7 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 			z.tuple([
 				referenceSchema,
 				referenceSchema,
+				z.int().min(-1),
 				z.int().min(-1),
 				z.record(z.string(), z.unknown()).exactOptional(),
 			]),
@@ -175,19 +179,27 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 	return {
 		configs: decodeHashes(stored.configs),
 		files: Object.fromEntries(
-			stored.files.map(([path, contentHash, dependencies, metadata]) => [
-				nullThrows(paths[path], "Cached file path exists"),
-				{
-					...metadata,
-					...(dependencies !== -1 && {
-						dependencies: nullThrows(
-							pathLists[dependencies],
-							"Cached dependencies exist",
-						),
-					}),
-					hash: getContentHash(contentHash),
-				},
-			]),
+			stored.files.map(
+				([path, contentHash, dependencies, missingDependencies, metadata]) => [
+					nullThrows(paths[path], "Cached file path exists"),
+					{
+						...metadata,
+						...(dependencies !== -1 && {
+							dependencies: nullThrows(
+								pathLists[dependencies],
+								"Cached dependencies exist",
+							),
+						}),
+						hash: getContentHash(contentHash),
+						...(missingDependencies !== -1 && {
+							missingDependencies: nullThrows(
+								pathLists[missingDependencies],
+								"Cached missing dependencies exist",
+							),
+						}),
+					},
+				],
+			),
 		),
 		hashes: decodeHashes(stored.hashes),
 	};
@@ -205,9 +217,12 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 		...Object.keys(storage.configs),
 		...Object.keys(storage.hashes),
 	]);
-	for (const [path, { dependencies = [] }] of Object.entries(storage.files)) {
+	for (const [
+		path,
+		{ dependencies = [], missingDependencies = [] },
+	] of Object.entries(storage.files)) {
 		allPaths.add(path);
-		for (const dependency of dependencies) {
+		for (const dependency of [...dependencies, ...missingDependencies]) {
 			allPaths.add(dependency);
 		}
 	}
@@ -224,10 +239,11 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 		]);
 
 	const files = Object.entries(storage.files).map(
-		([path, { dependencies, hash, ...metadata }]) => ({
+		([path, { dependencies, hash, missingDependencies, ...metadata }]) => ({
 			contentHashId: contentHashTable.getId(hash),
 			dependenciesPathListId: getPathListId(dependencies),
 			metadata,
+			missingDependenciesPathListId: getPathListId(missingDependencies),
 			pathId: pathTable.getId(path),
 		}),
 	);
@@ -257,12 +273,14 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 				contentHashId,
 				dependenciesPathListId,
 				metadata,
+				missingDependenciesPathListId,
 				pathId,
 			}): StoredFile => {
 				const entry: StoredFile = [
 					pathId,
 					contentHashId,
 					toSortedIndex(dependenciesPathListId),
+					toSortedIndex(missingDependenciesPathListId),
 				];
 				if (Object.keys(metadata).length) {
 					entry.push(metadata);
