@@ -8,14 +8,13 @@ import {
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type FileAboutData,
 	type Language,
 	type LanguageReports,
 } from "@flint.fyi/core";
 
-import type { JsonNodesByName, JsonNodeVisitors } from "./nodes.ts";
+import type { JsonNodeVisitors } from "./nodes.ts";
 
 export interface JsonFileServices {
 	filePathAbsolute: string;
@@ -36,15 +35,10 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 					return {
 						about: data,
 						getLanguageReports: () => languageReports,
-						runFileVisitors: (fileVisitors) => {
+						runFileVisitors: ({ enter, exit }) => {
 							if (languageReports.length) {
 								return;
 							}
-
-							const { enter, exit } = groupFileVisitors<
-								JsonNodesByName,
-								JsonFileServices
-							>(fileVisitors);
 
 							traverse(root, {
 								...(enter && {
@@ -95,6 +89,7 @@ function parseJson({ filePath, sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					kind: "syntax",
 					range: { begin: error.offset, end: error.offset },
 					source: "json",
 					text: `${filePath}:${error.line}:${error.column} - ${error.message}`,

@@ -411,12 +411,77 @@ This alternation can be simplified to a character class '[123[\w--\d]]'.
 /1|&|&|[\w--\d]/v;
 `,
 			output: String.raw`
-/[1\&&[\w--\d]]/v;
+/[1\&\&[\w--\d]]/v;
 `,
 			snapshot: String.raw`
 /1|&|&|[\w--\d]/v;
 ~~~~~~~~~~~~~~~~~
-This alternation can be simplified to a character class '[1\&&[\w--\d]]'.
+This alternation can be simplified to a character class '[1\&\&[\w--\d]]'.
+`,
+		},
+		{
+			code: `
+/a|b|&/v;
+`,
+			output: String.raw`
+/[ab\&]/v;
+`,
+			snapshot: String.raw`
+/a|b|&/v;
+~~~~~~~~
+This alternation can be simplified to a character class '[ab\&]'.
+`,
+		},
+		{
+			code: `
+/a|[&-*]|b/v;
+`,
+			output: String.raw`
+/[a\&-*b]/v;
+`,
+			snapshot: String.raw`
+/a|[&-*]|b/v;
+~~~~~~~~~~~~
+This alternation can be simplified to a character class '[a\&-*b]'.
+`,
+		},
+		{
+			code: `
+/!|!|a/v;
+`,
+			output: String.raw`
+/[\!!a]/v;
+`,
+			snapshot: String.raw`
+/!|!|a/v;
+~~~~~~~~
+This alternation can be simplified to a character class '[\!!a]'.
+`,
+		},
+		{
+			code: `
+/!|!|a/u;
+`,
+			output: `
+/[!!a]/u;
+`,
+			snapshot: `
+/!|!|a/u;
+~~~~~~~~
+This alternation can be simplified to a character class '[!!a]'.
+`,
+		},
+		{
+			code: `
+/a|&|&|b/u;
+`,
+			output: `
+/[a&&b]/u;
+`,
+			snapshot: `
+/a|&|&|b/u;
+~~~~~~~~~~
+This alternation can be simplified to a character class '[a&&b]'.
 `,
 		},
 		{

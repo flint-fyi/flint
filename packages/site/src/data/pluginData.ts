@@ -144,17 +144,6 @@ const pluginDataById = {
 		id: "package-json",
 		name: "PackageJSON",
 	},
-	performance: {
-		colors: {
-			flame: "#fadd03ff",
-			heart: "#fff2eeff",
-			squiggly: "#F05756",
-		},
-		description:
-			'Rules for specialized code designed specifically to be run in performance-critical "hot paths".',
-		id: "performance",
-		name: "Performance",
-	},
 	react: {
 		colors: {
 			flame: "#0A7EA5",
@@ -261,7 +250,6 @@ export const pluginDataByGroup: Record<
 		flint: pluginDataById.flint,
 		jsx: pluginDataById.jsx,
 		node: pluginDataById.node,
-		performance: pluginDataById.performance,
 		spelling: pluginDataById.spelling,
 	},
 	incubator: {

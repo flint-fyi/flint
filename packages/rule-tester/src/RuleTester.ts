@@ -44,7 +44,6 @@ export interface RuleTesterDefaults {
 }
 
 export interface RuleTesterOptions {
-	assertNoLanguageReports?: boolean;
 	defaults?: RuleTesterDefaults;
 	describe?: TesterSetupDescribe;
 	diskBackedFSRoot?: string;
@@ -80,7 +79,6 @@ export class RuleTester {
 	#testerOptions: Required<Omit<RuleTesterOptions, "diskBackedFSRoot">>;
 
 	constructor({
-		assertNoLanguageReports = true,
 		defaults = {},
 		describe,
 		diskBackedFSRoot,
@@ -138,7 +136,6 @@ export class RuleTester {
 		}
 
 		this.#testerOptions = {
-			assertNoLanguageReports,
 			defaults,
 			describe: defaultTo(describe, scope, "describe"),
 			it,
@@ -189,7 +186,6 @@ export class RuleTester {
 
 			code = output;
 			const testCasePass = { ...testCaseNormalized, code };
-			// flint-disable-next-line performance/loopAwaits
 			const pass = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
@@ -220,9 +216,6 @@ export class RuleTester {
 				this.#linterHost,
 				{ options, rule },
 				testCaseNormalized,
-				{
-					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,
-				},
 			);
 			assertNoLanguageReports(languageReports);
 			const actualSnapshot = createReportSnapshot(testCase.code, reports);
@@ -324,9 +317,6 @@ export class RuleTester {
 				this.#linterHost,
 				{ options: parseOptions(rule.options, testCase.options), rule },
 				testCaseNormalized,
-				{
-					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,
-				},
 			);
 			assertNoLanguageReports(languageReports);
 

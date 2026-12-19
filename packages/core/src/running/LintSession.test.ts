@@ -8,10 +8,14 @@ import { normalizePath } from "@flint.fyi/utils";
 
 import { createDiskBackedLinterHost } from "../host/createDiskBackedLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type { FileAboutData, FileVisitors } from "../types/languages.ts";
+import type { FileAboutData } from "../types/languages.ts";
 import { LintSession } from "./LintSession.ts";
 
 interface TestNodes {
@@ -57,10 +61,10 @@ describe(LintSession, () => {
 
 		expect(Array.from(results.keys())).toEqual([aPath]);
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 		expect(session.storedResults.get(bPath)?.languageReports).toEqual([
-			{ text: "b1" },
+			{ kind: "semantic", text: "b1" },
 		]);
 	});
 
@@ -76,7 +80,7 @@ describe(LintSession, () => {
 
 		expect(lintedFileNames(results)).toEqual(new Set(["a.txt"]));
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 	});
 
@@ -399,12 +403,17 @@ async function createTestProject({
 					isGlobalDependency:
 						invalidatingFileNames?.has(path.basename(data.filePath)) ?? false,
 				}),
-				getLanguageReports: () => [{ text: data.sourceText }],
-				runFileVisitors: (
-					fileVisitors: readonly FileVisitors<TestNodes, TestServices>[],
-				) => {
-					for (const { services, visitors } of fileVisitors) {
-						visitors.Root?.({ filePath: data.filePath }, services);
+				getLanguageReports: () => [
+					{ kind: "semantic" as const, text: data.sourceText },
+				],
+				runFileVisitors: ({
+					enter,
+				}: GroupedFileVisitors<TestNodes, TestServices>) => {
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"Root",
+					) ?? []) {
+						visitor({ filePath: data.filePath }, services);
 					}
 				},
 				services: {

@@ -1,3 +1,4 @@
+import type { GroupedFileVisitors } from "../languages/groupFileVisitors.ts";
 import type { CommentDirective } from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
@@ -61,10 +62,20 @@ export interface LanguageAbout {
 
 export interface LanguageReport {
 	code?: string;
+	kind: LanguageReportKind;
+
 	range?: CharacterReportRange;
 	source?: string;
 	text: string;
 }
+
+/**
+ * Whether a language report comes from parsing the source text (`"syntax"`)
+ * or from later analysis such as type checking (`"semantic"`).
+ * TypeScript reports some grammar errors from its checker rather than its parser,
+ * such as `const a;` (TS1155) or a top-level `return` (TS1108), so those are `"semantic"`.
+ */
+export type LanguageReportKind = "semantic" | "syntax";
 
 export type LanguageReports = LanguageReport[];
 
@@ -106,7 +117,14 @@ export type LanguageFile<FileServices extends object> = Disposable &
 /**
  * A file's members for linting it, with rule visitors erased so any file fits.
  */
-export type LanguageFileMembers = LanguageFileMembersDefinition<object, object>;
+export interface LanguageFileMembers extends Omit<
+	LanguageFileMembersDefinition<object, object>,
+	"runFileVisitors"
+> {
+	runFileVisitors: (
+		fileVisitors: readonly FileVisitors<object, object>[],
+	) => void;
+}
 
 /**
  * A file's members for linting it, as provided by its language's file factory.
@@ -118,7 +136,7 @@ export interface LanguageFileMembersDefinition<
 	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
 	getLanguageReports?: (host: LinterHost) => LanguageReports;
 	runFileVisitors: (
-		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
+		visitors: GroupedFileVisitors<AstNodesByName, FileServices>,
 	) => void;
 }
 

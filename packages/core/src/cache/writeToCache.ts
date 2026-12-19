@@ -14,6 +14,14 @@ export async function writeToCache(
 	lintResults: LintResults,
 	cacheLocation: string | undefined,
 ): Promise<void> {
+	if (
+		lintResults.cached?.size === lintResults.allFilePaths.size &&
+		lintResults.allFilePaths.isSubsetOf(lintResults.cached)
+	) {
+		log("Skipping cache write because every cached file is still current.");
+		return;
+	}
+
 	const timestamp = Date.now();
 
 	const storage: CacheStorage = {

@@ -1,7 +1,11 @@
 import { createProjectService } from "@typescript-eslint/project-service";
 import { debugForFile } from "debug-for-file";
 import { extname } from "pathe";
-import { getPreEmitDiagnostics, type Program } from "typescript";
+import {
+	getPreEmitDiagnostics,
+	type Diagnostic,
+	type Program,
+} from "typescript";
 
 import {
 	createLanguage,
@@ -115,13 +119,19 @@ export const typescriptLanguage: Language<
 					about: data,
 					getFileCacheImpacts: (host) =>
 						getTypeScriptFileCacheImpacts(services, host),
-					getLanguageReports: (host) =>
-						getPreEmitDiagnostics(program, sourceFile).map((diagnostic) =>
-							convertTypeScriptDiagnosticToLanguageReport(
-								diagnostic,
-								host.getCurrentDirectory(),
-							),
-						),
+					getLanguageReports: (host) => {
+						const syntacticDiagnostics = new Set<Diagnostic>(
+							program.getSyntacticDiagnostics(sourceFile),
+						);
+						return getPreEmitDiagnostics(program, sourceFile).map(
+							(diagnostic) =>
+								convertTypeScriptDiagnosticToLanguageReport(
+									diagnostic,
+									host.getCurrentDirectory(),
+									syntacticDiagnostics.has(diagnostic) ? "syntax" : "semantic",
+								),
+						);
+					},
 					runFileVisitors: (fileVisitors) => {
 						createNodeVisitorsForFile(fileVisitors)?.visit(services.sourceFile);
 					},

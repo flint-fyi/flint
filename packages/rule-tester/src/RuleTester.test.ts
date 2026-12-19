@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
 	createLanguage,
+	getFileVisitorSubscriptions,
 	RuleCreator,
 	type FileAboutData,
 	type LanguageReports,
@@ -20,10 +21,10 @@ import {
 } from "./RuleTester.ts";
 
 describe(RuleTester, () => {
-	it("asserts that test cases contain no language reports by default", async () => {
+	it("asserts that test cases contain no language reports", async () => {
 		const getLanguageReports = vi.fn(() => [
-			{ text: "A language report." },
-			{ text: "Another language report." },
+			{ kind: "semantic" as const, text: "A language report." },
+			{ kind: "syntax" as const, text: "Another language report." },
 		]);
 
 		await expect(createTestSetup({ getLanguageReports })()).rejects.toThrow(
@@ -34,18 +35,6 @@ A language report.
 Another language report.`,
 		);
 		expect(getLanguageReports).toHaveBeenCalledOnce();
-	});
-
-	it("does not collect language reports when assertions are disabled", async () => {
-		const getLanguageReports = vi.fn(() => [{ text: "A language report." }]);
-
-		await expect(
-			createTestSetup({
-				assertNoLanguageReports: false,
-				getLanguageReports,
-			})(),
-		).resolves.toBeUndefined();
-		expect(getLanguageReports).not.toHaveBeenCalled();
 	});
 
 	it("allows languages without language reports", async () => {
@@ -361,7 +350,6 @@ Another language report.`,
 });
 
 interface TestSetupOptions {
-	assertNoLanguageReports?: boolean;
 	getLanguageReports?: (
 		about: FileAboutData,
 		host: LinterHost,
@@ -380,7 +368,6 @@ function createTestSetup(options: TestSetupOptions): () => Promise<void> {
 }
 
 function createTestSetups({
-	assertNoLanguageReports,
 	getLanguageReports,
 	it: registerTest,
 	report,
@@ -404,9 +391,12 @@ function createTestSetups({
 					getLanguageReports: (host: LinterHost) =>
 						getLanguageReports(about, host),
 				}),
-				runFileVisitors(fileVisitors): void {
-					for (const { services, visitors } of fileVisitors) {
-						visitors.text?.(about.sourceText, services);
+				runFileVisitors({ enter }): void {
+					for (const { services, visitor } of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						visitor(about.sourceText, services);
 					}
 				},
 				services: {},
@@ -439,9 +429,6 @@ function createTestSetups({
 
 	new RuleTester({
 		...testerOptions,
-		...(assertNoLanguageReports === undefined
-			? {}
-			: { assertNoLanguageReports }),
 		describe: runDescribe,
 		it: registerTest ?? collectTest,
 		only: collectTest,

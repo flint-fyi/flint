@@ -9,7 +9,7 @@ import { presentLanguageReports } from "./presentLanguageReports.ts";
 function createFileResults(...texts: string[]): FileResults {
 	return {
 		dependencies: new Set(),
-		languageReports: texts.map((text) => ({ text })),
+		languageReports: texts.map((text) => ({ kind: "semantic", text })),
 		reports: [],
 	};
 }

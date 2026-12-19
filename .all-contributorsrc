@@ -433,6 +433,15 @@
       "contributions": [
         "doc"
       ]
+    },
+    {
+      "login": "francescomaturo",
+      "name": "Francesco Maturo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/241842474?v=4",
+      "profile": "https://www.linkedin.com/in/francesco-paolo-maturo-1ba4a2449/",
+      "contributions": [
+        "doc"
+      ]
     }
   ],
   "contributorsPerLine": 7,

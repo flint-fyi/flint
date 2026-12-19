@@ -25,6 +25,7 @@ function createFileResults(message: string) {
 		dependencies: new Set<string>(),
 		languageReports: [
 			{
+				kind: "semantic" as const,
 				range: { begin: 0, end: 5 },
 				source: "typescript",
 				text: message,
@@ -68,7 +69,6 @@ const mocks = vi.hoisted(() => {
 				allResults.set(filePath, fileResults);
 				this.storedResults.set(filePath, fileResults);
 			}
-			// flint-disable-next-line performance/loopAwaits
 			await options?.onResults?.(passResults);
 		}
 

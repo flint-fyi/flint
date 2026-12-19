@@ -54,7 +54,6 @@ export async function readFromCache(
 			cache.configs[filePath],
 			"Cache timestamp is expected to be present",
 		);
-		// flint-disable-next-line performance/loopAwaits
 		const timestampTouched = await host.getFileTouchTime(filePath);
 		if (timestampTouched == null || timestampTouched > timestampCached) {
 			log(
@@ -76,7 +75,6 @@ export async function readFromCache(
 			continue;
 		}
 
-		// flint-disable-next-line performance/loopAwaits
 		const currentTouchTime = await host.getFileTouchTime(filePath);
 		if (currentTouchTime == null || currentTouchTime > fileCached.timestamp) {
 			log(
@@ -98,14 +96,12 @@ export async function readFromCache(
 			continue;
 		}
 
-		// flint-disable-next-line performance/loopAwaits
 		if (await hasOutdatedDependency(filePath, fileCached)) {
 			cached.delete(filePath);
 			continue;
 		}
 
 		const timestampCached = fileCached.timestamp;
-		// flint-disable-next-line performance/loopAwaits
 		const timestampTouched = await host.getFileTouchTime(filePath);
 		if (timestampTouched == null || timestampTouched > timestampCached) {
 			log(
@@ -115,14 +111,6 @@ export async function readFromCache(
 				timestampCached,
 			);
 			cached.delete(filePath);
-		}
-	}
-
-	// Remove cached files that no longer exist
-	for (const filePath of cached.keys()) {
-		if (!allFilePaths.has(filePath)) {
-			cached.delete(filePath);
-			log("Removing non-existent file from cache: %s", filePath);
 		}
 	}
 
@@ -153,7 +141,6 @@ export async function readFromCache(
 				continue;
 			}
 
-			// flint-disable-next-line performance/loopAwaits
 			const timestampTouched = await getDependencyTouchTime(dependency);
 			if (timestampTouched == null || timestampTouched > fileCached.timestamp) {
 				log(

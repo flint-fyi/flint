@@ -19,10 +19,6 @@ import { normalizePath, pathKey } from "@flint.fyi/utils";
 
 import type { TestCaseNormalized } from "./normalizeTestCase.ts";
 
-export interface RunTestCaseRuleOptions {
-	collectLanguageReports?: boolean;
-}
-
 export interface TestCaseRuleConfiguration<
 	OptionsSchema extends AnyOptionalSchema | undefined,
 > {
@@ -36,8 +32,7 @@ export async function runTestCaseRule<
 	fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>,
 	linterHost: VFSLinterHost,
 	{ options, rule }: Required<TestCaseRuleConfiguration<OptionsSchema>>,
-	{ code, fileName, files }: TestCaseNormalized,
-	{ collectLanguageReports = false }: RunTestCaseRuleOptions = {},
+	{ code, fileName, files = {} }: TestCaseNormalized,
 ): Promise<{ languageReports: LanguageReport[]; reports: FileReport[] }> {
 	const filePathAbsolute = normalizePath(
 		resolve(linterHost.getCurrentDirectory(), fileName),
@@ -49,7 +44,7 @@ export async function runTestCaseRule<
 			linterHost.vfsDeleteFile(oldFile);
 		}
 	}
-	for (const [name, content] of Object.entries(files ?? {})) {
+	for (const [name, content] of Object.entries(files)) {
 		const filePath = normalizePath(
 			resolve(linterHost.getCurrentDirectory(), name),
 		);
@@ -95,9 +90,7 @@ export async function runTestCaseRule<
 	}
 
 	return {
-		languageReports: collectLanguageReports
-			? (file.getLanguageReports?.(linterHost) ?? [])
-			: [],
+		languageReports: file.getLanguageReports?.(linterHost) ?? [],
 		reports: reports.toSorted(
 			(a, b) =>
 				a.range.begin.raw - b.range.begin.raw ||

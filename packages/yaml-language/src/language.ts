@@ -3,7 +3,6 @@ import { parse, YAMLSyntaxError, type Root } from "yaml-unist-parser";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type FileAboutData,
 	type Language,
@@ -11,7 +10,7 @@ import {
 } from "@flint.fyi/core";
 
 import { parseDirectivesFromYamlFile } from "./directives/parseDirectivesFromYamlFile.ts";
-import type { YamlNodesByName, YamlNodeVisitors } from "./nodes.ts";
+import type { YamlNodeVisitors } from "./nodes.ts";
 
 export interface YamlFileServices {
 	filePath: string;
@@ -33,15 +32,10 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
 						getLanguageReports: () => languageReports,
-						runFileVisitors: (fileVisitors) => {
+						runFileVisitors: ({ enter, exit }) => {
 							if (languageReports.length) {
 								return;
 							}
-
-							const { enter, exit } = groupFileVisitors<
-								YamlNodesByName,
-								YamlFileServices
-							>(fileVisitors);
 
 							visit(root, {
 								enter(node) {
@@ -82,6 +76,7 @@ function parseYaml({ filePath, sourceText }: FileAboutData): {
 		return {
 			languageReports: [
 				{
+					kind: "syntax",
 					range: { begin: start.offset, end: end.offset },
 					source: "yaml",
 					text: `${filePath}:${start.line}:${start.column} - ${error.message}`,

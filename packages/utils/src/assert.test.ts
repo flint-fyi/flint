@@ -49,7 +49,7 @@ describe("addFlintAssertionContext", () => {
 
 	it("enriches errors without a stack", () => {
 		const error = new FlintAssertionError("MSG");
-		// flint-disable-next-line performance/deletes -- exactOptionalPropertyTypes prevents assigning undefined to Error.stack.
+		// flint-disable-next-line ts/deletes -- exactOptionalPropertyTypes prevents assigning undefined to Error.stack.
 		delete error.stack;
 
 		addFlintAssertionContext(error, []);

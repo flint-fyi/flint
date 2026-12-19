@@ -152,12 +152,12 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			sourceFile: AST.SourceFile,
 		) {
 			if (
-				!attributes.properties.some(
+				attributes.properties.every(
 					(property) =>
-						property.kind === SyntaxKind.JsxAttribute &&
-						property.name.kind === SyntaxKind.Identifier &&
-						alternateProperties.has(property.name.text) &&
-						property.initializer,
+						property.kind !== SyntaxKind.JsxAttribute ||
+						property.name.kind !== SyntaxKind.Identifier ||
+						!alternateProperties.has(property.name.text) ||
+						!property.initializer,
 				)
 			) {
 				context.report({

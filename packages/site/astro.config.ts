@@ -9,6 +9,7 @@ import { remarkHeadingId } from "remark-custom-heading-id";
 import starlightBlog from "starlight-blog";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
+import Macros from "unplugin-macros/vite";
 
 interface HastNode {
 	children?: HastNode[];
@@ -141,7 +142,6 @@ export default defineConfig({
 										{ label: "Flint", link: "rules/flint" },
 										{ label: "JSX", link: "rules/jsx" },
 										{ label: "Node", link: "rules/node" },
-										{ label: "Performance", link: "rules/performance" },
 										{ label: "Spelling", link: "rules/spelling" },
 									],
 									label: "Focused Plugins",
@@ -201,6 +201,13 @@ export default defineConfig({
 	},
 	redirects: {
 		"/discord": "https://discord.gg/cFK3RAUDhy",
+		"/rules/performance": "/rules/ts/#performancestrict",
+		"/rules/performance/deletes": "/rules/ts/deletes/",
+		"/rules/performance/importednamespacedynamicaccesses":
+			"/rules/ts/importednamespacedynamicaccesses/",
+		"/rules/performance/loopawaits": "/rules/ts/loopawaits/",
+		"/rules/performance/loopfunctions": "/rules/ts/loopfunctions/",
+		"/rules/performance/spreadaccumulators": "/rules/ts/spreadaccumulators/",
 		"/rules/ts/typeassertionsstyles": "/rules/ts/typeassertionstyles/",
 		"/team": "/project/team/",
 	},
@@ -211,6 +218,7 @@ export default defineConfig({
 			__filename: "import.meta.filename",
 		},
 		plugins: [
+			Macros(),
 			fontless({
 				defaults: { styles: ["normal"] },
 				families: [
