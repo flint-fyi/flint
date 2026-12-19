@@ -34264,7 +34264,8 @@
 		"flint": {
 			"name": "aliasMethods",
 			"plugin": "vitest",
-			"preset": "stylistic"
+			"preset": "stylistic",
+			"status": "implemented"
 		},
 		"eslint": [
 			{

@@ -1,0 +1,93 @@
+---
+description: "Reports alias matchers that have a canonical name, such as `toBeCalled()`."
+title: "aliasMethods"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="vitest" rule="aliasMethods" />
+
+Vitest provides several matchers under two names, such as `toBeCalled()` and `toHaveBeenCalled()`.
+The shorter names are aliases that behave the same as their canonical names.
+Mixing both names in one codebase makes the same assertion appear in two forms, and searching for one name misses the other.
+
+This rule reports the following aliases and replaces each with its canonical name:
+
+| Alias                | Canonical name               |
+| -------------------- | ---------------------------- |
+| `lastCalledWith`     | `toHaveBeenLastCalledWith`   |
+| `lastReturnedWith`   | `toHaveLastReturnedWith`     |
+| `nthCalledWith`      | `toHaveBeenNthCalledWith`    |
+| `nthReturnedWith`    | `toHaveNthReturnedWith`      |
+| `toBeCalled`         | `toHaveBeenCalled`           |
+| `toBeCalledTimes`    | `toHaveBeenCalledTimes`      |
+| `toBeCalledWith`     | `toHaveBeenCalledWith`       |
+| `toReturn`           | `toHaveReturned`             |
+| `toReturnTimes`      | `toHaveReturnedTimes`        |
+| `toReturnWith`       | `toHaveReturnedWith`         |
+| `toThrowError`       | `toThrow`                    |
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+expect(mock).toBeCalled();
+```
+
+```ts
+expect(mock).toBeCalledTimes(2);
+```
+
+```ts
+expect(mock).not.toBeCalledWith("value");
+```
+
+```ts
+expect(() => parse("")).toThrowError("Empty input");
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+expect(mock).toHaveBeenCalled();
+```
+
+```ts
+expect(mock).toHaveBeenCalledTimes(2);
+```
+
+```ts
+expect(mock).not.toHaveBeenCalledWith("value");
+```
+
+```ts
+expect(() => parse("")).toThrow("Empty input");
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+This rule is not configurable.
+
+## When Not To Use It
+
+If your project shares test files with Jest code that uses the alias names, and you would rather keep the names consistent with that code, you might want to disable this rule.
+
+## Further Reading
+
+- [Vitest API: toHaveBeenCalled](https://vitest.dev/api/expect.html#tohavebeencalled)
+- [Vitest API: toThrow](https://vitest.dev/api/expect.html#tothrow)
+- [Vitest API: toHaveReturned](https://vitest.dev/api/expect.html#tohavereturned)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="vitest" ruleId="aliasMethods" />

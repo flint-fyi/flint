@@ -4,6 +4,7 @@ import { createPlugin } from "@flint.fyi/core";
 
 import afterAllPaddingLines from "./rules/afterAllPaddingLines.ts";
 import afterEachPaddingLines from "./rules/afterEachPaddingLines.ts";
+import aliasMethods from "./rules/aliasMethods.ts";
 import allPaddingLines from "./rules/allPaddingLines.ts";
 import beforeAllPaddingLines from "./rules/beforeAllPaddingLines.ts";
 import beforeEachPaddingLines from "./rules/beforeEachPaddingLines.ts";
@@ -25,6 +26,7 @@ export const vitest = createPlugin({
 	rules: [
 		afterAllPaddingLines,
 		afterEachPaddingLines,
+		aliasMethods,
 		allPaddingLines,
 		beforeAllPaddingLines,
 		beforeEachPaddingLines,
