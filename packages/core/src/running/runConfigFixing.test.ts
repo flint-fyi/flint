@@ -34,11 +34,9 @@ const language = createLanguage<{ text: string }>({
 			getLanguageReports,
 			runFileVisitors({ enter }): void {
 				visit();
-				for (const { services, visitor } of getFileVisitorSubscriptions(
-					enter,
-					"text",
-				) ?? []) {
-					visitor(about.sourceText, services);
+				for (const subscription of getFileVisitorSubscriptions(enter, "text") ??
+					[]) {
+					subscription(about.sourceText);
 				}
 			},
 			services: {},

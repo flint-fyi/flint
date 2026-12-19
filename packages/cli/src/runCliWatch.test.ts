@@ -400,14 +400,12 @@ function createTestProject({
 			createFile(data: FileAboutData) {
 				return {
 					about: data,
-					runFileVisitors: ({
-						enter,
-					}: GroupedFileVisitors<TestNodes, object>) => {
-						for (const { services, visitor } of getFileVisitorSubscriptions(
+					runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
+						for (const subscription of getFileVisitorSubscriptions(
 							enter,
 							"file",
 						) ?? []) {
-							visitor(data, services);
+							subscription(data);
 						}
 					},
 					services: {},
