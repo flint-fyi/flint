@@ -411,12 +411,12 @@ setVolarCreateFile((data, program, sourceFile) => {
 		return a - b;
 	});
 	const {
-		directives,
+		directives = [],
 		extraContext,
 		firstStatementPosition,
 		getLanguageReports,
 		getReportRange,
-		reports,
+		reports = [],
 	} = createFile({
 		data,
 		program,
@@ -428,7 +428,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 		volarLanguage,
 	});
 
-	const translatedDirectives = [...(directives ?? [])];
+	const translatedDirectives = [...directives];
 
 	for (const directive of extractDirectivesFromTypeScriptFile(sourceFile)) {
 		const range = translateRange(
@@ -556,7 +556,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 			];
 		},
 
-		reports: [...collected.reports, ...(reports ?? [])],
+		reports: [...collected.reports, ...reports],
 		services: {
 			program,
 			sourceFile,
