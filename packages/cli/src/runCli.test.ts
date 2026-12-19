@@ -1,6 +1,5 @@
-import { stripVTControlCharacters } from "node:util";
-
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import ansiSerializer from "vitest-ansi-serializer";
 
 import { startServer } from "@flint.fyi/lsp";
 import { addFlintAssertionContext } from "@flint.fyi/utils";
@@ -9,6 +8,8 @@ import { createRendererFactory } from "./renderers/createRendererFactory.ts";
 import { runCli } from "./runCli.ts";
 import { runCliOnce } from "./runCliOnce.ts";
 import { runCliWatch } from "./runCliWatch.ts";
+
+expect.addSnapshotSerializer(ansiSerializer);
 
 const disposeRenderer = vi.fn();
 const ephemeralHost = { name: "ephemeral" };
@@ -74,13 +75,9 @@ describe(runCli, () => {
 
 	it("should print help when --help is provided", async () => {
 		const exitCode = await runCli(["--help"], packageVersion);
-		const output = mockLog.mock.calls[0]?.[0] as string;
 
 		expect(exitCode).toBe(0);
-		expect(output).toContain(
-			"\u001B]8;;flint.fyi\u0007flint.fyi\u001B]8;;\u0007",
-		);
-		expect(stripVTControlCharacters(output)).toMatchInlineSnapshot(`
+		expect(mockLog.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
 			"flint 1.2.3
 
 			Usage: flint [options]
@@ -104,7 +101,7 @@ describe(runCli, () => {
 			  -h, --help                               Show this help message
 			  -v, --version                            Prints the current package version of Flint.
 
-			See flint.fyi for more information."
+			See <link url=flint.fyi>flint.fyi</link> for more information."
 		`);
 		expect(createRendererFactory).not.toHaveBeenCalled();
 	});
