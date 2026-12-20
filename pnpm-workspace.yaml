@@ -39,7 +39,7 @@ catalogs:
     eslint-plugin-yml: 3.10.1
     execa: 10.2.1
     jiti: 2.7.0
-    knip: 6.56.2
+    knip: 6.57.0
     nano-staged: 1.0.2
     pkg-pr-new: 0.0.95
     prettier: 3.10.3
@@ -68,6 +68,7 @@ catalogs:
     "@next/eslint-plugin-next": 16.5.3
     "@nuxt/eslint-plugin": 1.17.0
     "@types/eslint-plugin-jsx-a11y": 6.10.1
+    # Remove once eslint-plugin-promise ships types: https://github.com/eslint-community/eslint-plugin-promise/pull/629
     "@types/eslint-plugin-promise": 7.3.0
     "@typescript-eslint/eslint-plugin": 8.76.0
     "@vitest/eslint-plugin": 1.6.28
@@ -136,7 +137,6 @@ catalogs:
     text-table-fast: ^0.2.0
     tinyglobby: ^0.2.17
     tsrs: 7.1.0
-    typescript: npm:@typescript/typescript6@6.0.2
     unist-util-visit: ^5.2.0
     vize: 0.458.0
     wrap-ansi: ^11.0.0
@@ -177,8 +177,6 @@ catalogs:
     typescript: 6.0.3
     zod: 4.6.7
 
-dedupePeers: true
-
 disallowWorkspaceCycles: true
 
 engineStrict: true
@@ -186,7 +184,18 @@ engineStrict: true
 nodeVersion: 26.7.0
 
 overrides:
-  satteri: 0.11.7
+  "@astrojs/starlight>satteri": 0.11.7
+  "@ianvs/prettier-plugin-sort-imports>@prettier/plugin-oxc:peer": "catalog:dev"
+  "@konami-emoji-blast/astro>astro:peer": "catalog:site"
+  "@types/eslint-plugin-jsx-a11y>eslint": "catalog:comparisons"
+  "@types/eslint-plugin-promise>@types/eslint": "-"
+  "eslint-plugin-import>eslint:peer": "catalog:comparisons"
+  "eslint-plugin-jsx-a11y>eslint:peer": "catalog:comparisons"
+  "eslint-plugin-react>eslint:peer": "catalog:comparisons"
+  "expressive-code-twoslash>@expressive-code/core:peer": "catalog:site"
+  "expressive-code-twoslash>expressive-code:peer": "catalog:site"
+  starlight-blog>satteri: 0.11.7
+  starlight-links-validator>satteri: 0.11.7
   vize>@typescript/typescript-darwin-arm64: "-"
   vize>@typescript/typescript-darwin-x64: "-"
   vize>@typescript/typescript-linux-arm64: "-"
@@ -194,15 +203,10 @@ overrides:
   vize>@typescript/typescript-win32-arm64: "-"
   vize>@typescript/typescript-win32-x64: "-"
 
-peerDependencyRules:
-  allowedVersions:
-    "@ianvs/prettier-plugin-sort-imports>@prettier/plugin-oxc": 0.2.5
-    "@konami-emoji-blast/astro>astro": "7"
-    eslint-plugin-import>eslint: "10"
-    eslint-plugin-jsx-a11y>eslint: "10"
-    eslint-plugin-react>eslint: "10"
-    expressive-code-twoslash>@expressive-code/core: "0.44"
-    expressive-code-twoslash>expressive-code: "0.44"
+packageExtensions:
+  "@types/eslint-plugin-promise":
+    peerDependencies:
+      eslint: "*"
 
 permissions:
   simple-git-hooks@2.14.0:
