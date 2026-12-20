@@ -125,7 +125,7 @@ async function isPlatformPackageStale(
 		path.join(packagePath, "tsrs.node"),
 	).catch(() => undefined);
 	if (built === undefined) {
-		return false;
+		return await isMissingHostAddon(packagePath);
 	}
 	if (built > packed) {
 		return true;
@@ -140,6 +140,21 @@ async function isPlatformPackageStale(
 	);
 
 	return changed.some((time) => time > built);
+}
+
+/** Linux has a glibc and a musl package, and building copies into one of them. */
+async function isMissingHostAddon(packagePath: string): Promise<boolean> {
+	const host = `${process.platform}-${process.arch}`;
+	const platform = path.basename(packagePath);
+	if (platform !== host && !platform.startsWith(`${host}-`)) {
+		return false;
+	}
+
+	const built = await Array.fromAsync(
+		fs.glob(`${host}*/tsrs.node`, { cwd: path.dirname(packagePath) }),
+	);
+
+	return !built.length;
 }
 
 async function isStale(

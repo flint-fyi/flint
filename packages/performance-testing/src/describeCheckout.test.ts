@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { execa } from "execa";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	describeCheckout,
@@ -59,6 +59,7 @@ describe(describeCheckout, () => {
 	});
 
 	afterEach(async () => {
+		vi.restoreAllMocks();
 		await fs.rm(directory, { force: true, recursive: true });
 	});
 
@@ -124,46 +125,76 @@ describe(describeCheckout, () => {
 		expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
 	});
 
+	const hostPlatform =
+		process.platform === "linux"
+			? `linux-${process.arch}-gnu`
+			: `${process.platform}-${process.arch}`;
+	const otherPlatform =
+		process.platform === "win32" ? "darwin-arm64" : "win32-x64";
+
 	it.each([
-		["wasn't built for this platform", undefined, 1000],
-		["was copied in after packing", 4000, 1000],
-		["was built before its source changed", 2000, 2500],
-		["is up to date", 2000, 1000],
+		["wasn't built for another platform", otherPlatform, undefined, 1000],
+		["wasn't built for this platform", hostPlatform, undefined, 1000],
+		["was copied in after packing", hostPlatform, 4000, 1000],
+		["was built before its source changed", hostPlatform, 2000, 2500],
+		["is up to date", hostPlatform, 2000, 1000],
 	])(
 		"checks a platform package's addon when it %s",
-		async (state, built, changed) => {
+		async (state, platform, built, changed) => {
 			const typescriptLanguage = path.join(
 				directory,
 				"packages/typescript-language",
 			);
-			const platform = path.join(typescriptLanguage, "npm/darwin-arm64");
+			const platformPackage = path.join(typescriptLanguage, "npm", platform);
 			const source = path.join(typescriptLanguage, "tsrs-binding/src/lib.rs");
 			await fs.mkdir(path.dirname(source), { recursive: true });
-			await fs.mkdir(platform, { recursive: true });
+			await fs.mkdir(platformPackage, { recursive: true });
 			await fs.writeFile(source, "");
 			await setModified(source, changed);
 			if (built) {
-				await fs.writeFile(path.join(platform, "tsrs.node"), "");
-				await setModified(path.join(platform, "tsrs.node"), built);
+				await fs.writeFile(path.join(platformPackage, "tsrs.node"), "");
+				await setModified(path.join(platformPackage, "tsrs.node"), built);
 			}
 
 			const { stale } = await describeCheckout(
 				{ name: "flint@example", path: directory },
 				new Map([
 					[
-						"@flint.fyi/tsrs-binding-darwin-arm64",
+						`@flint.fyi/tsrs-binding-${platform}`,
 						path.join(directory, "core.tgz"),
 					],
 				]),
 			);
 
 			expect(stale).toEqual(
-				state === "is up to date" || state.includes("platform")
+				state === "is up to date" || state.includes("another")
 					? []
-					: ["@flint.fyi/tsrs-binding-darwin-arm64"],
+					: [`@flint.fyi/tsrs-binding-${platform}`],
 			);
 		},
 	);
+
+	it("doesn't list this Linux's other C library's package when one of them has its addon", async () => {
+		const npm = path.join(directory, "packages/typescript-language/npm");
+		await fs.mkdir(path.join(npm, "linux-x64-gnu"), { recursive: true });
+		await fs.mkdir(path.join(npm, "linux-x64-musl"), { recursive: true });
+		await fs.writeFile(path.join(npm, "linux-x64-musl/tsrs.node"), "");
+		await setModified(path.join(npm, "linux-x64-musl/tsrs.node"), 2000);
+		vi.spyOn(process, "platform", "get").mockReturnValue("linux");
+		vi.spyOn(process, "arch", "get").mockReturnValue("x64");
+
+		const { stale } = await describeCheckout(
+			{ name: "flint@example", path: directory },
+			new Map([
+				[
+					"@flint.fyi/tsrs-binding-linux-x64-gnu",
+					path.join(directory, "core.tgz"),
+				],
+			]),
+		);
+
+		expect(stale).toEqual([]);
+	});
 
 	it("ignores uncommitted changes when they're in a package that isn't measured", async () => {
 		await fs.mkdir(path.join(directory, "packages/site"));
