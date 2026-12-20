@@ -15,8 +15,8 @@ export function getConstrainedTypeAtLocation(
 	typeChecker: Checker,
 ): Type {
 	const type = typeChecker.getTypeAtLocation(node);
-	// Asking the checker is a request to tsrs, so only ask
-	// when the answer can be something other than the type itself.
+	// Asking the checker is a request to tsrs, so only ask when the
+	// answer can be something other than the type itself.
 	if (!(type.flags & constrainableTypeFlags) && !type.isTupleType()) {
 		return type;
 	}

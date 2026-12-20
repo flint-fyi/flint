@@ -40,7 +40,7 @@ export function createTsrsTransport({
 	};
 
 	const answerCallback = (name: string, payload: string): string => {
-		const result = callbacks.get(name)?.(JSON.parse(payload));
+		const result = callbacks.get(name)?.(JSON.parse(payload) as string);
 		const kind =
 			sentinelNames.get(result) ??
 			(name === "readFile" && result === undefined ? "missing" : "value");
