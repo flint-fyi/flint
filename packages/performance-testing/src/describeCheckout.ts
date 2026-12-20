@@ -104,6 +104,27 @@ async function getModifiedTime(filePath: string): Promise<number> {
 	return (await fs.stat(filePath)).mtimeMs;
 }
 
+/** Packing a package leaves its native addon out without a word if it wasn't built. */
+async function isAddonStale(
+	packagePath: string,
+	packed: number,
+): Promise<boolean> {
+	const sources = await Array.fromAsync(
+		fs.glob("tsrs-binding/**/*.{lock,rs,toml}", { cwd: packagePath }),
+	);
+	if (!sources.length) {
+		return false;
+	}
+	const [built, ...changed] = await Promise.all([
+		getModifiedTime(path.join(packagePath, "tsrs.node")).catch(() => 0),
+		...sources.map(async (source) =>
+			getModifiedTime(path.join(packagePath, source)),
+		),
+	]);
+
+	return built > packed || changed.some((time) => time > built);
+}
+
 async function isStale(
 	packagePath: string,
 	artifact: string,
@@ -123,5 +144,8 @@ async function isStale(
 			),
 	]);
 
-	return changed.some((time) => time > Math.min(built, packed));
+	return (
+		changed.some((time) => time > Math.min(built, packed)) ||
+		(await isAddonStale(packagePath, packed))
+	);
 }

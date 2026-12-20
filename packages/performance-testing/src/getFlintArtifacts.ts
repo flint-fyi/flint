@@ -8,7 +8,7 @@ interface PackageData {
 }
 
 const packCommand =
-	"pnpm build && pnpm --filter-prod flint... --filter-prod @flint.fyi/astro... --filter-prod @flint.fyi/svelte... --filter-prod @flint.fyi/vue... pack";
+	"pnpm build && pnpm --filter=typescript-language --if-present build:tsrs && pnpm --filter-prod flint... --filter-prod @flint.fyi/astro... --filter-prod @flint.fyi/svelte... --filter-prod @flint.fyi/vue... pack";
 
 export async function getFlintArtifacts(
 	rootPath: string,

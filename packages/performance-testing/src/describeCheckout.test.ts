@@ -124,6 +124,27 @@ describe(describeCheckout, () => {
 		expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
 	});
 
+	it.each([
+		["wasn't built", undefined, 1000],
+		["was built after packing", 4000, 1000],
+		["was built before its source changed", 2000, 2500],
+		["is up to date", 2000, 1000],
+	])("checks a package's addon when it %s", async (state, built, changed) => {
+		const core = path.join(directory, "packages/core");
+		const source = path.join(core, "tsrs-binding/src/lib.rs");
+		await fs.mkdir(path.dirname(source), { recursive: true });
+		await fs.writeFile(source, "");
+		await setModified(source, changed);
+		if (built) {
+			await fs.writeFile(path.join(core, "tsrs.node"), "");
+			await setModified(path.join(core, "tsrs.node"), built);
+		}
+
+		expect((await describeExample()).stale).toEqual(
+			state === "is up to date" ? [] : ["@flint.fyi/core"],
+		);
+	});
+
 	it("ignores uncommitted changes when they're in a package that isn't measured", async () => {
 		await fs.mkdir(path.join(directory, "packages/site"));
 		await fs.writeFile(path.join(directory, "packages/site/added.ts"), "");
