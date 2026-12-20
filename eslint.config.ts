@@ -9,6 +9,7 @@ import n from "eslint-plugin-n";
 import packageJson from "eslint-plugin-package-json/experimental";
 import perfectionist from "eslint-plugin-perfectionist";
 import * as regexp from "eslint-plugin-regexp";
+import unicorn from "eslint-plugin-unicorn";
 import yml from "eslint-plugin-yml";
 import { defineConfig, globalIgnores, type ConfigObject } from "eslint/config";
 import tseslint from "typescript-eslint";
@@ -16,7 +17,7 @@ import tseslint from "typescript-eslint";
 // https://typescript-eslint.io/troubleshooting/typed-linting/performance#importextensions-enforcing-extensions-are-not-used
 function banJsImportExtension() {
 	const message = `Unexpected use of .js file extension (.js) in import; please use .ts`;
-	const literalAttributeMatcher = `Literal[value=/\\..+\\.js$/]`;
+	const literalAttributeMatcher = String.raw`Literal[value=/\..+\.js$/]`;
 	return [
 		{
 			message,
@@ -62,8 +63,9 @@ const config: ConfigObject[] = defineConfig(
 			regexp.configs["flat/recommended"],
 			tseslint.configs.strictTypeChecked,
 			tseslint.configs.stylisticTypeChecked,
+			unicorn.configs.unopinionated,
 		],
-		files: ["**/*.{js,ts}"],
+		files: [tseslint.globs.jsts],
 		languageOptions: {
 			parserOptions: {
 				projectService: true,
@@ -104,6 +106,7 @@ const config: ConfigObject[] = defineConfig(
 				"error",
 				{ allowNumber: true },
 			],
+			curly: ["error", "all"],
 			eqeqeq: ["error", "always", { null: "ignore" }],
 			"jsdoc/check-tag-names": [
 				"error",
@@ -144,14 +147,84 @@ const config: ConfigObject[] = defineConfig(
 				},
 			],
 			// Use no-restricted-syntax to target e.g. `type Foo = typeof import('foo.js')` as well.
-			"no-restricted-syntax": ["error", ...banJsImportExtension()],
+			"no-restricted-syntax": [
+				"error",
+				...banJsImportExtension(),
+				{
+					message:
+						"Do not use 'export * from' statements. Please export individual symbols.",
+					selector: "ExportAllDeclaration[exported=null]",
+				},
+			],
 
 			// Covered by Prettier plugin
 			"perfectionist/sort-imports": "off",
 			"perfectionist/sort-named-imports": "off",
+
+			// Too opinionated.
+			"unicorn/prefer-await": "off",
+			"unicorn/prefer-ternary": "off",
+
+			// Leave numeric literal formatting to Prettier; Unicorn defaults to uppercase hex digits.
+			"unicorn/number-literal-case": "off",
+
+			// Conflicts with Flint's own ts/regexLetterCasing which
+			// requires lowercase unicode escapes (\u{a0}) for consistency.
+			"unicorn/escape-case": "off",
+
+			// Conflicts with Flint's own ts/regexHexadecimalEscapes which
+			// prefers the more succinct \xa0 over \u{a0}.
+			"unicorn/prefer-unicode-code-point-escapes": "off",
+
+			// Use the type-aware version.
+			"@typescript-eslint/require-array-sort-compare": [
+				"error",
+				{ ignoreStringArrays: true },
+			],
+			"unicorn/require-array-sort-compare": "off",
 		},
 		settings: {
 			perfectionist: { partitionByComment: true, type: "natural" },
+		},
+	},
+	{
+		files: [
+			"packages/*-language/src/language.ts",
+			"packages/*/src/rules/*.ts",
+			"packages/site/astro.config.ts",
+		],
+		rules: {
+			// Language entry points register extensions and enforce single-instance invariants.
+			// Rule modules and Astro configuration construct exports using factory calls.
+			"unicorn/no-top-level-side-effects": "off",
+		},
+	},
+	{
+		files: [
+			"packages/rule-data/scripts/sort-data.ts",
+			"packages/rule-data/src/schemas.ts",
+		],
+		rules: {
+			"perfectionist/sort-objects": [
+				"error",
+				{
+					customGroups: [
+						{
+							elementNamePattern: "^$",
+							groupName: "root",
+						},
+						{
+							elementNamePattern: "^flint$",
+							groupName: "flint",
+						},
+						{
+							elementNamePattern: "^notes$",
+							groupName: "notes",
+						},
+					],
+					groups: ["root", "flint", "unknown", "notes"],
+				},
+			],
 		},
 	},
 	{

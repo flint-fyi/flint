@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/utils",
-	"version": "0.16.0",
+	"version": "0.17.0",
 	"description": "[Experimental] Shared utilities used by @flint/core and at least one other package.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,18 +11,19 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project utils"
+		"test": "vitest --config ../../vitest.config.ts --project utils"
 	},
 	"dependencies": {
 		"pathe": "catalog:prod"
@@ -38,7 +39,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

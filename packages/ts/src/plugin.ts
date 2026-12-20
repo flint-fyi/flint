@@ -65,6 +65,7 @@ import dateNowTimestamps from "./rules/dateNowTimestamps.ts";
 import debuggerStatements from "./rules/debuggerStatements.ts";
 import defaultCaseLast from "./rules/defaultCaseLast.ts";
 import defaultParameterLast from "./rules/defaultParameterLast.ts";
+import deletes from "./rules/deletes.ts";
 import deprecated from "./rules/deprecated.ts";
 import destructuringConsistency from "./rules/destructuringConsistency.ts";
 import duplicateArguments from "./rules/duplicateArguments.ts";
@@ -117,6 +118,7 @@ import globalAssignments from "./rules/globalAssignments.ts";
 import globalObjectCalls from "./rules/globalObjectCalls.ts";
 import globalThisAliases from "./rules/globalThisAliases.ts";
 import impliedEvals from "./rules/impliedEvals.ts";
+import importedNamespaceDynamicAccesses from "./rules/importedNamespaceDynamicAccesses.ts";
 import importEmptyBlocks from "./rules/importEmptyBlocks.ts";
 import importTypeSideEffects from "./rules/importTypeSideEffects.ts";
 import indexedObjectTypes from "./rules/indexedObjectTypes.ts";
@@ -124,6 +126,8 @@ import instanceOfArrays from "./rules/instanceOfArrays.ts";
 import irregularWhitespaces from "./rules/irregularWhitespaces.ts";
 import isNaNComparisons from "./rules/isNaNComparisons.ts";
 import literalConstructorWrappers from "./rules/literalConstructorWrappers.ts";
+import loopAwaits from "./rules/loopAwaits.ts";
+import loopFunctions from "./rules/loopFunctions.ts";
 import mathMethods from "./rules/mathMethods.ts";
 import meaninglessVoidOperators from "./rules/meaninglessVoidOperators.ts";
 import misleadingVoidExpressions from "./rules/misleadingVoidExpressions.ts";
@@ -143,7 +147,6 @@ import nonNullableTypeAssertions from "./rules/nonNullableTypeAssertions.ts";
 import nonNullAssertedNullishCoalesces from "./rules/nonNullAssertedNullishCoalesces.ts";
 import nonNullAssertedOptionalChains from "./rules/nonNullAssertedOptionalChains.ts";
 import nonNullAssertionPlacement from "./rules/nonNullAssertionPlacement.ts";
-import nonOctalDecimalEscapes from "./rules/nonOctalDecimalEscapes.ts";
 import nullishCheckStyle from "./rules/nullishCheckStyle.ts";
 import nullishCoalescingOperators from "./rules/nullishCoalescingOperators.ts";
 import numberMethodRanges from "./rules/numberMethodRanges.ts";
@@ -260,7 +263,7 @@ import shadowedRestrictedNames from "./rules/shadowedRestrictedNames.ts";
 import singleVariableDeclarations from "./rules/singleVariableDeclarations.ts";
 import sizeComparisonOperators from "./rules/sizeComparisonOperators.ts";
 import sparseArrays from "./rules/sparseArrays.ts";
-import staticMemberOnlyClasses from "./rules/staticMemberOnlyClasses.ts";
+import spreadAccumulators from "./rules/spreadAccumulators.ts";
 import stringCaseMismatches from "./rules/stringCaseMismatches.ts";
 import stringCodePoints from "./rules/stringCodePoints.ts";
 import stringSliceMethods from "./rules/stringSliceMethods.ts";
@@ -376,6 +379,7 @@ export const ts = createPlugin({
 		debuggerStatements,
 		defaultCaseLast,
 		defaultParameterLast,
+		deletes,
 		deprecated,
 		destructuringConsistency,
 		duplicateArguments,
@@ -428,6 +432,7 @@ export const ts = createPlugin({
 		globalObjectCalls,
 		globalThisAliases,
 		impliedEvals,
+		importedNamespaceDynamicAccesses,
 		importEmptyBlocks,
 		importTypeSideEffects,
 		indexedObjectTypes,
@@ -435,6 +440,8 @@ export const ts = createPlugin({
 		irregularWhitespaces,
 		isNaNComparisons,
 		literalConstructorWrappers,
+		loopAwaits,
+		loopFunctions,
 		mathMethods,
 		meaninglessVoidOperators,
 		misleadingVoidExpressions,
@@ -454,7 +461,6 @@ export const ts = createPlugin({
 		nonNullAssertedNullishCoalesces,
 		nonNullAssertedOptionalChains,
 		nonNullAssertionPlacement,
-		nonOctalDecimalEscapes,
 		nullishCheckStyle,
 		nullishCoalescingOperators,
 		numberMethodRanges,
@@ -572,7 +578,7 @@ export const ts = createPlugin({
 		singleVariableDeclarations,
 		sizeComparisonOperators,
 		sparseArrays,
-		staticMemberOnlyClasses,
+		spreadAccumulators,
 		stringCaseMismatches,
 		stringCodePoints,
 		stringSliceMethods,

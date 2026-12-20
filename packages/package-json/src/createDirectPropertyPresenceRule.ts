@@ -12,12 +12,12 @@ export interface CreatePropertyPresenceRuleOptions {
 	/**
 	 * A default value for the `ignorePrivate` rule option.
 	 */
-	ignorePrivateDefault?: boolean;
+	readonly ignorePrivateDefault?: boolean;
 
 	/**
 	 * Whether to put this rule in the "logical" preset.
 	 */
-	logical?: boolean;
+	readonly logical?: boolean;
 }
 
 export type PresenceRule<PropertyName extends string> = Rule<

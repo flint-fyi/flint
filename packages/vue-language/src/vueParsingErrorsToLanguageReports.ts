@@ -12,12 +12,13 @@ export function vueParsingErrorsToLanguageReports(
 		if ("code" in error) {
 			code += error.code.toString();
 			loc =
-				error.loc != null
-					? `:${error.loc.start.line}:${error.loc.start.column}`
-					: "";
+				error.loc == null
+					? ""
+					: `:${error.loc.start.line}:${error.loc.start.column}`;
 		}
 		return {
 			code,
+			kind: "syntax",
 			source: "vue",
 			text: `${fileName}${loc} - ${code}: ${error.name} - ${error.message}`,
 			...("code" in error &&

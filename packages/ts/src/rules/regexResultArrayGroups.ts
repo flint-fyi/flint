@@ -39,7 +39,7 @@ function extractCallExpression(expression: AST.Expression) {
 		return extractCallExpression(unwrapped.expression);
 	}
 
-	return undefined;
+	return;
 }
 
 function findAssignmentsToSymbol(
@@ -135,7 +135,7 @@ function getNamedGroupsFromExpression(
 		);
 	}
 
-	return undefined;
+	return;
 }
 
 function getRegexFromCall(
@@ -156,11 +156,11 @@ function getRegexFromExecCall(
 	sourceFile: AST.SourceFile,
 ) {
 	if (node.expression.kind !== SyntaxKind.PropertyAccessExpression) {
-		return undefined;
+		return;
 	}
 
 	if (node.expression.name.text !== "exec" || node.arguments.length !== 1) {
-		return undefined;
+		return;
 	}
 
 	const regexObject = node.expression.expression;
@@ -173,16 +173,16 @@ function getRegexFromMatchAllCall(
 	sourceFile: AST.SourceFile,
 ) {
 	if (node.expression.kind !== SyntaxKind.PropertyAccessExpression) {
-		return undefined;
+		return;
 	}
 
 	if (node.expression.name.text !== "matchAll" || node.arguments.length !== 1) {
-		return undefined;
+		return;
 	}
 
 	const objectType = typeChecker.getTypeAtLocation(node.expression.expression);
 	if (!(objectType.flags & ts.TypeFlags.StringLike)) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -201,12 +201,12 @@ function getRegexFromMatchCall(
 		node.expression.name.text !== "match" ||
 		node.arguments.length !== 1
 	) {
-		return undefined;
+		return;
 	}
 
 	const objectType = typeChecker.getTypeAtLocation(node.expression.expression);
 	if (!(objectType.flags & ts.TypeFlags.StringLike)) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -214,7 +214,7 @@ function getRegexFromMatchCall(
 
 	const info = getRegexInfoFromExpression(regexArg, typeChecker, sourceFile);
 	if (info?.flags.includes("g")) {
-		return undefined;
+		return;
 	}
 
 	return info;
@@ -242,7 +242,7 @@ function getRegexInfoFromExpression(
 		if (construction) {
 			return {
 				flags: construction.flags,
-				pattern: construction.pattern.replace(/\\\\/g, "\\"),
+				pattern: construction.pattern.replaceAll("\\\\", "\\"),
 			};
 		}
 	}
@@ -251,8 +251,7 @@ function getRegexInfoFromExpression(
 		const symbol = typeChecker.getSymbolAtLocation(unwrapped);
 		if (symbol) {
 			const declarations = symbol.getDeclarations() as
-				| AST.AnyNode[]
-				| undefined;
+				AST.AnyNode[] | undefined;
 			if (declarations) {
 				for (const declaration of declarations) {
 					if (
@@ -270,7 +269,7 @@ function getRegexInfoFromExpression(
 		}
 	}
 
-	return undefined;
+	return;
 }
 
 function getRegexInfoFromSymbol(
@@ -304,10 +303,6 @@ function getRegexInfoFromSymbol(
 					}
 				}
 			}
-
-			if (declaration.kind === SyntaxKind.Parameter) {
-				continue;
-			}
 		}
 	}
 
@@ -332,7 +327,7 @@ function getRegexInfoFromSymbol(
 		}
 	}
 
-	return undefined;
+	return;
 }
 
 function isAnyType(type: ts.Type): boolean {
@@ -373,13 +368,13 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	messages: {
 		preferGroups: {
 			primary:
-				"Use `.groups.{{ name }}` instead of numeric index for the named capturing group '{{ name }}'.",
+				"Use `.{{ access }}` instead of numeric index for the named capturing group '{{ name }}'.",
 			secondary: [
 				"When a regex has named capturing groups, accessing them by name is more readable and maintainable.",
 				"Numeric indices are fragile and can break if the regex pattern is modified.",
 			],
 			suggestions: [
-				"Replace the indexed access with `.groups.{{ name }}`.",
+				"Replace the indexed access with `.{{ access }}`.",
 				"Use the named capturing group syntax for better code clarity.",
 			],
 		},
@@ -423,14 +418,24 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
+					const isJavaScriptFile =
+						(sourceFile.flags & ts.NodeFlags.JavaScriptFile) !== 0;
+					const access = `${isJavaScriptFile ? "groups" : "groups!"}.${namedGroup.name}`;
+					const change = {
+						range: getTSNodeRange(node, sourceFile),
+						text: `${object.getText(sourceFile)}${node.questionDotToken ? "?" : ""}.${access}`,
+					};
+
 					context.report({
 						data: {
+							access,
 							name: namedGroup.name,
 						},
-						fix: {
-							range: getTSNodeRange(node, sourceFile),
-							text: `${object.getText(sourceFile)}${node.questionDotToken ? "?" : ""}.groups.${namedGroup.name}`,
-						},
+						// JavaScript has no non-null assertion, so type-checked JS would report `groups` as possibly undefined:
+						// https://github.com/microsoft/TypeScript/issues/23405
+						...(isJavaScriptFile
+							? { suggestions: [{ id: "useNamedGroup", ...change }] }
+							: { fix: change }),
 						message: "preferGroups",
 						range: {
 							begin: node.argumentExpression.getStart(sourceFile),

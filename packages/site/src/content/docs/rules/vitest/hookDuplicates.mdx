@@ -1,0 +1,136 @@
+---
+description: "Reports duplicate lifecycle hooks in the same scope."
+title: "hookDuplicates"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="vitest" rule="hookDuplicates" />
+
+Vitest runs every `beforeAll`, `beforeEach`, `aroundAll`, `aroundEach`, `afterEach` and `afterAll` hook declared in a scope.
+Declaring the same hook twice in one scope splits one setup or teardown step across several places.
+By default, Vitest runs `before` hooks in the order they are declared and `after` hooks in reverse order, so readers must know both rules to follow the execution order.
+
+This rule reports a hook that is already declared in the same scope.
+A hook with the same name inside a nested `describe` is a different scope, so this rule does not report it.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+describe("math", () => {
+	beforeEach(() => {
+		// ...
+	});
+
+	beforeEach(() => {
+		// ...
+	});
+
+	it("adds values", () => {});
+});
+```
+
+```ts
+afterAll(() => {
+	// ...
+});
+
+afterAll(() => {
+	// ...
+});
+
+it("adds values", () => {});
+```
+
+```ts
+aroundEach(async (runTest) => {
+	// ...
+	await runTest();
+});
+
+aroundEach(async (runTest) => {
+	// ...
+	await runTest();
+});
+
+it("adds values", () => {});
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+describe("math", () => {
+	beforeEach(() => {
+		// ...
+	});
+
+	afterEach(() => {
+		// ...
+	});
+
+	it("adds values", () => {});
+});
+```
+
+```ts
+describe("math", () => {
+	beforeEach(() => {
+		// ...
+	});
+
+	describe("addition", () => {
+		beforeEach(() => {
+			// ...
+		});
+
+		it("adds values", () => {});
+	});
+});
+```
+
+```ts
+describe("addition", () => {
+	beforeAll(() => {
+		// ...
+	});
+
+	it("adds values", () => {});
+});
+
+describe("subtraction", () => {
+	beforeAll(() => {
+		// ...
+	});
+
+	it("subtracts values", () => {});
+});
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+This rule is not configurable.
+
+## When Not to Use It
+
+If you keep several small hooks of the same type on purpose, for example one per concern, this rule might not be for you.
+
+## Further Reading
+
+- [Vitest API: Setup and Teardown](https://vitest.dev/api/#setup-and-teardown)
+- [Vitest Config: sequence.hooks](https://vitest.dev/config/sequence#sequence-hooks)
+- [Vitest Guide: Test Lifecycle](https://vitest.dev/guide/lifecycle)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="vitest" ruleId="hookDuplicates" />

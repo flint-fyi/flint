@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/vue-language",
-	"version": "0.4.0",
+	"version": "0.4.4",
 	"description": "[Experimental] Vue.js language for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,18 +11,19 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": true,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project vue-language"
+		"test": "vitest --config ../../vitest.config.ts --project vue-language"
 	},
 	"dependencies": {
 		"@flint.fyi/ts-patch": "workspace:^",
@@ -46,7 +47,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

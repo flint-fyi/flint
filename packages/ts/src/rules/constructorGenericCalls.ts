@@ -106,7 +106,6 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			const identifier = node.name;
 			const typeAnnotation = node.type;
 			const initializer = node.initializer;
-			const style = options.style;
 
 			if (
 				initializer?.kind !== SyntaxKind.NewExpression ||
@@ -115,6 +114,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return;
 			}
 
+			const style = options.style;
 			const constructorName = initializer.expression.text;
 
 			if (!typeAnnotation) {
@@ -186,10 +186,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					fix: [
 						{
 							range: {
-								begin: typeAnnotation.getStart(sourceFile),
+								// The type annotation's full start is directly after its colon.
+								begin: typeAnnotation.pos - 1,
 								end: typeAnnotation.getEnd(),
 							},
-							text: constructorName,
+							text: "",
 						},
 						{
 							range: {

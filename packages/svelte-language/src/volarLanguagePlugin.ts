@@ -11,7 +11,7 @@ import { dirname } from "pathe";
 import type { CompileError } from "svelte/compiler";
 import { internalHelpers, svelte2tsx } from "svelte2tsx";
 import type ts from "typescript";
-import type { CreateProgramOptions, ScriptKind } from "typescript";
+import type { CreateProgramOptions } from "typescript";
 
 import {
 	getPositionOfColumnAndLine,
@@ -37,7 +37,7 @@ export function volarLanguagePlugin(
 	return {
 		createVirtualCode(fileName, languageId, snapshot) {
 			if (languageId !== "svelte") {
-				return undefined;
+				return;
 			}
 			return {
 				codegenStacks: [],
@@ -59,14 +59,14 @@ export function volarLanguagePlugin(
 			if (fileName.endsWith(".svelte")) {
 				return "svelte";
 			}
-			return undefined;
+			return;
 		},
 		typescript: {
 			extraFileExtensions: [
 				{
 					extension: "svelte",
 					isMixedContent: true,
-					scriptKind: 7 satisfies ScriptKind.Deferred,
+					scriptKind: typescript.ScriptKind.Deferred,
 				},
 			],
 			getServiceScript(root) {
@@ -75,11 +75,11 @@ export function volarLanguagePlugin(
 						return {
 							code,
 							extension: ".tsx",
-							scriptKind: 4 satisfies ScriptKind.TSX,
+							scriptKind: typescript.ScriptKind.TSX,
 						};
 					}
 				}
-				return undefined;
+				return;
 			},
 		},
 		updateVirtualCode(fileName, virtualCode, snapshot) {
@@ -106,16 +106,18 @@ export function errorToLanguageReport(
 ): LanguageReport {
 	if (typeof error !== "object" || error == null) {
 		return {
+			kind: "syntax",
 			source: "svelte",
 			text: `${fileName} - Unknown error`,
 		};
 	}
 	const svelteError = isSvelteCompileError(error) ? error : null;
 	const loc =
-		svelteError?.start != null
-			? `:${svelteError.start.line}:${svelteError.start.column}`
-			: "";
+		svelteError?.start == null
+			? ""
+			: `:${svelteError.start.line}:${svelteError.start.column}`;
 	const res: LanguageReport = {
+		kind: "syntax",
 		source: "svelte",
 		text: `${fileName}${loc} - ${"message" in error && typeof error.message === "string" ? error.message : "Codegen error"}`,
 	};
@@ -185,11 +187,11 @@ function getEmbeddedTsCode(
 				});
 				if (current != null) {
 					let length = genOffset - current.genOffset;
-					const sourceText = text.substring(
+					const sourceText = text.slice(
 						current.sourceOffset,
 						current.sourceOffset + length,
 					);
-					const genText = tsx.code.substring(
+					const genText = tsx.code.slice(
 						current.genOffset,
 						current.genOffset + length,
 					);
@@ -262,13 +264,13 @@ function getEmbeddedTsCode(
 			mappings,
 			snapshot: {
 				getChangeRange() {
-					return undefined;
+					return;
 				},
 				getLength() {
 					return codeWithTypes.length;
 				},
 				getText(start, end) {
-					return codeWithTypes.substring(start, end);
+					return codeWithTypes.slice(start, end);
 				},
 			},
 		};
@@ -281,7 +283,7 @@ function getEmbeddedTsCode(
 			mappings: [],
 			snapshot: {
 				getChangeRange() {
-					return undefined;
+					return;
 				},
 				getLength() {
 					return 0;
