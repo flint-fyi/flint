@@ -120,7 +120,7 @@ describe(createTsrsTransport, () => {
 		const openProgram = () => {
 			const api = createAPI({
 				directoryExists: (directory) =>
-					[...files.keys()].some((file) => file.startsWith(`${directory}/`)),
+					files.keys().some((file) => file.startsWith(`${directory}/`)),
 				fileExists: (requested) => files.has(requested),
 				readFile: (requested) => files.get(requested),
 				realpath: (requested) => {
