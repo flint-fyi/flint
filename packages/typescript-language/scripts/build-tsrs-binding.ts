@@ -54,8 +54,10 @@ const crate = path.join(root, "tsrs-binding");
 const targetDirectory = path.join(root, "node_modules/.cache/tsrs-binding");
 
 const platformName = values.platform ?? getTsrsBindingPlatformName();
-const platform = tsrsBindingPlatforms[platformName];
-if (!platform) {
+const platform = Object.hasOwn(tsrsBindingPlatforms, platformName)
+	? tsrsBindingPlatforms[platformName]
+	: undefined;
+if (!platform && values.platform) {
 	throw new Error(
 		`There is no tsrs binding package for ${platformName}. Known platforms: ${Object.keys(tsrsBindingPlatforms).join(", ")}.`,
 	);
@@ -65,16 +67,17 @@ if (!platform) {
 // process would then run two copies of it. On Windows, linking it in means
 // the addon doesn't need the Visual C++ runtime to be installed.
 const crtStatic =
-	platform.libc === "musl"
+	platform?.libc === "musl"
 		? "-crt-static"
-		: platform.os === "win32"
+		: platform?.os === "win32"
 			? "+crt-static"
 			: undefined;
-const rustFlags = crtStatic && {
-	[`CARGO_TARGET_${platform.target.toUpperCase().replaceAll("-", "_")}_RUSTFLAGS`]: `-C target-feature=${crtStatic}`,
-};
+const rustFlags = platform &&
+	crtStatic && {
+		[`CARGO_TARGET_${platform.target.toUpperCase().replaceAll("-", "_")}_RUSTFLAGS`]: `-C target-feature=${crtStatic}`,
+	};
 
-if (values.platform) {
+if (values.platform && platform) {
 	// CI machines only have their own platform's standard library.
 	run("rustup", ["toolchain", "install"]);
 	run("rustup", ["target", "add", platform.target]);
@@ -84,28 +87,30 @@ run("cargo", [
 	values.zig ? "zigbuild" : "build",
 	"--locked",
 	"--release",
-	"--target",
-	platform.target,
+	...(platform ? ["--target", platform.target] : []),
 	"--target-dir",
 	targetDirectory,
 ]);
 
 const library = path.join(
 	targetDirectory,
-	platform.target,
+	platform?.target ?? "",
 	"release",
 	{
 		darwin: "libflint_tsrs_binding.dylib",
 		win32: "flint_tsrs_binding.dll",
-	}[platform.os] ?? "libflint_tsrs_binding.so",
+	}[platform?.os ?? process.platform] ?? "libflint_tsrs_binding.so",
 );
-const packageDirectory = path.join(root, "npm", platformName);
 
-replaceFile(library, path.join(packageDirectory, "tsrs.node"));
-writeFileSync(
-	path.join(packageDirectory, "THIRD-PARTY-NOTICES.txt"),
-	createNotices(platformName, platform.target),
-);
+// Platforms without a package can still use a build in Flint's repository.
+if (platform) {
+	const packageDirectory = path.join(root, "npm", platformName);
+	replaceFile(library, path.join(packageDirectory, "tsrs.node"));
+	writeFileSync(
+		path.join(packageDirectory, "THIRD-PARTY-NOTICES.txt"),
+		createNotices(platformName, platform.target),
+	);
+}
 
 // The loader prefers this file, so only a build for this machine writes it.
 if (!values.platform) {
@@ -250,7 +255,7 @@ function readLicenseTexts(cratePackage: CargoPackage): string[] {
 	const copy = path.join(
 		crate,
 		"licenses",
-		`${path.basename(cratePackage.repository ?? cratePackage.name)}.txt`,
+		`${path.basename(cratePackage.repository?.replace(/(?:\.git)?\/*$/, "") ?? cratePackage.name)}.txt`,
 	);
 	if (!existsSync(copy)) {
 		throw new Error(
