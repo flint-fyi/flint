@@ -28,6 +28,7 @@ pnpm --filter=performance-testing measure
 `generate` replaces `packages/performance-testing/cases`, which gets one workspace for ESLint and one for each Flint checkout, with identical fixtures in each.
 
 `measure` runs each size-and-rule comparison, then Flint's scenarios: cold project startup, a warm unchanged lint, one changed file after a cached lint, type-aware rules, Astro, Svelte, and Vue.
+Run one `measure` at a time, as sessions would share each scenario's cache as well as the machine.
 It prints Markdown tables, and saves them along with every raw measurement under `packages/performance-testing/results`.
 
 ## Variants
@@ -93,6 +94,8 @@ Resident memory counts pages that processes share once for each of them.
 A variant shows as `failed` instead of getting a time when any of its runs crashes, lints a different number of files, or changes what it reports.
 Flint also fails when it runs a different number of rules than the case has, and typescript-eslint when its backend starts the wrong native process.
 Changes are marked with `\*`, and the rules are listed, when a rule didn't report the same number of problems in both variants.
+Rules that report nothing in the fixtures aren't checked, which is most of `many`: they count as run even if they stopped working.
+Flint's number of files is how many it found, so reports in some of the nested files check that those were linted.
 The Astro, Svelte, and Vue scenarios run each checkout's own `logical` preset, so their changes are also marked when the numbers of rules differ.
 
 The warm and changed-file scenarios prepare the cache again before every run so runs do not share cache state.
@@ -101,8 +104,9 @@ Linters only get the environment variables that programs need to start, so varia
 Results include a warning when:
 
 - Other programs kept more than 1.5 cores busy on average during timing
-- Memory sampling missed a native process, or memory that Hyperfine saw a single process use
+- Memory sampling missed a native process, or more than 5% of what Hyperfine saw a single process use
 - Memory was sampled fewer than 8 times in a run
+- No variant reported anything in a case
 - A checkout's source files were newer than its built or packed packages, or changed after `generate`
 
 Rules aren't timed individually, because Flint doesn't expose timings within a run and the first rule to ask for a type pays for every later rule that reuses it.

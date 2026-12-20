@@ -13,6 +13,9 @@ vi.mock("./observeRun.ts", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	observeRun,
 }));
+vi.mock("./watchBackground.ts", () => ({
+	watchBackground: () => (ownSeconds: number) => 5 - ownSeconds,
+}));
 vi.mock("./runInHyperfine.ts", () => ({ runInHyperfine }));
 
 const options: MeasureOptions = {
@@ -30,6 +33,7 @@ const options: MeasureOptions = {
 const observed: ObservedRun = {
 	childNames: ["tsc"],
 	exitCode: 0,
+	largestProcessBytes: 100,
 	peak: [
 		{ bytes: 100, name: "node" },
 		{ bytes: 50, name: "tsc" },
@@ -71,9 +75,10 @@ describe(measureVariant, () => {
 
 		const actual = await measure();
 
+		expect(actual.backgroundCores).toBe(3);
 		expect(actual.time.seconds).toHaveLength(10);
 		expect(actual.memory).toEqual({
-			largestProcessBytes: 110,
+			largestProcessBytes: { exact: 110, sampled: 100 },
 			mean: 150,
 			missedProcesses: [],
 			peaks: [observed.peak, observed.peak, observed.peak],

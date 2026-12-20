@@ -72,7 +72,7 @@ export async function findStaleness(
 		path: string;
 	},
 ): Promise<string[]> {
-	const { commit, name, packed, stale } = await describeCheckout(
+	const { name, packed, stale } = await describeCheckout(
 		generated,
 		new Map(Object.entries(generated.artifacts)),
 	);
@@ -83,9 +83,7 @@ export async function findStaleness(
 					`${name} was built or packed before the latest changes to ${generated.stale.join(", ")}, so its packages may not match the commit listed below.`,
 				]
 			: []),
-		...(commit === generated.commit &&
-		packed === generated.packed &&
-		isDeepStrictEqual(stale, generated.stale)
+		...(packed === generated.packed && isDeepStrictEqual(stale, generated.stale)
 			? []
 			: [
 					`${name} changed after its cases were generated, and those changes weren't measured.`,

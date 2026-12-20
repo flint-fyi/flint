@@ -123,6 +123,18 @@ describe(describeCheckout, () => {
 		]);
 	});
 
+	it("warns when source was edited since generating", async () => {
+		const generated = await describeExample();
+		await setModified(
+			path.join(directory, "packages/core/src/nested/index.ts"),
+			4000,
+		);
+
+		expect(await findExampleStaleness(generated)).toEqual([
+			"flint@example changed after its cases were generated, and those changes weren't measured.",
+		]);
+	});
+
 	it("warns when the packages were already stale when generating", async () => {
 		expect(
 			(await findExampleStaleness({ stale: ["@flint.fyi/core"] }))[0],

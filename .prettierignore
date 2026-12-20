@@ -2,6 +2,6 @@ packages/*/.astro
 packages/*/dist
 packages/*/lib
 packages/performance-testing/cases
-packages/performance-testing/cases-baseline
+packages/performance-testing/results
 /pnpm-lock.yaml
 **/*.mdx

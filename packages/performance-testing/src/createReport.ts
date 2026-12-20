@@ -75,7 +75,8 @@ export function createReport(
 			...results.machine,
 			...results.checkouts,
 			...Object.entries(results.versions).map(
-				([workspace, versions]) => `${workspace}: ${versions.join(", ")}`,
+				([workspace, versions]) =>
+					`${workspace}: ${versions.map((version) => `\`${version}\``).join(", ")}`,
 			),
 		]),
 	].join("\n\n");
@@ -229,47 +230,59 @@ function createTable([headings = [], ...rows]: string[][]): string {
 }
 
 function findWarnings({ labels, variants }: MeasuredCase): string[] {
-	return Object.entries(variants).flatMap(([name, variant]) => {
-		const prefix = `${name} in ${labels.join(" / ")}`;
-		if (typeof variant === "string") {
-			return [
-				`${prefix} failed: ${variant.replaceAll(/\s+/g, " ").slice(0, 300)}`,
-			];
-		}
+	const measurements = Object.values(variants).filter(
+		(variant) => typeof variant === "object",
+	);
+	const unreported =
+		measurements.length &&
+		measurements.every(({ reports }) => !Object.keys(reports).length);
 
-		const { backgroundCores, memory } = variant;
-		const warnings: string[] = [];
+	return [
+		...(unreported
+			? [
+					`Nothing was reported in ${labels.join(" / ")}, so nothing shows that its rules worked.`,
+				]
+			: []),
+		...Object.entries(variants).flatMap(([name, variant]) => {
+			const prefix = `${name} in ${labels.join(" / ")}`;
+			if (typeof variant === "string") {
+				return [
+					`${prefix} failed: ${variant.replaceAll(/\s+/g, " ").slice(0, 300)}`,
+				];
+			}
 
-		if (backgroundCores > busyCoresThreshold) {
-			warnings.push(
-				`${prefix} was timed while other work kept ${backgroundCores.toFixed(1)} cores busy.`,
-			);
-		}
+			const { backgroundCores, memory } = variant;
+			const warnings: string[] = [];
 
-		if (
-			memory?.largestProcessBytes &&
-			memory.mean < memory.largestProcessBytes * 0.95
-		) {
-			warnings.push(
-				`${prefix} used at least ${formatMebibytes(memory.largestProcessBytes)} MiB, which sampling missed.`,
-			);
-		}
+			if (backgroundCores > busyCoresThreshold) {
+				warnings.push(
+					`${prefix} was timed while other work kept ${backgroundCores.toFixed(1)} cores busy.`,
+				);
+			}
 
-		const fewestSamples = Math.min(...(memory?.samples ?? []));
-		if (fewestSamples < leastSamples) {
-			warnings.push(
-				`${prefix} only had its memory sampled ${fewestSamples} times in a run, so it could have used more.`,
-			);
-		}
+			const { exact = 0, sampled = 0 } = memory?.largestProcessBytes ?? {};
+			if (sampled < exact * 0.95) {
+				warnings.push(
+					`${prefix} had a process that used ${formatMebibytes(exact)} MiB, of which sampling only saw ${formatMebibytes(sampled)} MiB.`,
+				);
+			}
 
-		if (memory?.missedProcesses.length) {
-			warnings.push(
-				`${prefix} used more memory than listed, because sampling missed ${memory.missedProcesses.join(", ")} in at least one run.`,
-			);
-		}
+			const fewestSamples = Math.min(...(memory?.samples ?? []));
+			if (fewestSamples < leastSamples) {
+				warnings.push(
+					`${prefix} only had its memory sampled ${fewestSamples} times in a run, so it could have used more.`,
+				);
+			}
 
-		return warnings;
-	});
+			if (memory?.missedProcesses.length) {
+				warnings.push(
+					`${prefix} used more memory than listed, because sampling missed ${memory.missedProcesses.join(", ")} in at least one run.`,
+				);
+			}
+
+			return warnings;
+		}),
+	];
 }
 
 function formatDelta(

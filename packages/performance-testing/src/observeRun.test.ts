@@ -84,6 +84,10 @@ describe(observeRun, () => {
 
 			expect(actual.childNames).toHaveLength(1);
 			expect(actual.peak).toHaveLength(2);
+			expect(actual.largestProcessBytes).toBeGreaterThan(150 * 1024 ** 2);
+			expect(actual.largestProcessBytes).toBeLessThan(
+				sumBytes(actual.peak ?? []),
+			);
 			expect(sumBytes(actual.peak ?? [])).toBeGreaterThan(250 * 1024 ** 2);
 		},
 	);

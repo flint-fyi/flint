@@ -1,3 +1,7 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
 
@@ -23,6 +27,28 @@ describe("native timing scenarios", () => {
 			expect(actual).toMatchObject({ exitCode: expected, stdout: "filled" });
 		},
 	);
+
+	it("only changes one file after linting when preparing the changed scenario", async () => {
+		const changed = nativeScenarios.find(({ slug }) => slug === "changed");
+		const directory = await fs.mkdtemp(
+			path.join(os.tmpdir(), "flint-changed-"),
+		);
+
+		try {
+			await fs.mkdir(path.join(directory, "src"));
+			await fs.writeFile(path.join(directory, "benchmark-input.ts"), "input;");
+			const linted = await execa({ cwd: directory, shell: true })(
+				changed?.prepare?.("cat src/index.ts") ?? "",
+			);
+
+			expect(linted.stdout).toBe("input;");
+			expect(
+				(await fs.readFile(path.join(directory, "src/index.ts"))).toString(),
+			).toBe('input;\nfor (const key in ["changed"]) {}\n');
+		} finally {
+			await fs.rm(directory, { force: true, recursive: true });
+		}
+	});
 
 	it.each(nativeScenarios)("creates a package file for $label", (scenario) => {
 		expect(createNativeScenarioFiles(scenario)["package.json"]).toEqual([

@@ -16,6 +16,9 @@ export interface ObservedRun {
 
 	exitCode: number | undefined;
 
+	/** The most memory that any one process was seen using. */
+	largestProcessBytes: number;
+
 	/**
 	 * Every process of the run at the moment their memory summed highest, or
 	 * undefined where ps is unavailable, such as on Windows.
@@ -69,6 +72,7 @@ export async function observeRun(
 	});
 
 	const childNames = new Set<string>();
+	let largestProcessBytes = 0;
 	let peak: ProcessMemory[] = [];
 	let samples = 0;
 
@@ -95,6 +99,11 @@ export async function observeRun(
 				childNames.add(name);
 			}
 
+			largestProcessBytes = Math.max(
+				largestProcessBytes,
+				...tree.map(({ bytes }) => bytes),
+			);
+
 			if (sumBytes(tree) > sumBytes(peak)) {
 				peak = tree;
 			}
@@ -106,6 +115,7 @@ export async function observeRun(
 	return {
 		...exit,
 		childNames: peak.length ? [...childNames].toSorted() : undefined,
+		largestProcessBytes,
 		peak: peak.length ? peak : undefined,
 		samples,
 		stderr: Buffer.concat(stderr).toString(),

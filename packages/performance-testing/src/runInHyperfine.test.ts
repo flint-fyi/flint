@@ -33,6 +33,7 @@ describe(runInHyperfine, () => {
 
 		expect(getArguments()[0]).toBe('"/with space/node" "cli.mjs"');
 		expect(getArguments()).toContain("--shell=none");
+		expect(getArguments().join(" ")).toContain("memory_peak_resident:MiB");
 		expect(getArguments().join(" ")).toContain("--runs 1");
 		expect(getArguments().join(" ")).not.toContain("--ignore-failure");
 	});

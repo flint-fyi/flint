@@ -44,7 +44,7 @@ export const nativeScenarios: NativeScenario[] = [
 		label: "One changed file",
 		language: "typescript",
 		prepare: (flint) =>
-			`cp benchmark-input.ts src/index.ts && ${createWarmCacheScript(flint)} && printf '\nexport const benchmarkChange = true;\n' >> src/index.ts`,
+			`cp benchmark-input.ts src/index.ts && ${createWarmCacheScript(flint)} && printf '\nfor (const key in ["changed"]) {}\n' >> src/index.ts`,
 		rules: 1,
 		slug: "changed",
 	},

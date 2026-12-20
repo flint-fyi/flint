@@ -62,10 +62,10 @@ export interface MeasureOptions extends RunContext {
 
 export interface MemoryMeasurement extends Summary {
 	/**
-	 * Mean exact peak of the largest process alone during the timed runs.
-	 * Samples well below it must have missed the real peak.
+	 * Mean peak of the largest process alone: exactly, in the timed runs, and as
+	 * sampled. Samples well below the exact peak must have missed it.
 	 */
-	largestProcessBytes: number | undefined;
+	largestProcessBytes: { exact: number | undefined; sampled: number };
 
 	/** Native processes that the peak of at least one run leaves out. */
 	missedProcesses: string[];
@@ -262,7 +262,12 @@ function summarizeMemory(
 
 	return {
 		...summarize(peaks.map(sumBytes)),
-		largestProcessBytes: largest.length ? summarize(largest).mean : undefined,
+		largestProcessBytes: {
+			exact: largest.length ? summarize(largest).mean : undefined,
+			sampled: summarize(
+				observed.map(({ largestProcessBytes }) => largestProcessBytes),
+			).mean,
+		},
 		missedProcesses: [...started].filter(
 			(name) =>
 				isNativeProcess(name) &&

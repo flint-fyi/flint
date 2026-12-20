@@ -13,7 +13,7 @@ function createMeasurement(
 	return {
 		backgroundCores: 0.2,
 		memory: {
-			largestProcessBytes: 100 * mebibyte,
+			largestProcessBytes: { exact: 100 * mebibyte, sampled: 98 * mebibyte },
 			mean: 150 * mebibyte,
 			missedProcesses: [],
 			peaks: [
@@ -153,7 +153,10 @@ describe(createReport, () => {
 						...measurement,
 						memory: measurement.memory && {
 							...measurement.memory,
-							largestProcessBytes: 200 * mebibyte,
+							largestProcessBytes: {
+								exact: 120 * mebibyte,
+								sampled: 110 * mebibyte,
+							},
 						},
 					},
 				},
@@ -164,7 +167,7 @@ describe(createReport, () => {
 			"- flint in 2 / 1 was timed while other work kept 2.3 cores busy.",
 		);
 		expect(actual).toContain(
-			"- flint in 2 / 1 used at least 200 MiB, which sampling missed.",
+			"- flint in 2 / 1 had a process that used 120 MiB, of which sampling only saw 110 MiB.",
 		);
 	});
 
@@ -184,6 +187,27 @@ describe(createReport, () => {
 
 		expect(actual).toContain("| -50.0%\\* |");
 		expect(actual).toContain("| Vue | (rules run) | 1 | 41 |");
+	});
+
+	it("warns when no variant reported anything", () => {
+		const silent = { labels: ["2", "deprecated (1)"], rules: "deprecated" };
+		const unreported = createMeasurement(1, { reports: {} });
+		const warning =
+			"- Nothing was reported in 2 / deprecated (1), so nothing shows that its rules worked.";
+
+		expect(
+			report([
+				{ ...silent, variants: { flint: unreported, tseslint: unreported } },
+			]),
+		).toContain(warning);
+		expect(
+			report([
+				{
+					...silent,
+					variants: { flint: unreported, tseslint: createMeasurement(1) },
+				},
+			]),
+		).not.toContain(warning);
 	});
 
 	it("warns when a run had too few samples to find its peak", () => {
@@ -250,7 +274,7 @@ describe(createReport, () => {
 		expect(actual).toContain("| Vue | 1.00 s ± 0.00 s |");
 		expect(actual).toContain("- Example warning.\n- flint in Vue was timed");
 		expect(actual).toContain(
-			"- Apple M1\n- flint: abc on example\n- eslint: eslint@1.2.3",
+			"- Apple M1\n- flint: abc on example\n- eslint: `eslint@1.2.3`",
 		);
 	});
 
