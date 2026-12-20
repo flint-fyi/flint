@@ -178,7 +178,7 @@ describe(createTsrsTransport, () => {
 			process.execPath,
 			[
 				fileURLToPath(
-					new URL("test/askInCallback.testProcess.ts", import.meta.url),
+					import.meta.resolve("./test/askInCallback.testProcess.ts"),
 				),
 			],
 			{ encoding: "utf8", killSignal: "SIGKILL", timeout: 20_000 },
