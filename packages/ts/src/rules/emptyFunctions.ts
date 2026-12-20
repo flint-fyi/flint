@@ -3,7 +3,10 @@ import {
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
-import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import {
+	isParameterPropertyDeclaration,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -65,6 +68,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 				},
 				Constructor: (node, { sourceFile }) => {
+					if (
+						node.parameters.some((parameter) =>
+							isParameterPropertyDeclaration(parameter, node),
+						)
+					) {
+						return;
+					}
+
 					checkFunctionBody(node, node.body, sourceFile);
 				},
 				FunctionDeclaration: (node, { sourceFile }) => {
