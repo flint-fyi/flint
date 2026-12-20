@@ -75,7 +75,7 @@ describe(createTypeScriptServerHost, () => {
 	});
 
 	it("treats a directory as empty when the host cannot read it", () => {
-		const { readDirectorySync } = host;
+		const readDirectorySync = host.readDirectorySync.bind(host);
 		vi.spyOn(host, "readDirectorySync").mockImplementation((directoryPath) => {
 			if (directoryPath === `${root}/src/nested`) {
 				throw Object.assign(new Error("permission denied"), { code: "EACCES" });

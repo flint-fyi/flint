@@ -118,6 +118,21 @@ describe("createDiskBackedLinterHost", () => {
 		},
 	);
 
+	it.skipIf(process.platform === "win32")(
+		"skips a looping symlink when reading its directory",
+		async () => {
+			const host = createDiskBackedLinterHost(integrationRoot);
+			const loopPath = path.join(integrationRoot, "loop");
+			fs.writeFileSync(path.join(integrationRoot, "file.txt"), "hello");
+			fs.symlinkSync(loopPath, loopPath);
+
+			const entries = [{ name: "file.txt", type: "file" }];
+			expect(host.fileTypeSync(loopPath)).toBeUndefined();
+			expect(host.readDirectorySync(integrationRoot)).toEqual(entries);
+			expect(await host.readDirectory(integrationRoot)).toEqual(entries);
+		},
+	);
+
 	describe("file touch times", () => {
 		it("returns the modification time of an existing file", async () => {
 			const host = createDiskBackedLinterHost(integrationRoot);
