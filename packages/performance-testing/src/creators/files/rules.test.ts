@@ -40,6 +40,7 @@ describe(selectComparedRules, () => {
 		["another plugin", "defaultParameterLast", "eslint/default-param-last"],
 		["only a different rule", "charAtComparisons", undefined],
 		["a rule just for JavaScript", "getterReturns", undefined],
+		["a rule that checks less", "arrayIncludesMethods", undefined],
 	])(
 		"selects the matching Oxlint rule when it's from %s",
 		(_, flint, expected) => {

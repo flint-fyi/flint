@@ -319,9 +319,13 @@ function formatSummary(
 }
 
 function getVariantNames(measured: readonly MeasuredCase[]): string[] {
-	return [
-		...new Set(measured.flatMap(({ variants }) => Object.keys(variants))),
-	];
+	// Starting from the fullest case keeps the order that variants were measured
+	// in, even when the first case leaves out one from the middle.
+	const names = measured
+		.map(({ variants }) => Object.keys(variants))
+		.toSorted((left, right) => right.length - left.length);
+
+	return [...new Set(names.flat())];
 }
 
 function hasDifferentReports(

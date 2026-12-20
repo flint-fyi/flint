@@ -106,6 +106,37 @@ describe(createReport, () => {
 		expect(actual).not.toContain("Differing reports");
 	});
 
+	it("keeps the last variant as the candidate when the first case leaves out another", () => {
+		const actual = report([
+			{
+				labels: ["2", "common (128)"],
+				rules: "common",
+				variants: {
+					tseslint: createMeasurement(2, { reports: eslintReports }),
+					// eslint-disable-next-line perfectionist/sort-objects -- Variants are in the order they're measured in.
+					"flint@main": createMeasurement(1),
+				},
+			},
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					tseslint: createMeasurement(2, { reports: eslintReports }),
+					// eslint-disable-next-line perfectionist/sort-objects -- Variants are in the order they're measured in.
+					oxlint: createMeasurement(0.5, {
+						reports: { "typescript/no-for-in-array": 1 },
+					}),
+					// eslint-disable-next-line perfectionist/sort-objects -- Variants are in the order they're measured in.
+					"flint@main": createMeasurement(1),
+				},
+			},
+		]);
+
+		expect(actual).toContain(
+			"| files | rules | tseslint time | oxlint time | flint@main time | Δ flint@main vs tseslint | Δ flint@main vs oxlint |",
+		);
+	});
+
 	it("marks run counts when some variants had fewer runs", () => {
 		const actual = report([
 			{

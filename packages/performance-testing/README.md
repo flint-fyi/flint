@@ -64,7 +64,7 @@ pnpm --filter=performance-testing measure --variants tseslint,oxlint,flint --sce
 ```
 
 Changes in those rows can't be compared with the ones for `common` and `many`, which run more rules.
-Each rule is compared with the Oxlint rule of the same name as ESLint's, unless Oxlint only runs that on JavaScript files.
+Each rule is compared with the Oxlint rule of the same name as ESLint's, unless Oxlint only runs that on JavaScript files or it leaves out what Flint's rule checks.
 
 ## Options
 

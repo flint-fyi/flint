@@ -11,10 +11,7 @@ import {
 } from "./createReport.ts";
 import { createTestCaseSlug } from "./createTestCaseSlug.ts";
 import { countCaseFiles } from "./creators/createCaseFiles.ts";
-import {
-	findRulesWithoutOxlint,
-	selectComparedRules,
-} from "./creators/files/rules.ts";
+import { selectComparedRules } from "./creators/files/rules.ts";
 import { findStaleness } from "./describeCheckout.ts";
 import { countBusyCores, describeMachine } from "./describeMachine.ts";
 import { readManifest } from "./manifest.ts";
@@ -33,6 +30,10 @@ import {
 } from "./options.ts";
 import { quoteCommand } from "./quoteCommand.ts";
 import type { MeasuredCase, Results } from "./results.ts";
+import {
+	describeLeftOutVariants,
+	selectAbleVariants,
+} from "./selectAbleVariants.ts";
 import { testCasesPath } from "./testCases.ts";
 import { createVariants, type Variant } from "./variants.ts";
 
@@ -96,26 +97,11 @@ const plannedVariants = new Set(
 
 // Fails before measuring anything when a reference won't be measured.
 createComparison(
-	Array.from(plannedVariants, ({ name }) => name),
+	variants.flatMap((variant) =>
+		plannedVariants.has(variant) ? variant.name : [],
+	),
 	options.references,
 );
-
-function findUnequalRuleSets(): string[] {
-	if (variants.every(({ linter }) => linter !== "oxlint")) {
-		return [];
-	}
-
-	return [...new Set(plannedCases.map(({ row }) => row.rules))].flatMap(
-		(ruleSet = "") => {
-			const missing = findRulesWithoutOxlint(ruleSet).length;
-			return missing
-				? [
-						`oxlint wasn't measured with ${ruleSet}, because it has no equivalent for ${missing} of its ${selectComparedRules(ruleSet).length} rules.`,
-					]
-				: [];
-		},
-	);
-}
 
 async function measure(
 	variant: Variant,
@@ -178,14 +164,6 @@ function planCase(fileCount: number, ruleSet: string): PlannedCase {
 	const testCase = { files: fileCount, rules: ruleSet };
 	const createdFiles = countCaseFiles(testCase);
 	const ruleCount = selectComparedRules(ruleSet).length;
-	const missing = findRulesWithoutOxlint(ruleSet).length;
-	const ableVariants = variants.filter(
-		({ linter }) => linter !== "oxlint" || !missing,
-	);
-
-	if (!ableVariants.length) {
-		throw new Error(`No selected variant has each of the ${ruleSet} rules.`);
-	}
 
 	return {
 		directory: createTestCaseSlug(testCase),
@@ -200,7 +178,7 @@ function planCase(fileCount: number, ruleSet: string): PlannedCase {
 			rules: ruleSet,
 		},
 		ruleCount,
-		variants: ableVariants,
+		variants: selectAbleVariants(variants, ruleSet),
 	};
 }
 
@@ -243,7 +221,7 @@ const results: Results = {
 	),
 	warnings: [
 		...(await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
-		...findUnequalRuleSets(),
+		...(files.length ? describeLeftOutVariants(variants, rules) : []),
 	],
 };
 

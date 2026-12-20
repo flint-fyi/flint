@@ -39,8 +39,12 @@ function selectESLintRule(references: LinterRuleReference[]) {
 		);
 }
 
-// Oxlint only runs these on JavaScript files, while cases are in TypeScript.
-const javascriptOxlintRules = new Set(["eslint/getter-return"]);
+const unequalOxlintRules = new Set([
+	// Only runs on JavaScript files, while cases are in TypeScript.
+	"eslint/getter-return",
+	// Only checks indexOf(), and not the some() calls that Flint's rule is about.
+	"unicorn/prefer-includes",
+]);
 
 // Oxlint names its rules after the ESLint rules that they're ported from.
 // Other rules that the same Flint rule is mapped to check something else.
@@ -60,7 +64,7 @@ function selectOxlintRule(
 		.map((reference) => reference.name)
 		.filter(
 			(reference) =>
-				reference.endsWith(`/${name}`) && !javascriptOxlintRules.has(reference),
+				reference.endsWith(`/${name}`) && !unequalOxlintRules.has(reference),
 		);
 
 	return named.find((rule) => rule === `${plugin}/${name}`) ?? named[0];
