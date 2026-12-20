@@ -24,9 +24,11 @@
 		"./test-utils": "./src/test/createNativeSourceFile.testUtils.ts"
 	},
 	"files": [
-		"dist/"
+		"dist/",
+		"tsrs.node"
 	],
 	"scripts": {
+		"build:tsrs": "node scripts/build-tsrs-binding.ts",
 		"generate:ast": "node scripts/generate-ast.ts",
 		"test": "pnpm test:ast && vitest --config ../../vitest.config.ts --project typescript-language",
 		"test:ast": "pnpm generate:ast && git diff --exit-code -- src/types/ast.ts"

@@ -1,0 +1,32 @@
+[package]
+name = "flint_tsrs_binding"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# The tsrs crates have to come from the same release as the `tsrs` npm package, whose client decodes their replies.
+[dependencies]
+corosensei = "=0.3.4"
+mimalloc-safe = { version = "=0.2.1", features = ["v3", "no_thp"] }
+napi = { version = "=3.17.0", default-features = false, features = ["napi9"] }
+napi-derive = "=3.8.0"
+tsrs_api = "=7.1.0"
+tsrs_api_transport = "=7.1.0"
+tsrs_contentmapper = "=7.1.0"
+tsrs_vfs = "=7.1.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+mimalloc-safe = { version = "=0.2.1", features = ["local_dynamic_tls"] }
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+# The settings tsrs releases its own binaries with, apart from profile-guided optimization.
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = "symbols"

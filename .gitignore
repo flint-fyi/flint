@@ -3,6 +3,7 @@ node_modules
 packages/*/.astro
 packages/*/dist
 packages/*/lib
+packages/typescript-language/tsrs.node
 tsconfig.vitest-temp.json
 /*.tgz
 *.tsbuildinfo

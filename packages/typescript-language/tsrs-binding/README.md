@@ -1,0 +1,32 @@
+# tsrs binding
+
+A Node.js addon that runs [tsrs](https://github.com/oxc-project/tsrs)'s API session inside Flint's process.
+`createTsrsTransport` hands it to the client in the `tsrs` npm package, in place of the child process that client starts by default.
+
+## Building
+
+Install [Rust](https://rustup.rs), then run this from the repository's root:
+
+```shell
+pnpm --filter=typescript-language build:tsrs
+```
+
+rustup installs the toolchain pinned in `rust-toolchain.toml`.
+The result is `packages/typescript-language/tsrs.node`, for the machine's own platform.
+
+The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as its client decodes their replies.
+
+## How requests run
+
+- Nearly all requests ask a checker about one file's nodes, types and symbols, and run on JavaScript's own thread.
+  Waking another thread and sleeping until it answers takes longer than most of these requests do.
+- They run on a separate 512 MiB stack, the size `tsrs --api` uses, as type checking recurses far deeper than Node.js's stack allows.
+  If one needs a file from JavaScript, it is suspended and JavaScript runs on its usual stack until it has the answer.
+- Other requests, such as loading programs, parsing configs and getting diagnostics, run on a thread that the session keeps for them.
+  tsrs can read files for those on its thread pool, and only JavaScript's thread can answer those reads.
+
+A panic unwinds to the session, which answers with a `panic: ` error.
+A stack overflow or running out of memory ends the whole process, where it would otherwise end only the child process.
+
+tsrs reserves a fixed range of addresses on Linux and macOS, so one process can only load one copy of the addon there.
+Several sessions and worker threads can share that copy.
