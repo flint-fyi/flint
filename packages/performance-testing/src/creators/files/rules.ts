@@ -50,6 +50,8 @@ const incomparableRules = new Set([
 	"arrayLoops",
 	// Oxlint only checks JavaScript files, while cases are in TypeScript.
 	"getterReturns",
+	// Flint allows every directive by default, while the others report them.
+	"tsComments",
 ]);
 
 // Oxlint names its rules after the ESLint rules that they're ported from.

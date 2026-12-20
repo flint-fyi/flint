@@ -113,7 +113,7 @@ describe(createReport, () => {
 					labels: ["2", "common (128)"],
 					rules: "common",
 					variants: {
-						"flint@main": createMeasurement(1),
+						"flint@main": createMeasurement(1, { reports: {} }),
 						tseslint: createMeasurement(2, { reports: eslintReports }),
 					},
 				},
@@ -133,6 +133,9 @@ describe(createReport, () => {
 
 		expect(actual).toContain(
 			"| files | rules | tseslint time | oxlint time | flint@main time | Δ flint@main vs tseslint | Δ flint@main vs oxlint |",
+		);
+		expect(actual).toContain(
+			"| case | rule | tseslint | oxlint | flint@main |",
 		);
 	});
 

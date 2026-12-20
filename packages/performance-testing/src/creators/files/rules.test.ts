@@ -41,6 +41,7 @@ describe(selectComparedRules, () => {
 		["only a different rule", "charAtComparisons", undefined],
 		["a rule just for JavaScript", "getterReturns", undefined],
 		["a rule that checks less", "arrayIncludesMethods", undefined],
+		["a rule that only checks by default", "tsComments", undefined],
 		["a rule that checks something else", "arrayLoops", undefined],
 		[
 			"a rule that checks another way to write it",
