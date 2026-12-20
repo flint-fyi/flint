@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createFlintConfigFile } from "./createFlintConfigFile.ts";
-import { comparedRules } from "./rules.ts";
+import { selectComparedRules } from "./rules.ts";
 
 describe(createFlintConfigFile, () => {
 	it("enables the single rule when given the 1 rules count", () => {
@@ -32,7 +32,7 @@ describe(createFlintConfigFile, () => {
 		const actual = createFlintConfigFile("many");
 
 		expect(
-			comparedRules.many.every(({ flint }) =>
+			selectComparedRules("many").every(({ flint }) =>
 				actual.includes(`${flint}: true`),
 			),
 		).toBe(true);

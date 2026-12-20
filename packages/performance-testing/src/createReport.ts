@@ -1,0 +1,303 @@
+import { calculateDelta } from "./calculateDelta.ts";
+import { selectComparedRules } from "./creators/files/rules.ts";
+import type { Measurement, MemoryMeasurement } from "./measureVariant.ts";
+import type { MeasuredCase, Results } from "./results.ts";
+import type { Summary } from "./summarize.ts";
+
+/** How many cores unrelated work can keep busy before there's a warning. */
+export const busyCoresThreshold = 1.5;
+
+export interface ReportOptions {
+	/** The variant whose change against each reference is shown. */
+	candidate: string;
+
+	references: readonly string[];
+}
+
+interface Metric {
+	format: (measurement: Measurement, mostRuns: number) => string;
+	getSummary: (measurement: Measurement) => Summary | undefined;
+	heading: string;
+}
+
+const integerFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 0 });
+
+const metrics: Metric[] = [
+	{
+		format: ({ time }, mostRuns) => {
+			const runs = time.seconds.length;
+			return `${formatTime(time)}${runs === mostRuns ? "" : ` (${runs})`}`;
+		},
+		getSummary: ({ time }) => time,
+		heading: "time",
+	},
+	{
+		format: ({ memory }) => (memory ? formatMemory(memory) : "unavailable"),
+		getSummary: ({ memory }) => memory,
+		heading: "peak memory",
+	},
+];
+
+/**
+ * Creates Markdown that can be pasted into a pull request description.
+ */
+export function createReport(results: Results, options: ReportOptions): string {
+	const measured = [...results.cases, ...results.scenarios];
+	const measurements = measured.flatMap(({ variants }) =>
+		Object.values(variants).filter((variant) => typeof variant === "object"),
+	);
+	const runCounts = new Set(
+		measurements.map(({ time }) => time.seconds.length),
+	);
+	const mostRuns = Math.max(0, ...runCounts);
+	const memoryRuns = [
+		...new Set(
+			measurements.flatMap(({ memory }) => memory?.peaks.length ?? []),
+		),
+	].toSorted((left, right) => left - right);
+
+	return [
+		`Each time is the mean of ${mostRuns} runs${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
+		`Peak memory is summed across every process of the linter, with the mean for each in parentheses, from ${memoryRuns.join(" or ") || "no"} separate runs.`,
+		...createSection(["files", "rules"], results.cases, mostRuns, options),
+		...createSection(["scenario"], results.scenarios, mostRuns, options),
+		...createReportDifferences(measured),
+		...createList("Warnings", [
+			...results.warnings,
+			...measured.flatMap(findWarnings),
+		]),
+		...createList("Environment", [
+			...results.machine,
+			...results.checkouts,
+			...Object.entries(results.versions).map(
+				([workspace, versions]) => `${workspace}: ${versions.join(", ")}`,
+			),
+		]),
+	].join("\n\n");
+}
+
+export function formatMemory(memory: MemoryMeasurement): string {
+	const names = new Set(
+		memory.peaks.flatMap((peak) => peak.map(({ name }) => name)),
+	);
+	const parts = Array.from(
+		names,
+		(name) =>
+			`${name} ${formatMebibytes(
+				memory.peaks
+					.flat()
+					.filter((process) => process.name === name)
+					.reduce((sum, { bytes }) => sum + bytes, 0) / memory.peaks.length,
+			)}`,
+	);
+
+	return `${formatSummary(memory, (bytes) => `${formatMebibytes(bytes)} MiB`)}${
+		parts.length > 1 ? ` (${parts.join(" + ")})` : ""
+	}`;
+}
+
+export function formatTime(time: Summary): string {
+	return formatSummary(
+		time,
+		time.mean < 1
+			? (seconds) => `${Math.round(seconds * 1000)} ms`
+			: (seconds) => `${seconds.toFixed(2)} s`,
+	);
+}
+
+function countByFlintRule(
+	{ reports }: Measurement,
+	rules: string | undefined,
+): Map<string, number> {
+	const compared = rules === undefined ? [] : selectComparedRules(rules);
+
+	return new Map(
+		Object.entries(reports)
+			.map(([rule, count]): [string, number] => [
+				compared.find(({ eslint }) => eslint === rule)?.flint ??
+					rule.replace(/^ts\//, ""),
+				count,
+			])
+			.toSorted(([left], [right]) => left.localeCompare(right)),
+	);
+}
+
+function createList(heading: string, items: readonly string[]): string[] {
+	return items.length
+		? [`### ${heading}`, items.map((item) => `- ${item}`).join("\n")]
+		: [];
+}
+
+/**
+ * Lists rules that variants disagreed on, as they can't have done equal work.
+ */
+function createReportDifferences(measured: readonly MeasuredCase[]): string[] {
+	const names = getVariantNames(measured);
+	const rows = measured.flatMap(({ labels, rules, variants }) => {
+		const counts = names.map((name) => {
+			const measurement = variants[name];
+			return typeof measurement === "object"
+				? countByFlintRule(measurement, rules)
+				: undefined;
+		});
+		const reported = new Set(
+			counts.flatMap((count) => [...(count?.keys() ?? [])]),
+		);
+
+		return [...reported].toSorted().flatMap((rule) => {
+			const values = counts.map((count) => count && (count.get(rule) ?? 0));
+			return new Set(values.filter((value) => value !== undefined)).size > 1
+				? [
+						[
+							labels.join(" / "),
+							rule,
+							...values.map((value) => value?.toString() ?? ""),
+						],
+					]
+				: [];
+		});
+	});
+
+	return rows.length
+		? [
+				"### Differing reports",
+				createTable([["case", "rule", ...names], ...rows]),
+			]
+		: [];
+}
+
+function createSection(
+	headings: string[],
+	measured: readonly MeasuredCase[],
+	mostRuns: number,
+	{ candidate, references }: ReportOptions,
+): string[] {
+	const names = getVariantNames(measured);
+	const compared = names.includes(candidate)
+		? references.filter((name) => names.includes(name) && name !== candidate)
+		: [];
+	const differing = measured.some((row) =>
+		compared.some((name) => hasDifferentReports(row, candidate, name)),
+	);
+
+	return measured.length
+		? [
+				...metrics.map((metric) =>
+					createTable([
+						[
+							...headings,
+							...names.map((name) => `${name} ${metric.heading}`),
+							...compared.map((name) => `Δ vs ${name}`),
+						],
+						...measured.map((row) => [
+							...row.labels,
+							...names.map((name) => {
+								const variant = row.variants[name];
+								return typeof variant === "object"
+									? metric.format(variant, mostRuns)
+									: variant === undefined
+										? ""
+										: "failed";
+							}),
+							...compared.map((name) =>
+								formatDelta(row, candidate, name, metric),
+							),
+						]),
+					]),
+				),
+				...(differing
+					? ["\\* These reported different problems, as listed below."]
+					: []),
+			]
+		: [];
+}
+
+function createTable([headings = [], ...rows]: string[][]): string {
+	return [headings, headings.map(() => "---"), ...rows]
+		.map((cells) => `| ${cells.join(" | ")} |`)
+		.join("\n");
+}
+
+function findWarnings({ labels, variants }: MeasuredCase): string[] {
+	return Object.entries(variants).flatMap(([name, variant]) => {
+		const prefix = `${name} in ${labels.join(" / ")}`;
+		if (typeof variant === "string") {
+			return [
+				`${prefix} failed: ${variant.replaceAll(/\s+/g, " ").slice(0, 300)}`,
+			];
+		}
+
+		const { backgroundCores = 0, memory } = variant;
+		const warnings: string[] = [];
+
+		if (backgroundCores > busyCoresThreshold) {
+			warnings.push(
+				`${prefix} was timed while other work kept ${backgroundCores.toFixed(1)} cores busy.`,
+			);
+		}
+
+		if (
+			memory?.largestProcessBytes &&
+			memory.mean < memory.largestProcessBytes * 0.95
+		) {
+			warnings.push(
+				`${prefix} used at least ${formatMebibytes(memory.largestProcessBytes)} MiB, which sampling missed.`,
+			);
+		}
+
+		return warnings;
+	});
+}
+
+function formatDelta(
+	row: MeasuredCase,
+	candidate: string,
+	reference: string,
+	{ getSummary }: Metric,
+): string {
+	const [measured, baseline] = [candidate, reference].map((name) => {
+		const variant = row.variants[name];
+		return typeof variant === "object" ? getSummary(variant) : undefined;
+	});
+
+	if (!measured || !baseline) {
+		return "";
+	}
+
+	return `${calculateDelta(baseline.mean, measured.mean)}${
+		hasDifferentReports(row, candidate, reference) ? "\\*" : ""
+	}`;
+}
+
+function formatMebibytes(bytes: number): string {
+	return integerFormat.format(bytes / 1024 ** 2);
+}
+
+function formatSummary(
+	{ mean, standardDeviation }: Summary,
+	format: (value: number) => string,
+): string {
+	return `${format(mean)}${
+		standardDeviation === undefined ? "" : ` ± ${format(standardDeviation)}`
+	}`;
+}
+
+function getVariantNames(measured: readonly MeasuredCase[]): string[] {
+	return [
+		...new Set(measured.flatMap(({ variants }) => Object.keys(variants))),
+	];
+}
+
+function hasDifferentReports(
+	{ rules, variants }: MeasuredCase,
+	...names: [string, string]
+): boolean {
+	const [first, second] = names.map((name) => {
+		const variant = variants[name];
+		return typeof variant === "object"
+			? JSON.stringify([...countByFlintRule(variant, rules)])
+			: undefined;
+	});
+
+	return first !== undefined && second !== undefined && first !== second;
+}

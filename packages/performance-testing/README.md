@@ -6,7 +6,7 @@
 </p>
 
 > Requires [Hyperfine 2](https://github.com/sharkdp/hyperfine/releases/tag/v2.0.0) to be installed globally.
-> Native memory measurements require Linux or macOS; Windows reports memory as unavailable.
+> Memory measurements require Linux or macOS; Windows reports memory as unavailable.
 
 ## Running Performance Testing
 
@@ -24,18 +24,74 @@ pnpm --filter=performance-testing generate
 pnpm --filter=performance-testing measure
 ```
 
-To also measure a second Flint checkout, such as the main branch, build and pack that checkout the same way, then point `FLINT_BASELINE_PATH` at it for both commands:
+`generate` replaces `packages/performance-testing/cases`, which gets one workspace for ESLint and one for each Flint checkout, with identical fixtures in each.
+
+`measure` runs each size-and-rule comparison, then Flint's scenarios: cold project startup, a warm unchanged lint, one changed file after a cached lint, type-aware rules, Astro, Svelte, and Vue.
+It prints Markdown tables, and saves them along with every raw measurement under `packages/performance-testing/results`.
+
+## Variants
+
+One session can compare any of these variants:
+
+| Variant         | What it runs                                                            | Measured by default |
+| --------------- | ----------------------------------------------------------------------- | ------------------- |
+| `tseslint`      | ESLint and typescript-eslint with its classic TypeScript backend        | Yes                 |
+| `tseslint-tsgo` | The same, with typescript-eslint's experimental `tsgo` backend          | No                  |
+| `tseslint-tsrs` | The same, with typescript-eslint's experimental `tsrs` backend          | No                  |
+| `flint`         | The Flint checkout that this package is in                              | Yes                 |
+| `flint@<label>` | Another Flint checkout, given to `generate` as `--flint <label>=<path>` | Yes                 |
+
+Build and pack each other checkout the same way as this one, then name as many as you'd like:
 
 ```shell
-FLINT_BASELINE_PATH=$(realpath ../flint-main) pnpm --filter=performance-testing generate
-FLINT_BASELINE_PATH=$(realpath ../flint-main) pnpm --filter=performance-testing measure
+pnpm --filter=performance-testing generate --flint main=$(realpath ../flint-main)
+pnpm --filter=performance-testing measure --variants tseslint,tseslint-tsgo,flint@main,flint
 ```
 
-`generate` replaces `packages/performance-testing/cases`, installs the packed artifacts there, and creates identical fixtures for each measurement.
+## Options
 
-`measure` first runs the existing Flint and ESLint size-and-rule comparisons.
-It then reports Flint timings for cold project startup, a warm unchanged lint, one changed file after a cached lint, type-aware rules, Astro, Svelte, and Vue.
-The warm and changed-file preparations run before every Hyperfine sample so samples do not share cache state.
+Lists are separated by commas, and `none` is an empty list.
 
-Each measurement reports wall-clock time and peak resident memory.
-The output reports whole-command timings because Flint does not currently expose native phase timings for project creation, AST transfer, checker queries, mapper transformation, or rule execution.
+| Option                   | Scripts               | What it sets                                                                                  |
+| ------------------------ | --------------------- | --------------------------------------------------------------------------------------------- |
+| `--files`                | `generate`, `measure` | File counts                                                                                   |
+| `--rules`                | `generate`, `measure` | Rule sets: `1`, `common`, `many`, `extra` (`many` without `common`), or any single Flint rule |
+| `--flint <label>=<path>` | `generate`            | Another Flint checkout, as many times as needed                                               |
+| `--variants`             | `measure`             | Variants to measure                                                                           |
+| `--scenarios`            | `measure`             | Scenarios to measure                                                                          |
+| `--runs`                 | `measure`             | Timed runs, instead of 10, or 3 for commands that take at least 10 seconds                    |
+| `--memory-runs`          | `measure`             | Memory runs, instead of 3, or 2 for commands that take at least 10 seconds                    |
+| `--references`           | `measure`, `report`   | Variants that `flint` is compared against, instead of every measured one                      |
+
+`measure` can only select what `generate` was told to create.
+
+To find which rules make a large rule set slow, measure parts of it on their own:
+
+```shell
+pnpm --filter=performance-testing generate --files 1024 --rules common,extra,deprecated
+pnpm --filter=performance-testing measure --files 1024 --scenarios none
+```
+
+To compare the same results against other references, pass the saved JSON to `report`:
+
+```shell
+pnpm --filter=performance-testing report results/2026-01-01T00-00-00.000Z.json --references flint@main
+```
+
+## How Measurements Work
+
+Each variant first runs while its memory is sampled and its output is checked.
+Hyperfine then times separate runs with nothing sampling them, so sampling can't slow down the reported times.
+
+Memory is the highest total resident memory across every process the linter started, sampled with `ps`.
+Hyperfine's own peak memory only covers the single largest process, which leaves out TypeScript's native process.
+Resident memory counts pages that processes share once for each of them.
+
+A variant shows as `failed` instead of getting a time when a run crashes, lints a different number of files or rules, changes what it reports between runs, or doesn't start the native process its backend needs.
+Changes are marked with `\*`, and the rules are listed, when two variants reported different problems.
+
+The warm and changed-file scenarios prepare the cache again before every run so runs do not share cache state.
+
+Results include a warning when other programs kept more than 1.5 cores busy on average during timing.
+
+Rules aren't timed individually, because Flint doesn't expose timings within a run and the first rule to ask for a type pays for every later rule that reuses it.

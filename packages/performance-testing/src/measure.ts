@@ -1,119 +1,276 @@
+import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { table } from "console-table-without-index";
-
-import { calculateDelta } from "./calculateDelta.ts";
+import {
+	busyCoresThreshold,
+	createReport,
+	formatMemory,
+	formatTime,
+} from "./createReport.ts";
 import { createTestCaseSlug } from "./createTestCaseSlug.ts";
 import { countCaseFiles } from "./creators/createCaseFiles.ts";
-import { ruleCounts } from "./creators/files/rules.ts";
-import { nativeCacheLocation, nativeScenarios } from "./nativeScenarios.ts";
-import { resolveLinterCommand } from "./resolveLinterCommand.ts";
-import { runInHyperfine } from "./runInHyperfine.ts";
+import { selectComparedRules } from "./creators/files/rules.ts";
+import { countBusyCores, describeMachine } from "./describeMachine.ts";
+import { readManifest } from "./manifest.ts";
+import { measureVariant, type Measurement } from "./measureVariant.ts";
 import {
-	baselineFlintPath,
-	baselineTestCasesPath,
-	testCaseEntries,
-	testCasesPath,
-} from "./testCases.ts";
+	countNativeScenarioFiles,
+	getScenarioDirectory,
+	nativeCacheLocation,
+	nativeScenarios,
+} from "./nativeScenarios.ts";
+import {
+	currentCheckout,
+	parseMeasureOptions,
+	selectRequested,
+} from "./options.ts";
+import { quoteCommand, type Command } from "./quoteCommand.ts";
+import { resolveLinterCommand } from "./resolveLinterCommand.ts";
+import type { MeasuredCase, Results } from "./results.ts";
+import { testCasesPath } from "./testCases.ts";
+import { createVariants, type Variant } from "./variants.ts";
 
-function createCasesRequire(casesPath: string): NodeJS.Require {
-	return createRequire(path.resolve(casesPath, "package.json"));
+interface Scenario {
+	directory: string;
+	files: number;
+	prepare?: ((flint: string) => string) | undefined;
+	ruleCount: number | undefined;
 }
 
-async function resolveFlintCommand(casesPath: string): Promise<string> {
-	return await resolveLinterCommand(
-		"flint",
-		createCasesRequire(casesPath).resolve("flint/package.json"),
-	);
-}
+// These change what a linter does or prints, so a shell that happens to set
+// them would change what is measured.
+const clearedEnvironment = new Set([
+	"CI",
+	"DEBUG",
+	"FORCE_COLOR",
+	"GITHUB_ACTIONS",
+	"NODE_COMPILE_CACHE",
+	"NODE_DISABLE_COMPILE_CACHE",
+	"NODE_OPTIONS",
+	"TIMING",
+	"TSESTREE_SINGLE_RUN",
+	"TYPESCRIPT_ESLINT_PROJECT_SERVICE",
+]);
 
-const require = createCasesRequire(testCasesPath);
-const eslintCommand = await resolveLinterCommand(
-	"eslint",
-	require.resolve("eslint/package.json"),
+const resultsPath = "results";
+
+const options = parseMeasureOptions(process.argv.slice(2));
+const manifest = await readManifest();
+const files = selectRequested(
+	manifest.files,
+	options.files?.map(String),
+	"--files",
+	String,
 );
+const rules = selectRequested(
+	manifest.rules,
+	options.rules,
+	"--rules",
+	(ruleSet) => ruleSet,
+);
+const scenarios = selectRequested(
+	nativeScenarios,
+	options.scenarios,
+	"--scenarios",
+	({ slug }) => slug,
+);
+const availableVariants = createVariants(
+	manifest.checkouts.map(({ name }) => name),
+);
+const variants = selectRequested(
+	availableVariants,
+	options.variants ??
+		availableVariants.flatMap(({ name, optional }) => (optional ? [] : name)),
+	"--variants",
+	({ name }) => name,
+);
+const references = selectRequested(
+	variants.filter(({ name }) => name !== currentCheckout.name),
+	options.references,
+	"--references",
+	({ name }) => name,
+).map(({ name }) => name);
 
-const flintArguments = "--skip-formatting --skip-language-reports";
+async function createCommand(
+	{ linter, workspace }: Variant,
+	flintArguments: readonly string[],
+): Promise<Command> {
+	const command = await resolveLinterCommand(
+		linter,
+		createRequire(
+			path.resolve(testCasesPath, workspace, "package.json"),
+		).resolve(`${linter}/package.json`),
+	);
 
-// --cache-ignore stops Hyperfine's repeated runs from measuring a warm Flint
-// cache against ESLint runs that have none.
-const uncachedFlintArguments = `--cache-ignore ${flintArguments}`;
+	return linter === "eslint"
+		? command
+		: [
+				...command,
+				...flintArguments,
+				"--skip-formatting",
+				"--skip-language-reports",
+			];
+}
 
-const flintCommand = await resolveFlintCommand(testCasesPath);
-const baselineFlintCommand =
-	baselineFlintPath && (await resolveFlintCommand(baselineTestCasesPath));
+async function measure(
+	variant: Variant,
+	{ directory, files, prepare, ruleCount }: Scenario,
+): Promise<Measurement | string> {
+	// --cache-ignore stops repeated runs from measuring a warm Flint cache
+	// against ESLint runs that have none.
+	const command = await createCommand(
+		variant,
+		prepare ? ["--cache-location", nativeCacheLocation] : ["--cache-ignore"],
+	);
 
-const results: unknown[] = [];
+	console.log(`Measuring ${variant.name} in ${directory}...`);
 
-// Measurements run one at a time: linters sharing the machine would
-// contend for CPU and report times that say nothing about either.
-for (const files of testCaseEntries[0].values) {
-	for (const rules of testCaseEntries[1].values) {
-		const testCase = { files, rules };
-		const testCaseSlug = createTestCaseSlug(testCase);
-		const directory = path.join(testCasesPath, testCaseSlug);
-		const eslint = await runInHyperfine(eslintCommand, "ESLint", directory);
-		const baseline = baselineFlintCommand
-			? await runInHyperfine(
-					`${baselineFlintCommand} ${uncachedFlintArguments}`,
-					"Flint baseline",
-					path.join(baselineTestCasesPath, testCaseSlug),
-				)
-			: undefined;
-		const flint = await runInHyperfine(
-			`${flintCommand} ${uncachedFlintArguments}`,
-			"Flint",
-			directory,
+	try {
+		const measurement = await measureVariant(command, {
+			childNames: variant.childNames,
+			cwd: path.join(testCasesPath, variant.workspace, directory),
+			environment: {
+				...Object.fromEntries(
+					Object.entries(process.env).filter(
+						([name]) => !clearedEnvironment.has(name),
+					),
+				),
+				...variant.environment,
+			},
+			files,
+			linter: variant.linter,
+			memoryRuns: options.memoryRuns,
+			prepare: prepare?.(quoteCommand(command)),
+			ruleCount,
+			runs: options.runs,
+		});
+
+		console.log(
+			`\t${formatTime(measurement.time)}, ${measurement.memory ? formatMemory(measurement.memory) : "memory unavailable"}`,
 		);
 
-		/* eslint-disable perfectionist/sort-objects */
-		results.push({
-			files: countCaseFiles(testCase),
-			rules: ruleCounts[rules],
-			"ESLint time": eslint.time,
-			...(baseline && { "baseline time": baseline.time }),
-			"Flint time": flint.time,
-			"time delta vs ESLint": calculateDelta(
-				eslint.meanSeconds,
-				flint.meanSeconds,
-			),
-			...(baseline && {
-				"time delta vs baseline": calculateDelta(
-					baseline.meanSeconds,
-					flint.meanSeconds,
-				),
-			}),
-			"ESLint peak RSS": eslint.memory,
-			...(baseline && { "baseline peak RSS": baseline.memory }),
-			"Flint peak RSS": flint.memory,
-		});
-		/* eslint-enable perfectionist/sort-objects */
+		return measurement;
+	} catch (error) {
+		console.error(`\tFailed: ${(error as Error).message}`);
+		return (error as Error).message;
 	}
 }
 
-console.table(table(results));
+const results: Results = {
+	cases: [],
+	checkouts: manifest.checkouts.map(
+		({ branch, commit, name, uncommittedChanges }) =>
+			`${name}: ${commit.slice(0, 9)}${branch && ` on ${branch}`}${uncommittedChanges ? ", with uncommitted changes" : ""}`,
+	),
+	machine: await describeMachine(),
+	scenarios: [],
+	versions: manifest.versions,
+	warnings: manifest.checkouts
+		.filter(({ movedSincePacking }) => movedSincePacking)
+		.map(
+			({ name }) =>
+				`${name} moved to another commit after it was last packed, so its packages may be older than the commit listed below.`,
+		),
+};
 
-const cachedFlintCommand = `${flintCommand} --cache-location ${nativeCacheLocation} ${flintArguments}`;
-const nativeResults: unknown[] = [];
-
-for (const scenario of nativeScenarios) {
-	const { memory, time } = await runInHyperfine(
-		scenario.prepare
-			? cachedFlintCommand
-			: `${flintCommand} ${uncachedFlintArguments}`,
-		"Flint native",
-		path.join(testCasesPath, `native-${scenario.slug}`),
-		scenario.prepare?.(cachedFlintCommand),
+const busyCores = await countBusyCores();
+if (busyCores > busyCoresThreshold) {
+	results.warnings.push(
+		`Other work kept ${busyCores.toFixed(1)} cores busy before measuring started.`,
 	);
-
-	/* eslint-disable perfectionist/sort-objects */
-	nativeResults.push({
-		scenario: scenario.label,
-		time,
-		"peak RSS": memory,
-	});
-	/* eslint-enable perfectionist/sort-objects */
 }
 
-console.table(table(nativeResults));
+for (const warning of results.warnings) {
+	console.warn(`Warning: ${warning}`);
+}
+
+await fs.mkdir(resultsPath, { recursive: true });
+const outputPath = path.join(
+	resultsPath,
+	`${new Date().toISOString().replaceAll(":", "-")}.json`,
+);
+
+// Saving after each measurement keeps an interrupted session's results.
+async function measureInto(
+	measured: MeasuredCase[],
+	row: Omit<MeasuredCase, "variants">,
+	scenario: Scenario,
+	measuredVariants: readonly Variant[],
+): Promise<void> {
+	const entry: MeasuredCase = { ...row, variants: {} };
+	measured.push(entry);
+
+	// Measurements run one at a time: linters sharing the machine would
+	// contend for CPU and report times that say nothing about either.
+	for (const variant of measuredVariants) {
+		entry.variants[variant.name] = await measure(variant, scenario);
+		await fs.writeFile(
+			outputPath,
+			`${JSON.stringify(results, undefined, "\t")}\n`,
+		);
+	}
+}
+
+for (const fileCount of files) {
+	for (const ruleSet of rules) {
+		const testCase = { files: fileCount, rules: ruleSet };
+		const createdFiles = countCaseFiles(testCase);
+		const ruleCount = selectComparedRules(ruleSet).length;
+
+		await measureInto(
+			results.cases,
+			{
+				labels: [
+					createdFiles.toString(),
+					ruleSet === ruleCount.toString()
+						? ruleSet
+						: `${ruleSet} (${ruleCount})`,
+				],
+				rules: ruleSet,
+			},
+			{
+				directory: createTestCaseSlug(testCase),
+				files: createdFiles,
+				ruleCount,
+			},
+			variants,
+		);
+	}
+}
+
+for (const scenario of scenarios) {
+	const scenarioVariants = variants.filter(({ name }) =>
+		manifest.checkouts.some(
+			(checkout) =>
+				checkout.name === name && checkout.scenarios.includes(scenario.slug),
+		),
+	);
+	if (!scenarioVariants.length) {
+		continue;
+	}
+
+	const ruleSet =
+		scenario.language === "typescript" ? scenario.rules.toString() : undefined;
+
+	await measureInto(
+		results.scenarios,
+		{ labels: [scenario.label], rules: ruleSet },
+		{
+			directory: getScenarioDirectory(scenario),
+			files: countNativeScenarioFiles(scenario),
+			prepare: scenario.prepare,
+			ruleCount:
+				ruleSet === undefined ? undefined : selectComparedRules(ruleSet).length,
+		},
+		scenarioVariants,
+	);
+}
+
+const report = createReport(results, {
+	candidate: currentCheckout.name,
+	references,
+});
+
+await fs.writeFile(outputPath.replace(/json$/, "md"), `${report}\n`);
+console.log(`\n${report}\n\nSaved to ${outputPath}`);

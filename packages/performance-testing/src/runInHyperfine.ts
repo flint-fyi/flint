@@ -1,39 +1,41 @@
-import { debugForFile } from "debug-for-file";
 import { execa } from "execa";
 
-import {
-	summarizeHyperfine,
-	type HyperfineSummary,
-} from "./summarizeHyperfine.ts";
+import type { RunContext } from "./observeRun.ts";
+import { parseHyperfine, type TimedRun } from "./parseHyperfine.ts";
+import { quoteCommand, type Command } from "./quoteCommand.ts";
 
-const log = debugForFile(import.meta.url);
+export interface HyperfineOptions extends RunContext {
+	/** The only exit code that counts as the linter having worked. */
+	exitCode: number;
+
+	/** A shell command run before each measured run. */
+	prepare: string | undefined;
+
+	runs: number;
+}
 
 export async function runInHyperfine(
-	command: string,
-	label: string,
-	cwd: string,
-	prepare?: string,
-): Promise<HyperfineSummary> {
-	log("Measuring %s in %s...", label, cwd);
-	log("\t%s", command);
+	command: Command,
+	{ cwd, environment, exitCode, prepare, runs }: HyperfineOptions,
+): Promise<TimedRun[]> {
+	const { stdout } = await execa(
+		"hyperfine",
+		[
+			quoteCommand(command),
+			"--shell=none",
+			"--metrics",
+			"time_wall_clock:ms,memory_peak_resident:MiB",
+			"--export-json",
+			"-",
+			"--style=none",
+			"--runs",
+			runs.toString(),
+			...(exitCode ? [`--ignore-failure=${exitCode}`] : []),
+			// Hyperfine runs preparation commands in a shell even with --shell=none.
+			...(prepare ? ["--prepare", prepare] : []),
+		],
+		{ cwd, env: environment, extendEnv: false },
+	);
 
-	const { stdout } = await execa({
-		cwd,
-	})("hyperfine", [
-		command,
-		"--shell=none",
-		"--metrics",
-		"time_wall_clock:ms,memory_peak_resident:MiB",
-		"--export-json",
-		"-",
-		"--style=none",
-		"--ignore-failure",
-		"--warmup",
-		"1",
-		// Hyperfine runs preparation commands in a shell even with --shell=none.
-		...(prepare ? ["--prepare", prepare] : []),
-	]);
-
-	log("\t✅ %s", stdout);
-	return summarizeHyperfine(stdout);
+	return parseHyperfine(stdout);
 }

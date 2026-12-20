@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { execa } from "execa";
 
-import { createConsumerFiles } from "./creators/createConsumerFiles.ts";
+import {
+	createConsumerFiles,
+	type ConsumerFiles,
+} from "./creators/createConsumerFiles.ts";
+import { createESLintConsumerFiles } from "./creators/createESLintConsumerFiles.ts";
 import { getFlintArtifacts } from "./getFlintArtifacts.ts";
 
 export async function prepareConsumer(
@@ -11,12 +15,34 @@ export async function prepareConsumer(
 	testCasesPath: string,
 	packageNames: readonly string[] = ["flint"],
 ): Promise<void> {
-	const { packageFile, workspaceFile } = createConsumerFiles(
-		await getFlintArtifacts(rootPath, packageNames),
+	await installConsumer(
 		testCasesPath,
-		packageNames,
+		createConsumerFiles(
+			await getFlintArtifacts(rootPath, packageNames),
+			testCasesPath,
+			packageNames,
+		),
 	);
+}
 
+/**
+ * Installs ESLint with the versions this repository uses, along with both
+ * packages that typescript-eslint's experimental backends need.
+ */
+export async function prepareESLintConsumer(
+	rootPath: string,
+	testCasesPath: string,
+): Promise<void> {
+	await installConsumer(
+		testCasesPath,
+		await createESLintConsumerFiles(rootPath),
+	);
+}
+
+async function installConsumer(
+	testCasesPath: string,
+	{ packageFile, workspaceFile }: ConsumerFiles,
+): Promise<void> {
 	await fs.mkdir(testCasesPath, { recursive: true });
 	await fs.writeFile(
 		path.join(testCasesPath, "package.json"),

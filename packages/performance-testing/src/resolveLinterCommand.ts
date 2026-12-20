@@ -14,7 +14,7 @@ const packageSchema = jsonCodec(
 export async function resolveLinterCommand(
 	linter: string,
 	packagePath: string,
-): Promise<string> {
+): Promise<[string, string]> {
 	const { bin } = packageSchema.decode(
 		(await fs.readFile(packagePath)).toString(),
 	);
@@ -23,5 +23,8 @@ export async function resolveLinterCommand(
 		throw new Error(`Missing ${linter} bin entry in ${packagePath}`);
 	}
 
-	return `${JSON.stringify(process.execPath)} ${JSON.stringify(path.resolve(path.dirname(packagePath), executable))}`;
+	return [
+		process.execPath,
+		path.resolve(path.dirname(packagePath), executable),
+	];
 }

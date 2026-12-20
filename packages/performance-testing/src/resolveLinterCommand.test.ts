@@ -8,7 +8,7 @@ import { resolveLinterCommand } from "./resolveLinterCommand.ts";
 
 describe(resolveLinterCommand, () => {
 	it.each([{ flint: "./custom output/cli.mjs" }, "./custom output/cli.mjs"])(
-		"resolves bin %j and quotes paths containing spaces",
+		"resolves bin %j when its path contains spaces",
 		async (bin) => {
 			const directory = await fs.realpath(
 				await fs.mkdtemp(path.join(os.tmpdir(), "flint consumer ")),
@@ -30,9 +30,10 @@ describe(resolveLinterCommand, () => {
 						"flint",
 						path.join(packageDirectory, "package.json"),
 					),
-				).toBe(
-					`${JSON.stringify(process.execPath)} ${JSON.stringify(path.join(packageDirectory, "custom output/cli.mjs"))}`,
-				);
+				).toEqual([
+					process.execPath,
+					path.join(packageDirectory, "custom output/cli.mjs"),
+				]);
 			} finally {
 				await fs.rm(directory, { force: true, recursive: true });
 			}

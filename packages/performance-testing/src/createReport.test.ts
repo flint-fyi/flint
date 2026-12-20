@@ -1,0 +1,179 @@
+import { describe, expect, it } from "vitest";
+
+import { createReport } from "./createReport.ts";
+import type { Measurement } from "./measureVariant.ts";
+import type { MeasuredCase, Results } from "./results.ts";
+
+const mebibyte = 1024 ** 2;
+
+function createMeasurement(
+	mean: number,
+	{ runs = 10, ...rest }: Partial<Measurement> & { runs?: number } = {},
+): Measurement {
+	return {
+		backgroundCores: 0.2,
+		memory: {
+			largestProcessBytes: 100 * mebibyte,
+			mean: 150 * mebibyte,
+			peaks: [
+				[
+					{ bytes: 90 * mebibyte, name: "node" },
+					{ bytes: 50 * mebibyte, name: "tsc" },
+				],
+				[
+					{ bytes: 110 * mebibyte, name: "node" },
+					{ bytes: 50 * mebibyte, name: "tsc" },
+				],
+			],
+			seconds: [mean, mean],
+			standardDeviation: 10 * mebibyte,
+		},
+		reports: { "ts/forInArrays": 1 },
+		time: {
+			cpuSeconds: Array.from({ length: runs }, () => mean),
+			mean,
+			seconds: Array.from({ length: runs }, () => mean),
+			standardDeviation: 0.004,
+		},
+		...rest,
+	};
+}
+
+function report(cases: MeasuredCase[], overrides?: Partial<Results>): string {
+	return createReport(
+		{
+			cases,
+			checkouts: [],
+			machine: [],
+			scenarios: [],
+			versions: {},
+			warnings: [],
+			...overrides,
+		},
+		{ candidate: "flint", references: ["tseslint", "flint@main"] },
+	);
+}
+
+const eslintReports = { "@typescript-eslint/no-for-in-array": 1 };
+
+describe(createReport, () => {
+	it("compares the candidate with each reference when reports match", () => {
+		expect(
+			report([
+				{
+					labels: ["2", "1"],
+					rules: "1",
+					variants: {
+						flint: createMeasurement(0.2284),
+						"flint@main": createMeasurement(0.4632),
+						tseslint: createMeasurement(1.5717, { reports: eslintReports }),
+					},
+				},
+			]),
+		).toMatchInlineSnapshot(`
+			"Each time is the mean of 10 runs.
+
+			Peak memory is summed across every process of the linter, with the mean for each in parentheses, from 2 separate runs.
+
+			| files | rules | flint time | flint@main time | tseslint time | Δ vs tseslint | Δ vs flint@main |
+			| --- | --- | --- | --- | --- | --- | --- |
+			| 2 | 1 | 228 ms ± 4 ms | 463 ms ± 4 ms | 1.57 s ± 0.00 s | -85.5% | -50.7% |
+
+			| files | rules | flint peak memory | flint@main peak memory | tseslint peak memory | Δ vs tseslint | Δ vs flint@main |
+			| --- | --- | --- | --- | --- | --- | --- |
+			| 2 | 1 | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 0.0% | 0.0% |"
+		`);
+	});
+
+	it("marks run counts when some variants had fewer runs", () => {
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: createMeasurement(1),
+					tseslint: createMeasurement(20, { runs: 3 }),
+				},
+			},
+		]);
+
+		expect(actual).toContain("| 1.00 s ± 0.00 s | 20.00 s ± 0.00 s (3) |");
+	});
+
+	it("gives no change when a reference failed", () => {
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: createMeasurement(1),
+					tseslint: "Failed with exit code 2:\nOops",
+				},
+			},
+		]);
+
+		expect(actual).toContain("| 2 | 1 | 1.00 s ± 0.00 s | failed |  |");
+		expect(actual).toContain(
+			"- tseslint in 2 / 1 failed: Failed with exit code 2: Oops",
+		);
+	});
+
+	it("marks changes and lists rules when variants reported differently", () => {
+		const actual = report([
+			{
+				labels: ["2", "common (128)"],
+				rules: "common",
+				variants: {
+					flint: createMeasurement(1),
+					tseslint: createMeasurement(2, {
+						reports: { ...eslintReports, "one-var": 375 },
+					}),
+				},
+			},
+		]);
+
+		expect(actual).toContain("| -50.0%\\* |");
+		expect(actual).toContain(
+			"| 2 / common (128) | singleVariableDeclarations | 0 | 375 |",
+		);
+		expect(actual).not.toContain("| forInArrays |");
+	});
+
+	it("warns when the machine was busy or sampling missed the peak", () => {
+		const measurement = createMeasurement(1, { backgroundCores: 2.34 });
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: {
+						...measurement,
+						memory: measurement.memory && {
+							...measurement.memory,
+							largestProcessBytes: 200 * mebibyte,
+						},
+					},
+				},
+			},
+		]);
+
+		expect(actual).toContain(
+			"- flint in 2 / 1 was timed while other work kept 2.3 cores busy.",
+		);
+		expect(actual).toContain(
+			"- flint in 2 / 1 used at least 200 MiB, which sampling missed.",
+		);
+	});
+
+	it("shows memory as unavailable when the platform can't list processes", () => {
+		expect(
+			report([
+				{
+					labels: ["2", "1"],
+					rules: "1",
+					variants: { flint: createMeasurement(1, { memory: undefined }) },
+				},
+			]),
+		).toContain("| 2 | 1 | unavailable |");
+	});
+});

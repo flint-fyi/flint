@@ -73,10 +73,17 @@ const items: string[] = ["one", "two", "three"];
 <template><ul><li v-for="item in items" :key="item">{{ item }}</li></ul></template>`,
 } as const;
 
+export function countNativeScenarioFiles({ language }: NativeScenario): number {
+	return language === "typescript" ? 256 : 128;
+}
+
 export function createNativeScenarioFiles(scenario: NativeScenario): Structure {
 	const { language } = scenario;
 	if (language === "typescript") {
-		const files = createCaseFiles({ files: 256, rules: scenario.rules });
+		const files = createCaseFiles({
+			files: countNativeScenarioFiles(scenario),
+			rules: scenario.rules,
+		});
 		const structure: Structure = {
 			"flint.config.ts": [createFlintConfigFile(scenario.rules), "typescript"],
 			"package.json": packageFile,
@@ -102,13 +109,17 @@ export function createNativeScenarioFiles(scenario: NativeScenario): Structure {
 		"flint.config.ts": [createEmbeddedConfig(language), "typescript"],
 		"package.json": packageFile,
 		src: Object.fromEntries(
-			Array.from({ length: 128 }, (_, index) => [
+			Array.from({ length: countNativeScenarioFiles(scenario) }, (_, index) => [
 				`component-${index}.${language}`,
 				[embeddedSources[language], "html"],
 			]),
 		),
 		"tsconfig.json": [createStandardTSConfigFile(), "json"],
 	};
+}
+
+export function getScenarioDirectory({ slug }: NativeScenario): string {
+	return `native-${slug}`;
 }
 
 function createEmbeddedConfig(language: "astro" | "svelte" | "vue"): string {

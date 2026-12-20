@@ -1,5 +1,5 @@
 import type { TestCaseRules } from "../../testCases.ts";
-import { comparedRules } from "./rules.ts";
+import { selectComparedRules } from "./rules.ts";
 
 interface PluginPackage {
 	alias: string;
@@ -15,7 +15,7 @@ const pluginPackages = new Map<string, PluginPackage>([
 ]);
 
 export function createESLintConfigFile(rules: TestCaseRules): string {
-	const enabled = comparedRules[rules];
+	const enabled = selectComparedRules(rules);
 	const used = new Map<string, PluginPackage>();
 
 	for (const { eslint } of enabled) {
