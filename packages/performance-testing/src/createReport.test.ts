@@ -88,6 +88,24 @@ describe(createReport, () => {
 		`);
 	});
 
+	it("matches up rules when linters name them differently", () => {
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: createMeasurement(1),
+					oxlint: createMeasurement(1, {
+						reports: { "typescript/no-for-in-array": 1 },
+					}),
+					tseslint: createMeasurement(1, { reports: eslintReports }),
+				},
+			},
+		]);
+
+		expect(actual).not.toContain("Differing reports");
+	});
+
 	it("marks run counts when some variants had fewer runs", () => {
 		const actual = report([
 			{

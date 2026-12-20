@@ -11,7 +11,10 @@ import {
 } from "./createReport.ts";
 import { createTestCaseSlug } from "./createTestCaseSlug.ts";
 import { countCaseFiles } from "./creators/createCaseFiles.ts";
-import { selectComparedRules } from "./creators/files/rules.ts";
+import {
+	findRulesWithoutOxlint,
+	selectComparedRules,
+} from "./creators/files/rules.ts";
 import { findStaleness } from "./describeCheckout.ts";
 import { countBusyCores, describeMachine } from "./describeMachine.ts";
 import { readManifest } from "./manifest.ts";
@@ -97,6 +100,23 @@ createComparison(
 	options.references,
 );
 
+function findUnequalRuleSets(): string[] {
+	if (!variants.some(({ linter }) => linter === "oxlint")) {
+		return [];
+	}
+
+	return [...new Set(plannedCases.map(({ row }) => row.rules))].flatMap(
+		(ruleSet = "") => {
+			const missing = findRulesWithoutOxlint(ruleSet).length;
+			return missing
+				? [
+						`oxlint wasn't measured with ${ruleSet}, because it has no equivalent for ${missing} of its ${selectComparedRules(ruleSet).length} rules.`,
+					]
+				: [];
+		},
+	);
+}
+
 async function measure(
 	variant: Variant,
 	{ directory, files, prepare, ruleCount }: PlannedCase,
@@ -158,6 +178,14 @@ function planCase(fileCount: number, ruleSet: string): PlannedCase {
 	const testCase = { files: fileCount, rules: ruleSet };
 	const createdFiles = countCaseFiles(testCase);
 	const ruleCount = selectComparedRules(ruleSet).length;
+	const missing = findRulesWithoutOxlint(ruleSet).length;
+	const ableVariants = variants.filter(
+		({ linter }) => linter !== "oxlint" || !missing,
+	);
+
+	if (!ableVariants.length) {
+		throw new Error(`No selected variant has each of the ${ruleSet} rules.`);
+	}
 
 	return {
 		directory: createTestCaseSlug(testCase),
@@ -172,7 +200,7 @@ function planCase(fileCount: number, ruleSet: string): PlannedCase {
 			rules: ruleSet,
 		},
 		ruleCount,
-		variants,
+		variants: ableVariants,
 	};
 }
 
@@ -213,7 +241,10 @@ const results: Results = {
 			plannedVariants.values().some(({ workspace }) => workspace === name),
 		),
 	),
-	warnings: (await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
+	warnings: [
+		...(await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
+		...findUnequalRuleSets(),
+	],
 };
 
 const busyCores = await countBusyCores();

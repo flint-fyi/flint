@@ -17,8 +17,20 @@ describe(countCaseFiles, () => {
 });
 
 describe(createCaseFiles, () => {
-	it("creates a config file per linter alongside src and tsconfig.json", () => {
+	it("creates a config file per linter when each one has the rules", () => {
 		const actual = createCaseFiles({ files: 2, rules: 1 });
+
+		expect(Object.keys(actual)).toEqual([
+			".oxlintrc.json",
+			"eslint.config.js",
+			"flint.config.ts",
+			"src",
+			"tsconfig.json",
+		]);
+	});
+
+	it("leaves out Oxlint's config file when it lacks some of the rules", () => {
+		const actual = createCaseFiles({ files: 2, rules: "many" });
 
 		expect(Object.keys(actual)).toEqual([
 			"eslint.config.js",

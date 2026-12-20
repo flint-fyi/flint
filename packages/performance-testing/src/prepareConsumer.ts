@@ -8,6 +8,7 @@ import {
 	type ConsumerFiles,
 } from "./creators/createConsumerFiles.ts";
 import { createESLintConsumerFiles } from "./creators/createESLintConsumerFiles.ts";
+import { createOxlintConsumerFiles } from "./creators/createOxlintConsumerFiles.ts";
 import { getFlintArtifacts } from "./getFlintArtifacts.ts";
 
 export async function prepareConsumer(
@@ -37,6 +38,16 @@ export async function prepareESLintConsumer(
 		testCasesPath,
 		await createESLintConsumerFiles(rootPath),
 	);
+}
+
+/**
+ * Installs Oxlint with the version this repository uses, along with the
+ * separate program that runs its type-aware rules.
+ */
+export async function prepareOxlintConsumer(
+	testCasesPath: string,
+): Promise<void> {
+	await installConsumer(testCasesPath, await createOxlintConsumerFiles());
 }
 
 async function installConsumer(

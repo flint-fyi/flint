@@ -16,19 +16,31 @@ export interface Variant {
 }
 
 export const eslintWorkspace = "eslint";
+export const oxlintWorkspace = "oxlint";
 
 /** What ps calls the native type checkers that linters start. */
-export const nativeProcessNames: readonly string[] = ["tsc", "tsrs"];
+export const nativeProcessNames: readonly string[] = [
+	"tsc",
+	"tsgolint",
+	"tsrs",
+];
 
 /**
  * Each thing that can be measured in one session: typescript-eslint's backends,
- * and every Flint checkout that cases were generated for.
+ * Oxlint, and every Flint checkout that cases were generated for.
  */
 export function createVariants(checkoutNames: readonly string[]): Variant[] {
 	return [
 		createESLintVariant("tseslint", "", []),
 		createESLintVariant("tseslint-tsgo", "tsgo", ["tsc"]),
 		createESLintVariant("tseslint-tsrs", "tsrs", ["tsrs"]),
+		{
+			childNames: ["tsgolint"],
+			linter: "oxlint",
+			name: "oxlint",
+			optional: true,
+			workspace: oxlintWorkspace,
+		},
 		...checkoutNames.map((name): Variant => ({
 			linter: "flint",
 			name,

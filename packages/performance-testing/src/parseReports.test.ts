@@ -26,6 +26,25 @@ src/index.ts
 Finished in 1.19s on 128 files with 237 rules.
 `;
 
+const oxlintOutput = `
+  x eslint(no-empty): Unexpected empty block statements
+    ,-[src/index.ts:11:29]
+ 10 |     // No lint report
+ 11 | ,-> for (const i of summaries) {
+ 12 | \`-> }
+    \`----
+  help: Remove this block or add a comment inside it
+
+  x typescript(no-for-in-array): For-in loops over arrays skips holes
+   ,-[src/index.ts:7:2]
+ 7 |     for (const i in summaries) {}
+   :     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   \`----
+
+Found 0 warnings and 2 errors.
+Finished in 1.2s on 128 files with 181 rules using 10 threads.
+`;
+
 describe(parseReports, () => {
 	it("counts each rule when ESLint reports problems", () => {
 		expect(parseReports("eslint", eslintOutput)).toEqual({
@@ -43,7 +62,21 @@ describe(parseReports, () => {
 		});
 	});
 
-	it("counts nothing when neither linter has reports", () => {
+	it("counts each rule when Oxlint shows code under its reports", () => {
+		expect(parseReports("oxlint", oxlintOutput)).toEqual({
+			files: 128,
+			ruleCount: 181,
+			rules: { "eslint/no-empty": 1, "typescript/no-for-in-array": 1 },
+		});
+	});
+
+	it("counts nothing when no linter has reports", () => {
+		expect(
+			parseReports(
+				"oxlint",
+				"Found 0 warnings and 0 errors.\nFinished in 79ms on 2 files with 1 rules using 10 threads.\n",
+			),
+		).toEqual({ files: 2, ruleCount: 1, rules: {} });
 		expect(parseReports("eslint", "")?.rules).toEqual({});
 		expect(
 			parseReports(
@@ -77,7 +110,25 @@ describe(parseReports, () => {
 		).toBeUndefined();
 	});
 
-	it.each(["eslint", "flint"] as const)(
+	it.each([
+		["a file has a syntax error", "Unexpected token"],
+		["its tsconfig.json is invalid", "typescript(tsconfig-error): Invalid"],
+	])("returns undefined when Oxlint says %s", (_, message) => {
+		expect(
+			parseReports(
+				"oxlint",
+				oxlintOutput.replace(/eslint\(no-empty\).*/, message),
+			),
+		).toBeUndefined();
+	});
+
+	it("returns undefined when Oxlint has warnings that no case asks for", () => {
+		expect(
+			parseReports("oxlint", oxlintOutput.replace("0 warnings", "1 warning")),
+		).toBeUndefined();
+	});
+
+	it.each(["eslint", "flint", "oxlint"] as const)(
 		"returns undefined when %s crashes",
 		(linter) => {
 			expect(

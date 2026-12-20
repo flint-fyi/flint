@@ -125,8 +125,8 @@ function countByFlintRule(
 				: reports,
 		)
 			.map(([rule, count]): [string, number] => [
-				compared.find(({ eslint }) => eslint === rule)?.flint ??
-					rule.replace(/^ts\//, ""),
+				compared.find(({ eslint, oxlint }) => [eslint, oxlint].includes(rule))
+					?.flint ?? rule.replace(/^ts\//, ""),
 				count,
 			])
 			.toSorted(([left], [right]) => left.localeCompare(right)),
