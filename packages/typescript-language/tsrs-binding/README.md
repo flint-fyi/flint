@@ -12,7 +12,25 @@ pnpm --filter=typescript-language build:tsrs
 ```
 
 rustup installs the toolchain pinned in `rust-toolchain.toml`.
-The result is `packages/typescript-language/tsrs.node`, for the machine's own platform.
+The result is `packages/typescript-language/tsrs.node`, for the machine's own platform, with a copy in that platform's package in `packages/typescript-language/npm/`.
+`loadTsrsBinding` loads `tsrs.node` whenever it exists, and otherwise the platform's package.
+
+## Publishing
+
+`@flint.fyi/typescript-language` lists one `@flint.fyi/tsrs-binding-<platform>` package per platform in its `optionalDependencies`, and package managers install only the one whose `os`, `cpu` and `libc` match.
+The platforms are the ones the `tsrs` npm package publishes, apart from `win32-arm64`, which corosensei doesn't support:
+`darwin-arm64`, `darwin-x64`, `linux-arm64-gnu`, `linux-arm64-musl`, `linux-x64-gnu`, `linux-x64-musl` and `win32-x64`.
+Changesets releases them in a fixed group with `@flint.fyi/typescript-language`, so they always share its version.
+
+`.github/workflows/build-tsrs-bindings.yaml` builds each platform on the runner that tsrs's own release workflow uses for it, and type checks a file with the result: in an Alpine container for musl, whose builds link with Zig on Ubuntu, as tsrs's do.
+Each platform's build writes `THIRD-PARTY-NOTICES.txt`, with the licenses of the crates it links, next to the addon:
+
+```shell
+node packages/typescript-language/scripts/build-tsrs-binding.ts --platform linux-x64-musl --zig
+```
+
+The release and package preview workflows run it, then `scripts/place-tsrs-bindings.ts` copies every platform's files into its package, and fails if any is missing, before packing.
+Package previews reuse a platform's build until the binding's sources or that workflow change.
 
 The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as its client decodes their replies.
 
@@ -40,5 +58,6 @@ Every session in the process shares tsrs's thread pool:
   Its memory and content mapper processes stay until Flint exits.
 - tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
   Several sessions and worker threads can share one copy.
-- The addon doesn't build for Windows on Arm, which corosensei doesn't support, and is untested on Linux with musl.
-- Publishing the addon would need the license notices of tsrs and the crates it is built from.
+- The addon doesn't build for Windows on Arm, which corosensei doesn't support.
+  There, Flint can run in an x64 Node.js, which Windows emulates.
+- The Linux builds need glibc 2.35 or later, as tsrs's do.

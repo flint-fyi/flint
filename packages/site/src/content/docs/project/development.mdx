@@ -12,11 +12,14 @@ pnpm install
 ```
 
 Flint asks [tsrs](https://github.com/oxc-project/tsrs) about types through a native addon.
+Flint's releases publish it already built, in one `@flint.fyi/tsrs-binding-<platform>` package per platform, but the repository has no built copy.
 [Install Rust](https://rustup.rs), then build the addon once, and again whenever files in `packages/typescript-language/tsrs-binding` change:
 
 ```shell
 pnpm --filter=typescript-language build:tsrs
 ```
+
+That writes `packages/typescript-language/tsrs.node`, which Flint loads in place of any platform package while it exists, and a copy into your platform's package in `packages/typescript-language/npm/`, which is what packing Flint's packages includes.
 
 :::tip
 This repository includes a list of suggested VS Code extensions.
