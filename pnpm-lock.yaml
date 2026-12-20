@@ -227,8 +227,8 @@ catalogs:
       specifier: 2.32.0
       version: 2.32.0
     eslint-plugin-jsdoc:
-      specifier: 65.8.5
-      version: 65.8.5
+      specifier: 65.8.6
+      version: 65.8.6
     eslint-plugin-jsonc:
       specifier: 3.4.2
       version: 3.4.2
@@ -351,8 +351,8 @@ catalogs:
       specifier: 10.17.0
       version: 10.17.0
     eslint-plugin-jsdoc:
-      specifier: 65.8.5
-      version: 65.8.5
+      specifier: 65.8.6
+      version: 65.8.6
     eslint-plugin-jsonc:
       specifier: 3.4.2
       version: 3.4.2
@@ -740,7 +740,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:dev
-        version: 65.8.5(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0)
+        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-jsonc:
         specifier: catalog:dev
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.17.0)
@@ -1663,7 +1663,7 @@ importers:
         version: 2.32.0(@typescript-eslint/parser@8.76.0)(eslint@10.17.0)(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:comparisons
-        version: 65.8.5(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0)
+        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-jsonc:
         specifier: catalog:comparisons
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.17.0)
@@ -5825,8 +5825,8 @@ packages:
       '@typescript-eslint/parser':
         optional: true
 
-  eslint-plugin-jsdoc@65.8.5:
-    resolution: {integrity: sha512-Ww1rsvwbrqxbOWluvG8GzfmlqOh7kNugNoA+GJ60gQnEptB55AmB7EEd6vT2/MFUK65JD7ITQlFwmpnJ/nNzHw==}
+  eslint-plugin-jsdoc@65.8.6:
+    resolution: {integrity: sha512-mLoMeuAm4bPEQDBTJrQjN0naWefxQ5fpAlDT+4fV3JSnOxRfmTFT//k4u+mVMrwbYSyDQFefhLSjtlsvfLuQPQ==}
     engines: {node: ^22.22.2 || >=24.15.0}
     peerDependencies:
       eslint: ^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0
@@ -12420,7 +12420,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-jsdoc@65.8.5(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0):
+  eslint-plugin-jsdoc@65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0):
     dependencies:
       '@es-joy/escodegen': 5.0.1
       '@es-joy/jsdoccomment': 1.2.11
