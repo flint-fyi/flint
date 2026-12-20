@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
-import type { AnyLanguage, FileAboutData } from "../types/languages.ts";
+import type { FileAboutData, LanguageBase } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 
@@ -66,7 +66,7 @@ describe(collectLanguageFilesByFilePath, () => {
 			rulesOptionsByFile,
 			host,
 			new Set(["/root/a.ts", "/root/b.ts"]),
-			new CachedFactory((language: AnyLanguage) =>
+			new CachedFactory((language: LanguageBase) =>
 				language.createFileFactory(host),
 			),
 		);
@@ -92,14 +92,13 @@ describe(collectLanguageFilesByFilePath, () => {
 			createFileFactory: () => ({
 				createFile(data: FileAboutData) {
 					events.push(`create ${data.filePath}`);
-					return { about: data, services: {} };
+					return { about: data, runFileVisitors: vi.fn(), services: {} };
 				},
 				prepareFiles(filePathsAbsolute) {
 					events.push(`prepare ${filePathsAbsolute.join(" ")}`);
 				},
 			}),
 			orderFilePaths: (filePaths) => filePaths.toReversed(),
-			runFileVisitors: vi.fn(),
 		});
 		const rule = ruleCreator.createRule(language, {
 			about: { description: "", id: "prepared" },
@@ -119,7 +118,7 @@ describe(collectLanguageFilesByFilePath, () => {
 			]),
 			host,
 			new Set(["/root/a.ts", "/root/b.ts"]),
-			new CachedFactory((language: AnyLanguage) =>
+			new CachedFactory((language: LanguageBase) =>
 				language.createFileFactory(host),
 			),
 		);
@@ -142,10 +141,9 @@ function createStubLanguage(
 		createFileFactory: () => ({
 			createFile(data: FileAboutData) {
 				created.push(data.filePath);
-				return { about: data, services: {} };
+				return { about: data, runFileVisitors: vi.fn(), services: {} };
 			},
 		}),
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors: vi.fn(),
 	});
 }

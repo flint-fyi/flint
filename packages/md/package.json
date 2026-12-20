@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/md",
-	"version": "0.17.6",
+	"version": "0.17.7",
 	"description": "[Experimental] Markdown plugin for Flint.",
 	"homepage": "https://flint.fyi/rules/md/",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project md"
+		"test": "vitest --config ../../vitest.config.ts --project md"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

@@ -27,6 +27,7 @@ export {
 export {
 	commonlyIgnoredPaths,
 	gitVcs,
+	isIgnoredRelativePath,
 	jjVcs,
 	nodeModulesCache,
 	nodeModulesDir,
@@ -37,6 +38,7 @@ export { withRepositoryRoot } from "./host/withRepositoryRoot.ts";
 export { createLanguage } from "./languages/createLanguage.ts";
 export {
 	type FileVisitorSubscription,
+	getFileVisitorSubscriptions,
 	type GroupedFileVisitors,
 	groupFileVisitors,
 	type NodesKeyedByType,
@@ -110,13 +112,11 @@ export type {
 	WatchOptions,
 } from "./types/host.ts";
 export type {
-	AnyLanguage,
-	AnyLanguageFile,
-	AnyLanguageFileFactory,
 	FileAboutData,
 	FileVisitors,
 	Language,
 	LanguageAbout,
+	LanguageBase,
 	LanguageCreateRule,
 	LanguageDefinition,
 	LanguageFile,
@@ -127,6 +127,7 @@ export type {
 	LanguageFileFactoryDefinition,
 	LanguageFileMembers,
 	LanguageReport,
+	LanguageReportKind,
 	LanguageReports,
 } from "./types/languages.ts";
 export type {
@@ -157,8 +158,10 @@ export type {
 	RuleReport,
 } from "./types/reports.ts";
 export type {
+	AddFileVisitors,
 	AnyRule,
 	AnyRuleDefinition,
+	BoundRuleRuntime,
 	PluginRuleAbout,
 	Rule,
 	RuleAbout,

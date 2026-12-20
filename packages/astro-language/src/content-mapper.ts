@@ -9,6 +9,7 @@ import {
 	createMappedOutput,
 	runContentMapper,
 	SpanMappingKind,
+	TRANSFORM_FAILURE_CODE,
 	type ContentMapperProject,
 	type TransformParams,
 	type TransformResult,
@@ -43,26 +44,14 @@ export function transformAstro({
 	const { ast, diagnostics: parseDiagnostics } = parse(content, {
 		position: true,
 	});
-	const diagnostics = [
-		...new Map(
-			[...transformDiagnostics, ...parseDiagnostics].map((diagnostic) => [
-				[
-					diagnostic.code,
-					diagnostic.location.column,
-					diagnostic.location.length,
-					diagnostic.location.line,
-					diagnostic.text,
-				].join(":"),
-				diagnostic,
-			]),
-		).values(),
-	];
 	// Only genuine errors mean the transformed output can't be trusted enough to
 	// map back to. Warnings and hints must still map, or they would silently
 	// suppress all linting and type-checking for the file.
-	const hasBlockingError = diagnostics.some(
-		// `DiagnosticSeverity.Error` from @astrojs/compiler.
-		(diagnostic) => diagnostic.severity === 1,
+	const hasBlockingError = [...transformDiagnostics, ...parseDiagnostics].some(
+		// Both of Astro's compilers number `DiagnosticSeverity.Error` as 1, but
+		// each only declares its own enum.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
+		({ severity }) => severity === 1,
 	);
 	const canonical = hasBlockingError
 		? { extension: ".tsx", mappings: [], text }
@@ -75,12 +64,22 @@ export function transformAstro({
 	const source: SourceFileWithLineMap = { text: content };
 	return {
 		...canonical,
-		diagnostics: diagnostics.map((diagnostic) => ({
-			code: diagnostic.code,
-			length: diagnostic.location.length,
-			messageText: `${diagnostic.text}${"hint" in diagnostic && diagnostic.hint ? ` (${diagnostic.hint})` : ""}`,
-			start: getAstroPointOffset(source, diagnostic.location),
-		})),
+		// The TSX transform reports syntax errors, which have no codes, while the
+		// parser mostly reports warnings about valid syntax.
+		diagnostics: [
+			...transformDiagnostics.map(({ message, position }) => ({
+				code: TRANSFORM_FAILURE_CODE,
+				length: position.end - position.start,
+				messageText: message,
+				start: position.start,
+			})),
+			...parseDiagnostics.map(({ code, hint, location, text }) => ({
+				code,
+				length: location.length,
+				messageText: `${text}${hint ? ` (${hint})` : ""}`,
+				start: getAstroPointOffset(source, location),
+			})),
+		],
 		supplemental: collectScripts(ast, source).map(({ end, start }) => ({
 			extension: ".ts",
 			mappings: [

@@ -51,15 +51,14 @@ function getLanguageReports(
 	};
 	return getTypeScriptLanguageReports(
 		{
-			about: {
-				filePathAbsolute: `${process.cwd()}/${fileName.split("/").at(-1)}`,
-				sourceText,
-			},
-			services: {
-				program,
-				project: { configFileName: "/project/tsconfig.json" },
-				sourceFile: canonical,
-			},
+			filePath: fileName,
+			filePathAbsolute: `${process.cwd()}/${fileName.split("/").at(-1)}`,
+			sourceText,
+		},
+		{
+			program,
+			project: { configFileName: "/project/tsconfig.json" },
+			sourceFile: canonical,
 		} as never,
 		createDiskBackedLinterHost(process.cwd()),
 	);

@@ -9,7 +9,6 @@
 "@flint.fyi/next": patch
 "@flint.fyi/node": minor
 "@flint.fyi/nuxt": patch
-"@flint.fyi/performance": minor
 "@flint.fyi/plugin-flint": minor
 "@flint.fyi/react": patch
 "@flint.fyi/rule-tester": minor

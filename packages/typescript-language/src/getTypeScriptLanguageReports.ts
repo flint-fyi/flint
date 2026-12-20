@@ -4,8 +4,6 @@ import type { Diagnostic } from "typescript-native/sync";
 import {
 	getColumnAndLineOfPosition,
 	type FileAboutData,
-	type LanguageFile,
-	type LanguageFileDefinition,
 	type LanguageReports,
 	type LinterHost,
 } from "@flint.fyi/core";
@@ -17,36 +15,31 @@ import { isInferredProject } from "./isInferredProject.ts";
 import type * as AST from "./types/ast.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
 
-type ContentMappedLanguageFileDefinition =
-	LanguageFileDefinition<TypeScriptFileServices> & {
-		__contentMapperLanguageReports: LanguageReports;
-	};
-
 export function getTypeScriptLanguageReports(
-	file: LanguageFile<TypeScriptFileServices>,
+	about: FileAboutData,
+	{ program, project, sourceFile: primarySourceFile }: TypeScriptFileServices,
 	host: LinterHost,
 ): LanguageReports {
 	const currentDirectory = host.getCurrentDirectory();
 	const reports: LanguageReports = [];
 	const reportKeys = new Set<string>();
-	const sourceFiles = getMappedSourceFiles(
-		file.services.program,
-		file.services.sourceFile,
-	);
+	const sourceFiles = getMappedSourceFiles(program, primarySourceFile);
 	for (const sourceFile of sourceFiles) {
+		const syntacticDiagnostics = program.getSyntacticDiagnostics(
+			sourceFile.fileName,
+		);
 		for (const diagnostic of getTypeScriptDiagnostics(
-			file.services.program,
+			program,
 			sourceFile.fileName,
 			{
-				includeConfigurationDiagnostics: !isInferredProject(
-					file.services.project,
-				),
+				includeConfigurationDiagnostics: !isInferredProject(project),
+				syntacticDiagnostics,
 			},
 		)) {
 			const mappedDiagnostic = mapDiagnosticToAuthoredSource(
 				diagnostic,
 				sourceFiles,
-				file.about,
+				about,
 			);
 			if (!mappedDiagnostic) {
 				continue;
@@ -54,6 +47,7 @@ export function getTypeScriptLanguageReports(
 			const report = convertTypeScriptDiagnosticToLanguageReport(
 				mappedDiagnostic,
 				currentDirectory,
+				syntacticDiagnostics.includes(diagnostic) ? "syntax" : "semantic",
 			);
 			const key = JSON.stringify([
 				mappedDiagnostic.category,
@@ -69,13 +63,7 @@ export function getTypeScriptLanguageReports(
 			}
 		}
 	}
-	return "__contentMapperLanguageReports" in file
-		? [
-				...reports,
-				...(file as ContentMappedLanguageFileDefinition)
-					.__contentMapperLanguageReports,
-			]
-		: reports;
+	return reports;
 }
 
 function mapDiagnosticToAuthoredSource(

@@ -4,7 +4,6 @@ import { visit } from "unist-util-visit";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
@@ -40,30 +39,25 @@ export const markdownLanguage: Language<
 				return {
 					...parseDirectivesFromMarkdownFile(root, data.sourceText),
 					about: data,
+					runFileVisitors: ({ enter, exit }) => {
+						visit(root, {
+							enter(node) {
+								if (enter) {
+									// markdownToMdast sets positions with offsets on every node, as root's assertion above assumes.
+									runFileVisitorSubscriptions(enter, node as MarkdownNode);
+								}
+							},
+							exit(node) {
+								if (exit) {
+									// markdownToMdast sets positions with offsets on every node, as root's assertion above assumes.
+									runFileVisitorSubscriptions(exit, node as MarkdownNode);
+								}
+							},
+						});
+					},
 					services: { root, sourceText: data.sourceText },
 				};
 			},
 		};
-	},
-	runFileVisitors: (file, fileVisitors) => {
-		const { enter, exit } = groupFileVisitors<
-			MarkdownNodesByName,
-			MarkdownFileServices
-		>(fileVisitors);
-
-		visit(file.services.root, {
-			enter(node) {
-				if (enter) {
-					// markdownToMdast sets positions with offsets on every node, as createFile assumes for the root.
-					runFileVisitorSubscriptions(enter, node as MarkdownNode);
-				}
-			},
-			exit(node) {
-				if (exit) {
-					// markdownToMdast sets positions with offsets on every node, as createFile assumes for the root.
-					runFileVisitorSubscriptions(exit, node as MarkdownNode);
-				}
-			},
-		});
 	},
 });

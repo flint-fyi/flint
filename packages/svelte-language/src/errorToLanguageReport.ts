@@ -51,6 +51,7 @@ export function errorToLanguageReport(
 		: "";
 	return {
 		...(failure.code && { code: failure.code }),
+		kind: "syntax",
 		...(failure.range && { range: failure.range }),
 		source: "svelte",
 		text: `${fileName}${location} - ${failure.message}`,

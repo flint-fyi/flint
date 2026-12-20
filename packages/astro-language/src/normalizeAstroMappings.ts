@@ -38,33 +38,42 @@ export function normalizeAstroMappings(
 ): SpanMapping[] {
 	const candidates = mappings.flatMap((mapping) => {
 		const features = featuresFor(mapping.data);
-		return mapping.generatedOffsets.map((generatedOffset, index): Candidate => {
-			const length = mapping.lengths[index];
-			const sourceOffset = mapping.sourceOffsets[index];
-			const generatedLength = mapping.generatedLengths
-				? mapping.generatedLengths[index]
-				: length;
-			if (
-				length === undefined ||
-				sourceOffset === undefined ||
-				generatedLength === undefined
-			) {
-				throw new Error("Astro mapping arrays must have equal lengths");
-			}
-			return {
-				exact:
-					generatedLength === length &&
-					generatedText.slice(
+		return mapping.generatedOffsets.flatMap(
+			(generatedOffset, index): Candidate[] => {
+				const length = mapping.lengths[index];
+				const sourceOffset = mapping.sourceOffsets[index];
+				const generatedLength = mapping.generatedLengths
+					? mapping.generatedLengths[index]
+					: length;
+				if (
+					length === undefined ||
+					sourceOffset === undefined ||
+					generatedLength === undefined
+				) {
+					throw new Error("Astro mapping arrays must have equal lengths");
+				}
+				// astro2tsx maps generated scaffolding to empty authored ranges so that
+				// editors can offer completions there, but reports can't highlight them.
+				if (!length && generatedLength) {
+					return [];
+				}
+				return [
+					{
+						exact:
+							generatedLength === length &&
+							generatedText.slice(
+								generatedOffset,
+								generatedOffset + generatedLength,
+							) === originalText.slice(sourceOffset, sourceOffset + length),
+						features,
+						generatedLength,
 						generatedOffset,
-						generatedOffset + generatedLength,
-					) === originalText.slice(sourceOffset, sourceOffset + length),
-				features,
-				generatedLength,
-				generatedOffset,
-				length,
-				sourceOffset,
-			};
-		});
+						length,
+						sourceOffset,
+					},
+				];
+			},
+		);
 	});
 	candidates.sort(
 		(left, right) =>

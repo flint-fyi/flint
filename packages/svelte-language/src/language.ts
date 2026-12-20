@@ -16,17 +16,17 @@ import {
 import { errorToLanguageReport } from "./errorToLanguageReport.ts";
 import { extractDirectives } from "./extractDirectives.ts";
 
-export interface SvelteServices extends TypeScriptFileServices {
+export interface SvelteServices {
 	svelte: {
 		ast: AST.Root;
 		sourceText: string;
 	};
 }
 
-export const svelteLanguage = typescriptLanguage as unknown as Language<
+export const svelteLanguage: Language<
 	TypeScriptNodeVisitors,
-	SvelteServices
->;
+	Partial<SvelteServices> & TypeScriptFileServices
+> = typescriptLanguage.extendServices<SvelteServices>();
 
 export function createSvelteFileContext(
 	fileName: string,
@@ -35,7 +35,7 @@ export function createSvelteFileContext(
 	directives: DirectiveCollection["directives"];
 	languageReports: LanguageReports;
 	reports: DirectiveCollection["reports"];
-	services: Pick<SvelteServices, "svelte">;
+	services: SvelteServices;
 } {
 	let ast: AST.Root;
 	const languageReports: LanguageReports = [];

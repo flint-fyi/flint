@@ -53,17 +53,14 @@ for (const files of testCaseEntries[0].values) {
 		const testCase = { files, rules };
 		const testCaseSlug = createTestCaseSlug(testCase);
 		const directory = path.join(testCasesPath, testCaseSlug);
-		// flint-disable-next-line performance/loopAwaits
 		const eslint = await runInHyperfine(eslintCommand, "ESLint", directory);
 		const baseline = baselineFlintCommand
-			? // flint-disable-next-line performance/loopAwaits
-				await runInHyperfine(
+			? await runInHyperfine(
 					`${baselineFlintCommand} ${uncachedFlintArguments}`,
 					"Flint baseline",
 					path.join(baselineTestCasesPath, testCaseSlug),
 				)
 			: undefined;
-		// flint-disable-next-line performance/loopAwaits
 		const flint = await runInHyperfine(
 			`${flintCommand} ${uncachedFlintArguments}`,
 			"Flint",
@@ -101,7 +98,6 @@ const cachedFlintCommand = `${flintCommand} --cache-location ${nativeCacheLocati
 const nativeResults: unknown[] = [];
 
 for (const scenario of nativeScenarios) {
-	// flint-disable-next-line performance/loopAwaits
 	const { memory, time } = await runInHyperfine(
 		scenario.prepare
 			? cachedFlintCommand

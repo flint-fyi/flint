@@ -16,22 +16,22 @@ import {
 import { extractDirectives } from "./extractDirectives.ts";
 import { getAstroPointOffset } from "./getAstroPointOffset.ts";
 
-export interface AstroServices extends TypeScriptFileServices {
+export interface AstroServices {
 	astro: {
 		ast: RootNode;
 		sourceText: string;
 	};
 }
 
-export const astroLanguage = typescriptLanguage as unknown as Language<
+export const astroLanguage: Language<
 	TypeScriptNodeVisitors,
-	AstroServices
->;
+	Partial<AstroServices> & TypeScriptFileServices
+> = typescriptLanguage.extendServices<AstroServices>();
 
 export function createAstroFileContext(sourceText: string): {
 	directives: DirectiveCollection["directives"];
 	reports: DirectiveCollection["reports"];
-	services: Pick<AstroServices, "astro">;
+	services: AstroServices;
 } {
 	const { ast } = parse(sourceText, { position: true });
 	const source: SourceFileWithLineMap = { text: sourceText };

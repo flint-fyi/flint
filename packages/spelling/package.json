@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/spelling",
-	"version": "0.4.6",
+	"version": "0.4.7",
 	"description": "[Experimental] A spell-checker plugin for Flint powered by CSpell.",
 	"homepage": "https://flint.fyi/rules/spelling/",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project spelling"
+		"test": "vitest --config ../../vitest.config.ts --project spelling"
 	},
 	"dependencies": {
 		"@cspell/url": "catalog:prod",

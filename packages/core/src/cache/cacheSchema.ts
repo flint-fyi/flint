@@ -66,10 +66,12 @@ const reportMessageDataSchema: z.ZodType<ReportMessageData> = z.object({
 	suggestions: z.array(z.string()),
 });
 
-const baseAboutSchema: z.ZodType<BaseAbout> = z.object({
-	id: z.string(),
-	url: z.string().exactOptional(),
-});
+const baseAboutSchema: z.ZodType<BaseAbout> = z
+	.object({
+		id: z.string(),
+		url: z.string().exactOptional(),
+	})
+	.readonly();
 
 const reportInterpolationDataSchema: z.ZodType<ReportInterpolationData> =
 	z.record(z.string(), z.union([z.boolean(), z.number(), z.string()]));
@@ -86,6 +88,7 @@ const fileReportSchema: z.ZodType<FileReport> = z.object({
 
 const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 	code: z.string().exactOptional(),
+	kind: z.enum(["semantic", "syntax"]),
 	range: characterReportRangeSchema.exactOptional(),
 	source: z.string().exactOptional(),
 	text: z.string(),

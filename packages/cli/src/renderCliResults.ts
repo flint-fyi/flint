@@ -42,7 +42,10 @@ export async function renderCliResults(
 		lintResults,
 	});
 
-	if (formattingResults?.dirty.size && !formattingResults.written) {
+	if (
+		formattingResults?.failed.size ||
+		(formattingResults?.dirty.size && !formattingResults.written)
+	) {
 		return 1;
 	}
 

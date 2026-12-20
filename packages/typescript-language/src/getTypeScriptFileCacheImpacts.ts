@@ -1,7 +1,7 @@
 import path from "node:path";
 
 import type {
-	LanguageFile,
+	FileAboutData,
 	LanguageFileCacheImpacts,
 	LinterHost,
 } from "@flint.fyi/core";
@@ -14,10 +14,11 @@ import type { TypeScriptFileServices } from "./types/services.ts";
 import { containsGlobalDeclarations } from "./utils/containsGlobalDeclarations.ts";
 
 export function getTypeScriptFileCacheImpacts(
-	file: LanguageFile<TypeScriptFileServices>,
+	about: FileAboutData,
+	services: TypeScriptFileServices,
 	host: LinterHost,
 ): LanguageFileCacheImpacts {
-	const mapperConfigFilePath = findMapperConfigFile(file, host);
+	const mapperConfigFilePath = findMapperConfigFile(about, services, host);
 
 	return {
 		dependencies: [
@@ -28,12 +29,12 @@ export function getTypeScriptFileCacheImpacts(
 			...(mapperConfigFilePath ? [mapperConfigFilePath] : []),
 
 			...collectReferencedFilePaths(
-				file.services.program,
-				file.services.typeChecker,
-				file.services.sourceFile,
+				services.program,
+				services.typeChecker,
+				services.sourceFile,
 			),
 		],
-		isGlobalDependency: containsGlobalDeclarations(file.services.sourceFile),
+		isGlobalDependency: containsGlobalDeclarations(services.sourceFile),
 	};
 }
 
@@ -42,11 +43,10 @@ export function getTypeScriptFileCacheImpacts(
 // for it from their project's config, so this does too. A config created after
 // the file was cached is not noticed until the file itself changes.
 function findMapperConfigFile(
-	file: LanguageFile<TypeScriptFileServices>,
+	{ filePathAbsolute }: FileAboutData,
+	{ project }: TypeScriptFileServices,
 	host: LinterHost,
 ): string | undefined {
-	const { filePathAbsolute } = file.about;
-	const { project } = file.services;
 	const configFileNames = getTypeScriptContentMapperRegistrations().find(
 		(registration) =>
 			registration.extensions.includes(path.extname(filePathAbsolute)),

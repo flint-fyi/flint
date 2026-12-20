@@ -59,8 +59,8 @@ type PluginConfiguredRules<Rules extends AnyRule[]> = {
 }[Rules[number]["about"]["id"]][];
 
 type PluginPresetName<Rules extends AnyRule[]> = Rules[number] extends infer R
-	? R extends { about: { presets: readonly (infer P extends string)[] } }
-		? P
+	? R extends { about: { presets: infer Presets extends readonly string[] } }
+		? Presets[number]
 		: never
 	: never;
 

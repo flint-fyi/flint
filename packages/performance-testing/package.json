@@ -19,7 +19,7 @@
 	"scripts": {
 		"generate": "node src/generate.ts",
 		"measure": "DEBUG=\"*runInHyperfine\" node src/measure.ts",
-		"test": "vitest --project performance-testing"
+		"test": "vitest --config ../../vitest.config.ts --project performance-testing"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

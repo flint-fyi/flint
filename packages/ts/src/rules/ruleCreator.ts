@@ -7,6 +7,7 @@ export const ruleCreator = new RuleCreator({
 		"javascript",
 		"logical",
 		"logicalStrict",
+		"performanceStrict",
 		"stylistic",
 		"stylisticStrict",
 	],

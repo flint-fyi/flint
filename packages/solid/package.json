@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/solid",
-	"version": "0.4.5",
+	"version": "0.4.6",
 	"description": "[Experimental] A Flint plugin for SolidJS code.",
 	"homepage": "https://flint.fyi/rules/solid/",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project solid"
+		"test": "vitest --config ../../vitest.config.ts --project solid --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^"

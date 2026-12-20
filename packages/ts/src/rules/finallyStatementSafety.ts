@@ -60,7 +60,9 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 						switch (statement.kind) {
 							case SyntaxKind.Block: {
-								statement.statements.forEach(checkStatement);
+								for (const child of statement.statements) {
+									checkStatement(child);
+								}
 
 								break;
 							}
@@ -78,9 +80,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								break;
 							}
 							case SyntaxKind.SwitchStatement: {
-								statement.caseBlock.clauses.forEach((clause) => {
-									clause.statements.forEach(checkStatement);
-								});
+								for (const clause of statement.caseBlock.clauses) {
+									for (const child of clause.statements) {
+										checkStatement(child);
+									}
+								}
 
 								break;
 							}

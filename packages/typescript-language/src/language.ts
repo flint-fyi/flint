@@ -9,6 +9,7 @@ import {
 	type CharacterReportRange,
 	type FileAboutData,
 	type Language,
+	type LanguageFileDefinition,
 } from "@flint.fyi/core";
 import { assert, nullThrows } from "@flint.fyi/utils";
 
@@ -150,7 +151,9 @@ export const typescriptLanguage: Language<
 			return sessionState;
 		};
 
-		function createFile(data: FileAboutData) {
+		function createFile(
+			data: FileAboutData,
+		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
 			// Files still active from the session can't move to a new process, so
 			// retrying would only leave them failing later with a misleading error.
 			const otherFilesActive = !!sessionState?.activeFiles;
@@ -177,7 +180,9 @@ export const typescriptLanguage: Language<
 			}
 		}
 
-		function createFileInSession(data: FileAboutData) {
+		function createFileInSession(
+			data: FileAboutData,
+		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
 			if (disposed || failed) {
 				throw new Error("TypeScript project session has been disposed.");
 			}
@@ -314,12 +319,13 @@ export const typescriptLanguage: Language<
 				if (mapped?.services) {
 					Object.assign(services, mapped.services);
 				}
-				const file = {
+				// Reports are adjusted through whichever source file is being visited,
+				// as content-mapped files can have supplemental ones.
+				let visitedSourceFile = sourceFile;
+				currentSessionState.activeFiles += 1;
+				return {
 					...(mapperRegistration
 						? {
-								...(mapped?.languageReports && {
-									__contentMapperLanguageReports: mapped.languageReports,
-								}),
 								...(mapped?.directives && { directives: mapped.directives }),
 								...(mapped?.reports && { reports: mapped.reports }),
 							}
@@ -329,14 +335,43 @@ export const typescriptLanguage: Language<
 						adjustReportRange: (
 							range: CharacterReportRange,
 							kind: "change" | "report",
-						) => adjustMappedRange(range, kind, sourceFile.spanMap),
+						) => adjustMappedRange(range, kind, visitedSourceFile.spanMap),
 					}),
-					language: typescriptLanguage,
+					getFileCacheImpacts: (host) =>
+						getTypeScriptFileCacheImpacts(data, services, host),
+					getLanguageReports: (host) => [
+						...getTypeScriptLanguageReports(data, services, host),
+						...(mapped?.languageReports ?? []),
+					],
+					runFileVisitors(fileVisitors, withServices) {
+						const visitors = createNodeVisitorsForFile(fileVisitors);
+						if (!visitors) {
+							return;
+						}
+
+						const [primary, ...supplementals] = getMappedSourceFiles(
+							services.program,
+							services.sourceFile,
+						);
+						visitors.visit(primary);
+
+						for (const supplemental of supplementals) {
+							visitedSourceFile = supplemental;
+							try {
+								withServices(
+									{ sourceFile: supplemental, spanMap: supplemental.spanMap },
+									() => {
+										visitors.visit(supplemental);
+									},
+								);
+							} finally {
+								visitedSourceFile = sourceFile;
+							}
+						}
+					},
 					services,
 					[Symbol.dispose]: dispose,
 				};
-				currentSessionState.activeFiles += 1;
-				return file;
 			} catch (error) {
 				// A failure to prepare this one file (for example, a content-mapped
 				// file with no ancestor tsconfig) must not tear down the session that
@@ -416,48 +451,7 @@ export const typescriptLanguage: Language<
 		};
 	},
 
-	getFileCacheImpacts: getTypeScriptFileCacheImpacts,
-	getLanguageReports: getTypeScriptLanguageReports,
 	orderFilePaths: orderTypeScriptFilePaths,
-	runFileVisitors(file, fileVisitors) {
-		for (const sourceFile of getMappedSourceFiles(
-			file.services.program,
-			file.services.sourceFile,
-		)) {
-			const adjustReportRange =
-				sourceFile === file.services.sourceFile
-					? undefined
-					: file.adjustReportRange;
-			if (adjustReportRange) {
-				file.adjustReportRange = (range, kind) =>
-					adjustMappedRange(range, kind, sourceFile.spanMap);
-			}
-			try {
-				// Walk each mapped source file once for all of its rules. For
-				// content-mapped supplemental source files, re-key every rule's
-				// services to that source file so reports land in the right
-				// coordinates; the primary source file uses the visitors as-is.
-				const sourceFileVisitors =
-					sourceFile === file.services.sourceFile
-						? fileVisitors
-						: fileVisitors.map((fileVisitor) => ({
-								...fileVisitor,
-								services: {
-									...fileVisitor.services,
-									sourceFile,
-									spanMap: sourceFile.spanMap,
-								},
-							}));
-				createNodeVisitorsForFile(sourceFileVisitors)?.visit(sourceFile);
-			} finally {
-				// Only supplemental source files had the adjuster swapped above, so
-				// only those need it restored.
-				if (adjustReportRange) {
-					file.adjustReportRange = adjustReportRange;
-				}
-			}
-		}
-	},
 });
 
 const typeScriptCoreSupportedExtensions: ReadonlySet<string> = new Set([

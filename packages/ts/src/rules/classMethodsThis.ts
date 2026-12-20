@@ -113,10 +113,10 @@ function isPublicMember(member: ClassMember): boolean {
 		return true;
 	}
 
-	return !modifiers.some(
+	return modifiers.every(
 		(modifier) =>
-			modifier.kind === SyntaxKind.PrivateKeyword ||
-			modifier.kind === SyntaxKind.ProtectedKeyword,
+			modifier.kind !== SyntaxKind.PrivateKeyword &&
+			modifier.kind !== SyntaxKind.ProtectedKeyword,
 	);
 }
 

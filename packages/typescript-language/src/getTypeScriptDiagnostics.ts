@@ -8,6 +8,11 @@ export interface GetTypeScriptDiagnosticsOptions {
 	 * and can report errors (such as TS5096) that nothing in the file can fix.
 	 */
 	includeConfigurationDiagnostics?: boolean;
+
+	/**
+	 * The file's syntactic diagnostics, if the caller has already asked for them.
+	 */
+	syntacticDiagnostics?: readonly Diagnostic[];
 }
 
 interface ProgramDiagnostics {
@@ -25,6 +30,7 @@ export function getTypeScriptDiagnostics(
 	fileName: string,
 	{
 		includeConfigurationDiagnostics = true,
+		syntacticDiagnostics = program.getSyntacticDiagnostics(fileName),
 	}: GetTypeScriptDiagnosticsOptions = {},
 ): readonly Diagnostic[] {
 	const programDiagnostics = getProgramDiagnostics(program);
@@ -32,7 +38,7 @@ export function getTypeScriptDiagnostics(
 		...(includeConfigurationDiagnostics
 			? programDiagnostics.configuration
 			: []),
-		...program.getSyntacticDiagnostics(fileName),
+		...syntacticDiagnostics,
 		// Global diagnostics also carry option errors, which are the only kind
 		// with no file to attach to.
 		...programDiagnostics.global.filter(

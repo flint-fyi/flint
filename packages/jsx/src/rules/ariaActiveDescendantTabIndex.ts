@@ -58,12 +58,12 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			}
 
 			if (
-				!attributes.properties.some(
+				attributes.properties.every(
 					(property) =>
-						property.kind === SyntaxKind.JsxAttribute &&
-						property.name.kind === SyntaxKind.Identifier &&
-						property.name.text === "aria-activedescendant" &&
-						property.initializer,
+						property.kind !== SyntaxKind.JsxAttribute ||
+						property.name.kind !== SyntaxKind.Identifier ||
+						property.name.text !== "aria-activedescendant" ||
+						!property.initializer,
 				)
 			) {
 				return;

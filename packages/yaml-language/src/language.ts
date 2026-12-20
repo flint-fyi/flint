@@ -1,15 +1,16 @@
 import { visit } from "unist-util-visit";
-import { parse, type Root } from "yaml-unist-parser";
+import { parse, YAMLSyntaxError, type Root } from "yaml-unist-parser";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
+	type FileAboutData,
 	type Language,
+	type LanguageReports,
 } from "@flint.fyi/core";
 
 import { parseDirectivesFromYamlFile } from "./directives/parseDirectivesFromYamlFile.ts";
-import type { YamlNodesByName, YamlNodeVisitors } from "./nodes.ts";
+import type { YamlNodeVisitors } from "./nodes.ts";
 
 export interface YamlFileServices {
 	filePath: string;
@@ -25,11 +26,30 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 		createFileFactory: () => {
 			return {
 				createFile: (data) => {
-					const root = parse(data.sourceText);
+					const { languageReports, root } = parseYaml(data);
 
 					return {
 						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
+						getLanguageReports: () => languageReports,
+						runFileVisitors: ({ enter, exit }) => {
+							if (languageReports.length) {
+								return;
+							}
+
+							visit(root, {
+								enter(node) {
+									if (enter) {
+										runFileVisitorSubscriptions(enter, node);
+									}
+								},
+								exit(node) {
+									if (exit) {
+										runFileVisitorSubscriptions(exit, node);
+									}
+								},
+							});
+						},
 						services: {
 							filePath: data.filePath,
 							root,
@@ -39,23 +59,31 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 				},
 			};
 		},
-		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<
-				YamlNodesByName,
-				YamlFileServices
-			>(fileVisitors);
-
-			visit(file.services.root, {
-				enter(node) {
-					if (enter) {
-						runFileVisitorSubscriptions(enter, node);
-					}
-				},
-				exit(node) {
-					if (exit) {
-						runFileVisitorSubscriptions(exit, node);
-					}
-				},
-			});
-		},
 	});
+
+function parseYaml({ filePath, sourceText }: FileAboutData): {
+	languageReports: LanguageReports;
+	root: Root;
+} {
+	try {
+		return { languageReports: [], root: parse(sourceText) };
+	} catch (error) {
+		if (!(error instanceof YAMLSyntaxError)) {
+			throw error;
+		}
+
+		const { end, start } = error.position;
+		return {
+			languageReports: [
+				{
+					kind: "syntax",
+					range: { begin: start.offset, end: end.offset },
+					source: "yaml",
+					text: `${filePath}:${start.line}:${start.column} - ${error.message}`,
+				},
+			],
+			// yaml-unist-parser throws on parse errors, so rules don't visit this placeholder.
+			root: parse(""),
+		};
+	}
+}

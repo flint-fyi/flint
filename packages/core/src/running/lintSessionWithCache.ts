@@ -29,7 +29,13 @@ export async function lintSessionWithCache(
 			);
 
 	if (cached) {
-		session.restoreCachedResults(cached);
+		session.restoreCachedResults(
+			new Map(
+				Array.from(cached).filter(([filePath]) =>
+					session.allFilePaths.has(filePath),
+				),
+			),
+		);
 
 		const lintedResults = await session.lintChangedFiles(
 			session.allFilePaths.difference(cached),

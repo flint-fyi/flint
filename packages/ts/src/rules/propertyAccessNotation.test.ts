@@ -43,7 +43,7 @@ const result = data["items"]["first"];
 			output: [
 				`
 const data = { items: { first: 1 } };
-const result = data["items"].first;
+const result = data.items["first"];
 `,
 				`
 const data = { items: { first: 1 } };
@@ -99,7 +99,7 @@ const value = foo["bar"]["baz"];
 			output: [
 				`
 const foo = { bar: { baz: 1 } };
-const value = foo["bar"].baz;
+const value = foo.bar["baz"];
 `,
 				`
 const foo = { bar: { baz: 1 } };
@@ -171,7 +171,7 @@ const nested = a?.["b"]?.["c"];
 			output: [
 				`
 const a = { b: { c: 1 } };
-const nested = a?.["b"]?.c;
+const nested = a?.b?.["c"];
 `,
 				`
 const a = { b: { c: 1 } };

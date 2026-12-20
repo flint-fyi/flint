@@ -8,6 +8,10 @@ import { normalizePath } from "@flint.fyi/utils";
 
 import { createDiskBackedLinterHost } from "../host/createDiskBackedLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
@@ -57,10 +61,10 @@ describe(LintSession, () => {
 
 		expect(Array.from(results.keys())).toEqual([aPath]);
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 		expect(session.storedResults.get(bPath)?.languageReports).toEqual([
-			{ text: "b1" },
+			{ kind: "semantic", text: "b1" },
 		]);
 	});
 
@@ -76,7 +80,7 @@ describe(LintSession, () => {
 
 		expect(lintedFileNames(results)).toEqual(new Set(["a.txt"]));
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 	});
 
@@ -394,6 +398,22 @@ async function createTestProject({
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
+				getFileCacheImpacts: () => ({
+					dependencies: dependenciesByFilePath.get(data.filePath) ?? [],
+					isGlobalDependency:
+						invalidatingFileNames?.has(path.basename(data.filePath)) ?? false,
+				}),
+				getLanguageReports: () => [
+					{ kind: "semantic" as const, text: data.sourceText },
+				],
+				runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"Root",
+					) ?? []) {
+						subscription({ filePath: data.filePath });
+					}
+				},
 				services: {
 					sourceText: data.sourceText,
 				},
@@ -404,23 +424,7 @@ async function createTestProject({
 	const language = createLanguage<TestNodes, TestServices>({
 		about: { name: "Test" },
 		createFileFactory,
-		getFileCacheImpacts(file) {
-			return {
-				dependencies: dependenciesByFilePath.get(file.about.filePath) ?? [],
-				isGlobalDependency:
-					invalidatingFileNames?.has(path.basename(file.about.filePath)) ??
-					false,
-			};
-		},
-		getLanguageReports(file) {
-			return [{ text: file.services.sourceText }];
-		},
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors(file, fileVisitors) {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.Root?.({ filePath: file.about.filePath }, services);
-			}
-		},
 	});
 
 	const ruleCreator = new RuleCreator({

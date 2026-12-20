@@ -113,9 +113,7 @@ function isReferenceOnlyUsedInRecursion(
 		return false;
 	}
 
-	const argumentIndex = parent.arguments.findIndex(
-		(argument) => argument === reference,
-	);
+	const argumentIndex = parent.arguments.indexOf(reference);
 
 	return argumentIndex === parameterIndex;
 }

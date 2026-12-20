@@ -119,7 +119,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			}
 
 			const dataKeys = new Set<string>();
-			dataProperty.initializer.properties.forEach((prop) => {
+			for (const prop of dataProperty.initializer.properties) {
 				if (
 					prop.kind === SyntaxKind.PropertyAssignment &&
 					prop.name.kind === SyntaxKind.Identifier
@@ -131,7 +131,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				) {
 					dataKeys.add(prop.name.text);
 				}
-			});
+			}
 
 			const missingPlaceholders = new Set<string>();
 			for (const placeholder of requiredPlaceholders) {

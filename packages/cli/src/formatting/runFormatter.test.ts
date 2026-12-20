@@ -69,6 +69,7 @@ describe(runFormatter, () => {
 			).toEqual({
 				clean: new Set(["/root/clean.ts"]),
 				dirty: new Set(["/root/changed.ts", "/root/dirty.ts"]),
+				failed: new Map(),
 				written: !!fix,
 			});
 			expect(formatText).toHaveBeenCalledTimes(3);
@@ -86,22 +87,44 @@ describe(runFormatter, () => {
 		},
 	);
 
-	it("propagates formatter errors without writing the file", async () => {
+	it("records formatter errors without writing the file and still formats other files", async () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
-		host.vfsUpsertFile("/root/index.ts", "const invalid =");
-		const error = new Error("Cannot format invalid syntax");
+		host.vfsUpsertFile("/root/broken.ts", "const invalid =");
+		host.vfsUpsertFile("/root/dirty.ts", "const value=1;");
 		vi.mocked(resolveFormatter).mockResolvedValue({
 			checker: vi.fn(),
-			formatText: vi.fn().mockResolvedValue({ error }),
+			formatText: vi.fn<Formatter["formatText"]>(({ text }) =>
+				Promise.resolve(
+					text === "const invalid ="
+						? {
+								error: new Error(
+									"Missing catch or finally clause (1:61)\n> 1 | const invalid =",
+								),
+							}
+						: { formatted: "const value = 1;\n" },
+				),
+			),
 			name: "biome",
 			runner: vi.fn(),
 			testers: { configFile: /biome/, formatScript: /biome/, script: /biome/ },
 		});
 
-		await expect(
-			runFormatter(host, createLintResults("/root/index.ts"), true),
-		).rejects.toBe(error);
-		expect(await host.readFile("/root/index.ts")).toBe("const invalid =");
+		expect(
+			await runFormatter(
+				host,
+				createLintResults("/root/broken.ts", "/root/dirty.ts"),
+				true,
+			),
+		).toEqual({
+			clean: new Set(),
+			dirty: new Set(["/root/dirty.ts"]),
+			failed: new Map([
+				["/root/broken.ts", "Missing catch or finally clause (1:61)"],
+			]),
+			written: true,
+		});
+		expect(await host.readFile("/root/broken.ts")).toBe("const invalid =");
+		expect(await host.readFile("/root/dirty.ts")).toBe("const value = 1;\n");
 	});
 
 	it.each(["/root", undefined])(
@@ -160,6 +183,7 @@ describe(runFormatter, () => {
 		).toEqual({
 			clean: new Set([generated, ignored]),
 			dirty: new Set([included]),
+			failed: new Map(),
 			written: true,
 		});
 		expect(await host.readFile(included)).toBe("const value = 1\n");

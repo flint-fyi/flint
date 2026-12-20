@@ -3,7 +3,7 @@ import clsx from "clsx";
 import type { ReactElement } from "react";
 
 import {
-	getRuleForPluginSafe,
+	getRuleAboutSafe,
 	ruleData,
 	type FlintRuleReference,
 	type RuleDetails,
@@ -44,13 +44,13 @@ export function RulesTable({
 
 	return (
 		<div>
-			<blockquote>
+			<p>
 				{implementing ? (
 					renderImplemented(values)
 				) : (
 					<>Total count: {values.length}</>
 				)}
-			</blockquote>
+			</p>
 			<table
 				className={clsx(
 					styles.rulesTable,
@@ -136,8 +136,7 @@ function renderFlintPreset(flint: FlintRuleReference) {
 }
 
 function renderFlintRuleDescription(flint: FlintRuleReference) {
-	const description = getRuleForPluginSafe(flint.plugin, flint.name)?.about
-		.description;
+	const description = getRuleAboutSafe(flint.plugin, flint.name)?.description;
 
 	return description ? <InlineMarkdown markdown={description} /> : null;
 }

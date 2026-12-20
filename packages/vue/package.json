@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/vue",
-	"version": "0.4.4",
+	"version": "0.4.5",
 	"description": "[Experimental] Vue.js language plugin for Flint.",
 	"homepage": "https://flint.fyi/rules/vue/",
 	"repository": {
@@ -24,7 +24,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project vue"
+		"test": "vitest --config ../../vitest.config.ts --project vue"
 	},
 	"dependencies": {
 		"@flint.fyi/content-mapper": "workspace:^",

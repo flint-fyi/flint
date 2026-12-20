@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createVFSLinterHost } from "@flint.fyi/core";
+import { createVFSLinterHost, type FileAboutData } from "@flint.fyi/core";
 
 import { registerTypeScriptContentMapper } from "./contentMappers.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
+import type { TypeScriptFileServices } from "./types/services.ts";
 
 vi.mock("./collectReferencedFilePaths.ts", () => ({
 	collectReferencedFilePaths: (): string[] => [],
@@ -13,11 +14,14 @@ vi.mock("./utils/containsGlobalDeclarations.ts", () => ({
 	containsGlobalDeclarations: (): boolean => false,
 }));
 
-function createFile(filePathAbsolute: string, configFileName?: string): never {
-	return {
-		about: { filePath: filePathAbsolute, filePathAbsolute, sourceText: "" },
-		services: { project: { configFileName } },
-	} as never;
+function createFile(
+	filePathAbsolute: string,
+	configFileName?: string,
+): [FileAboutData, TypeScriptFileServices] {
+	return [
+		{ filePath: filePathAbsolute, filePathAbsolute, sourceText: "" },
+		{ project: { configFileName } } as never,
+	];
 }
 
 describe(getTypeScriptFileCacheImpacts, () => {
@@ -39,7 +43,7 @@ describe(getTypeScriptFileCacheImpacts, () => {
 
 		expect(
 			getTypeScriptFileCacheImpacts(
-				createFile(
+				...createFile(
 					"/repo/src/nested/Component.svelte",
 					"/repo/tsconfig.flint-overlay.json",
 				),
@@ -62,7 +66,7 @@ describe(getTypeScriptFileCacheImpacts, () => {
 
 		expect(
 			getTypeScriptFileCacheImpacts(
-				createFile("/repo/src/Component.svelte"),
+				...createFile("/repo/src/Component.svelte"),
 				host,
 			).dependencies,
 		).toEqual(["tsconfig.json", "/repo/svelte.config.js"]);
@@ -81,7 +85,7 @@ describe(getTypeScriptFileCacheImpacts, () => {
 
 		expect(
 			getTypeScriptFileCacheImpacts(
-				createFile("/repo/src/Component.svelte"),
+				...createFile("/repo/src/Component.svelte"),
 				host,
 			).dependencies,
 		).toEqual(["tsconfig.json"]);

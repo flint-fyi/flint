@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
 	createLanguage,
+	getFileVisitorSubscriptions,
 	RuleCreator,
-	type AnyLanguageFile,
+	type FileAboutData,
 	type LanguageReports,
 	type LinterHost,
 	type RuleReport,
@@ -20,10 +21,10 @@ import {
 } from "./RuleTester.ts";
 
 describe(RuleTester, () => {
-	it("asserts that test cases contain no language reports by default", async () => {
+	it("asserts that test cases contain no language reports", async () => {
 		const getLanguageReports = vi.fn(() => [
-			{ text: "A language report." },
-			{ text: "Another language report." },
+			{ kind: "semantic" as const, text: "A language report." },
+			{ kind: "syntax" as const, text: "Another language report." },
 		]);
 
 		await expect(createTestSetup({ getLanguageReports })()).rejects.toThrow(
@@ -34,18 +35,6 @@ A language report.
 Another language report.`,
 		);
 		expect(getLanguageReports).toHaveBeenCalledOnce();
-	});
-
-	it("does not collect language reports when assertions are disabled", async () => {
-		const getLanguageReports = vi.fn(() => [{ text: "A language report." }]);
-
-		await expect(
-			createTestSetup({
-				assertNoLanguageReports: false,
-				getLanguageReports,
-			})(),
-		).resolves.toBeUndefined();
-		expect(getLanguageReports).not.toHaveBeenCalled();
 	});
 
 	it("allows languages without language reports", async () => {
@@ -62,12 +51,13 @@ Another language report.`,
 			createFileFactory: () => {
 				fileFactoriesCreated += 1;
 				return {
-					createFile: (about) => ({ about, services: {} }),
+					createFile: (about) => ({
+						about,
+						runFileVisitors: vi.fn(),
+						services: {},
+					}),
 					[Symbol.dispose]: disposeFileFactory,
 				};
-			},
-			runFileVisitors(): void {
-				// No visitors run in this test.
 			},
 		});
 		const rule = new RuleCreator({
@@ -251,9 +241,9 @@ Another language report.`,
 		"roots virtual files at / with defaults: %s",
 		async (withDefaults) => {
 			const getLanguageReports = vi.fn(
-				(file: AnyLanguageFile, host: LinterHost) => {
+				(about: FileAboutData, host: LinterHost) => {
 					expect(host.getCurrentDirectory()).toBe("/");
-					expect(file.about.filePathAbsolute).toBe("/src/file.ts");
+					expect(about.filePathAbsolute).toBe("/src/file.ts");
 					expect(host.readFileSync("/src/file.ts")).toBe("abc");
 					expect(host.readFileSync("/dictionary.json")).toBe("case");
 					expect(host.readFileSync("/default.json")).toBe(
@@ -420,9 +410,8 @@ Another language report.`,
 });
 
 interface TestSetupOptions {
-	assertNoLanguageReports?: boolean;
 	getLanguageReports?: (
-		file: AnyLanguageFile,
+		about: FileAboutData,
 		host: LinterHost,
 	) => LanguageReports;
 	it?: TesterSetupIt;
@@ -439,7 +428,6 @@ function createTestSetup(options: TestSetupOptions): () => Promise<void> {
 }
 
 function createTestSetups({
-	assertNoLanguageReports,
 	getLanguageReports,
 	it: registerTest,
 	report,
@@ -457,14 +445,23 @@ function createTestSetups({
 	const language = createLanguage<{ text: string }>({
 		about: { name: "Test" },
 		createFileFactory: () => ({
-			createFile: (about) => ({ about, services: {} }),
+			createFile: (about) => ({
+				about,
+				...(getLanguageReports && {
+					getLanguageReports: (host: LinterHost) =>
+						getLanguageReports(about, host),
+				}),
+				runFileVisitors({ enter }): void {
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						subscription(about.sourceText);
+					}
+				},
+				services: {},
+			}),
 		}),
-		...(getLanguageReports && { getLanguageReports }),
-		runFileVisitors(file, fileVisitors): void {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.text?.(file.about.sourceText, services);
-			}
-		},
 	});
 	const rule = new RuleCreator({
 		docs: () => "https://example.com",
@@ -493,9 +490,6 @@ function createTestSetups({
 	new RuleTester({
 		afterAll: vi.fn(),
 		...testerOptions,
-		...(assertNoLanguageReports === undefined
-			? {}
-			: { assertNoLanguageReports }),
 		describe: runDescribe,
 		it: registerTest ?? collectTest,
 		only: collectTest,

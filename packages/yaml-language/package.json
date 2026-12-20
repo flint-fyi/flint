@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/yaml-language",
-	"version": "0.17.5",
+	"version": "0.18.0",
 	"description": "[Experimental] YAML language for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project yaml-language"
+		"test": "vitest --config ../../vitest.config.ts --project yaml-language"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

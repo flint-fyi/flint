@@ -132,7 +132,7 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 				</fg>
 				<grey>Finished in <time> on 7 files with 140 rules.
 				</fg>
-				<yellow>⚠️  Additionally found 3 language reportss:</fg>
+				<yellow>⚠️  Additionally found 3 language reports:</fg>
 
 				<cyanBright>fixtures/component.astro</>:<yellowBright>2</>:<yellowBright>7</> - <grey>TS2322</>: Type 'string' is not assignable to type 'number'.
 				<inverse>2</> const typed: number = "text";

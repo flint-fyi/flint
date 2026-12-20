@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/css",
-	"version": "0.3.6",
+	"version": "0.3.7",
 	"description": "[Experimental] A Flint plugin for CSS code.",
 	"homepage": "https://flint.fyi/rules/css/",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project css"
+		"test": "vitest --config ../../vitest.config.ts --project css"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

@@ -1,15 +1,17 @@
 import type { Diagnostic } from "typescript-native/sync";
 
-import type { LanguageReport } from "@flint.fyi/core";
+import type { LanguageReport, LanguageReportKind } from "@flint.fyi/core";
 
 export type TSDiagnostic = Diagnostic;
 
 export function convertTypeScriptDiagnosticToLanguageReport(
 	diagnostic: Diagnostic,
 	currentDirectory: string,
+	kind: LanguageReportKind,
 ): LanguageReport {
 	return {
 		code: getDiagnosticCode(diagnostic),
+		kind,
 		...(diagnostic.fileName !== undefined && {
 			range: { begin: diagnostic.pos, end: diagnostic.end },
 		}),

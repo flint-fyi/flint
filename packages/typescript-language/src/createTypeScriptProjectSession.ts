@@ -333,7 +333,7 @@ export function createTypeScriptProjectSession(
 			disposed = true;
 			api.close();
 		},
-		update({ changed, closeFiles, openFiles, openProjects }) {
+		update({ changed = [], closeFiles, openFiles, openProjects }) {
 			assertActive();
 			// Configs may have changed on disk since the last update, so drop the
 			// per-cycle caches used for project resolution.
@@ -366,7 +366,7 @@ export function createTypeScriptProjectSession(
 			// from include globs re-scan their directories and pick it up.
 			const changedFilePaths = new Set(detectedChanged);
 			const createdFilePaths = new Set(detectedCreated);
-			for (const filePath of changed ?? []) {
+			for (const filePath of changed) {
 				if (observedTouchTimeByFilePath.has(filePath)) {
 					changedFilePaths.add(filePath);
 				} else {

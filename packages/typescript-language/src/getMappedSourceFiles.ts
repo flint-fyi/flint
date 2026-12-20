@@ -5,8 +5,8 @@ import type * as AST from "./types/ast.ts";
 export function getMappedSourceFiles(
 	program: Program,
 	sourceFile: AST.SourceFile,
-): AST.SourceFile[] {
-	const sourceFiles = [sourceFile];
+): [AST.SourceFile, ...AST.SourceFile[]] {
+	const sourceFiles: [AST.SourceFile, ...AST.SourceFile[]] = [sourceFile];
 	for (const fileName of new Set(sourceFile.supplementalSourceFileNames)) {
 		const supplementalSourceFile = program.getSourceFile(fileName);
 		if (supplementalSourceFile && supplementalSourceFile !== sourceFile) {

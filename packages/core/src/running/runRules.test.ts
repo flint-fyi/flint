@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import z from "zod/v4";
 
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { LinterHost } from "../types/host.ts";
 import type {
@@ -31,7 +35,7 @@ function createFile(
 	filePath: string,
 	marker: string,
 	adjustReportRange?: () => null,
-): LanguageFile<{ marker: string }> {
+): LanguageFile {
 	const file = language.createFileFactory(host).createFile({
 		filePath,
 		filePathAbsolute: filePath,
@@ -48,20 +52,36 @@ function createFile(
 /**
  * Creates file factories whose files use their source text as their marker service.
  */
-function createMarkerFileFactory() {
-	return {
-		createFile: ({ filePath, sourceText }: FileAboutData) => ({
-			about: { filePath, filePathAbsolute: filePath, sourceText: "node" },
-			services: { marker: sourceText },
-		}),
-	};
+function createMarkerFileFactory(onRunFileVisitors?: () => void) {
+	return () => ({
+		createFile: ({ filePath, sourceText }: FileAboutData) => {
+			const about = {
+				filePath,
+				filePathAbsolute: filePath,
+				sourceText: "node",
+			};
+
+			return {
+				about,
+				runFileVisitors: ({ enter }: GroupedFileVisitors<{ Node: string }>) => {
+					onRunFileVisitors?.();
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"Node",
+					) ?? []) {
+						subscription(about.sourceText);
+					}
+				},
+				services: { marker: sourceText },
+			};
+		},
+	});
 }
 
 function createStubLanguage() {
 	return createLanguage({
 		about: { name: "stub" },
 		createFileFactory: vi.fn(),
-		runFileVisitors: vi.fn(),
 	});
 }
 
@@ -71,13 +91,7 @@ describe(runRules, () => {
 		const runFileVisitors = vi.fn();
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors(file, fileVisitors) {
-				runFileVisitors(file, fileVisitors);
-				for (const { services, visitors } of fileVisitors) {
-					visitors.Node?.(file.about.sourceText, services);
-				}
-			},
+			createFileFactory: createMarkerFileFactory(runFileVisitors),
 		});
 		const firstFile = createFile(language, "/first.ts", "first");
 		const filteredFile = createFile(
@@ -140,10 +154,9 @@ describe(runRules, () => {
 			messages,
 			setup: vi.fn(),
 		});
-		const otherLanguage = createLanguage({
+		const otherLanguage = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "other" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors: vi.fn(),
+			createFileFactory: createMarkerFileFactory(),
 		});
 		const options = {};
 		const languageFilesByFilePath = new Map<string, LanguageAndFile[]>([
@@ -193,12 +206,7 @@ describe(runRules, () => {
 	it("uses each file's current source text for report coordinates across runs", async () => {
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },
-			createFileFactory: createMarkerFileFactory,
-			runFileVisitors(file, fileVisitors) {
-				for (const { services, visitors } of fileVisitors) {
-					visitors.Node?.(file.about.sourceText, services);
-				}
-			},
+			createFileFactory: createMarkerFileFactory(),
 		});
 		const rule = ruleCreator.createRule(language, {
 			about: { description: "", id: "coordinates" },
@@ -224,7 +232,6 @@ describe(runRules, () => {
 			[replacement, "a\nbcdef", { column: 1, line: 1 }, { column: 4, line: 1 }],
 		] as const) {
 			currentFile.about.sourceText = sourceText;
-			// flint-disable-next-line performance/loopAwaits
 			const reports = await runRules(
 				new Map([["/file.ts", [{ file: currentFile, language }]]]),
 				new Map([[rule, new Map([["/file.ts", {}]])]]),

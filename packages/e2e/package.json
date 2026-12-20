@@ -20,7 +20,7 @@
 	},
 	"scripts": {
 		"flint": "flint",
-		"test": "vitest --project e2e"
+		"test": "vitest --config ../../vitest.config.ts --project e2e"
 	},
 	"devDependencies": {
 		"@flint.fyi/astro": "workspace:^",

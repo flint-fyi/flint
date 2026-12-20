@@ -55,7 +55,6 @@ async function createCases(
 
 	for (const files of testCaseEntries[0].values) {
 		for (const rules of testCaseEntries[1].values) {
-			// flint-disable-next-line performance/loopAwaits
 			await createCase(casesPath, { files, rules });
 		}
 	}
@@ -69,7 +68,6 @@ await createCases(
 
 for (const scenario of nativeScenarios) {
 	const directory = path.join(testCasesPath, `native-${scenario.slug}`);
-	// flint-disable-next-line performance/loopAwaits
 	await writeStructure(directory, createNativeScenarioFiles(scenario));
 }
 

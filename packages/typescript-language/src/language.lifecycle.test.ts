@@ -4,6 +4,7 @@ import { createVFSLinterHost } from "@flint.fyi/core";
 
 import { registerTypeScriptContentMapper } from "./contentMappers.ts";
 import { typescriptLanguage } from "./language.ts";
+import { getFileServices } from "./test/getFileServices.testUtils.ts";
 
 const mocks = vi.hoisted(() => ({
 	createTypeScriptProjectSession: vi.fn(),
@@ -64,7 +65,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		first[Symbol.dispose]();
 
 		const second = factory.createFile(fileData("/repo/second.ts"));
-		expect(second.services.sourceFile).toHaveProperty(
+		expect(getFileServices(second).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/second.ts",
 		);
@@ -101,7 +102,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		expect(() => factory.createFile(fileData("/repo/second.ts"))).toThrow(
 			"previous snapshot disposal failed",
 		);
-		expect(() => first.services.sourceFile).toThrow(
+		expect(() => getFileServices(first).sourceFile).toThrow(
 			/session has been disposed/i,
 		);
 		expect(() => factory.createFile(fileData("/repo/third.ts"))).toThrow(
@@ -139,7 +140,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		expect(() => factory.createFile(fileData("/repo/missing.ts"))).toThrow(
 			"Could not retrieve source file",
 		);
-		expect(first.services.sourceFile).toHaveProperty(
+		expect(getFileServices(first).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/first.ts",
 		);
@@ -159,7 +160,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		program.getSourceFile.mockReturnValue({ fileName: "/repo/first.ts" });
 		const retried = factory.createFile(fileData("/repo/first.ts"));
 
-		expect(retried.services.sourceFile).toHaveProperty(
+		expect(getFileServices(retried).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/first.ts",
 		);
@@ -180,7 +181,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 
 		const first = factory.createFile(fileData("/repo/first.ts"));
 
-		expect(first.services.sourceFile).toHaveProperty(
+		expect(getFileServices(first).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/first.ts",
 		);
@@ -205,7 +206,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 
 		const second = factory.createFile(fileData("/repo/second.ts"));
 
-		expect(second.services.sourceFile).toHaveProperty(
+		expect(getFileServices(second).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/second.ts",
 		);
@@ -249,7 +250,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 			},
 		]);
 		expect(mocks.session.update).toHaveBeenCalledTimes(updatesAfterPreparation);
-		expect(first.services.sourceFile).toHaveProperty(
+		expect(getFileServices(first).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/first.ts",
 		);

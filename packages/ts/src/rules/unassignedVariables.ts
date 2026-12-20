@@ -39,7 +39,9 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 					if (
 						node.parent.kind === SyntaxKind.VariableDeclarationList &&
-						!!(node.parent.flags & NodeFlags.Const)
+						(!!(node.parent.flags & NodeFlags.Const) ||
+							node.parent.parent.kind === SyntaxKind.ForInStatement ||
+							node.parent.parent.kind === SyntaxKind.ForOfStatement)
 					) {
 						return;
 					}

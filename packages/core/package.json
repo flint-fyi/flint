@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/core",
-	"version": "0.30.4",
+	"version": "0.31.0",
 	"description": "[Experimental] Core building blocks for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -24,7 +24,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project core"
+		"test": "vitest --config ../../vitest.config.ts --project core"
 	},
 	"dependencies": {
 		"@altano/repository-tools": "catalog:prod",

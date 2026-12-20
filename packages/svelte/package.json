@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/svelte",
-	"version": "0.3.6",
+	"version": "0.3.7",
 	"description": "[Experimental] Svelte language plugin for Flint.",
 	"homepage": "https://flint.fyi/rules/svelte/",
 	"repository": {
@@ -24,7 +24,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project svelte"
+		"test": "vitest --config ../../vitest.config.ts --project svelte"
 	},
 	"dependencies": {
 		"@flint.fyi/content-mapper": "workspace:^",

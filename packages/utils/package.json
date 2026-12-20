@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project utils"
+		"test": "vitest --config ../../vitest.config.ts --project utils"
 	},
 	"dependencies": {
 		"pathe": "catalog:prod"

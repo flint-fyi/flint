@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
 import { writeToCache } from "../cache/writeToCache.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { VFSLinterHost } from "../types/host.ts";
 import type { LintResults } from "../types/linting.ts";
@@ -67,18 +68,24 @@ function createTestProject(): {
 	const language = createLanguage<{ text: string }>({
 		about: { name: "test" },
 		createFileFactory: () => ({
-			createFile: (about) => ({ about, services: {} }),
+			createFile: (about) => ({
+				about,
+				getFileCacheImpacts: () => ({
+					dependencies: about.filePath === aPath ? [bPath] : [],
+					isGlobalDependency: globalFilePaths.has(about.filePath),
+				}),
+				runFileVisitors({ enter }): void {
+					visited.push(about.filePath);
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"text",
+					) ?? []) {
+						subscription(about.sourceText);
+					}
+				},
+				services: {},
+			}),
 		}),
-		getFileCacheImpacts: (file) => ({
-			dependencies: file.about.filePath === aPath ? [bPath] : [],
-			isGlobalDependency: globalFilePaths.has(file.about.filePath),
-		}),
-		runFileVisitors(file, fileVisitors): void {
-			visited.push(file.about.filePath);
-			for (const { services, visitors } of fileVisitors) {
-				visitors.text?.(file.about.sourceText, services);
-			}
-		},
 	});
 	const rule = new RuleCreator({
 		docs: (ruleId) => `https://example.com/${ruleId}`,

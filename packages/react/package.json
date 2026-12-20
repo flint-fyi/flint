@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/react",
-	"version": "0.4.5",
+	"version": "0.4.6",
 	"description": "[Experimental] A Flint plugin for React code.",
 	"homepage": "https://flint.fyi/rules/react/",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project react"
+		"test": "vitest --config ../../vitest.config.ts --project react --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^"

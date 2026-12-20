@@ -77,7 +77,6 @@ async function nextResponse(output: PassThrough): Promise<JsonRpcResponse> {
 			return response;
 		}
 		// Responses arrive one at a time, so waiting for each is inherently serial.
-		// flint-disable-next-line performance/loopAwaits
 		await new Promise<void>((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				reject(new Error("Timed out waiting for content mapper response"));
@@ -383,7 +382,6 @@ describe(runContentMapper, () => {
 			{ id: true, jsonrpc: "2.0", method: "missing" },
 		]) {
 			server.input.write(frame(invalid));
-			// flint-disable-next-line performance/loopAwaits
 			expect(await nextResponse(server.output)).toMatchObject({
 				error: { code: -32_600 },
 				id: null,

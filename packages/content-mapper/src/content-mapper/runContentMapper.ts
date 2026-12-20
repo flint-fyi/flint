@@ -191,7 +191,6 @@ export async function runContentMapper({
 	};
 	// The protocol is a sequential request stream over stdio: each frame must
 	// be handled before the next, so the awaits below are inherently serial.
-	// flint-disable-lines-begin performance/loopAwaits
 	for await (const chunk of input) {
 		pending = Buffer.concat([
 			pending,
@@ -245,7 +244,6 @@ export async function runContentMapper({
 			await dispatch(request as unknown as JsonRpcRequest);
 		}
 	}
-	// flint-disable-lines-end performance/loopAwaits
 	if (pending.length) {
 		throw new Error("Content mapper input ended in the middle of a frame");
 	}

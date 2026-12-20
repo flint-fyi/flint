@@ -144,7 +144,7 @@ function isCallback(
 	}
 
 	return getUnionConstituents(type).some(
-		(constituent) => !!constituent.getCallSignatures().length,
+		(constituent) => constituent.getCallSignatures().length,
 	);
 }
 

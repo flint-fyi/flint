@@ -20,16 +20,16 @@ import {
 import { extractTemplateDirectives } from "./extractTemplateDirectives.ts";
 import { vueParsingErrorsToLanguageReports } from "./vueParsingErrorsToLanguageReports.ts";
 
-export interface VueServices extends TypeScriptFileServices {
+export interface VueServices {
 	vue: {
 		sfc: RootNode;
 	};
 }
 
-export const vueLanguage = typescriptLanguage as unknown as Language<
+export const vueLanguage: Language<
 	TypeScriptNodeVisitors,
-	VueServices
->;
+	Partial<VueServices> & TypeScriptFileServices
+> = typescriptLanguage.extendServices<VueServices>();
 
 export function createVueFileContext(
 	fileName: string,
@@ -38,7 +38,7 @@ export function createVueFileContext(
 	directives: DirectiveCollection["directives"];
 	languageReports: LanguageReports;
 	reports: DirectiveCollection["reports"];
-	services: Pick<VueServices, "vue">;
+	services: VueServices;
 } {
 	const errors: CompilerError[] = [];
 	const sfc = vueParse(sourceText, {

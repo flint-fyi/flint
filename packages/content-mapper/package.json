@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/content-mapper",
-	"version": "0.4.4",
+	"version": "0.4.5",
 	"description": "[Experimental] Content-mapper protocol and transform helpers for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project content-mapper"
+		"test": "vitest --config ../../vitest.config.ts --project content-mapper"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^"

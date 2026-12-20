@@ -20,7 +20,7 @@
 		".": "./src/index.ts"
 	},
 	"scripts": {
-		"test": "vitest --project plugin-internal"
+		"test": "vitest --config ../../vitest.config.ts --project plugin-internal --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^"

@@ -114,6 +114,19 @@ describe(transformAstro, () => {
 		]);
 	});
 
+	it("returns syntax errors at their authored offsets when the TSX transform fails to parse", () => {
+		const result = transformAstro({
+			content: "<p>😀</p>\n<div>{</div>",
+			fileName: "/project/Broken.astro",
+			projectHandle: "project",
+		});
+
+		expect(result.diagnostics).toMatchObject([
+			{ code: 1, length: 1, start: 15 },
+		]);
+		expect(result.mappings).toEqual([]);
+	});
+
 	it("returns authored compiler diagnostics", () => {
 		const result = transformAstro({
 			content: '<div set:html="foo">child</div>',

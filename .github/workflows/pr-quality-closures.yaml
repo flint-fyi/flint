@@ -8,16 +8,31 @@ on:
       - .github/workflows/pr-quality-closures.yaml
 
 jobs:
-  stale:
+  close-suspected-ai-slop:
     if: github.event.repository.fork != true
     runs-on: ubuntu-latest
-    permissions:
-      issues: write
-      pull-requests: write
+    permissions: {}
     steps:
-      - uses: actions/stale@v11.0.0
+      - # The "ai slop" label comes from the app token so that it triggers OctoGuide, which comments, closes the PR, and unlinks its issues.
+        id: create_token
+        uses: actions/create-github-app-token@v3.4.0
         with:
-          days-before-close: 7
-          days-before-stale: -1
-          stale-pr-label: suspected ai slop
-          stale-pr-message: ""
+          client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
+          permission-pull-requests: write
+          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
+
+      - # PRs that have kept "suspected ai slop" for 7 days without a maintainer removing it become "ai slop".
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ steps.create_token.outputs.token }}
+        run: |
+          cutoff=$(date --date="7 days ago" +%s)
+
+          for pr_number in $(gh pr list --label "suspected ai slop" --state open --limit 100 --json number --jq '.[].number'); do
+            labeled_at=$(gh api --paginate "repos/$GH_REPO/issues/$pr_number/events" --jq '.[] | select(.event == "labeled" and .label.name == "suspected ai slop") | .created_at' | tail -n 1)
+
+            if [ -n "$labeled_at" ] && [ "$(date --date="$labeled_at" +%s)" -le "$cutoff" ]; then
+              echo "Marking #$pr_number as AI slop (suspected since $labeled_at)."
+              gh api "repos/$GH_REPO/issues/$pr_number/labels" -f "labels[]=ai slop"
+            fi
+          done

@@ -39,6 +39,7 @@
 		"@types/react-dom": "catalog:site",
 		"expressive-code": "catalog:site",
 		"expressive-code-twoslash": "catalog:site",
+		"fontless": "catalog:site",
 		"react-dom": "catalog:site",
 		"remark-add-twoslash": "catalog:site",
 		"remark-custom-heading-id": "catalog:site",
@@ -47,6 +48,7 @@
 		"starlight-links-validator": "catalog:site",
 		"starlight-sidebar-topics": "catalog:site",
 		"typescript": "catalog:site",
+		"unplugin-macros": "catalog:dev",
 		"zod": "catalog:site"
 	},
 	"engines": {
