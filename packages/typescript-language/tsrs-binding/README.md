@@ -31,6 +31,8 @@ node packages/typescript-language/scripts/build-tsrs-binding.ts --platform linux
 
 The release and package preview workflows run it, then `scripts/place-tsrs-bindings.ts` copies every platform's files into its package, and fails if any is missing, before packing.
 Package previews reuse a platform's build until the binding's sources or that workflow change.
+The release workflow publishes through npm's trusted publishing, which only works for packages that already exist on npm.
+A new platform package therefore has to be published once by hand, with `release.yaml` set as its trusted publisher, before a release includes it.
 
 The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as its client decodes their replies.
 
@@ -60,4 +62,4 @@ Every session in the process shares tsrs's thread pool:
   Several sessions and worker threads can share one copy.
 - The addon doesn't build for Windows on Arm, which corosensei doesn't support.
   There, Flint can run in an x64 Node.js, which Windows emulates.
-- The Linux builds need glibc 2.35 or later, as tsrs's do.
+- The glibc Linux builds need glibc 2.35 or later, as tsrs's do.
