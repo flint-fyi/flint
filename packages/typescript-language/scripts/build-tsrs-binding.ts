@@ -31,9 +31,11 @@ interface CargoPackage {
 	id: string;
 	license: null | string;
 	license_file: null | string;
+	links: null | string;
 	manifest_path: string;
 	name: string;
 	repository: null | string;
+	targets: { kind: string[] }[];
 	version: string;
 }
 
@@ -157,15 +159,18 @@ function createNotices(name: string, target: string): string {
 		metadata.packages.map((cratePackage) => [cratePackage.id, cratePackage]),
 	);
 
-	// Build scripts and their dependencies run while building, and aren't part
-	// of the addon.
+	// Build scripts, procedural macros and their dependencies run while
+	// building, and aren't part of the addon.
 	const linked = new Set<string>();
 	const pending = [metadata.resolve.root];
 	for (let id = pending.pop(); id; id = pending.pop()) {
 		for (const dependency of nodes.get(id)?.deps ?? []) {
 			if (
 				dependency.dep_kinds.some(({ kind }) => kind === null) &&
-				!linked.has(dependency.pkg)
+				!linked.has(dependency.pkg) &&
+				!packages
+					.get(dependency.pkg)
+					?.targets.some(({ kind }) => kind.includes("proc-macro"))
 			) {
 				linked.add(dependency.pkg);
 				pending.push(dependency.pkg);
@@ -217,13 +222,17 @@ function createNotices(name: string, target: string): string {
 function readLicenseTexts(cratePackage: CargoPackage): string[] {
 	const directory = path.dirname(cratePackage.manifest_path);
 	const files = new Set(
-		readdirSync(directory, { withFileTypes: true })
+		// Crates that link a native library vendor its sources, with its license.
+		readdirSync(directory, {
+			recursive: !!cratePackage.links,
+			withFileTypes: true,
+		})
 			.filter(
 				(entry) =>
 					entry.isFile() &&
 					/^(?:copying|copyright|licen[cs]e|notice)/i.test(entry.name),
 			)
-			.map((entry) => path.join(directory, entry.name)),
+			.map((entry) => path.join(entry.parentPath, entry.name)),
 	);
 	if (cratePackage.license_file) {
 		files.add(path.resolve(directory, cratePackage.license_file));
