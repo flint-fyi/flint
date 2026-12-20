@@ -87,7 +87,12 @@ export async function runCliWatch(
 
 		function queueTask<Result>(task: () => Promise<Result>) {
 			currentTask = currentTask.then(task, task).catch((error: unknown) => {
-				log("Error during lint run: %o", addFlintAssertionContext(error, args));
+				const errorWithContext = addFlintAssertionContext(error, args);
+				log("Error during lint run: %o", errorWithContext);
+				// Without a session there's no renderer that could show the problem.
+				if (!lintSession) {
+					console.error(errorWithContext);
+				}
 			});
 		}
 

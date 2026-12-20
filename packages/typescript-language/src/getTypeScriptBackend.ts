@@ -82,7 +82,17 @@ function getTsrsBackend(): TypeScriptBackend {
 	) as GetExePathModule;
 
 	return {
-		cacheKey: `tsrs@${version}${env.TSRS_FAST === "1" ? " TSRS_FAST=1" : ""}`,
+		cacheKey: [`tsrs@${version}`, ...getTsrsSettings()].join(" "),
 		executablePath: getExePath({ fs, module, path, url }),
 	};
+}
+
+/**
+ * tsrs reads its settings from the environment, and some change its results.
+ */
+function getTsrsSettings(): string[] {
+	return Object.entries(env)
+		.filter(([name]) => name.startsWith("TSRS_"))
+		.map(([name, value]) => `${name}=${value}`)
+		.toSorted();
 }

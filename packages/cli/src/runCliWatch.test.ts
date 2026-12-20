@@ -36,6 +36,7 @@ const values = {
 describe(runCliWatch, () => {
 	afterEach(() => {
 		vi.mocked(loadConfigDefinition).mockReset();
+		vi.restoreAllMocks();
 	});
 
 	it("reuses a lint session for ordinary file changes", async () => {
@@ -233,6 +234,68 @@ describe(runCliWatch, () => {
 		expect(renderCount).toBe(2);
 	});
 
+	it("prints the error and keeps watching when a lint session can't be created", async () => {
+		const project = createTestProject();
+		const error = new Error("Could not create a session.");
+		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
+			project.host.vfsUpsertFile(project.aPath, "a2");
+		});
+		project.getCacheKey.mockImplementationOnce(() => {
+			throw error;
+		});
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						quit?.();
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(consoleError.mock.calls).toEqual([[error]]);
+		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
+	});
+
+	it("caches results under the languages' cache key when a language has one", async () => {
+		const project = createTestProject();
+		project.getCacheKey.mockReturnValue("key");
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		const cachePath = path.posix.join(project.root, "cache.json");
+		let quit: (() => void) | undefined;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						quit?.();
+					},
+				}) satisfies Renderer,
+			{ ...values, "cache-location": cachePath },
+			[],
+		);
+
+		expect(
+			JSON.parse(project.host.readFileSync(cachePath) ?? ""),
+		).toHaveProperty("languagesCacheKey", "Test: key");
+	});
+
 	it("serves language file watchers from the cwd watcher", async () => {
 		const project = createTestProject({ watchedFilePath: "/root/b.txt" });
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
@@ -387,6 +450,7 @@ function createTestProject({
 	const visitedFilePaths: string[] = [];
 	const visitedSourceTexts: string[] = [];
 	const watchedFileEvents: LinterHostFileWatcherEvent[] = [];
+	const getCacheKey = vi.fn<() => string | undefined>();
 	const createFileFactory = vi.fn((factoryHost: LinterHost) => {
 		if (watchedFilePath) {
 			factoryHost.watchFileSync(
@@ -416,6 +480,7 @@ function createTestProject({
 	const language = createLanguage<TestNodes>({
 		about: { name: "Test" },
 		createFileFactory,
+		getCacheKey,
 	});
 	const rule = new RuleCreator({
 		docs: (ruleId) => `https://example.com/${ruleId}`,
@@ -486,6 +551,7 @@ function createTestProject({
 		bPath,
 		configDefinition,
 		createFileFactory,
+		getCacheKey,
 		host,
 		root,
 		visitedFilePaths,

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
+import { env } from "node:process";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 
@@ -37,6 +38,14 @@ vi.mock(import("typescript-native"), async (importOriginal) => {
 });
 
 describe(getTypeScriptBackend, () => {
+	beforeEach(() => {
+		for (const name of Object.keys(env)) {
+			if (name.startsWith("TSRS_")) {
+				vi.stubEnv(name, undefined);
+			}
+		}
+	});
+
 	afterEach(() => {
 		vi.unstubAllEnvs();
 		mocks.tsrsInstalled = true;
@@ -54,7 +63,6 @@ describe(getTypeScriptBackend, () => {
 
 	it("returns the tsrs executable when the environment variable is tsrs", () => {
 		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
-		vi.stubEnv("TSRS_FAST", undefined);
 
 		const { cacheKey, executablePath } = getTypeScriptBackend();
 
@@ -63,14 +71,14 @@ describe(getTypeScriptBackend, () => {
 		expect(executablePath).toMatch(/[/\\]tsrs(?:\.exe)?$/);
 	});
 
-	it("returns a separate cache key when tsrs runs in fast mode", () => {
+	it("adds every tsrs setting to the cache key when the environment has some", () => {
 		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
-		vi.stubEnv("TSRS_FAST", "0");
 		const { cacheKey } = getTypeScriptBackend();
+		vi.stubEnv("TSRS_LAZY_MEMBERS", "1");
 		vi.stubEnv("TSRS_FAST", "1");
 
 		expect(getTypeScriptBackend().cacheKey).toBe(
-			`${String(cacheKey)} TSRS_FAST=1`,
+			`${String(cacheKey)} TSRS_FAST=1 TSRS_LAZY_MEMBERS=1`,
 		);
 	});
 

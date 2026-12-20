@@ -48,6 +48,43 @@ describe(LintSession, () => {
 		expect(createFileFactory).toHaveBeenCalledTimes(1);
 	});
 
+	it("combines the languages' cache keys when several languages have one", async () => {
+		const { host } = await createTestProject();
+		const ruleCreator = new RuleCreator({
+			docs: (ruleId) => `https://example.com/rules/${ruleId}`,
+			pluginId: "test",
+			presets: [],
+		});
+		const rules = [
+			{ cacheKey: "b-key", name: "B" },
+			{ cacheKey: undefined, name: "C" },
+			{ cacheKey: "a-key", name: "A" },
+		].map(({ cacheKey, name }) =>
+			ruleCreator.createRule(
+				createLanguage<TestNodes>({
+					about: { name },
+					createFileFactory: () => ({
+						createFile: () => {
+							throw new Error("No files should be created.");
+						},
+					}),
+					getCacheKey: () => cacheKey,
+				}),
+				{
+					about: { description: "Test rule.", id: name.toLowerCase() },
+					messages: {},
+					setup: () => ({ visitors: {} }),
+				},
+			),
+		);
+		using session = await LintSession.create(
+			{ filePath: "flint.config.ts", use: [{ files: ["*.txt"], rules }] },
+			host,
+		);
+
+		expect(session.languagesCacheKey).toBe("A: a-key, B: b-key");
+	});
+
 	it("only replaces stored results for requested files", async () => {
 		const { configDefinition, host, root } = await createTestProject();
 		using session = await LintSession.create(configDefinition, host);

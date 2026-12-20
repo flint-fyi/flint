@@ -1,5 +1,5 @@
 import { SyntaxKind } from "typescript-native/ast";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost, type LanguageFileFactory } from "@flint.fyi/core";
 
@@ -8,6 +8,24 @@ import {
 	typescriptLanguage,
 } from "./language.ts";
 import { getFileServices } from "./test/getFileServices.testUtils.ts";
+
+describe("typescriptLanguage cache key", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("is undefined when the default backend is used", () => {
+		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", undefined);
+
+		expect(typescriptLanguage.getCacheKey?.()).toBeUndefined();
+	});
+
+	it("names the backend when tsrs is chosen", () => {
+		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
+
+		expect(typescriptLanguage.getCacheKey?.()).toMatch(/^tsrs@/);
+	});
+});
 
 describe("typescriptLanguage file lifecycle", () => {
 	it("keeps every file on the final snapshot until LIFO finalization", () => {

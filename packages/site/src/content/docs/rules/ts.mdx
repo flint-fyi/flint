@@ -216,6 +216,12 @@ The default value is `tsgo`, TypeScript's own implementation.
 
 tsrs must port exactly the TypeScript version that your version of Flint uses, or Flint throws an error naming the version it needs.
 tsrs numbers its releases separately from TypeScript's: for example, tsrs `7.1.0` ports TypeScript `7.1.2`.
+If the latest tsrs doesn't match, install an earlier release that does.
+To see which TypeScript version a release ports, run:
+
+```shell
+npm view tsrs@7.1.0 tsrs.typescriptVersion
+```
 
 Setting `TSRS_FAST=1` as well turns on [tsrs's fast mode](https://github.com/oxc-project/tsrs#fast-mode), which can report different type errors than TypeScript does for some recursive types.
 

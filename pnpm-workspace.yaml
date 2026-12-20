@@ -145,7 +145,7 @@ catalogs:
     zod: ^4.5.4
 
   peer:
-    tsrs: ^7.1.0
+    tsrs: "*"
     vitest: ">=0.30.0"
 
   site:

@@ -117,7 +117,7 @@ export const typescriptLanguage: Language<
 		// TypeScript's native process exiting takes every project it held with
 		// it, but nothing about the next process: unlike a session that failed
 		// while its process kept running, it can be replaced. So can one that
-		// answered with a panic, as tsrs does where TypeScript's would exit.
+		// answered with a panic, as a new process starts from a clean state.
 		const failSession = (
 			currentSessionState: NonNullable<typeof sessionState>,
 			error: unknown,
@@ -391,17 +391,17 @@ export const typescriptLanguage: Language<
 			if (disposed || failed || !filePathsAbsolute.length) {
 				return;
 			}
-			// As in createFile, the process may have exited because of an earlier
+			// As in createFile, the process may have failed because of an earlier
 			// file, so the batch gets one attempt in a new process.
 			if (prepareFilesInSession(filePathsAbsolute)) {
 				return;
 			}
-			log("Native process exited while preparing files; retrying.");
+			log("Native process failed while preparing files; retrying.");
 			prepareFilesInSession(filePathsAbsolute);
 		}
 
 		/**
-		 * @returns Whether the native process survived the attempt.
+		 * @returns Whether the session is still usable after the attempt.
 		 */
 		function prepareFilesInSession(
 			filePathsAbsolute: readonly string[],
@@ -426,7 +426,7 @@ export const typescriptLanguage: Language<
 				});
 				currentSessionState.prepared = true;
 			} catch (error) {
-				if (isNativeProcessFailure(error)) {
+				if (isNativeProcessFailure(error) || isNativePanic(error)) {
 					abandonSession(currentSessionState);
 					return false;
 				}
