@@ -4,6 +4,9 @@ import type { SyncTransport } from "tsrs/sync/transport";
 import { loadTsrsBinding, type TsrsSession } from "./loadTsrsBinding.ts";
 
 export interface TsrsTransportOptions {
+	/** Whether paths that only differ in case are different files. */
+	caseSensitive: boolean;
+
 	cwd: string;
 
 	/** Whether configs may run the programs they name, such as content mappers. */
@@ -18,6 +21,7 @@ const sentinelNames = new Map<unknown, string>(
 
 /** Creates a transport to a tsrs API session that runs in this process. */
 export function createTsrsTransport({
+	caseSensitive,
 	cwd,
 	runExternalCode = false,
 }: TsrsTransportOptions): SyncTransport {
@@ -29,24 +33,17 @@ export function createTsrsTransport({
 		session ??= new (loadTsrsBinding().Session)(
 			cwd,
 			callbackArguments,
+			caseSensitive,
 			runExternalCode,
 		);
 		return session;
 	};
 
 	const answerCallback = (name: string, payload: string): string => {
-		const parameter = JSON.parse(payload) as
-			string | { data: string; path: string };
-		const result = callbacks.get(name)?.(
-			...(typeof parameter === "string"
-				? [parameter]
-				: [parameter.path, parameter.data]),
-		);
+		const result = callbacks.get(name)?.(JSON.parse(payload));
 		const kind =
 			sentinelNames.get(result) ??
-			(result === undefined && (name === "readFile" || name === "stat")
-				? "missing"
-				: "value");
+			(name === "readFile" && result === undefined ? "missing" : "value");
 		return JSON.stringify({ kind, ...(kind === "value" && { value: result }) });
 	};
 

@@ -84,7 +84,7 @@ function getNativeDiagnostics(declaration: boolean): {
 			stat: serverFS.useOS,
 			writeFile: serverFS.useOS,
 		},
-		transport: createTsrsTransport({ cwd: "/repo" }),
+		transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 	});
 	const program = api.createProgram([fileName], {
 		declaration,

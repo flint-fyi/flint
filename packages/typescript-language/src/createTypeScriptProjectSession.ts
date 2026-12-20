@@ -104,6 +104,7 @@ export function createTypeScriptProjectSession(
 			{ diskBacked: !!host.isDiskBacked },
 		),
 		transport: createTsrsTransport({
+			caseSensitive: host.isCaseSensitiveFS(),
 			cwd: host.getCurrentDirectory(),
 			runExternalCode,
 		}),

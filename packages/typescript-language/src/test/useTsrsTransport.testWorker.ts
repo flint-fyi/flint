@@ -18,7 +18,7 @@ const api = new API({
 		stat: serverFS.useOS,
 		writeFile: serverFS.noop,
 	},
-	transport: createTsrsTransport({ cwd: "/repo" }),
+	transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 });
 const program = api.createProgram([fileName], { noLib: true });
 

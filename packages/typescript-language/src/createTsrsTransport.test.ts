@@ -18,7 +18,7 @@ const fileName = "/repo/index.ts";
 function createAPI(overrides?: Partial<FileSystemCallbacks>): API {
 	return new API({
 		fs: createFileSystem(overrides),
-		transport: createTsrsTransport({ cwd: "/repo" }),
+		transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 	});
 }
 
@@ -81,6 +81,14 @@ describe(createTsrsTransport, () => {
 		expect(api.parseConfigFile("/repo/tsconfig.json").fileNames).toHaveLength(
 			1 + 12 + 12 ** 2 + 12 ** 3,
 		);
+
+		api.close();
+	});
+
+	it("finds no file when its callback returns undefined", () => {
+		const api = createAPI({ readFile: () => undefined });
+
+		expect(createProgram(api).getSourceFile(fileName)).toBeUndefined();
 
 		api.close();
 	});
@@ -216,7 +224,10 @@ describe(createTsrsTransport, () => {
 	});
 
 	it("rejects requests when its client closed it", () => {
-		const transport = createTsrsTransport({ cwd: "/repo/../repo/" });
+		const transport = createTsrsTransport({
+			caseSensitive: true,
+			cwd: "/repo/../repo/",
+		});
 
 		expect(JSON.parse(transport.requestSync("initialize", "null"))).toEqual(
 			expect.objectContaining({ currentDirectory: "/repo" }),
@@ -331,7 +342,7 @@ describe(createTsrsTransport, () => {
 		);
 		const messages: unknown[] = [];
 		const answering = once(worker, "message");
-		worker.on("message", (message) => {
+		worker.on("message", (message: unknown) => {
 			messages.push(message);
 		});
 		await answering;

@@ -4,6 +4,7 @@ export interface TsrsBinding {
 	Session: new (
 		cwd: string,
 		callbacks: string[],
+		caseSensitive: boolean,
 		runExternalCode: boolean,
 	) => TsrsSession;
 }

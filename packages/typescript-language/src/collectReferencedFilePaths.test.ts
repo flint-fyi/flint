@@ -66,7 +66,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			transport: createTsrsTransport({ cwd: "/repo" }),
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.ts"], {
 			allowJs: true,
@@ -126,7 +126,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			transport: createTsrsTransport({ cwd: "/repo" }),
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.js"], {
 			allowImportingTsExtensions: true,
@@ -170,7 +170,10 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			transport: createTsrsTransport({ cwd: "/elsewhere" }),
+			transport: createTsrsTransport({
+				caseSensitive: true,
+				cwd: "/elsewhere",
+			}),
 		});
 		const program = api.createProgram(["/elsewhere/src/index.ts"], {
 			noLib: true,
@@ -192,7 +195,7 @@ describe(collectReferencedFilePaths, () => {
 		program.dispose();
 	});
 
-	it("reports root files without asking the native process about them", () => {
+	it("reports root files without asking tsrs about them", () => {
 		const files = new Map([
 			["/repo/src/index.ts", 'export * from "./root";\nimport "./loose";'],
 			["/repo/src/loose.ts", "export {};"],
@@ -212,7 +215,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			transport: createTsrsTransport({ cwd: "/repo" }),
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(
 			["/repo/src/index.ts", "/repo/src/root.ts"],
@@ -282,7 +285,9 @@ describe(collectReferencedFilePaths, () => {
 			);
 
 			const indexPath = path.join(root, "packages/app/index.ts");
-			const api = new API({ transport: createTsrsTransport({ cwd: root }) });
+			const api = new API({
+				transport: createTsrsTransport({ caseSensitive: true, cwd: root }),
+			});
 			const program = api.createProgram([indexPath], {
 				module: ModuleKind.NodeNext,
 				moduleResolution: ModuleResolutionKind.NodeNext,

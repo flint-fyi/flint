@@ -20,7 +20,7 @@ const api = new API({
 		stat: serverFS.useOS,
 		writeFile: serverFS.noop,
 	},
-	transport: createTsrsTransport({ cwd: "/repo" }),
+	transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 });
 
 try {

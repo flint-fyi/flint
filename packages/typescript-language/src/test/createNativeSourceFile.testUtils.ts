@@ -16,7 +16,7 @@ const api = new API({
 		stat: serverFS.useOS,
 		writeFile: serverFS.useOS,
 	},
-	transport: createTsrsTransport({ cwd: "/repo" }),
+	transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 });
 let fileIndex = 0;
 

@@ -1,6 +1,6 @@
 //! Runs tsrs's API session inside Node.js, so that a request is a function call.
 
-use std::cell::{Cell, OnceCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::ptr;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -107,23 +107,26 @@ impl Caller for CallbackBridge {
 #[napi]
 pub struct Session {
     bridge: Arc<CallbackBridge>,
-    session: Arc<tsrs_api::Session>,
+    /// Empty once closed.
+    session: RefCell<Option<Arc<tsrs_api::Session>>>,
     busy: Cell<bool>,
-    closed: Cell<bool>,
 }
 
 #[napi]
 impl Session {
     /// `callbacks` are file system operations in the format of `tsrs --api --callbacks`.
     #[napi(constructor)]
-    pub fn new(cwd: String, callbacks: Vec<String>, run_external_code: bool) -> Result<Self> {
+    pub fn new(
+        cwd: String,
+        callbacks: Vec<String>,
+        case_sensitive: bool,
+        run_external_code: bool,
+    ) -> Result<Self> {
         // Node.js unloads addons when a worker thread that loaded them exits, while tsrs's own threads keep running.
         retain_current_module_for_unload_safety();
 
-        let os = osvfs::fs();
-        let case_sensitive = os.use_case_sensitive_file_names();
         let config = CallbackConfig::parse(&callbacks).map_err(Error::from_reason)?;
-        let file_system = CallbackFs::new(Arc::new(os), &config, Some(case_sensitive));
+        let file_system = CallbackFs::new(Arc::new(osvfs::fs()), &config, Some(case_sensitive));
         let bridge = Arc::new(CallbackBridge::default());
         file_system.set_connection(Arc::<CallbackBridge>::clone(&bridge));
 
@@ -133,8 +136,8 @@ impl Session {
         let mut options = SessionOptions::new(cwd, bundled::default_lib_path(), file_system, true);
         options.run_external_code = run_external_code;
         options.content_mapper_spawner = Some(Arc::new(tsrs_contentmapper::ProcessSpawner));
-        let session = tsrs_api::Session::new(options);
-        Ok(Session { bridge, session, busy: Cell::new(false), closed: Cell::new(false) })
+        let session = RefCell::new(Some(tsrs_api::Session::new(options)));
+        Ok(Session { bridge, session, busy: Cell::new(false) })
     }
 
     #[napi]
@@ -169,9 +172,10 @@ impl Session {
     /// Closing from a callback waits for the request that made it.
     #[napi]
     pub fn close(&self) {
-        self.closed.set(true);
-        if !self.busy.get() {
-            self.session.close();
+        if let Some(session) = self.session.take()
+            && !self.busy.get()
+        {
+            session.close();
         }
     }
 
@@ -182,9 +186,9 @@ impl Session {
         payload: Vec<u8>,
         answer_callback: AnswerCallback,
     ) -> Result<Response> {
-        if self.closed.get() {
+        let Some(session) = self.session.borrow().clone() else {
             return Err(Error::from_reason("this tsrs session is closed"));
-        }
+        };
         // Every thread of the pool, which all sessions share, may be waiting for the callback.
         if self.busy.get() || ANSWERING_POOL.get() {
             return Err(Error::from_reason(
@@ -202,13 +206,13 @@ impl Session {
             answer.map_err(|error| error.to_string())
         };
         let reply = if runs_on_one_thread(&method, &payload) {
-            run_here(Arc::clone(&self.session), method, payload, answer)
+            run_here(Arc::clone(&session), method, payload, answer)
         } else {
-            self.run_on_session_thread(method, payload, answer)
+            self.run_on_session_thread(Arc::clone(&session), method, payload, answer)
         };
         self.busy.set(false);
-        if self.closed.get() {
-            self.session.close();
+        if self.session.borrow().is_none() {
+            session.close();
         }
         if threw.get() {
             // JavaScript throws what the callback did once this returns.
@@ -219,13 +223,14 @@ impl Session {
 
     fn run_on_session_thread(
         &self,
+        session: Arc<tsrs_api::Session>,
         method: String,
         payload: Vec<u8>,
         answer: impl Fn(Callback) -> Answer,
     ) -> Reply {
         let (events, received) = channel();
         self.bridge.set_events(Some(events.clone()));
-        let job = Job { session: Arc::clone(&self.session), method, payload, events };
+        let job = Job { session, method, payload, events };
         let sent = JOBS.with(|jobs| match jobs.get() {
             Some(jobs) => jobs.send(job).map_err(|error| error.to_string()),
             None => start_thread().map_err(|error| error.to_string()).and_then(|started| {
@@ -252,7 +257,7 @@ impl Session {
 
 impl Drop for Session {
     fn drop(&mut self) {
-        self.session.close();
+        self.close();
     }
 }
 
