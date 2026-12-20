@@ -1,4 +1,4 @@
-import type { SyntaxKind } from "typescript-native/ast";
+import type { SyntaxKind } from "tsrs/ast";
 
 import type { WithExitKeys } from "@flint.fyi/core";
 

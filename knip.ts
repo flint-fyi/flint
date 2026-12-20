@@ -116,10 +116,6 @@ const config: KnipConfig = {
 			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
 		},
 		"packages/typescript-language": {
-			ignoreDependencies: [
-				// An optional peer, resolved at runtime only if a user opts into it.
-				"tsrs!",
-			],
 			project: ["src/**/*.ts!", "!src/test/*.testUtils.ts!"],
 		},
 		"packages/vitest": {

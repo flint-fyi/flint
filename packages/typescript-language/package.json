@@ -37,22 +37,13 @@
 		"cached-factory": "catalog:prod",
 		"debug-for-file": "catalog:prod",
 		"pathe": "catalog:prod",
-		"typescript-native": "catalog:prod"
+		"tsrs": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
 		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev",
-		"tsrs": "catalog:dev",
 		"vitest": "catalog:dev"
-	},
-	"peerDependencies": {
-		"tsrs": "catalog:peer"
-	},
-	"peerDependenciesMeta": {
-		"tsrs": {
-			"optional": true
-		}
 	},
 	"engines": {
 		"node": ">=26.1.0"

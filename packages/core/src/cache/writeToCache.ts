@@ -60,9 +60,6 @@ export async function writeToCache(
 					),
 				)),
 		},
-		...(lintResults.languagesCacheKey !== undefined && {
-			languagesCacheKey: lintResults.languagesCacheKey,
-		}),
 	};
 
 	const encoded = cacheStorageSchema.safeEncode(storage);

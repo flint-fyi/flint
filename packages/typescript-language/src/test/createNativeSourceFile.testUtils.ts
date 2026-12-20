@@ -1,7 +1,6 @@
-import { serverFS } from "typescript-native/fs";
-import { API, JsxEmit } from "typescript-native/sync";
+import { serverFS } from "tsrs/fs";
+import { API, JsxEmit } from "tsrs/sync";
 
-import { getTypeScriptBackend } from "../getTypeScriptBackend.ts";
 import type * as AST from "../types/ast.ts";
 
 const files = new Map<string, string>();
@@ -17,7 +16,6 @@ const api = new API({
 		stat: serverFS.useOS,
 		writeFile: serverFS.useOS,
 	},
-	tsserverPath: getTypeScriptBackend().executablePath,
 });
 let fileIndex = 0;
 

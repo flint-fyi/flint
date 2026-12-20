@@ -201,7 +201,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		const factory = createFactory();
 
 		expect(() => factory.createFile(fileData("/repo/first.ts"))).toThrow(
-			"TypeScript's native process exited while opening /repo/first.ts.",
+			"The native TypeScript process exited while opening /repo/first.ts.",
 		);
 
 		const second = factory.createFile(fileData("/repo/second.ts"));
@@ -242,7 +242,7 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		});
 
 		expect(() => factory.createFile(fileData("/repo/second.ts"))).toThrow(
-			"TypeScript's native process exited while opening /repo/second.ts.",
+			"The native TypeScript process exited while opening /repo/second.ts.",
 		);
 		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledOnce();
 

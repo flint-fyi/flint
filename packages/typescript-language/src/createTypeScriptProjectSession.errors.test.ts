@@ -1,21 +1,12 @@
-import {
-	afterEach,
-	beforeEach,
-	describe,
-	expect,
-	it,
-	vi,
-	type Mock,
-} from "vitest";
+import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import { createVFSLinterHost } from "@flint.fyi/core";
 
 import { registerTypeScriptContentMapper } from "./contentMappers.ts";
 import { createTypeScriptProjectSession } from "./createTypeScriptProjectSession.ts";
-import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 
 const mocks = vi.hoisted(() => ({
-	apis: [] as { close: Mock; tsserverPath: string | undefined }[],
+	apis: [] as { close: Mock }[],
 	dispose: vi.fn(),
 	openedProjectSourceTexts: [] as (string | undefined)[],
 	snapshotCalls: [] as unknown[],
@@ -24,24 +15,21 @@ const mocks = vi.hoisted(() => ({
 	snapshotErrors: [] as (Error | undefined)[],
 }));
 
-vi.mock("typescript-native/sync", () => ({
+vi.mock("tsrs/sync", () => ({
 	API: class {
 		close = vi.fn();
 		fs: {
 			fileExists?: (fileName: string) => boolean;
 			readFile?: (fileName: string) => unknown;
 		};
-		tsserverPath: string | undefined;
 
 		constructor(options: {
 			fs: {
 				fileExists?: (fileName: string) => boolean;
 				readFile?: (fileName: string) => unknown;
 			};
-			tsserverPath?: string | undefined;
 		}) {
 			this.fs = options.fs;
-			this.tsserverPath = options.tsserverPath;
 			mocks.apis.push(this);
 		}
 
@@ -80,29 +68,6 @@ vi.mock("typescript-native/sync", () => ({
 		}
 	},
 }));
-
-vi.mock(import("./getTypeScriptBackend.ts"), { spy: true });
-
-describe(`${createTypeScriptProjectSession.name} backend`, () => {
-	afterEach(() => {
-		mocks.apis.length = 0;
-	});
-
-	it.each([undefined, "/path/to/tsrs"])(
-		"starts the backend's executable when its path is %s",
-		(executablePath) => {
-			vi.mocked(getTypeScriptBackend).mockReturnValueOnce(
-				executablePath === undefined ? {} : { executablePath },
-			);
-
-			createTypeScriptProjectSession(
-				createVFSLinterHost({ caseSensitive: true, cwd: "/repo" }),
-			)[Symbol.dispose]();
-
-			expect(mocks.apis[0]?.tsserverPath).toBe(executablePath);
-		},
-	);
-});
 
 describe(`${createTypeScriptProjectSession.name} error handling`, () => {
 	beforeEach(() => {

@@ -1,4 +1,4 @@
-import type { Program } from "typescript-native/sync";
+import type { Program } from "tsrs/sync";
 
 import type { AST, Checker } from "@flint.fyi/typescript-language";
 

@@ -1,1 +1,1 @@
-export type { Checker } from "typescript-native/sync";
+export type { Checker } from "tsrs/sync";

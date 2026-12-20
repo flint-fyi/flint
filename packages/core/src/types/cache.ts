@@ -4,11 +4,6 @@ import type { FileReport } from "./reports.ts";
 export interface CacheStorage {
 	configs: Record<string, number>;
 	files: Record<string, FileCacheStorage>;
-
-	/**
-	 * Joined cache keys of the linted languages that have them.
-	 */
-	languagesCacheKey?: string;
 }
 
 export interface FileCacheImpacts {

@@ -1,4 +1,4 @@
-import { NodeFlags, SyntaxKind } from "typescript-native/ast";
+import { NodeFlags, SyntaxKind } from "tsrs/ast";
 
 import {
 	DirectivesCollector,

@@ -1,4 +1,4 @@
-import { NodeFlags, SyntaxKind, type Node } from "typescript-native/ast";
+import { NodeFlags, SyntaxKind, type Node } from "tsrs/ast";
 
 import type * as AST from "../types/ast.ts";
 

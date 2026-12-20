@@ -9,19 +9,13 @@ import {
 import os from "node:os";
 import path from "node:path";
 
-import { serverFS } from "typescript-native/fs";
-import {
-	API,
-	JsxEmit,
-	ModuleKind,
-	ModuleResolutionKind,
-} from "typescript-native/sync";
+import { serverFS } from "tsrs/fs";
+import { API, JsxEmit, ModuleKind, ModuleResolutionKind } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { nullThrows } from "@flint.fyi/utils";
 
 import { collectReferencedFilePaths } from "./collectReferencedFilePaths.ts";
-import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import type * as AST from "./types/ast.ts";
 
 describe(collectReferencedFilePaths, () => {
@@ -72,7 +66,6 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			tsserverPath: getTypeScriptBackend().executablePath,
 		});
 		const program = api.createProgram(["/repo/src/index.ts"], {
 			allowJs: true,
@@ -133,7 +126,6 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			tsserverPath: getTypeScriptBackend().executablePath,
 		});
 		const program = api.createProgram(["/repo/src/index.js"], {
 			allowImportingTsExtensions: true,
@@ -178,7 +170,6 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			tsserverPath: getTypeScriptBackend().executablePath,
 		});
 		const program = api.createProgram(["/elsewhere/src/index.ts"], {
 			noLib: true,
@@ -221,7 +212,6 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
-			tsserverPath: getTypeScriptBackend().executablePath,
 		});
 		const program = api.createProgram(
 			["/repo/src/index.ts", "/repo/src/root.ts"],
@@ -291,10 +281,7 @@ describe(collectReferencedFilePaths, () => {
 			);
 
 			const indexPath = path.join(root, "packages/app/index.ts");
-			const api = new API({
-				cwd: root,
-				tsserverPath: getTypeScriptBackend().executablePath,
-			});
+			const api = new API({ cwd: root });
 			const program = api.createProgram([indexPath], {
 				module: ModuleKind.NodeNext,
 				moduleResolution: ModuleResolutionKind.NodeNext,

@@ -1,4 +1,4 @@
-import { serverFS } from "typescript-native/fs";
+import { serverFS } from "tsrs/fs";
 import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost } from "@flint.fyi/core";

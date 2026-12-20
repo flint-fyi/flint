@@ -87,9 +87,7 @@ export async function runCliWatch(
 
 		function queueTask<Result>(task: () => Promise<Result>) {
 			currentTask = currentTask.then(task, task).catch((error: unknown) => {
-				currentRenderer?.dispose?.();
-				currentRenderer = undefined;
-				console.error(addFlintAssertionContext(error, args));
+				log("Error during lint run: %o", addFlintAssertionContext(error, args));
 			});
 		}
 
@@ -121,7 +119,6 @@ export async function runCliWatch(
 				allFileResults: new Map(session.storedResults),
 				cached: undefined,
 				changed,
-				languagesCacheKey: session.languagesCacheKey,
 				ruleCount: session.ruleCount,
 			};
 		}

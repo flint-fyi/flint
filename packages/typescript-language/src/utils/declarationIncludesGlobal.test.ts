@@ -1,4 +1,4 @@
-import type { Program } from "typescript-native/sync";
+import type { Program } from "tsrs/sync";
 import { describe, expect, it } from "vitest";
 
 import type * as AST from "../types/ast.ts";

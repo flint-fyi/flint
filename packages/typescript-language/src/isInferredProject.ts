@@ -1,4 +1,4 @@
-import type { Project } from "typescript-native/sync";
+import type { Project } from "tsrs/sync";
 
 // The ID TypeScript gives the project it synthesizes for files that no
 // tsconfig contains. It is not exposed by the API, only by convention.

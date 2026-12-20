@@ -1,4 +1,4 @@
-import type { Project, Snapshot } from "typescript-native/sync";
+import type { Project, Snapshot } from "tsrs/sync";
 
 import { isInferredProject } from "./isInferredProject.ts";
 

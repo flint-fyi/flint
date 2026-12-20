@@ -30,7 +30,6 @@ export interface LintSessionLintOptions {
 
 export class LintSession implements Disposable {
 	readonly allFilePaths: Set<string>;
-	readonly languagesCacheKey: string | undefined;
 	readonly storedResults: Map<string, FinalizedFileResults> = new Map<
 		string,
 		FinalizedFileResults
@@ -68,7 +67,6 @@ export class LintSession implements Disposable {
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(host),
 		);
-		this.languagesCacheKey = getLanguagesCacheKey(rulesOptionsByFile.keys());
 
 		for (const filePath of allFilePaths) {
 			this.#filePathByKey.set(this.#toPathKey(filePath), filePath);
@@ -253,18 +251,4 @@ export class LintSession implements Disposable {
 			this.#caseSensitiveFS,
 		);
 	}
-}
-
-function getLanguagesCacheKey(rules: Iterable<AnyRule>): string | undefined {
-	const cacheKeys = new Set<string>();
-	for (const language of new Set(Array.from(rules, (rule) => rule.language))) {
-		const cacheKey = language.getCacheKey?.();
-		if (cacheKey !== undefined) {
-			cacheKeys.add(`${language.about.name}: ${cacheKey}`);
-		}
-	}
-
-	return cacheKeys.size
-		? Array.from(cacheKeys).toSorted().join(", ")
-		: undefined;
 }

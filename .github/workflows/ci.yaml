@@ -112,16 +112,3 @@ jobs:
         run: pnpm run test --project e2e tests/typescript-native
         env:
           FLINT_E2E_PACK_DIR: ${{ runner.temp }}/flint-packs
-
-  # Fails while tsrs hasn't ported the TypeScript version Flint uses yet.
-  test_tsrs:
-    name: Test (tsrs Backend)
-    runs-on: ubuntu-latest
-    env:
-      FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND: tsrs
-    steps:
-      - uses: $/.github/actions/setup
-      - name: Build
-        run: pnpm run build # Content mapper tests spawn the built mapper entries.
-      - name: Run TypeScript, Astro, Svelte, and Vue Tests
-        run: pnpm run test --project ts --project typescript-language --project 'astro*' --project 'svelte*' --project 'vue*'

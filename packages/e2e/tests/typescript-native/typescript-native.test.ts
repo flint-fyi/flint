@@ -7,7 +7,6 @@ import {
 	rm,
 	writeFile,
 } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -22,26 +21,9 @@ let fixtureDirectory: string;
 
 // Formatting would need Prettier plugins for Astro and Svelte, and these tests
 // are only about linting.
-function runFixtureFlint(
-	env?: Record<string, string>,
-): Promise<RunFlintResult> {
-	return runFlint(fixtureDirectory, ["--skip-formatting"], {
-		// pnpm's `vitest` bin points this at the workspace's own dependencies.
-		NODE_PATH: "",
-		...env,
-	});
+function runFixtureFlint(): Promise<RunFlintResult> {
+	return runFlint(fixtureDirectory, ["--skip-formatting"]);
 }
-
-const requireFromTypeScriptLanguage = createRequire(
-	new URL("../../../typescript-language/package.json", import.meta.url),
-);
-const tsrs = requireFromTypeScriptLanguage("tsrs/package.json") as {
-	tsrs: { typescriptVersion: string };
-	version: string;
-};
-const typescriptNative = requireFromTypeScriptLanguage(
-	"typescript-native/package.json",
-) as { version: string };
 
 // These tests install Flint from tarballs, so they only run in the CI job that
 // packs the workspace first. Every other `--project e2e` run skips them rather
@@ -104,7 +86,6 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 					flint: packedPackages.flint,
 					svelte: "5.56.10",
 					typescript: "npm:@typescript/typescript6@6.0.2",
-					"typescript-native": "npm:typescript@7.1.2",
 				},
 				private: true,
 				type: "module",
@@ -234,27 +215,4 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 			"Compiler option 'target' requires a value of type enum.",
 		);
 	}, 60_000);
-
-	// tsrs may take a few days to port a new TypeScript version.
-	it.skipIf(tsrs.tsrs.typescriptVersion !== typescriptNative.version)(
-		"reports the same issues when the tsrs backend is installed and chosen",
-		async () => {
-			const env = { FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND: "tsrs" };
-			const getOutput = ({ stderr, stdout }: RunFlintResult): string =>
-				normalizeOutput(`${stdout}\n${stderr}`, fixtureDirectory);
-
-			expect(getOutput(await runFixtureFlint(env))).toContain(
-				"the tsrs package is not installed",
-			);
-
-			await execa("pnpm", ["add", "--save-dev", `tsrs@${tsrs.version}`], {
-				cwd: fixtureDirectory,
-			});
-			const expected = getOutput(await runFixtureFlint());
-
-			expect(expected).toContain("ts/debuggerStatements");
-			expect(getOutput(await runFixtureFlint(env))).toBe(expected);
-		},
-		120_000,
-	);
 });

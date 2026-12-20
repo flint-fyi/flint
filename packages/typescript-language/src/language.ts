@@ -1,8 +1,8 @@
 import path from "node:path";
 
 import { debugForFile } from "debug-for-file";
-import { SpanMap } from "typescript-native/ast";
-import type { Checker, Project, Snapshot } from "typescript-native/sync";
+import { SpanMap } from "tsrs/ast";
+import type { Checker, Project, Snapshot } from "tsrs/sync";
 
 import {
 	createLanguage,
@@ -23,7 +23,6 @@ import {
 } from "./createTypeScriptProjectSession.ts";
 import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesFromTypeScriptFile.ts";
 import { getMappedSourceFiles } from "./getMappedSourceFiles.ts";
-import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
 import { isNativePanic } from "./isNativePanic.ts";
@@ -114,7 +113,7 @@ export const typescriptLanguage: Language<
 				sessionState = undefined;
 			}
 		};
-		// TypeScript's native process exiting takes every project it held with
+		// The native process exiting takes every project it held with
 		// it, but nothing about the next process: unlike a session that failed
 		// while its process kept running, it can be replaced. So can one that
 		// answered with a panic, as a new process starts from a clean state.
@@ -454,7 +453,6 @@ export const typescriptLanguage: Language<
 		};
 	},
 
-	getCacheKey: () => getTypeScriptBackend().cacheKey,
 	orderFilePaths: orderTypeScriptFilePaths,
 });
 
@@ -492,7 +490,7 @@ function createNativeProcessExitError(
 	cause: unknown,
 ): Error {
 	return new Error(
-		`TypeScript's native process exited while opening ${filePathAbsolute}.`,
+		`The native TypeScript process exited while opening ${filePathAbsolute}.`,
 		{ cause },
 	);
 }

@@ -145,9 +145,6 @@ export function createLanguage<
 
 	const language: Language<AstNodesByName, FileServices> = {
 		about: languageDefinition.about,
-		...(languageDefinition.getCacheKey && {
-			getCacheKey: languageDefinition.getCacheKey,
-		}),
 		...(languageDefinition.orderFilePaths && {
 			orderFilePaths: languageDefinition.orderFilePaths,
 		}),

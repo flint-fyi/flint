@@ -36,7 +36,6 @@ const values = {
 describe(runCliWatch, () => {
 	afterEach(() => {
 		vi.mocked(loadConfigDefinition).mockReset();
-		vi.restoreAllMocks();
 	});
 
 	it("reuses a lint session for ordinary file changes", async () => {
@@ -76,44 +75,6 @@ describe(runCliWatch, () => {
 		]);
 		expect(renderContexts).toHaveLength(2);
 		expect(renderContexts[1]?.lintResults.allFileResults.size).toBe(2);
-	});
-
-	it("prints the error and keeps watching when a run fails", async () => {
-		const project = createTestProject();
-		const error = new Error("Could not render.");
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
-			project.host.vfsUpsertFile(project.aPath, "a2");
-		});
-		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
-		const dispose = vi.fn();
-		let quit: (() => void) | undefined;
-		const render = vi
-			.fn<Renderer["render"]>(() => {
-				quit?.();
-			})
-			.mockImplementationOnce(() => {
-				throw error;
-			});
-
-		await runCliWatch(
-			project.host,
-			"flint.config.ts",
-			() =>
-				({
-					announce: vi.fn(),
-					dispose,
-					onQuit(callback) {
-						quit = callback;
-					},
-					render,
-				}) satisfies Renderer,
-			values,
-			[],
-		);
-
-		expect(consoleError.mock.calls).toEqual([[error]]);
-		expect(dispose).toHaveBeenCalledBefore(consoleError);
-		expect(project.visitedSourceTexts).toContain("a2");
 	});
 
 	it("rebuilds the lint session after a file is added", async () => {

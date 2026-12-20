@@ -1,4 +1,4 @@
-import type { Diagnostic, Program } from "typescript-native/sync";
+import type { Diagnostic, Program } from "tsrs/sync";
 
 export interface GetTypeScriptDiagnosticsOptions {
 	/**

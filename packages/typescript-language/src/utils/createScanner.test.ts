@@ -1,4 +1,4 @@
-import { LanguageVariant, SyntaxKind } from "typescript-native/ast";
+import { LanguageVariant, SyntaxKind } from "tsrs/ast";
 import { describe, expect, it } from "vitest";
 
 import { createScanner } from "./createScanner.ts";

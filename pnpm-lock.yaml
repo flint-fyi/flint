@@ -419,15 +419,15 @@ catalogs:
     tsdown:
       specifier: 0.23.10
       version: 0.23.10
-    tsrs:
-      specifier: 7.1.0
-      version: 7.1.0
     typescript:
       specifier: npm:@typescript/typescript6@6.0.2
       version: 6.0.2
     typescript-eslint:
       specifier: 8.76.0
       version: 8.76.0
+    typescript-native:
+      specifier: npm:typescript@7.1.2
+      version: 7.1.2
     unplugin-macros:
       specifier: 0.23.4
       version: 0.23.4
@@ -558,12 +558,12 @@ catalogs:
     tinyglobby:
       specifier: ^0.2.17
       version: 0.2.17
+    tsrs:
+      specifier: 7.1.0
+      version: 7.1.0
     typescript:
       specifier: npm:@typescript/typescript6@6.0.2
       version: 6.0.2
-    typescript-native:
-      specifier: npm:typescript@7.1.2
-      version: 7.1.2
     unist-util-visit:
       specifier: ^5.2.0
       version: 5.2.0
@@ -811,7 +811,7 @@ importers:
         specifier: catalog:dev
         version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0)(supports-color@10.2.2)(tsrs@7.1.0)
       typescript-native:
-        specifier: catalog:prod
+        specifier: catalog:dev
         version: typescript@7.1.2
       vitest:
         specifier: catalog:dev
@@ -919,7 +919,7 @@ importers:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(tsrs@7.1.0)(typescript@7.1.2)
       typescript-native:
-        specifier: catalog:prod
+        specifier: catalog:dev
         version: typescript@7.1.2
 
   packages/changesets:
@@ -2047,9 +2047,9 @@ importers:
       pathe:
         specifier: catalog:prod
         version: 2.0.3
-      typescript-native:
+      tsrs:
         specifier: catalog:prod
-        version: typescript@7.1.2
+        version: 7.1.0
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -2059,10 +2059,7 @@ importers:
         version: 3.10.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(tsrs@7.1.0)(typescript@7.1.2)
-      tsrs:
-        specifier: catalog:dev
-        version: 7.1.0
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33)(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)

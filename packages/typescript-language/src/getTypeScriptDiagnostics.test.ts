@@ -1,9 +1,8 @@
-import { serverFS } from "typescript-native/fs";
-import { toRootedFilePath } from "typescript-native/path";
-import { API, type Diagnostic, type Program } from "typescript-native/sync";
+import { serverFS } from "tsrs/fs";
+import { toRootedFilePath } from "tsrs/path";
+import { API, type Diagnostic, type Program } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
-import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import { getTypeScriptDiagnostics } from "./getTypeScriptDiagnostics.ts";
 
 const fileName = toRootedFilePath("/repo/index.ts", undefined);
@@ -85,7 +84,6 @@ function getNativeDiagnostics(declaration: boolean): {
 			stat: serverFS.useOS,
 			writeFile: serverFS.useOS,
 		},
-		tsserverPath: getTypeScriptBackend().executablePath,
 	});
 	const program = api.createProgram([fileName], {
 		declaration,

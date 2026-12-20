@@ -16,7 +16,6 @@ const cacheWriteTime = 3000;
 function createHostWithCache(
 	files: Record<string, number>,
 	cachedFiles: CacheStorage["files"],
-	languagesCacheKey?: string,
 ) {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 
@@ -31,7 +30,6 @@ function createHostWithCache(
 			"package.json": cacheWriteTime,
 		},
 		files: cachedFiles,
-		...(languagesCacheKey !== undefined && { languagesCacheKey }),
 	};
 
 	host.vfsUpsertFile(cacheFilePath, cacheStorageSchema.encode(storage));
@@ -39,17 +37,12 @@ function createHostWithCache(
 	return host;
 }
 
-function read(
-	host: VFSLinterHost,
-	allFilePaths: string[],
-	languagesCacheKey?: string,
-) {
+function read(host: VFSLinterHost, allFilePaths: string[]) {
 	return readFromCache(
 		host,
 		new Set(allFilePaths),
 		configFilePath,
 		cacheFilePath,
-		languagesCacheKey,
 	);
 }
 
@@ -78,32 +71,6 @@ describe(readFromCache, () => {
 
 		expect(cached && Array.from(cached.keys())).toEqual([filePath]);
 	});
-
-	it.each([
-		["first", "first", true],
-		["first", "second", false],
-		["first", undefined, false],
-		[undefined, "first", false],
-	])(
-		"reuses the cache only when the languages cache key matches: %s and %s",
-		async (cachedKey, currentKey, reused) => {
-			const host = createHostWithCache(
-				{
-					[configFilePath]: 1000,
-					[filePath]: 2000,
-					"package.json": 1000,
-				},
-				{ [filePath]: { timestamp: cacheWriteTime } },
-				cachedKey,
-			);
-
-			const cached = await read(host, [filePath], currentKey);
-
-			expect(cached && Array.from(cached.keys())).toEqual(
-				reused ? [filePath] : undefined,
-			);
-		},
-	);
 
 	it("keeps a file cached when a dependency outside the lint set was not touched after the cache was written", async () => {
 		const host = createHostWithCache(

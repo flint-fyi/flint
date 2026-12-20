@@ -1,29 +1,13 @@
-import { SyntaxKind } from "typescript-native/ast";
-import { describe, expect, it, vi } from "vitest";
+import { SyntaxKind } from "tsrs/ast";
+import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost, type LanguageFileFactory } from "@flint.fyi/core";
 
-import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import {
 	throwUnknownLanguageExtension,
 	typescriptLanguage,
 } from "./language.ts";
 import { getFileServices } from "./test/getFileServices.testUtils.ts";
-
-vi.mock(import("./getTypeScriptBackend.ts"), { spy: true });
-
-describe("typescriptLanguage cache key", () => {
-	it.each([undefined, "tsrs@7.1.0"])(
-		"is the backend's when the backend's is %s",
-		(cacheKey) => {
-			vi.mocked(getTypeScriptBackend).mockReturnValueOnce(
-				cacheKey === undefined ? {} : { cacheKey },
-			);
-
-			expect(typescriptLanguage.getCacheKey?.()).toBe(cacheKey);
-		},
-	);
-});
 
 describe("typescriptLanguage file lifecycle", () => {
 	it("keeps every file on the final snapshot until LIFO finalization", () => {

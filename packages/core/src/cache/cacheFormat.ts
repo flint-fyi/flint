@@ -17,7 +17,6 @@ interface StoredCache {
 	configs: StoredConfig[];
 	files: StoredFile[];
 	flintCoreVersion: string;
-	languagesCacheKey?: string;
 	pathLists: StoredPathList[];
 	paths: StoredPath[];
 }
@@ -126,7 +125,6 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 			]),
 		),
 		flintCoreVersion: z.literal(packageJson.version),
-		languagesCacheKey: z.string().exactOptional(),
 		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
 	})
@@ -174,9 +172,6 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 				},
 			]),
 		),
-		...(stored.languagesCacheKey !== undefined && {
-			languagesCacheKey: stored.languagesCacheKey,
-		}),
 	};
 }
 
@@ -237,9 +232,6 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			},
 		),
 		flintCoreVersion: packageJson.version,
-		...(storage.languagesCacheKey !== undefined && {
-			languagesCacheKey: storage.languagesCacheKey,
-		}),
 		pathLists: sortedPathLists.map(({ pathIds }, index): StoredPathList => {
 			const sharedLength = countSharedPrefix(
 				sortedPathLists[index - 1]?.pathIds ?? [],

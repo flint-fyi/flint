@@ -1,4 +1,4 @@
-import { isAssignmentOperator, SyntaxKind } from "typescript-native/ast";
+import { isAssignmentOperator, SyntaxKind } from "tsrs/ast";
 
 import type * as AST from "../types/ast.ts";
 
