@@ -174,6 +174,13 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 				unwatched = true;
 				fs.unwatchFile(normalizedWatchPath, listener);
 			};
+			if (fs.existsSync(normalizedWatchPath)) {
+				unwatchSelf();
+				if (!exists) {
+					statAndEmitIfChanged(normalizedWatchPath, true);
+				}
+				return watchPresent();
+			}
 			return unwatchSelf;
 		}
 		return {
