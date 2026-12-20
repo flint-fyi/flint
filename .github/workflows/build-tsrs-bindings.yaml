@@ -1,0 +1,89 @@
+name: Build tsrs Bindings
+
+on:
+  workflow_call:
+    inputs:
+      cache:
+        description: Reuse addons built from the same sources, instead of building them again
+        required: true
+        type: boolean
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build tsrs Binding (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      # Runners as in tsrs's own release workflow, which builds the same platforms.
+      matrix:
+        include:
+          - os: macos-latest
+            platform: darwin-arm64
+          - os: macos-26-intel
+            platform: darwin-x64
+          # Ubuntu 22.04 has glibc 2.35, which is then the oldest the addon runs with, as for tsrs.
+          - os: ubuntu-22.04-arm
+            platform: linux-arm64-gnu
+          - musl: true
+            os: ubuntu-26.04-arm
+            platform: linux-arm64-musl
+          - os: ubuntu-22.04
+            platform: linux-x64-gnu
+          - musl: true
+            os: ubuntu-latest
+            platform: linux-x64-musl
+          - os: windows-latest
+            platform: win32-x64
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          cache: false
+      - id: cache
+        if: inputs.cache
+        uses: actions/cache@v6.1.0
+        with:
+          key: tsrs-binding-package-${{ matrix.platform }}-${{ hashFiles('.github/workflows/build-tsrs-bindings.yaml', 'packages/typescript-language/scripts/build-tsrs-binding.ts', 'packages/typescript-language/src/tsrsBindingPlatforms.ts', 'packages/typescript-language/tsrs-binding/**') }}
+          path: |
+            packages/typescript-language/npm/${{ matrix.platform }}/THIRD-PARTY-NOTICES.txt
+            packages/typescript-language/npm/${{ matrix.platform }}/tsrs.node
+      - if: matrix.musl && steps.cache.outputs.cache-hit != 'true'
+        uses: taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177 # v2.87.30
+        with:
+          fallback: none
+          tool: cargo-zigbuild@0.24.0
+      - if: matrix.musl && steps.cache.outputs.cache-hit != 'true'
+        uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2.2.1
+        with:
+          cache: false
+          version: 0.13.0
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          # Zig links for musl from a glibc host, as tsrs's musl builds do.
+          ZIG: ${{ matrix.musl }}
+        run: node packages/typescript-language/scripts/build-tsrs-binding.ts --platform "$PLATFORM" ${ZIG:+--zig}
+        shell: bash
+      - name: Smoke Test
+        if: ${{ !matrix.musl }}
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: node packages/typescript-language/scripts/smoke-tsrs-binding.ts "$PLATFORM"
+        shell: bash
+      - name: Smoke Test on Alpine
+        if: matrix.musl
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: docker run --rm --volume "$GITHUB_WORKSPACE:/flint" --workdir /flint node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 node packages/typescript-language/scripts/smoke-tsrs-binding.ts "$PLATFORM"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          if-no-files-found: error
+          name: tsrs-binding-${{ matrix.platform }}
+          path: |
+            packages/typescript-language/npm/${{ matrix.platform }}/THIRD-PARTY-NOTICES.txt
+            packages/typescript-language/npm/${{ matrix.platform }}/tsrs.node
