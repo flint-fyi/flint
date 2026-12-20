@@ -303,6 +303,88 @@ describe(runCliWatch, () => {
 		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
+	it("lints every file again when a run fails after an earlier one completed", async () => {
+		const project = createTestProject();
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		vi.spyOn(console, "error").mockImplementation(() => {
+			project.host.vfsUpsertFile(project.bPath, "b2");
+		});
+		let quit: (() => void) | undefined;
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						renderCount += 1;
+
+						if (renderCount === 1) {
+							project.createFile.mockImplementationOnce(() => {
+								throw new Error("Could not create a file.");
+							});
+							// The cache only notices changes made after the millisecond it was
+							// written in.
+							setTimeout(() => {
+								project.host.vfsUpsertFile(project.aPath, "a2");
+							}, 10);
+						} else {
+							quit?.();
+						}
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(project.visitedSourceTexts).toEqual(["a1", "b1", "a2", "b2"]);
+	});
+
+	it("starts another run when a file that isn't linted made the last one fail", async () => {
+		const project = createTestProject();
+		const helperPath = path.posix.join(project.root, "helper.json");
+		project.host.vfsUpsertFile(helperPath, "broken 0");
+		for (const text of ["broken 0", "broken 1"]) {
+			project.createFile.mockImplementationOnce(() => {
+				expect(project.host.readFileSync(helperPath)).toBe(text);
+				throw new Error("The helper is broken.");
+			});
+		}
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		const helperTexts = ["broken 1", "fixed"];
+		vi.spyOn(console, "error").mockImplementation(() => {
+			const helperText = helperTexts.shift();
+			if (helperText) {
+				project.host.vfsUpsertFile(helperPath, helperText);
+			}
+		});
+		let quit: (() => void) | undefined;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						quit?.();
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(project.visitedSourceTexts).toEqual(["a1", "b1"]);
+	});
+
 	it("keeps ignoring the cache when the run that should have ignored it fails", async () => {
 		const project = createTestProject();
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
@@ -367,7 +449,7 @@ describe(runCliWatch, () => {
 			[],
 		);
 
-		expect(renderCount).toBe(2);
+		expect(renderCount).toBe(1);
 	});
 
 	it("caches results under the languages' cache key when a language has one", async () => {

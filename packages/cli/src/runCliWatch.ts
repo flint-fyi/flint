@@ -6,6 +6,7 @@ import { debugForFile } from "debug-for-file";
 import {
 	applyChangesToFiles,
 	createRelayFileSystemWatcher,
+	getCacheFilePath,
 	isIgnoredRelativePath,
 	LintSession,
 	lintSessionWithCache,
@@ -94,6 +95,10 @@ export async function runCliWatch(
 			});
 		}
 
+		function getCacheLocation({ cacheLocation }: ProcessedConfigDefinition) {
+			return values["cache-location"] || cacheLocation;
+		}
+
 		async function rebuildSession() {
 			currentRenderer?.dispose?.();
 			currentRenderer = undefined;
@@ -109,6 +114,17 @@ export async function runCliWatch(
 			if (configDefinition === undefined) {
 				return;
 			}
+
+			// Otherwise, a run that fails after writing its cache would start another.
+			knownUnrelatedFilePaths.add(
+				pathKey(
+					path.resolve(
+						cwd,
+						getCacheFilePath(getCacheLocation(configDefinition)),
+					),
+					isCaseSensitiveFS,
+				),
+			);
 
 			lintSession = await LintSession.create(configDefinition, sessionHost);
 		}
@@ -197,8 +213,7 @@ export async function runCliWatch(
 			lastRunCompleted = false;
 
 			const startTime = performance.now();
-			const cacheLocation =
-				values["cache-location"] || configDefinition.cacheLocation;
+			const cacheLocation = getCacheLocation(configDefinition);
 			const { changed, formatFilePaths } = await applyFixes(
 				lintSession,
 				filePaths
@@ -217,7 +232,7 @@ export async function runCliWatch(
 			lastRunCompleted = true;
 
 			if (currentRenderer !== renderer) {
-				return;
+				return lintSession;
 			}
 
 			await renderCliResults(host, lintResults, renderer, values, {
@@ -225,21 +240,8 @@ export async function runCliWatch(
 				ignoreCache,
 				startTime,
 			});
-		}
 
-		function addKnownUnrelatedFilePaths(filePaths: string[]) {
-			if (!lintSession) {
-				return;
-			}
-
-			for (const filePath of filePaths) {
-				if (
-					!lintSession.hasFilePath(filePath) &&
-					!lintSession.hasDependents(filePath)
-				) {
-					knownUnrelatedFilePaths.add(pathKey(filePath, isCaseSensitiveFS));
-				}
-			}
+			return lintSession;
 		}
 
 		async function processChanges(changedFilePaths: string[]) {
@@ -287,12 +289,17 @@ export async function runCliWatch(
 
 			if (filesetChanged) {
 				log("Rebuilding watch session after a possible fileset change.");
-				try {
-					await run({ rebuild: true });
-				} finally {
-					// Even if the run failed: otherwise, a run that writes its cache and
-					// then fails would keep starting another one.
-					addKnownUnrelatedFilePaths(changedFilePaths);
+				const rebuiltSession = await run({ rebuild: true });
+
+				if (rebuiltSession != null) {
+					for (const filePath of changedFilePaths) {
+						if (
+							!rebuiltSession.hasFilePath(filePath) &&
+							!rebuiltSession.hasDependents(filePath)
+						) {
+							knownUnrelatedFilePaths.add(pathKey(filePath, isCaseSensitiveFS));
+						}
+					}
 				}
 				return;
 			}
