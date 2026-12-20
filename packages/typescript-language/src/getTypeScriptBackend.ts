@@ -72,7 +72,7 @@ function getTsrsBackend(): TypeScriptBackend {
 	// change between any two TypeScript versions: it did from 7.1.1-rc to 7.1.2.
 	// The file is read each time, as tsrs may be updated during a watch session.
 	const { tsrs, version } = JSON.parse(
-		fs.readFileSync(packageJsonPath, "utf8"),
+		fs.readFileSync(packageJsonPath).toString(),
 	) as TsrsPackageJson;
 	if (tsrs?.typescriptVersion !== typescriptVersion) {
 		throw new Error(

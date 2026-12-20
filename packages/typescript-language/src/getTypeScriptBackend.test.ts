@@ -71,7 +71,7 @@ describe(getTypeScriptBackend, () => {
 
 		const { cacheKey, executablePath } = getTypeScriptBackend();
 
-		expect(cacheKey).toMatch(/^tsrs@\d\S*$/);
+		expect(cacheKey).toBe(`tsrs@${installedTsrs.version}`);
 		expect(executablePath).toSatisfy(fs.existsSync);
 		expect(executablePath).toMatch(/[/\\]tsrs(?:\.exe)?$/);
 	});
@@ -108,10 +108,12 @@ describe(getTypeScriptBackend, () => {
 		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
 		getTypeScriptBackend();
 		vi.spyOn(fs, "readFileSync").mockReturnValueOnce(
-			JSON.stringify({
-				tsrs: { typescriptVersion: "7.0.0" },
-				version: "7.0.1",
-			}),
+			Buffer.from(
+				JSON.stringify({
+					tsrs: { typescriptVersion: "7.0.0" },
+					version: "7.0.1",
+				}),
+			),
 		);
 
 		expect(getTypeScriptBackend).toThrow("tsrs 7.0.1 ports TypeScript 7.0.0");

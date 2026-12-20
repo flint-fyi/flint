@@ -267,7 +267,7 @@ describe(runCliWatch, () => {
 		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
-	it("prints the error and keeps watching when a file can't be linted", async () => {
+	it("prints the error and lints every file again when a file can't be linted", async () => {
 		const project = createTestProject();
 		const error = new Error("Could not create a file.");
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
@@ -277,6 +277,7 @@ describe(runCliWatch, () => {
 			throw error;
 		});
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		const dispose = vi.fn();
 		let quit: (() => void) | undefined;
 
 		await runCliWatch(
@@ -285,6 +286,7 @@ describe(runCliWatch, () => {
 			() =>
 				({
 					announce: vi.fn(),
+					dispose,
 					onQuit(callback) {
 						quit = callback;
 					},
@@ -297,8 +299,8 @@ describe(runCliWatch, () => {
 		);
 
 		expect(consoleError.mock.calls).toEqual([[error]]);
-		expect(project.createFileFactory).toHaveBeenCalledTimes(1);
-		expect(project.visitedSourceTexts).toContain("a2");
+		expect(dispose).toHaveBeenCalledTimes(2);
+		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
 	it("caches results under the languages' cache key when a language has one", async () => {

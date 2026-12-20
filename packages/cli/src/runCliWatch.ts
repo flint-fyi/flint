@@ -87,7 +87,14 @@ export async function runCliWatch(
 
 		function queueTask<Result>(task: () => Promise<Result>) {
 			currentTask = currentTask.then(task, task).catch((error: unknown) => {
+				currentRenderer?.dispose?.();
+				currentRenderer = undefined;
 				console.error(addFlintAssertionContext(error, args));
+
+				// The next change would only lint the files it touches, so start over
+				// rather than reporting on the rest as if they had been linted.
+				lintSession?.[Symbol.dispose]();
+				lintSession = undefined;
 			});
 		}
 

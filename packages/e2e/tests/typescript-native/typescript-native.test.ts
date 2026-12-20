@@ -7,6 +7,7 @@ import {
 	rm,
 	writeFile,
 } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -26,6 +27,17 @@ function runFixtureFlint(
 ): Promise<RunFlintResult> {
 	return runFlint(fixtureDirectory, ["--skip-formatting"], env);
 }
+
+const requireFromTypeScriptLanguage = createRequire(
+	new URL("../../../typescript-language/package.json", import.meta.url),
+);
+const tsrs = requireFromTypeScriptLanguage("tsrs/package.json") as {
+	tsrs: { typescriptVersion: string };
+	version: string;
+};
+const typescriptNative = requireFromTypeScriptLanguage(
+	"typescript-native/package.json",
+) as { version: string };
 
 // These tests install Flint from tarballs, so they only run in the CI job that
 // packs the workspace first. Every other `--project e2e` run skips them rather
@@ -219,21 +231,26 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 		);
 	}, 60_000);
 
-	it("reports the same issues when the tsrs backend is installed and chosen", async () => {
-		const env = { FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND: "tsrs" };
-		const getOutput = ({ stderr, stdout }: RunFlintResult): string =>
-			normalizeOutput(`${stdout}\n${stderr}`, fixtureDirectory);
+	// tsrs may take a few days to port a new TypeScript version.
+	it.skipIf(tsrs.tsrs.typescriptVersion !== typescriptNative.version)(
+		"reports the same issues when the tsrs backend is installed and chosen",
+		async () => {
+			const env = { FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND: "tsrs" };
+			const getOutput = ({ stderr, stdout }: RunFlintResult): string =>
+				normalizeOutput(`${stdout}\n${stderr}`, fixtureDirectory);
 
-		expect(getOutput(await runFixtureFlint(env))).toContain(
-			"the tsrs package is not installed",
-		);
+			expect(getOutput(await runFixtureFlint(env))).toContain(
+				"the tsrs package is not installed",
+			);
 
-		await execa("pnpm", ["add", "--save-dev", "tsrs@7.1.0"], {
-			cwd: fixtureDirectory,
-		});
-		const expected = getOutput(await runFixtureFlint());
+			await execa("pnpm", ["add", "--save-dev", `tsrs@${tsrs.version}`], {
+				cwd: fixtureDirectory,
+			});
+			const expected = getOutput(await runFixtureFlint());
 
-		expect(expected).toContain("ts/debuggerStatements");
-		expect(getOutput(await runFixtureFlint(env))).toBe(expected);
-	}, 120_000);
+			expect(expected).toContain("ts/debuggerStatements");
+			expect(getOutput(await runFixtureFlint(env))).toBe(expected);
+		},
+		120_000,
+	);
 });
