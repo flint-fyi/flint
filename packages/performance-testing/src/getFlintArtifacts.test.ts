@@ -74,6 +74,54 @@ describe("consumer preparation", () => {
 			);
 		});
 
+		it("finds packed artifacts for platform packages when a dependency lists them as optional", async () => {
+			const rootPath = await fs.mkdtemp(
+				path.join(os.tmpdir(), "flint-performance-testing-"),
+			);
+			temporaryDirectories.push(rootPath);
+			const languagePath = path.join(rootPath, "packages/typescript-language");
+			const platformPath = path.join(languagePath, "npm/darwin-arm64");
+			await fs.mkdir(platformPath, { recursive: true });
+			await fs.writeFile(
+				path.join(languagePath, "package.json"),
+				JSON.stringify({
+					name: "@flint.fyi/typescript-language",
+					optionalDependencies: {
+						"@flint.fyi/tsrs-binding-darwin-arm64": "workspace:*",
+					},
+					version: "1.2.3",
+				}),
+			);
+			await fs.writeFile(
+				path.join(platformPath, "package.json"),
+				JSON.stringify({
+					name: "@flint.fyi/tsrs-binding-darwin-arm64",
+					version: "1.2.3",
+				}),
+			);
+			const languageArtifactPath = path.join(
+				rootPath,
+				"flint.fyi-typescript-language-1.2.3.tgz",
+			);
+			const platformArtifactPath = path.join(
+				rootPath,
+				"flint.fyi-tsrs-binding-darwin-arm64-1.2.3.tgz",
+			);
+			await fs.writeFile(languageArtifactPath, "");
+			await fs.writeFile(platformArtifactPath, "");
+
+			const actual = await getFlintArtifacts(rootPath, [
+				"@flint.fyi/typescript-language",
+			]);
+
+			expect(actual).toEqual(
+				new Map([
+					["@flint.fyi/tsrs-binding-darwin-arm64", platformArtifactPath],
+					["@flint.fyi/typescript-language", languageArtifactPath],
+				]),
+			);
+		});
+
 		it("ignores directories that are not packages", async () => {
 			const rootPath = await fs.mkdtemp(
 				path.join(os.tmpdir(), "flint-performance-testing-"),

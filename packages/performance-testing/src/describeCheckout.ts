@@ -31,9 +31,7 @@ export async function describeCheckout(
 	artifacts: ReadonlyMap<string, string>,
 ): Promise<CheckoutDescription> {
 	const git = execa({ cwd: checkout.path });
-	const packagePaths = Array.from(artifacts.keys(), (packageName) =>
-		path.join("packages", path.basename(packageName)),
-	);
+	const packagePaths = Array.from(artifacts.keys(), getPackagePath);
 	const [branch, commit, status, packed, workspaceModified, stalePackages] =
 		await Promise.all([
 			git("git", ["branch", "--show-current"]),
@@ -50,7 +48,7 @@ export async function describeCheckout(
 			Promise.all(
 				Array.from(artifacts, async ([packageName, artifact]) =>
 					(await isStale(
-						path.join(checkout.path, "packages", path.basename(packageName)),
+						path.join(checkout.path, getPackagePath(packageName)),
 						artifact,
 					))
 						? [packageName]
@@ -104,38 +102,61 @@ async function getModifiedTime(filePath: string): Promise<number> {
 	return (await fs.stat(filePath)).mtimeMs;
 }
 
-/** Packing a package leaves its native addon out without a word if it wasn't built. */
-async function isAddonStale(
+function getPackagePath(packageName: string): string {
+	const platformPrefix = "@flint.fyi/tsrs-binding-";
+
+	return packageName.startsWith(platformPrefix)
+		? path.join(
+				"packages/typescript-language/npm",
+				packageName.slice(platformPrefix.length),
+			)
+		: path.join("packages", path.basename(packageName));
+}
+
+/**
+ * A platform package only has the native addon that building it copies in.
+ * Packages for other platforms have no addon here, and pack empty.
+ */
+async function isPlatformPackageStale(
 	packagePath: string,
 	packed: number,
 ): Promise<boolean> {
-	const sources = await Array.fromAsync(
-		fs.glob("tsrs-binding/**/*.{lock,rs,toml}", { cwd: packagePath }),
-	);
-	if (!sources.length) {
+	const built = await getModifiedTime(
+		path.join(packagePath, "tsrs.node"),
+	).catch(() => undefined);
+	if (built === undefined) {
 		return false;
 	}
-	const [built, ...changed] = await Promise.all([
-		getModifiedTime(path.join(packagePath, "tsrs.node")).catch(() => 0),
-		...sources.map(async (source) =>
-			getModifiedTime(path.join(packagePath, source)),
-		),
-	]);
+	if (built > packed) {
+		return true;
+	}
 
-	return built > packed || changed.some((time) => time > built);
+	const crate = path.join(packagePath, "../../tsrs-binding");
+	const sources = await Array.fromAsync(
+		fs.glob("**/*.{lock,rs,toml}", { cwd: crate }),
+	);
+	const changed = await Promise.all(
+		sources.map(async (source) => getModifiedTime(path.join(crate, source))),
+	);
+
+	return changed.some((time) => time > built);
 }
 
 async function isStale(
 	packagePath: string,
 	artifact: string,
 ): Promise<boolean> {
+	const packed = await getModifiedTime(artifact);
+	if (path.basename(path.dirname(packagePath)) === "npm") {
+		return await isPlatformPackageStale(packagePath, packed);
+	}
+
 	const sources = await fs.readdir(path.join(packagePath, "src"), {
 		recursive: true,
 		withFileTypes: true,
 	});
-	const [built, packed, ...changed] = await Promise.all([
+	const [built, ...changed] = await Promise.all([
 		getModifiedTime(path.join(packagePath, "dist/index.mjs")),
-		getModifiedTime(artifact),
 		getModifiedTime(path.join(packagePath, "package.json")),
 		...sources
 			.filter((entry) => entry.isFile() && !/\.test\.\w+$/.test(entry.name))
@@ -144,8 +165,5 @@ async function isStale(
 			),
 	]);
 
-	return (
-		changed.some((time) => time > Math.min(built, packed)) ||
-		(await isAddonStale(packagePath, packed))
-	);
+	return changed.some((time) => time > Math.min(built, packed));
 }

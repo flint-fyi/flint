@@ -4,6 +4,7 @@ import path from "node:path";
 interface PackageData {
 	dependencies?: Record<string, string>;
 	name: string;
+	optionalDependencies?: Record<string, string>;
 	version: string;
 }
 
@@ -14,33 +15,22 @@ export async function getFlintArtifacts(
 	rootPath: string,
 	packageNames: readonly string[] = ["flint"],
 ): Promise<Map<string, string>> {
-	const packagesPath = path.join(rootPath, "packages");
 	const packageData = await Promise.all(
-		(await fs.readdir(packagesPath, { withFileTypes: true }))
-			.filter((entry) => entry.isDirectory())
-			.map(async (entry) => {
-				try {
-					return JSON.parse(
-						(
-							await fs.readFile(
-								path.join(packagesPath, entry.name, "package.json"),
-							)
-						).toString(),
-					) as PackageData;
-				} catch (error) {
-					if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-						return;
-					}
-
-					throw error;
-				}
-			}),
+		// The second pattern finds the native addon's platform packages.
+		(
+			await Array.fromAsync(
+				fs.glob(["packages/*/package.json", "packages/*/npm/*/package.json"], {
+					cwd: rootPath,
+				}),
+			)
+		).map(
+			async (packageFile) =>
+				JSON.parse(
+					(await fs.readFile(path.join(rootPath, packageFile))).toString(),
+				) as PackageData,
+		),
 	);
-	const packages = new Map(
-		packageData
-			.filter((data) => data !== undefined)
-			.map((data) => [data.name, data]),
-	);
+	const packages = new Map(packageData.map((data) => [data.name, data]));
 
 	const artifacts = new Map<string, string>();
 
@@ -51,7 +41,10 @@ export async function getFlintArtifacts(
 		}
 
 		await Promise.all(
-			Object.entries(packageData.dependencies ?? {})
+			Object.entries({
+				...packageData.dependencies,
+				...packageData.optionalDependencies,
+			})
 				.filter(([, version]) => version.startsWith("workspace:"))
 				.map(async ([dependencyName]) => {
 					await addArtifact(dependencyName);
