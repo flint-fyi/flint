@@ -34,6 +34,16 @@ describe(createModuleCycle, () => {
 		]);
 	});
 
+	it("includes a report in only the two simple modules when creating each module kind", () => {
+		const createModule = createModuleCycle();
+
+		const actual = Array.from({ length: 10 }, (_, index) =>
+			createModule(index).includes("Lint report: ts/forInArrays"),
+		);
+
+		expect(actual.filter(Boolean)).toHaveLength(2);
+	});
+
 	it("exports an example function resolving to a summary when creating each module kind", () => {
 		const createModule = createModuleCycle();
 

@@ -22,7 +22,8 @@ export const nativeCacheLocation = ".flint-benchmark-cache";
 const packageFile: FileToWrite = ['{"type":"module"}', "json"];
 
 function createWarmCacheScript(flint: string): string {
-	return `rm -rf ${nativeCacheLocation} && (${flint} || true)`;
+	// Flint exits with 1 when it has reports, and 2 when it crashes.
+	return `rm -rf ${nativeCacheLocation} && (${flint} || [ $? -eq 1 ])`;
 }
 
 export const nativeScenarios: NativeScenario[] = [
@@ -43,7 +44,7 @@ export const nativeScenarios: NativeScenario[] = [
 		label: "One changed file",
 		language: "typescript",
 		prepare: (flint) =>
-			`cp benchmark-input.ts src/index.ts && ${createWarmCacheScript(flint)} && printf '\nexport const benchmarkChange = true;\n' >> src/index.ts`,
+			`cp benchmark-input.ts src/index.ts && ${createWarmCacheScript(flint)} && printf '\nfor (const key in ["changed"]) {}\n' >> src/index.ts`,
 		rules: 1,
 		slug: "changed",
 	},
@@ -73,10 +74,24 @@ const items: string[] = ["one", "two", "three"];
 <template><ul><li v-for="item in items" :key="item">{{ item }}</li></ul></template>`,
 } as const;
 
+// Without any reports, rules that silently stopped working would look fast.
+const embeddedSourcesWithReports = {
+	astro: `<Widget client:only />`,
+	svelte: `<head></head>`,
+	vue: `<template><ul><li v-for="item in ['one', 'two']">{{ item }}</li></ul></template>`,
+} as const;
+
+export function countNativeScenarioFiles({ language }: NativeScenario): number {
+	return language === "typescript" ? 256 : 128;
+}
+
 export function createNativeScenarioFiles(scenario: NativeScenario): Structure {
 	const { language } = scenario;
 	if (language === "typescript") {
-		const files = createCaseFiles({ files: 256, rules: scenario.rules });
+		const files = createCaseFiles({
+			files: countNativeScenarioFiles(scenario),
+			rules: scenario.rules,
+		});
 		const structure: Structure = {
 			"flint.config.ts": [createFlintConfigFile(scenario.rules), "typescript"],
 			"package.json": packageFile,
@@ -102,13 +117,20 @@ export function createNativeScenarioFiles(scenario: NativeScenario): Structure {
 		"flint.config.ts": [createEmbeddedConfig(language), "typescript"],
 		"package.json": packageFile,
 		src: Object.fromEntries(
-			Array.from({ length: 128 }, (_, index) => [
+			Array.from({ length: countNativeScenarioFiles(scenario) }, (_, index) => [
 				`component-${index}.${language}`,
-				[embeddedSources[language], "html"],
+				[
+					(index ? embeddedSources : embeddedSourcesWithReports)[language],
+					"html",
+				],
 			]),
 		),
 		"tsconfig.json": [createStandardTSConfigFile(), "json"],
 	};
+}
+
+export function getScenarioDirectory({ slug }: NativeScenario): string {
+	return `native-${slug}`;
 }
 
 function createEmbeddedConfig(language: "astro" | "svelte" | "vue"): string {

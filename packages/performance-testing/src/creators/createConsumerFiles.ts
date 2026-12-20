@@ -1,10 +1,15 @@
 import path from "node:path";
 
+export interface ConsumerFiles {
+	packageFile: object;
+	workspaceFile: object;
+}
+
 export function createConsumerFiles(
 	artifacts: Map<string, string>,
 	testCasesPath: string,
 	packageNames: readonly string[] = ["flint"],
-): { packageFile: object; workspaceFile: object } {
+): ConsumerFiles {
 	const overrides = Object.fromEntries(
 		[...artifacts].map(([packageName, artifactPath]) => [
 			packageName,

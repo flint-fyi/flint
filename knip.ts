@@ -41,8 +41,11 @@ const config: KnipConfig = {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],
 		},
 		"packages/performance-testing": {
-			entry: ["src/{generate,measure}.ts!"],
+			entry: ["src/{generate,measure,report}.ts!"],
+			ignoreBinaries: ["hyperfine", "hyperfine!"],
 			ignoreDependencies: [
+				// Their versions are read to install them in the generated cases.
+				"eslint",
 				"eslint-plugin-import",
 				"eslint-plugin-regexp",
 				"eslint-plugin-unicorn",

@@ -382,7 +382,14 @@ function createSimpleModule(
 				.filter((entry) => entry.count > 1)
 				.map((entry) => prefix + formatEntry${index}(entry));
 
-			return { labels, total: labels.length + dependencyTotal };
+			let total = dependencyTotal;
+
+			// Lint report: ts/forInArrays
+			for (const position in labels) {
+				total += position.length;
+			}
+
+			return { labels, total };
 		}
 	`;
 }

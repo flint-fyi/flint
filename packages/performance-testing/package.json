@@ -18,21 +18,21 @@
 	"type": "module",
 	"scripts": {
 		"generate": "node src/generate.ts",
-		"measure": "DEBUG=\"*runInHyperfine\" node src/measure.ts",
+		"measure": "node src/measure.ts",
+		"report": "node src/report.ts",
 		"test": "vitest --config ../../vitest.config.ts --project performance-testing"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/rule-data": "workspace:^",
-		"console-table-without-index": "catalog:dev",
 		"debug-for-file": "catalog:dev",
-		"eslint": "catalog:comparisons",
 		"execa": "catalog:dev",
 		"prettier": "catalog:dev",
 		"zod": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
+		"eslint": "catalog:comparisons",
 		"eslint-plugin-import": "catalog:comparisons",
 		"eslint-plugin-regexp": "catalog:comparisons",
 		"eslint-plugin-unicorn": "catalog:comparisons",
