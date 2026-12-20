@@ -11,8 +11,12 @@ import {
 const config: ViteUserConfigExport = defineConfig({
 	test: {
 		coverage: {
-			// Coverage isn't collected from the worker threads that tests start.
-			exclude: [...defaultExclude, "**/*.testWorker.ts", "e2e/tests/**"],
+			// Coverage isn't collected from the processes and threads that tests start.
+			exclude: [
+				...defaultExclude,
+				"**/*.test{Process,Worker}.ts",
+				"e2e/tests/**",
+			],
 			// Relative to each project's root when --project is passed, else the repo root.
 			include: ["**/src/**/*.{ts,tsx}"],
 			reporter: ["html", "lcov", "text"],

@@ -12,7 +12,6 @@ use napi::bindgen_prelude::*;
 use napi::{Env, JsString, JsValue, sys};
 use napi_derive::napi;
 use serde::Deserialize;
-use serde::de::IgnoredAny;
 use tsrs_api::{Handler as _, Response, SessionOptions};
 use tsrs_api_transport::{CallbackConfig, CallbackFs, Caller, TransportError};
 use tsrs_core::tspath::to_rooted_path;
@@ -169,12 +168,9 @@ impl Session {
         })
     }
 
-    /// Closing from a callback waits for the request that made it.
     #[napi]
     pub fn close(&self) {
-        if let Some(session) = self.session.take()
-            && !self.busy.get()
-        {
+        if let Some(session) = self.session.take() {
             session.close();
         }
     }
@@ -198,22 +194,17 @@ impl Session {
         self.busy.set(true);
         let threw = Cell::new(false);
         let answer = |callback: Callback| -> Answer {
-            if threw.get() {
-                return Err("an earlier callback threw".into());
-            }
-            let answer = call_javascript(env, &answer_callback, &callback);
-            threw.set(answer.is_err());
-            answer.map_err(|error| error.to_string())
+            call_javascript(env, &answer_callback, &callback).map_err(|error| {
+                threw.set(true);
+                error.to_string()
+            })
         };
         let reply = if runs_on_one_thread(&method, &payload) {
-            run_here(Arc::clone(&session), method, payload, answer)
+            run_here(session, method, payload, answer)
         } else {
-            self.run_on_session_thread(Arc::clone(&session), method, payload, answer)
+            self.run_on_session_thread(session, method, payload, answer)
         };
         self.busy.set(false);
-        if self.session.borrow().is_none() {
-            session.close();
-        }
         if threw.get() {
             // JavaScript throws what the callback did once this returns.
             return Err(Error::new(Status::PendingException, "a callback threw"));
@@ -262,26 +253,29 @@ impl Drop for Session {
 }
 
 /// Leaves what the callback throws pending. That is how a worker that is being terminated stops, as it would go on
-/// running JavaScript if the exception were cleared.
+/// running JavaScript if the exception were cleared. Node.js refuses further calls until then.
 fn call_javascript(env: &Env, function: &AnswerCallback, callback: &Callback) -> Result<Vec<u8>> {
-    let arguments =
-        [env.create_string(&callback.name)?.raw(), env.create_string(&callback.payload)?.raw()];
-    let mut result = ptr::null_mut();
-    // SAFETY: this is JavaScript's thread, and every value belongs to the request that it is running.
-    unsafe {
-        let status = sys::napi_call_function(
-            env.raw(),
-            function.raw(),
-            function.raw(),
-            arguments.len(),
-            arguments.as_ptr(),
-            &raw mut result,
-        );
-        if status != sys::Status::napi_ok {
-            return Err(Error::new(Status::from(status), "a callback threw"));
+    // Without a scope, every answer would stay in memory until the request ends.
+    env.run_in_scope(|| {
+        let arguments =
+            [env.create_string(&callback.name)?.raw(), env.create_string(&callback.payload)?.raw()];
+        let mut result = ptr::null_mut();
+        // SAFETY: this is JavaScript's thread, and every value belongs to the request that it is running.
+        unsafe {
+            let status = sys::napi_call_function(
+                env.raw(),
+                function.raw(),
+                function.raw(),
+                arguments.len(),
+                arguments.as_ptr(),
+                &raw mut result,
+            );
+            if status != sys::Status::napi_ok {
+                return Err(Error::new(Status::from(status), "a callback threw"));
+            }
+            String::from_napi_value(env.raw(), result).map(String::into_bytes)
         }
-        String::from_napi_value(env.raw(), result).map(String::into_bytes)
-    }
+    })
 }
 
 /// Whether tsrs handles a request without its thread pool. Others, such as loading programs, can read files there.
@@ -297,8 +291,6 @@ fn runs_on_one_thread(method: &str, payload: &[u8]) -> bool {
     #[derive(Deserialize)]
     struct BatchedRequest<'a> {
         method: &'a str,
-        #[serde(rename = "params")]
-        _params: IgnoredAny,
     }
 
     if method == "batchRequests" {

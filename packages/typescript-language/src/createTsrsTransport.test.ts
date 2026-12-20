@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { Worker } from "node:worker_threads";
 
 import { serverFS, type FileSystemCallbacks } from "tsrs/fs";
@@ -85,6 +88,45 @@ describe(createTsrsTransport, () => {
 		api.close();
 	});
 
+	it("decodes names when they aren't ASCII", () => {
+		const api = createAPI({
+			fileExists: () => true,
+			readFile: () => "export {};",
+		});
+		const program = api.createProgram(["/repo/é✨.ts"], { noLib: true });
+
+		expect(program.getSourceFileNames()).toEqual(["/repo/é✨.ts"]);
+
+		api.close();
+	});
+
+	it("frees answers when callbacks have more to give", () => {
+		setFlagsFromString("--expose-gc");
+		const collectGarbage = runInNewContext("gc") as () => void;
+		const rootFiles = Array.from(
+			{ length: 100 },
+			(_, index) => `/repo/${index}.ts`,
+		);
+		const heapSizes: number[] = [];
+		const api = createAPI({
+			fileExists: () => true,
+			readFile: () => {
+				collectGarbage();
+				heapSizes.push(process.memoryUsage().heapUsed);
+				return `/* ${"-".repeat(100_000)} */ export {};`;
+			},
+		});
+
+		api.createProgram(rootFiles, { noLib: true });
+
+		expect(heapSizes.length).toBeGreaterThanOrEqual(rootFiles.length);
+		expect(Math.max(...heapSizes) - Math.min(...heapSizes)).toBeLessThan(
+			2_000_000,
+		);
+
+		api.close();
+	});
+
 	it("finds no file when its callback returns undefined", () => {
 		const api = createAPI({ readFile: () => undefined });
 
@@ -127,6 +169,24 @@ describe(createTsrsTransport, () => {
 		});
 
 		api.close();
+	});
+
+	it("rejects a request when a checker waits for its callback", () => {
+		// Without the rejection, this would never end, and only a process can be
+		// stopped then.
+		const output = execFileSync(
+			process.execPath,
+			[
+				fileURLToPath(
+					new URL("test/askInCallback.testProcess.ts", import.meta.url),
+				),
+			],
+			{ encoding: "utf8", killSignal: "SIGKILL", timeout: 20_000 },
+		);
+
+		expect(output).toBe(
+			"tsrs can't be asked anything while it waits for a callback\n",
+		);
 	});
 
 	it("rejects another session's request when the thread pool may wait for a callback", () => {
@@ -207,20 +267,42 @@ describe(createTsrsTransport, () => {
 	});
 
 	it("loads a program in a batch when its files come from callbacks", () => {
-		const api = createAPI();
+		const api = createAPI({
+			fileExists: () => true,
+			readFile: () => "export {};",
+		});
+		// tsrs's thread pool only reads files when there are several.
+		const rootFiles = ["/repo/first.ts", "/repo/second.ts"];
 		const [snapshot] = api.batch(
 			api.createSnapshot.gen({
-				createPrograms: [
-					{ compilerOptions: { noLib: true }, rootFiles: [fileName] },
-				],
+				createPrograms: [{ compilerOptions: { noLib: true }, rootFiles }],
 			}),
 		);
 
-		expect(snapshot.operation.createdPrograms[0].getSourceFileNames()).toEqual([
-			fileName,
-		]);
+		expect(snapshot.operation.createdPrograms[0].getSourceFileNames()).toEqual(
+			rootFiles,
+		);
 
 		api.close();
+	});
+
+	it("finishes a request when its callback closes the session", () => {
+		const transport = createTsrsTransport({
+			caseSensitive: true,
+			cwd: "/repo",
+		});
+		const api = new API({
+			fs: createFileSystem({
+				readFile: () => {
+					transport.close();
+					return undefined;
+				},
+			}),
+			transport,
+		});
+
+		expect(api.readConfigFile("/repo/tsconfig.json").error).toBeDefined();
+		expect(() => createProgram(api)).toThrow("this tsrs session is closed");
 	});
 
 	it("rejects requests when its client closed it", () => {
