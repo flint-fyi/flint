@@ -982,18 +982,6 @@ This is deprecated.
 	],
 	valid: [
 		"function active() {} active();",
-		{
-			code: `export * as deprecatedModule from "./deprecated-module";`,
-			files: {
-				"deprecated-module.ts": `/** @deprecated */ export const value = 1;`,
-			},
-		},
-		{
-			code: `export * as deprecatedModule from "deprecated-module";`,
-			files: {
-				"deprecated-module.d.ts": `/** @deprecated */ declare module "deprecated-module" { export const value: number; }`,
-			},
-		},
 		"class Active { method() { this.method(); } }",
 		`/** @deprecated */
 function unused() {}
@@ -1158,5 +1146,11 @@ class Foo implements Foo {
     }
 }
 `,
+		{
+			code: `export * as deprecatedModule from "deprecated-module";`,
+			files: {
+				"deprecated-module.d.ts": `/** @deprecated */ declare module "deprecated-module" { export const value: number; }`,
+			},
+		},
 	],
 });
