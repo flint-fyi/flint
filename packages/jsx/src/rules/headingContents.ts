@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -76,7 +75,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				node.kind === SyntaxKind.JsxElement &&
 				node.children.some((child) => {
 					if (child.kind === SyntaxKind.JsxText) {
-						return !!child.text.trim().length;
+						return child.text.trim().length;
 					}
 					return (
 						child.kind === SyntaxKind.JsxElement ||

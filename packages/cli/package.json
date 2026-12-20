@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/cli",
-	"version": "0.23.1",
+	"version": "0.25.0",
 	"description": "[Experimental] Command-line interface for Flint.",
-	"homepage": "https://flint.fyi/cli",
+	"homepage": "https://flint.fyi/cli/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,30 +11,32 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project cli"
+		"test": "vitest --config ../../vitest.config.ts --project cli"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
+		"@flint.fyi/lsp": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
 		"@shikijs/cli": "catalog:prod",
-		"chalk": "catalog:prod",
 		"cli-cursor": "catalog:prod",
 		"debounce": "catalog:prod",
 		"debug-for-file": "catalog:prod",
-		"ignore": "catalog:prod",
+		"formatly": "catalog:prod",
+		"pathe": "catalog:prod",
+		"string-width": "catalog:prod",
 		"text-table-fast": "catalog:prod",
-		"typescript": "catalog:prod",
 		"wrap-ansi": "catalog:prod"
 	},
 	"devDependencies": {
@@ -42,16 +44,14 @@
 		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev"
 	},
-	"peerDependencies": {
-		"prettier": "catalog:peer"
-	},
 	"engines": {
 		"node": ">=26.1.0"
 	},
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

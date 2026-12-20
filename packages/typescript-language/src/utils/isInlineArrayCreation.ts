@@ -1,4 +1,4 @@
-import { SyntaxKind } from "typescript";
+import { SyntaxKind } from "typescript-native/ast";
 
 import type * as AST from "../types/ast.ts";
 
@@ -67,13 +67,9 @@ export function isInlineArrayCreation(node: AST.Expression): boolean {
 		}
 	}
 
-	if (
+	return (
 		node.kind === SyntaxKind.NewExpression &&
 		node.expression.kind === SyntaxKind.Identifier &&
 		node.expression.text === "Array"
-	) {
-		return true;
-	}
-
-	return false;
+	);
 }

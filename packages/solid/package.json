@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/solid",
-	"version": "0.4.1",
+	"version": "0.4.6",
 	"description": "[Experimental] A Flint plugin for SolidJS code.",
-	"homepage": "https://flint.fyi/rules/solid",
+	"homepage": "https://flint.fyi/rules/solid/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,22 +11,22 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project solid"
+		"test": "vitest --config ../../vitest.config.ts --project solid --passWithNoTests"
 	},
 	"dependencies": {
-		"@flint.fyi/core": "workspace:^",
-		"typescript": "catalog:prod"
+		"@flint.fyi/core": "workspace:^"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
@@ -38,7 +38,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

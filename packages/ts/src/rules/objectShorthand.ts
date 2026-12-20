@@ -1,5 +1,3 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	forEachChild,
 	getTSNodeRange,
@@ -7,6 +5,7 @@ import {
 	unwrapParenthesizedNode,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -54,7 +53,7 @@ function getPropertyKeyText(name: AST.PropertyName) {
 			if (name.expression.kind === SyntaxKind.Identifier) {
 				return name.expression.text;
 			}
-			return undefined;
+			return;
 
 		case SyntaxKind.Identifier:
 		case SyntaxKind.NoSubstitutionTemplateLiteral:
@@ -63,7 +62,7 @@ function getPropertyKeyText(name: AST.PropertyName) {
 			return name.text;
 
 		default:
-			return undefined;
+			return;
 	}
 }
 

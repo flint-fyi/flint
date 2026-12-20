@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/rule-tester",
-	"version": "0.19.1",
+	"version": "0.22.0",
 	"description": "[Experimental] Rule unit tests for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,23 +11,25 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project rule-tester"
+		"test": "vitest --config ../../vitest.config.ts --project rule-tester"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
-		"cached-factory": "catalog:prod"
+		"cached-factory": "catalog:prod",
+		"pathe": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
@@ -40,7 +42,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

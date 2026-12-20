@@ -33,9 +33,14 @@ ruleTester.describe(rule, {
 			code: String.raw`
 /(?<first>a)(?<second>b)\1\2/;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
+/(?<first>a)(?<second>b)\k<first>\2/;
+`,
+				String.raw`
 /(?<first>a)(?<second>b)\k<first>\k<second>/;
 `,
+			],
 			snapshot: `
 /(?<first>a)(?<second>b)\\1\\2/;
                         ~~

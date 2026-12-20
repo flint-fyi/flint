@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -79,23 +78,23 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		function getTabIndexValue(attr: AST.JsxAttribute) {
 			if (!attr.initializer) {
-				return undefined;
+				return;
 			}
 
 			if (attr.initializer.kind === SyntaxKind.StringLiteral) {
-				const value = parseInt(attr.initializer.text, 10);
+				const value = Number(attr.initializer.text);
 				return Number.isNaN(value) ? undefined : value;
 			}
 
 			if (attr.initializer.kind === SyntaxKind.JsxExpression) {
 				const expr = attr.initializer.expression;
 				if (expr?.kind === SyntaxKind.NumericLiteral) {
-					const value = parseInt(expr.text, 10);
+					const value = Number(expr.text);
 					return Number.isNaN(value) ? undefined : value;
 				}
 			}
 
-			return undefined;
+			return;
 		}
 
 		function getRoleValue(attributes: AST.JsxAttributes) {
@@ -113,7 +112,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return roleProperty.initializer.text;
 			}
 
-			return undefined;
+			return;
 		}
 
 		function checkTabIndex(

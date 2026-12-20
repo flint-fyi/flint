@@ -1,4 +1,4 @@
-import { SyntaxKind } from "typescript";
+import { SyntaxKind } from "typescript-native/ast";
 
 import type * as AST from "../types/ast.ts";
 import { unwrapParenthesizedNode } from "./unwrapParenthesizedNode.ts";
@@ -51,6 +51,8 @@ export function getStaticValue(node: AST.Expression): StaticValue | undefined {
 		case SyntaxKind.TrueKeyword:
 			return { value: true };
 	}
+
+	return undefined;
 }
 
 function getPrefixUnaryStaticValue(
@@ -87,4 +89,6 @@ function getPrefixUnaryStaticValue(
 				return { value: ~operand.value };
 			}
 	}
+
+	return undefined;
 }

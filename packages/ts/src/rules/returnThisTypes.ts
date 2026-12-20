@@ -1,12 +1,11 @@
-import * as tsutils from "ts-api-utils";
-import { SyntaxKind, type InterfaceType, type TypeChecker } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
+	type Checker,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { forEachReturnStatement } from "./utils/forEachReturnStatement.ts";
@@ -24,7 +23,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Enforce that `this` is used when only `this` type is returned.",
 		id: "returnThisTypes",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		preferThis: {
@@ -79,21 +78,17 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		function isFunctionReturningThis(
 			functionNode: FunctionLike,
 			originalClassNode: ClassLikeDeclaration,
-			typeChecker: TypeChecker,
+			typeChecker: Checker,
 		) {
 			if (!functionNode.body || isThisSpecifiedInParameters(functionNode)) {
 				return false;
 			}
 
-			const classType = typeChecker.getTypeAtLocation(
-				originalClassNode,
-			) as InterfaceType;
+			const classType = typeChecker.getTypeAtLocation(originalClassNode);
 
 			if (functionNode.body.kind !== SyntaxKind.Block) {
-				return (
-					classType.thisType ===
-					typeChecker.getTypeAtLocation(functionNode.body)
-				);
+				const type = typeChecker.getTypeAtLocation(functionNode.body);
+				return type.isTypeParameter() && type.isThisType === true;
 			}
 
 			let hasReturnThis = false;
@@ -110,20 +105,21 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				}
 
 				const type = typeChecker.getTypeAtLocation(statement.expression);
-				if (classType === type) {
+				if (classType.id === type.id) {
 					hasReturnClassType = true;
 					return true;
-				}
-
-				if (classType.thisType === type) {
+				} else if (type.isTypeParameter() && type.isThisType) {
 					hasReturnThis = true;
 					return;
-				}
-
-				if (tsutils.isUnionType(type) && type.types.includes(classType)) {
+				} else if (
+					type.isUnionType() &&
+					type.getTypes().some((part) => part.id === classType.id)
+				) {
 					hasReturnClassType = true;
 					return true;
 				}
+
+				return;
 			});
 
 			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition

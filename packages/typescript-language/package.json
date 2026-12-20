@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/typescript-language",
-	"version": "0.20.1",
+	"version": "0.22.0",
 	"description": "[Experimental] TypeScript language for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,31 +11,37 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": true,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./native/ast": "./src/native/ast.ts",
+		"./native/fs": "./src/native/fs.ts",
+		"./native/sync": "./src/native/sync.ts",
+		"./package.json": "./package.json",
+		"./test-utils": "./src/test/createNativeSourceFile.testUtils.ts"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project typescript-language"
+		"generate:ast": "node scripts/generate-ast.ts",
+		"test": "pnpm test:ast && vitest --config ../../vitest.config.ts --project typescript-language",
+		"test:ast": "pnpm generate:ast && git diff --exit-code -- src/types/ast.ts"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
-		"@typescript-eslint/project-service": "catalog:prod",
 		"cached-factory": "catalog:prod",
 		"debug-for-file": "catalog:prod",
 		"pathe": "catalog:prod",
-		"ts-api-utils": "catalog:prod",
-		"typescript": "catalog:prod"
+		"typescript-native": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
+		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev",
 		"vitest": "catalog:dev"
 	},
@@ -45,7 +51,11 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./native/ast": "./dist/native/ast.mjs",
+			"./native/fs": "./dist/native/fs.mjs",
+			"./native/sync": "./dist/native/sync.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

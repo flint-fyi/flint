@@ -11,7 +11,7 @@ inputs:
   node-version:
     description: The Node.js version to use
     required: false
-    default: 26.7.0
+    default: 26.15.1
   skip-checkout:
     description: Skip the checkout step if the repo is already checked out
     default: false
@@ -23,7 +23,7 @@ runs:
       if: ${{ inputs.skip-checkout == 'false' }}
       with:
         persist-credentials: false
-    - uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+    - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
       env:
         HUSKY: 0
       with:

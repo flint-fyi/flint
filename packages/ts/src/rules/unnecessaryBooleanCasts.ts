@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { isInBooleanContext } from "./utils/isInBooleanContext.ts";
@@ -29,21 +28,17 @@ function isDoubleNegation(
 	}
 
 	const operand = node.operand;
-	if (
+	return (
 		operand.kind === SyntaxKind.PrefixUnaryExpression &&
 		operand.operator === SyntaxKind.ExclamationToken
-	) {
-		return true;
-	}
-
-	return false;
+	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports unnecessary boolean casts.",
 		id: "unnecessaryBooleanCasts",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		unnecessary: {

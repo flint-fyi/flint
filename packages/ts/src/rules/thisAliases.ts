@@ -1,6 +1,5 @@
-import { SyntaxKind } from "typescript";
-
 import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -8,7 +7,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports assigning `this` to a variable.",
 		id: "thisAliases",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		noThisAlias: {

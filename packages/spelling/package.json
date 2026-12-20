@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/spelling",
-	"version": "0.4.1",
+	"version": "0.4.7",
 	"description": "[Experimental] A spell-checker plugin for Flint powered by CSpell.",
-	"homepage": "https://flint.fyi/rules/spelling",
+	"homepage": "https://flint.fyi/rules/spelling/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,25 +11,27 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project spelling"
+		"test": "vitest --config ../../vitest.config.ts --project spelling"
 	},
 	"dependencies": {
 		"@cspell/url": "catalog:prod",
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/text-language": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
-		"cspell-lib": "catalog:prod"
+		"cspell-lib": "catalog:prod",
+		"pathe": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
@@ -43,7 +45,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

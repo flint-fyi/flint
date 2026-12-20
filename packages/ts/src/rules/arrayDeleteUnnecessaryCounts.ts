@@ -1,5 +1,3 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	hasSameTokens,
@@ -7,6 +5,7 @@ import {
 	unwrapParenthesizedNode,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { getConstrainedTypeAtLocation } from "./utils/getConstrainedType.ts";
@@ -44,7 +43,7 @@ function isUnnecessaryCountArgument(
 			}
 	}
 
-	return undefined;
+	return;
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {

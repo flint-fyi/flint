@@ -1,11 +1,11 @@
-import { SyntaxKind, type Program } from "typescript";
-
 import {
 	isGlobalDeclarationOfName,
 	typescriptLanguage,
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import type { Program } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -35,7 +35,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports JSON.parse(JSON.stringify()) patterns that can use structuredClone.",
 		id: "structuredCloneMethods",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		preferStructuredClone: {

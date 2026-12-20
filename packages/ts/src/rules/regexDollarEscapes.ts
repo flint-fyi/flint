@@ -1,10 +1,10 @@
-import { SyntaxKind, TypeFlags } from "typescript";
-
 import {
 	typescriptLanguage,
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import { TypeFlags } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -25,11 +25,7 @@ function adjustPosition(
 	let unescapedIndex = 0;
 
 	while (unescapedIndex < unescapedPos && escapedIndex < escaped.length) {
-		if (escaped[escapedIndex] === "\\") {
-			escapedIndex += 2;
-		} else {
-			escapedIndex += 1;
-		}
+		escapedIndex += escaped[escapedIndex] === "\\" ? 2 : 1;
 		unescapedIndex += 1;
 	}
 
@@ -74,7 +70,7 @@ function isRegExpArgument(argument: AST.Expression, typeChecker: Checker) {
 
 	const type = typeChecker.getTypeAtLocation(argument);
 	const symbol = type.getSymbol();
-	return symbol?.getName() === "RegExp";
+	return symbol?.name === "RegExp";
 }
 
 function isStringType(node: AST.Expression, typeChecker: Checker) {
@@ -165,7 +161,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						context.report({
 							fix: {
 								range: { begin: reportStart, end: reportEnd },
-								text: quote === "`" ? "\\$\\$" : "$$",
+								text: quote === "`" ? String.raw`\$\$` : "$$",
 							},
 							message: "unescapedDollar",
 							range: {

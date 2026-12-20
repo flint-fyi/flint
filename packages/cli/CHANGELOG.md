@@ -1,5 +1,87 @@
 # @flint/cli
 
+## 0.25.0
+
+### Minor Changes
+
+- [#4193](https://github.com/flint-fyi/flint/pull/4193) [`aeb5002`](https://github.com/flint-fyi/flint/commit/aeb5002b254f265db21156fc875b2e38984909e7) - Add an `lsp` command that starts the Flint language server over stdin and stdout, so editors can run the language server from the `flint` package a project installs.
+
+### Patch Changes
+
+- [#4204](https://github.com/flint-fyi/flint/pull/4204) [`0331c80`](https://github.com/flint-fyi/flint/commit/0331c80d3d1636404e228344707b65e82fce3dd9) - Add OSC 8 terminal hyperlinks for rule IDs with documentation URLs in the `brief` presenter.
+
+- [#4222](https://github.com/flint-fyi/flint/pull/4222) [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822) - Report files the formatter cannot parse instead of crashing during the formatting step.
+
+- [#4325](https://github.com/flint-fyi/flint/pull/4325) [`32c80ab`](https://github.com/flint-fyi/flint/commit/32c80ab02ef2043a1e1f2fedcee373bbaefb1863) - Fix the "language reportss" pluralization in the language reports summary.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`318efe1`](https://github.com/flint-fyi/flint/commit/318efe1071cee9b7dbf280741803fa60264f36b8), [`42ff7e3`](https://github.com/flint-fyi/flint/commit/42ff7e394ddb348af6c1e27868ba8c76f990d771), [`8761c23`](https://github.com/flint-fyi/flint/commit/8761c23920c71f336fd576db5fa11fe2710c1907), [`b93894e`](https://github.com/flint-fyi/flint/commit/b93894e05e185503c4e6607f7b81eeb1051336f1), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/lsp@0.1.0
+
+## 0.24.0
+
+### Minor Changes
+
+- [#3519](https://github.com/flint-fyi/flint/pull/3519) [`d48d77c`](https://github.com/flint-fyi/flint/commit/d48d77c525852734b3d828f065ea5dfbf253823d) - Use Formatly to detect the project's formatter instead of requiring Prettier as a peer dependency.
+  Formatting is skipped when no formatter is detected.
+
+## 0.23.6
+
+### Patch Changes
+
+- [#3806](https://github.com/flint-fyi/flint/pull/3806) [`5b8f63a`](https://github.com/flint-fyi/flint/commit/5b8f63ae865be2cd1bf3276bab6f96d709403cbc) - Re-lint and redraw results in `--interactive --watch` mode as soon as files change.
+
+- [#3926](https://github.com/flint-fyi/flint/pull/3926) [`b5ee5f8`](https://github.com/flint-fyi/flint/commit/b5ee5f8afa3d6b2cc0e2759e58a1f4d28fecea6d) - Adds `createRelayFileSystemWatcher` and uses it in `--watch` mode so TypeScript's file watchers share Flint's one recursive watcher instead of each opening a native one.
+
+- [#3988](https://github.com/flint-fyi/flint/pull/3988) [`89c7250`](https://github.com/flint-fyi/flint/commit/89c7250a72aafbe71642eb4927a539b0bf751463) - Render detailed CLI reports with zero, missing, or narrow terminal widths without crashing, and measure indentation by its visible width.
+
+- [#3987](https://github.com/flint-fyi/flint/pull/3987) [`d3a61e5`](https://github.com/flint-fyi/flint/commit/d3a61e5e5dcb01b7009271e4b569b0bd2c9a26e8) - Display file paths relative to the repository root, or the current directory outside a repository, across CLI presenters.
+
+## 0.23.5
+
+### Patch Changes
+
+- [#2766](https://github.com/flint-fyi/flint/pull/2766) [`3374e11`](https://github.com/flint-fyi/flint/commit/3374e115105d2ca9f9cbad33cd3af9b93b1d0929) - Adds a new `LintSession` class to track the relevant files after each change and only lint the ones that have updated inputs.
+  Uses the session in `--watch` mode and rebuilds it when config or fileset changes require a fresh project view.
+  Keeps files with global declarations marked in the cache, so editing one still relints everything after a fully cached run.
+- Updated dependencies [[`3374e11`](https://github.com/flint-fyi/flint/commit/3374e115105d2ca9f9cbad33cd3af9b93b1d0929)]:
+  - @flint.fyi/core@0.30.0
+
+## 0.23.4
+
+### Patch Changes
+
+- [#3509](https://github.com/flint-fyi/flint/pull/3509) [`3ff15cf`](https://github.com/flint-fyi/flint/commit/3ff15cf29201a838766dd14164b19909d9921589) - Print the Flint bug report link from the CLI instead of embedding it in `FlintAssertionError` messages.
+
+- [#3526](https://github.com/flint-fyi/flint/pull/3526) [`f5032e7`](https://github.com/flint-fyi/flint/commit/f5032e72ee57e42bd30561a5ba08bc674b89b001) - Move `createDiskBackedLinterHost` and `isFileSystemCaseSensitive` to a new `@flint.fyi/core/node` entry point, so the main entry no longer imports Node.js built-ins.
+  Invalid-config errors no longer print a `Received:` line.
+
+- [#3512](https://github.com/flint-fyi/flint/pull/3512) [`6c67694`](https://github.com/flint-fyi/flint/commit/6c6769446362489d64d4351b7428bed783f79dab) - Print file paths relative to the current directory in the `brief` presenter, and remove the `makeAbsolute` export from `@flint.fyi/utils`.
+- Updated dependencies [[`3ff15cf`](https://github.com/flint-fyi/flint/commit/3ff15cf29201a838766dd14164b19909d9921589), [`59363bf`](https://github.com/flint-fyi/flint/commit/59363bf3d0d4d14e42ab67905144ff5613e0b2a5), [`f5032e7`](https://github.com/flint-fyi/flint/commit/f5032e72ee57e42bd30561a5ba08bc674b89b001), [`a13eac8`](https://github.com/flint-fyi/flint/commit/a13eac87040f4034baf58f58cba7724e870c81d9), [`6c67694`](https://github.com/flint-fyi/flint/commit/6c6769446362489d64d4351b7428bed783f79dab)]:
+  - @flint.fyi/utils@0.17.0
+  - @flint.fyi/core@0.29.0
+
+## 0.23.3
+
+### Patch Changes
+
+- [#3520](https://github.com/flint-fyi/flint/pull/3520) [`686b071`](https://github.com/flint-fyi/flint/commit/686b0716fcea63a23f31b595e6a47dbf136ec03b) - Defer linting dependencies until needed so `--help` and `--version` avoid loading the lint engine and TypeScript.
+  Load the TypeScript patch immediately before user configs, and load watch mode, interactive rendering, and formatting only when selected.
+
+- [#3533](https://github.com/flint-fyi/flint/pull/3533) [`663916f`](https://github.com/flint-fyi/flint/commit/663916fb3753c8157848fb0894c22cc2655bcf4f) - Export the package's `package.json`.
+
+- [#3535](https://github.com/flint-fyi/flint/pull/3535) [`9c5e8da`](https://github.com/flint-fyi/flint/commit/9c5e8da73049db7737878e7f2f8eb1ad207f6804) - Replace Chalk with Node.js native terminal styling.
+  Report colors retain their RGB values without low-color downconversion, and terminal styling now honors `NO_COLOR` and `NODE_DISABLE_COLORS`.
+- Updated dependencies [[`ac7c65d`](https://github.com/flint-fyi/flint/commit/ac7c65d0ca4500a7b38fb4fe0dbda600d99d0c39), [`12ad54b`](https://github.com/flint-fyi/flint/commit/12ad54bb504f1c54d215f9b6041fe8a79c263faf), [`c049ab9`](https://github.com/flint-fyi/flint/commit/c049ab9a74c48b2a3c75c2aac26ca33b99a3d6a3), [`663916f`](https://github.com/flint-fyi/flint/commit/663916fb3753c8157848fb0894c22cc2655bcf4f), [`2df6b52`](https://github.com/flint-fyi/flint/commit/2df6b526d4d503e1f2649a092486c7d540d8adda), [`b492077`](https://github.com/flint-fyi/flint/commit/b49207771a419030c8564a90a468f8f82841f9db)]:
+  - @flint.fyi/core@0.28.0
+
+## 0.23.2
+
+### Patch Changes
+
+- [#3222](https://github.com/flint-fyi/flint/pull/3222) [`7f8fd80`](https://github.com/flint-fyi/flint/commit/7f8fd80feb0e71378833675e9c09f6fadb138e36) - Respect `.prettierignore` when checking files with Prettier.
+- Updated dependencies [[`6a34cee`](https://github.com/flint-fyi/flint/commit/6a34cee256df6c575793bd9ab8b094ed06e0efe4), [`a32109c`](https://github.com/flint-fyi/flint/commit/a32109c1ef55226efd1c05b853a9651c4d4ece6b), [`b071991`](https://github.com/flint-fyi/flint/commit/b0719910c991f7b4b986062ccb182d31722c9fe2), [`fb6ceba`](https://github.com/flint-fyi/flint/commit/fb6ceba45d56c32294e27afff078736ac8e12e07), [`8950424`](https://github.com/flint-fyi/flint/commit/8950424bd54371e56344eff50f752aba1e5752a3), [`07f1ca7`](https://github.com/flint-fyi/flint/commit/07f1ca70461eff08d4bd096ca5d14f2f82dffc68), [`f02543b`](https://github.com/flint-fyi/flint/commit/f02543b8a418ae793b1b0ead1542db899486e7aa)]:
+  - @flint.fyi/core@0.27.0
+
 ## 0.23.1
 
 ### Patch Changes

@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -69,5 +68,5 @@ function getInitializerValue(initializer: AST.JsxAttributeValue) {
 			: undefined;
 	}
 
-	return undefined;
+	return;
 }

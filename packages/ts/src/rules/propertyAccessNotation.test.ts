@@ -40,10 +40,16 @@ obj["value"] = 123;
 const data = { items: { first: 1 } };
 const result = data["items"]["first"];
 `,
-			output: `
+			output: [
+				`
 const data = { items: { first: 1 } };
-const result = data["items"].first;
+const result = data.items["first"];
 `,
+				`
+const data = { items: { first: 1 } };
+const result = data.items.first;
+`,
+			],
 			snapshot: `
 const data = { items: { first: 1 } };
 const result = data["items"]["first"];
@@ -90,10 +96,16 @@ const count = arr["length"];
 const foo = { bar: { baz: 1 } };
 const value = foo["bar"]["baz"];
 `,
-			output: `
+			output: [
+				`
 const foo = { bar: { baz: 1 } };
-const value = foo["bar"].baz;
+const value = foo.bar["baz"];
 `,
+				`
+const foo = { bar: { baz: 1 } };
+const value = foo.bar.baz;
+`,
+			],
 			snapshot: `
 const foo = { bar: { baz: 1 } };
 const value = foo["bar"]["baz"];
@@ -156,10 +168,16 @@ const val = obj?.["property"];
 const a = { b: { c: 1 } };
 const nested = a?.["b"]?.["c"];
 `,
-			output: `
+			output: [
+				`
 const a = { b: { c: 1 } };
-const nested = a?.["b"]?.c;
+const nested = a?.b?.["c"];
 `,
+				`
+const a = { b: { c: 1 } };
+const nested = a?.b?.c;
+`,
+			],
 			snapshot: `
 const a = { b: { c: 1 } };
 const nested = a?.["b"]?.["c"];
@@ -345,6 +363,24 @@ class Container {
 
 const container = new Container();
 container['protectedProperty'] = 123;
+`,
+		`
+declare function decorate(value: unknown, context: unknown): void;
+
+class Container {
+  @decorate private privateProperty = 123;
+}
+
+const container = new Container();
+container['privateProperty'] = 123;
+`,
+		`
+class Container {
+  constructor(private privateProperty: number) {}
+}
+
+const container = new Container(123);
+container['privateProperty'] = 456;
 `,
 		{
 			code: `

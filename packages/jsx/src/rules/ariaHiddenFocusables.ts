@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -100,7 +99,7 @@ function findTabIndexValue(
 	);
 
 	if (!tabIndexProperty?.initializer) {
-		return undefined;
+		return;
 	}
 
 	if (tabIndexProperty.initializer.kind === SyntaxKind.JsxExpression) {
@@ -114,7 +113,7 @@ function findTabIndexValue(
 		return Number(tabIndexProperty.initializer.text);
 	}
 
-	return undefined;
+	return;
 }
 
 function isAriaHiddenTrue(ariaHiddenProperty: AST.JsxAttribute) {

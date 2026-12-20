@@ -1,18 +1,22 @@
-import * as tsutils from "ts-api-utils";
-import ts from "typescript";
+import {
+	ObjectFlags,
+	type Program,
+	type Symbol,
+	type Type,
+} from "@flint.fyi/typescript-language/native/sync";
 
 export function isBuiltinSymbolLike(
-	program: ts.Program,
-	type: ts.Type,
+	program: Program,
+	type: Type,
 	symbolName: string,
 ): boolean {
-	return isBuiltinSymbolLikeRecurser(program, type, (subType) => {
-		const symbol = subType.getSymbol();
+	return isBuiltinSymbolLikeRecurser(program, type, (subtype) => {
+		const symbol = subtype.getSymbol();
 		if (!symbol) {
 			return false;
 		}
 
-		const actualSymbolName = symbol.getName();
+		const actualSymbolName = symbol.name;
 
 		if (
 			actualSymbolName === symbolName &&
@@ -23,29 +27,31 @@ export function isBuiltinSymbolLike(
 
 		if (
 			actualSymbolName === "Function" &&
-			tsutils.isObjectType(subType) &&
-			tsutils.isObjectFlagSet(subType, ts.ObjectFlags.Anonymous)
+			subtype.isObjectType() &&
+			subtype.objectFlags & ObjectFlags.Anonymous
 		) {
 			return false;
 		}
 
-		return null;
+		return;
 	});
 }
 
 function isBuiltinSymbolLikeRecurser(
-	program: ts.Program,
-	type: ts.Type,
-	predicate: (subType: ts.Type) => boolean | null,
+	program: Program,
+	type: Type,
+	predicate: (subtype: Type) => boolean | undefined,
 ): boolean {
-	if (type.isUnionOrIntersection()) {
-		return type.types.some((subType) =>
-			isBuiltinSymbolLikeRecurser(program, subType, predicate),
-		);
+	if (type.isUnionType() || type.isIntersectionType()) {
+		return type
+			.getTypes()
+			.some((subtype) =>
+				isBuiltinSymbolLikeRecurser(program, subtype, predicate),
+			);
 	}
 
 	const result = predicate(type);
-	if (result !== null) {
+	if (result !== undefined) {
 		return result;
 	}
 
@@ -59,9 +65,11 @@ function isBuiltinSymbolLikeRecurser(
 	return false;
 }
 
-function isSymbolFromDefaultLibrary(program: ts.Program, symbol: ts.Symbol) {
-	const declarations = symbol.getDeclarations();
-	if (!declarations?.length) {
+function isSymbolFromDefaultLibrary(program: Program, symbol: Symbol): boolean {
+	const declarations = symbol.declarations
+		.map((declaration) => declaration.resolve())
+		.filter((declaration) => declaration !== undefined);
+	if (!declarations.length) {
 		return false;
 	}
 

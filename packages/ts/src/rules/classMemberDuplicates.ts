@@ -1,10 +1,9 @@
-import { SyntaxKind, type Node } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -43,14 +42,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		) {
 			const seenMembers = {
 				instance: {
-					getters: new Map<string, Node>(),
-					setters: new Map<string, Node>(),
-					values: new Map<string, Node>(),
+					getters: new Map<string, AST.AnyNode>(),
+					setters: new Map<string, AST.AnyNode>(),
+					values: new Map<string, AST.AnyNode>(),
 				},
 				static: {
-					getters: new Map<string, Node>(),
-					setters: new Map<string, Node>(),
-					values: new Map<string, Node>(),
+					getters: new Map<string, AST.AnyNode>(),
+					setters: new Map<string, AST.AnyNode>(),
+					values: new Map<string, AST.AnyNode>(),
 				},
 			};
 
@@ -101,7 +100,7 @@ function getMemberKeyName(member: AST.ClassElement) {
 	) {
 		const text = getNameText(member.name);
 		if (!text) {
-			return undefined;
+			return;
 		}
 
 		const isStatic = member.modifiers?.some(
@@ -118,7 +117,7 @@ function getMemberKeyName(member: AST.ClassElement) {
 		return { group, isStatic: !!isStatic, node: member.name, text } as const;
 	}
 
-	return undefined;
+	return;
 }
 
 // TODO: Use a util like getStaticValue
@@ -135,5 +134,5 @@ function getNameText(name: AST.PropertyName) {
 		return name.text;
 	}
 
-	return undefined;
+	return;
 }

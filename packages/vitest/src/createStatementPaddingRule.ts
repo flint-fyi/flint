@@ -1,18 +1,26 @@
-import ts, { SyntaxKind } from "typescript";
-
 import type { PluginRuleAbout, Rule } from "@flint.fyi/core";
 import {
-	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import {
+	getLeadingCommentRanges,
+	getTokenAtPosition,
+	getTrailingCommentRanges,
+	NodeFlags,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import {
 	ruleCreator,
 	type VitestPreset,
 	type VitestRuleAbout,
 } from "./ruleCreator.ts";
+import {
+	parseVitestFunctionCall,
+	type VitestFunctionCall,
+} from "./utils/parseVitestFunctionCall.ts";
 
 export interface StatementPaddingMatch {
 	blockName: string;
@@ -53,7 +61,7 @@ export function createStatementPaddingRule(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const leadingComments = ts.getLeadingCommentRanges(
+				const leadingComments = getLeadingCommentRanges(
 					sourceFile.text,
 					node.getFullStart(),
 				);
@@ -65,21 +73,22 @@ export function createStatementPaddingRule(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const firstToken = node.getFirstToken(sourceFile);
+				const firstToken = getTokenAtPosition(
+					sourceFile,
+					node.getStart(sourceFile),
+				);
 
-				return firstToken
-					? {
-							begin: firstToken.getStart(sourceFile),
-							end: firstToken.getEnd(),
-						}
-					: getTSNodeRange(node, sourceFile);
+				return {
+					begin: firstToken.getStart(sourceFile),
+					end: firstToken.getEnd(),
+				};
 			}
 
 			function getNodeTrailingContentEnd(
 				node: AST.AnyNode,
 				sourceFile: AST.SourceFile,
 			) {
-				const trailingComments = ts.getTrailingCommentRanges(
+				const trailingComments = getTrailingCommentRanges(
 					sourceFile.text,
 					node.getEnd(),
 				);
@@ -114,7 +123,7 @@ export function createStatementPaddingRule(
 					sourceFile.getLineAndCharacterOfPosition(nextStart).line;
 
 				if (nextLine - previousLine > 1) {
-					return undefined;
+					return;
 				}
 
 				return {
@@ -127,11 +136,14 @@ export function createStatementPaddingRule(
 			}
 
 			function checkStatements(
-				{
-					statements,
-				}: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
+				node: AST.Block | AST.CaseClause | AST.DefaultClause | AST.SourceFile,
 				{ sourceFile }: TypeScriptFileServices,
 			) {
+				// JSDoc tags such as @typedef are reparsed into statements that are still comments.
+				const statements = node.statements.filter(
+					(statement) => !(statement.flags & NodeFlags.Reparsed),
+				);
+
 				for (let index = 1; index < statements.length; index += 1) {
 					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					const previous = statements[index - 1]!;
@@ -173,41 +185,25 @@ export function createStatementPaddingRule(
 	});
 }
 
-export function getStatementRootName(
+export function parseStatementVitestFunctionCall(
 	statement: AST.AnyNode,
-): string | undefined {
+): undefined | VitestFunctionCall {
 	const expression = getStatementExpression(statement);
 	if (!expression) {
-		return undefined;
+		return;
 	}
 
-	if (expression.kind === SyntaxKind.AwaitExpression) {
-		return getRootIdentifierName(expression.expression);
+	const call = unwrapAwaitAndParentheses(expression);
+	if (call.kind !== SyntaxKind.CallExpression) {
+		return;
 	}
 
-	return getRootIdentifierName(expression);
-}
-
-function getRootIdentifierName(node: AST.AnyNode): string | undefined {
-	if (node.kind === SyntaxKind.Identifier) {
-		return node.text;
-	}
-
-	if (
-		node.kind === SyntaxKind.CallExpression ||
-		node.kind === SyntaxKind.NonNullExpression ||
-		node.kind === SyntaxKind.ParenthesizedExpression ||
-		node.kind === SyntaxKind.PropertyAccessExpression
-	) {
-		return getRootIdentifierName(node.expression);
-	}
-
-	return undefined;
+	return parseVitestFunctionCall(call);
 }
 
 function getStatementExpression(
 	statement: AST.AnyNode,
-): AST.AnyNode | undefined {
+): AST.Expression | undefined {
 	if (statement.kind === SyntaxKind.ExpressionStatement) {
 		return statement.expression;
 	}
@@ -217,4 +213,15 @@ function getStatementExpression(
 	}
 
 	return undefined;
+}
+
+function unwrapAwaitAndParentheses(node: AST.Expression): AST.Expression {
+	switch (node.kind) {
+		case SyntaxKind.AwaitExpression:
+		case SyntaxKind.ParenthesizedExpression:
+			return unwrapAwaitAndParentheses(node.expression);
+
+		default:
+			return node;
+	}
 }

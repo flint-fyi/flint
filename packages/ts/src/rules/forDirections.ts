@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -81,7 +80,7 @@ function getIncrementorDirection(incrementor: AST.Expression) {
 			case SyntaxKind.PlusPlusToken:
 				return 1;
 			default:
-				return undefined;
+				return;
 		}
 	}
 
@@ -114,7 +113,7 @@ function getIncrementorDirection(incrementor: AST.Expression) {
 		}
 	}
 
-	return undefined;
+	return;
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {

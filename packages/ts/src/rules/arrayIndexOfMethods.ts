@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { isArrayOrTupleTypeAtLocation } from "./utils/isArrayOrTupleTypeAtLocation.ts";
@@ -16,7 +15,7 @@ function isFindIndexWithDirectEquality(
 	typeChecker: Checker,
 ) {
 	if (node.expression.kind !== SyntaxKind.PropertyAccessExpression) {
-		return undefined;
+		return;
 	}
 
 	const methodName = node.expression.name.text;
@@ -24,7 +23,7 @@ function isFindIndexWithDirectEquality(
 		(methodName !== "findIndex" && methodName !== "findLastIndex") ||
 		node.arguments.length !== 1
 	) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -35,7 +34,7 @@ function isFindIndexWithDirectEquality(
 			callback.kind !== SyntaxKind.FunctionExpression) ||
 		callback.parameters.length !== 1
 	) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -50,7 +49,7 @@ function isFindIndexWithDirectEquality(
 		) ||
 		!isArrayOrTupleTypeAtLocation(node.expression.expression, typeChecker)
 	) {
-		return undefined;
+		return;
 	}
 
 	return { methodName, node };

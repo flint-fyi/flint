@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import type { FileChange } from "@flint.fyi/core";
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { getRuleTesterDescribedCases } from "../utils/getRuleTesterDescribedCases.ts";
 import type {
@@ -19,7 +18,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports cases for invalid code that isn't formatted across lines.",
 		id: "invalidCodeLines",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		singleLineTest: {
@@ -40,6 +39,10 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			testCase: ParsedTestCaseInvalid,
 			sourceFile: AST.SourceFile,
 		) {
+			if (!testCase.code) {
+				return;
+			}
+
 			const fix = [
 				...createNewlineFixes(testCase.code, testCase.nodes.code, sourceFile),
 				...createNewlineFixes(

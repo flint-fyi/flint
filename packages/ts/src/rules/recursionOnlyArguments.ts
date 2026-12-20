@@ -1,6 +1,3 @@
-import * as tsutils from "ts-api-utils";
-import { SyntaxKind } from "typescript";
-
 import {
 	getScopeManager,
 	getTSNodeRange,
@@ -9,6 +6,11 @@ import {
 	type ScopeManager,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import {
+	isClassLikeDeclaration,
+	isFunctionLikeDeclaration,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { getFunctionName } from "./utils/getFunctionName.ts";
@@ -57,7 +59,10 @@ function isRecursiveCall(
 
 	let calleeMatchesFunctionName = false;
 
-	if (callee.kind === SyntaxKind.Identifier) {
+	if (
+		callee.kind === SyntaxKind.Identifier &&
+		functionNode.kind !== SyntaxKind.MethodDeclaration
+	) {
 		calleeMatchesFunctionName = callee.text === functionName;
 	} else if (
 		callee.kind === SyntaxKind.PropertyAccessExpression &&
@@ -71,20 +76,25 @@ function isRecursiveCall(
 		return false;
 	}
 
-	for (
-		let current: AST.AnyNode | undefined = callExpression.parent;
-		current;
-		current = current.parent as AST.AnyNode | undefined
-	) {
+	for (let current = callExpression.parent; ; current = current.parent) {
 		if (current === functionNode) {
 			return true;
 		}
-		if (tsutils.isFunctionScopeBoundary(current)) {
+		if (
+			isFunctionLikeDeclaration(current) ||
+			isClassLikeDeclaration(current) ||
+			current.kind === SyntaxKind.EnumDeclaration ||
+			current.kind === SyntaxKind.ModuleDeclaration ||
+			current.kind === SyntaxKind.CallSignature ||
+			current.kind === SyntaxKind.ConstructorType ||
+			current.kind === SyntaxKind.ConstructSignature ||
+			current.kind === SyntaxKind.FunctionType ||
+			current.kind === SyntaxKind.MethodSignature ||
+			current.kind === SyntaxKind.SourceFile
+		) {
 			return false;
 		}
 	}
-
-	return false;
 }
 
 function isReferenceOnlyUsedInRecursion(
@@ -103,9 +113,7 @@ function isReferenceOnlyUsedInRecursion(
 		return false;
 	}
 
-	const argumentIndex = parent.arguments.findIndex(
-		(argument) => argument === reference,
-	);
+	const argumentIndex = parent.arguments.indexOf(reference);
 
 	return argumentIndex === parameterIndex;
 }

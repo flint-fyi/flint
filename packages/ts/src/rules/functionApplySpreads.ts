@@ -1,5 +1,3 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	hasSameTokens,
@@ -7,6 +5,7 @@ import {
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -51,7 +50,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 		function getVariadicArgumentsNode(node: AST.CallExpression) {
 			if (!isApplyCall(node) || node.arguments.length !== 2) {
-				return undefined;
+				return;
 			}
 
 			// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -61,7 +60,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				argumentsNode.kind === SyntaxKind.ArrayLiteralExpression ||
 				argumentsNode.kind === SyntaxKind.SpreadElement
 			) {
-				return undefined;
+				return;
 			}
 
 			return argumentsNode;

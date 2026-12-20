@@ -1,7 +1,6 @@
-import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import type * as AST from "../types/ast.ts";
+import { createNativeSourceFile } from "../test/createNativeSourceFile.testUtils.ts";
 import { containsGlobalDeclarations } from "./containsGlobalDeclarations.ts";
 
 describe(containsGlobalDeclarations, () => {
@@ -18,9 +17,28 @@ describe(containsGlobalDeclarations, () => {
 		expect(containsGlobalDeclarations(sourceFile)).toBe(true);
 	});
 
+	it('returns true for string-literal declare module "global" blocks', () => {
+		const sourceFile = getSourceFile(
+			'import "package"; declare module "global" { interface Value {} }',
+		);
+
+		expect(containsGlobalDeclarations(sourceFile)).toBe(true);
+	});
+
 	it("returns true for top-level ambient declarations in script files", () => {
 		const code = `
       declare function initializeAnalytics(): void;
+    `;
+		const sourceFile = getSourceFile(code);
+		expect(containsGlobalDeclarations(sourceFile)).toBe(true);
+	});
+
+	it("returns true for module files that declare or augment a module by name", () => {
+		const code = `
+      import "@sveltejs/kit";
+      declare module "$app/types" {
+        interface Routes {}
+      }
     `;
 		const sourceFile = getSourceFile(code);
 		expect(containsGlobalDeclarations(sourceFile)).toBe(true);
@@ -68,10 +86,5 @@ describe(containsGlobalDeclarations, () => {
 });
 
 function getSourceFile(rawFileContent: string) {
-	return ts.createSourceFile(
-		"mayContainGlobals.ts",
-		rawFileContent,
-		ts.ScriptTarget.ESNext,
-		true,
-	) as unknown as AST.SourceFile;
+	return createNativeSourceFile(rawFileContent);
 }

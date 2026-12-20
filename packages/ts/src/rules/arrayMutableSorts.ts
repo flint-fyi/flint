@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	isBuiltinArrayMethod,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -69,15 +68,11 @@ function isInlineArrayCreation(node: AST.Expression): boolean {
 		}
 	}
 
-	if (
+	return (
 		node.kind === SyntaxKind.NewExpression &&
 		node.expression.kind === SyntaxKind.Identifier &&
 		node.expression.text === "Array"
-	) {
-		return true;
-	}
-
-	return false;
+	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {

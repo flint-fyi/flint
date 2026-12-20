@@ -1,11 +1,14 @@
 import type { AST } from "svelte/compiler";
 
+import { reportSourceCode } from "@flint.fyi/content-mapper";
 import {
 	getPositionOfColumnAndLine,
 	type SourceFileWithLineMap,
 } from "@flint.fyi/core";
-import { svelteLanguage } from "@flint.fyi/svelte-language";
-import { reportSourceCode } from "@flint.fyi/volar-language";
+import {
+	svelteLanguage,
+	type SvelteServices,
+} from "@flint.fyi/svelte-language";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -14,7 +17,7 @@ export default ruleCreator.createRule(svelteLanguage, {
 		description:
 			"Reports raw special Svelte elements that should use the `svelte:` prefix.",
 		id: "rawSpecialElements",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		rawSpecialElement: {
@@ -31,19 +34,16 @@ export default ruleCreator.createRule(svelteLanguage, {
 		return {
 			visitors: {
 				SourceFile(node, services) {
-					if (services.svelte == null) {
+					const svelteServices = (services as Partial<SvelteServices>).svelte;
+					if (!svelteServices) {
 						return;
 					}
 					const sourceText: SourceFileWithLineMap = {
-						text: services.svelte.sourceText,
+						text: svelteServices.sourceText,
 					};
 					function visit(
 						node:
-							| AST.Block
-							| AST.Comment
-							| AST.ElementLike
-							| AST.Tag
-							| AST.Text,
+							AST.Block | AST.Comment | AST.ElementLike | AST.Tag | AST.Text,
 					) {
 						if (node.type === "RegularElement") {
 							switch (node.name) {
@@ -77,7 +77,7 @@ export default ruleCreator.createRule(svelteLanguage, {
 							}
 						}
 					}
-					for (const child of services.svelte.ast.fragment.nodes) {
+					for (const child of svelteServices.ast.fragment.nodes) {
 						visit(child);
 					}
 				},

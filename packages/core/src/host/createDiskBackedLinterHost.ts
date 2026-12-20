@@ -1,7 +1,7 @@
 import fs from "node:fs";
-import path from "node:path";
 
 import { findRootSync } from "@altano/repository-tools/findRootSync.js";
+import { dirname, join, resolve } from "pathe";
 import { glob as tinyglobby } from "tinyglobby";
 
 import { dirnameKey, normalizePath, pathKey } from "@flint.fyi/utils";
@@ -12,15 +12,30 @@ import type {
 	LinterHostFileWatcherEvent,
 } from "../types/host.ts";
 import { isFileSystemCaseSensitive } from "./isFileSystemCaseSensitive.ts";
+import { isIgnoredRelativePath } from "./watcher.ts";
+
+interface SharedWatcher<Args extends unknown[]> {
+	subscribers: Set<{ callback: (...args: Args) => void }>;
+	watcher: Disposable;
+}
 
 export function createDiskBackedLinterHost(cwd: string): LinterHost {
-	const caseSensitiveFS = isFileSystemCaseSensitive();
+	const caseSensitiveFs = isFileSystemCaseSensitive();
 	cwd = normalizePath(cwd);
 	const foundRepositoryRoot = findRootSync(cwd);
 	const repositoryRoot =
 		foundRepositoryRoot == null
 			? undefined
 			: normalizePath(foundRepositoryRoot);
+
+	const sharedDirectoryWatchers = new Map<
+		string,
+		SharedWatcher<[filePathAbsolute: string]>
+	>();
+	const sharedFileWatchers = new Map<
+		string,
+		SharedWatcher<[event: LinterHostFileWatcherEvent]>
+	>();
 
 	function createWatcher(
 		normalizedWatchPath: string,
@@ -30,6 +45,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			normalizedChangedFilePath: null | string,
 			event: LinterHostFileWatcherEvent,
 		) => void,
+		ignore?: (relativePath: string) => boolean,
 	): Disposable {
 		const normalizedWatchBasename = normalizedWatchPath.slice(
 			normalizedWatchPath.lastIndexOf("/") + 1,
@@ -60,7 +76,18 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			const watcher = fs
 				.watch(
 					normalizedWatchPath,
-					{ persistent: false, recursive },
+					{
+						ignore:
+							ignore &&
+							((filename) =>
+								// Root deletion can report a basename or Windows namespaced path.
+								// Let the callback handle it so watching resumes after recreation.
+								filename !== normalizedWatchBasename &&
+								!filename.startsWith("\\\\?\\") &&
+								ignore(filename)),
+						persistent: true,
+						recursive,
+					},
 					(_event, filename) => {
 						if (unwatched) {
 							return;
@@ -74,21 +101,17 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 							filename = filename.slice("\\\\?\\".length);
 						}
 						if (filename === normalizedWatchBasename) {
-							let changedPath = normalizedWatchPath;
 							// /foo/bar is a directory
 							// /foo/bar/bar is a file
 							// fs.watch('/foo/bar')
 							// /foo/bar/bar deleted -> filename === bar
 							// /foo/bar deleted -> filename === bar
-							if (
-								fs
-									.statSync(normalizedWatchPath, { throwIfNoEntry: false })
-									?.isDirectory()
-							) {
-								changedPath = normalizePath(
-									path.resolve(normalizedWatchPath, filename),
-								);
-							}
+							const changedPath = fs
+								.statSync(normalizedWatchPath, { throwIfNoEntry: false })
+								?.isDirectory()
+								? normalizePath(resolve(normalizedWatchPath, filename))
+								: normalizedWatchPath;
+
 							if (statAndEmitIfChanged(changedPath)) {
 								return;
 							}
@@ -99,7 +122,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 							statAndEmitIfChanged(
 								filename == null
 									? null
-									: normalizePath(path.resolve(normalizedWatchPath, filename)),
+									: normalizePath(resolve(normalizedWatchPath, filename)),
 							)
 						) {
 							return;
@@ -143,7 +166,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			};
 			fs.watchFile(
 				normalizedWatchPath,
-				{ interval: pollingInterval, persistent: false },
+				{ interval: pollingInterval, persistent: true },
 				listener,
 			);
 			let unwatched = false;
@@ -169,7 +192,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			if (stat?.isFile()) {
 				return "file";
 			}
-			return undefined;
+			return;
 		},
 		getCurrentDirectory() {
 			return cwd;
@@ -193,8 +216,9 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			return entries.map((entry) => normalizePath(entry));
 		},
 		isCaseSensitiveFS() {
-			return caseSensitiveFS;
+			return caseSensitiveFs;
 		},
+		isDiskBacked: true,
 		async readDirectory(directoryPathAbsolute) {
 			const dirents = await fs.promises.readdir(directoryPathAbsolute, {
 				withFileTypes: true,
@@ -203,10 +227,9 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			const result = await Promise.all(
 				dirents.map(async (entry): Promise<[] | LinterHostDirectoryEntry> => {
 					const stat = entry.isSymbolicLink()
-						? await fs.promises.stat(
-								path.join(directoryPathAbsolute, entry.name),
-								{ throwIfNoEntry: false },
-							)
+						? await fs.promises.stat(join(directoryPathAbsolute, entry.name), {
+								throwIfNoEntry: false,
+							})
 						: entry;
 					if (stat?.isDirectory()) {
 						return { name: entry.name, type: "directory" };
@@ -228,7 +251,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 
 			for (const entry of dirents) {
 				const stat = entry.isSymbolicLink()
-					? fs.statSync(path.join(directoryPathAbsolute, entry.name), {
+					? fs.statSync(join(directoryPathAbsolute, entry.name), {
 							throwIfNoEntry: false,
 						})
 					: entry;
@@ -245,78 +268,138 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			try {
 				return await fs.promises.readFile(filePathAbsolute, "utf8");
 			} catch {
-				return undefined;
+				return;
 			}
 		},
 		readFileSync(filePathAbsolute) {
 			try {
 				return fs.readFileSync(filePathAbsolute, "utf8");
 			} catch {
-				return undefined;
+				return;
 			}
 		},
 		watchDirectorySync(directoryPathAbsolute, callback, options) {
 			directoryPathAbsolute = normalizePath(directoryPathAbsolute);
-			const dirKey = pathKey(directoryPathAbsolute, caseSensitiveFS);
-			const dirKeySlash = dirnameKey(directoryPathAbsolute, caseSensitiveFS);
+			const dirKey = pathKey(directoryPathAbsolute, caseSensitiveFs);
+			const dirKeySlash = dirnameKey(directoryPathAbsolute, caseSensitiveFs);
 
-			return createWatcher(
-				directoryPathAbsolute,
-				options.recursive,
-				options.pollingInterval ?? 2_000,
-				(normalizedChangedFilePath) => {
-					normalizedChangedFilePath ??= directoryPathAbsolute;
-					const changedKey = pathKey(
-						normalizedChangedFilePath,
-						caseSensitiveFS,
-					);
-					if (changedKey !== dirKey) {
-						let relative = normalizedChangedFilePath;
-						if (changedKey.startsWith(dirKeySlash)) {
-							relative = relative.slice(directoryPathAbsolute.length);
-						}
-						for (const ignored of options.ignoredPaths) {
-							if (
-								relative.endsWith(ignored) ||
-								relative.includes(ignored + "/")
-							) {
-								return;
+			function isIgnoredPath(normalizedChangedFilePath: string): boolean {
+				const changedKey = pathKey(normalizedChangedFilePath, caseSensitiveFs);
+				if (changedKey === dirKey) {
+					return false;
+				}
+				let relative = normalizedChangedFilePath;
+				if (changedKey.startsWith(dirKeySlash)) {
+					relative = relative.slice(directoryPathAbsolute.length);
+				}
+				return isIgnoredRelativePath(relative, options.ignoredPaths);
+			}
+
+			const pollingInterval = options.pollingInterval ?? 2000;
+
+			return watchShared(
+				sharedDirectoryWatchers,
+				JSON.stringify([
+					dirKey,
+					options.recursive,
+					pollingInterval,
+					options.ignoredPaths,
+				]),
+				callback,
+				(notify) =>
+					createWatcher(
+						directoryPathAbsolute,
+						options.recursive,
+						pollingInterval,
+						(normalizedChangedFilePath) => {
+							normalizedChangedFilePath ??= directoryPathAbsolute;
+							if (!isIgnoredPath(normalizedChangedFilePath)) {
+								notify(normalizedChangedFilePath);
 							}
-						}
-					}
-					callback(normalizedChangedFilePath);
-				},
+						},
+						options.ignoredPaths.length
+							? (relativePath) =>
+									isIgnoredPath(
+										normalizePath(resolve(directoryPathAbsolute, relativePath)),
+									)
+							: undefined,
+					),
 			);
 		},
 		watchFileSync(filePathAbsolute, callback, options) {
-			const watchKey = pathKey(filePathAbsolute, caseSensitiveFS);
+			const watchKey = pathKey(filePathAbsolute, caseSensitiveFs);
+			const pollingInterval = options.pollingInterval ?? 2000;
 
-			return createWatcher(
-				filePathAbsolute,
-				false,
-				options.pollingInterval ?? 2_000,
-				(normalizedChangedFilePath, event) => {
-					if (
-						normalizedChangedFilePath != null &&
-						pathKey(normalizedChangedFilePath, caseSensitiveFS) === watchKey
-					) {
-						callback(event);
-					}
-				},
+			return watchShared(
+				sharedFileWatchers,
+				JSON.stringify([watchKey, pollingInterval]),
+				callback,
+				(notify) =>
+					createWatcher(
+						filePathAbsolute,
+						false,
+						pollingInterval,
+						(normalizedChangedFilePath, event) => {
+							if (
+								normalizedChangedFilePath != null &&
+								pathKey(normalizedChangedFilePath, caseSensitiveFs) === watchKey
+							) {
+								notify(event);
+							}
+						},
+					),
 			);
 		},
 		async writeFile(filePathAbsolute, content) {
 			// Create missing parent directories so a single writeFile call always
 			// succeeds, with no separate mkdir step for callers.
-			await fs.promises.mkdir(path.dirname(filePathAbsolute), {
+			await fs.promises.mkdir(dirname(filePathAbsolute), {
 				recursive: true,
 			});
 
 			await fs.promises.writeFile(filePathAbsolute, content, "utf8");
 		},
 		writeFileSync(filePathAbsolute, content) {
-			fs.mkdirSync(path.dirname(filePathAbsolute), { recursive: true });
+			fs.mkdirSync(dirname(filePathAbsolute), { recursive: true });
 			fs.writeFileSync(filePathAbsolute, content, "utf8");
+		},
+	};
+}
+
+function watchShared<Args extends unknown[]>(
+	sharedWatchers: Map<string, SharedWatcher<Args>>,
+	key: string,
+	callback: (...args: Args) => void,
+	openWatcher: (notify: (...args: Args) => void) => Disposable,
+): Disposable {
+	let sharedWatcher = sharedWatchers.get(key);
+	if (!sharedWatcher) {
+		const subscribers = new Set<{ callback: (...args: Args) => void }>();
+		sharedWatcher = {
+			subscribers,
+			watcher: openWatcher((...args) => {
+				for (const subscriber of Array.from(subscribers)) {
+					if (subscribers.has(subscriber)) {
+						subscriber.callback(...args);
+					}
+				}
+			}),
+		};
+		sharedWatchers.set(key, sharedWatcher);
+	}
+
+	const subscriber = { callback };
+	const { subscribers, watcher } = sharedWatcher;
+	subscribers.add(subscriber);
+
+	return {
+		[Symbol.dispose]() {
+			if (!subscribers.delete(subscriber) || subscribers.size) {
+				return;
+			}
+
+			sharedWatchers.delete(key);
+			watcher[Symbol.dispose]();
 		},
 	};
 }

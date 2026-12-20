@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/json",
-	"version": "0.18.1",
+	"version": "0.18.7",
 	"description": "[Experimental] JSON plugin for Flint.",
-	"homepage": "https://flint.fyi/rules/json",
+	"homepage": "https://flint.fyi/rules/json/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,18 +11,19 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project json"
+		"test": "vitest --config ../../vitest.config.ts --project json"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
@@ -42,7 +43,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

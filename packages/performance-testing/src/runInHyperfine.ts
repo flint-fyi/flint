@@ -1,42 +1,51 @@
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
-import { debugForFile } from "debug-for-file";
 import { execa } from "execa";
 
-import { testCasesPath } from "./testCases.ts";
+import type { RunContext } from "./observeRun.ts";
+import { parseHyperfine, type TimedRun } from "./parseHyperfine.ts";
+import { quoteCommand, type Command } from "./quoteCommand.ts";
 
-const log = debugForFile(import.meta.filename);
-
+/**
+ * Times a command once, keeping what it printed so that can be checked too.
+ * Failures aren't thrown, as linters also exit with 1 when they have reports.
+ */
 export async function runInHyperfine(
-	command: string,
-	label: string,
-	slug: string,
-): Promise<string> {
-	const cwd = path.join(testCasesPath, slug);
-
-	log("Measuring %s in %s...", label, cwd);
-	log("\t%s", command);
-
-	const result = await execa({
-		cwd,
-		reject: false,
-	})("hyperfine", [
-		command,
-		"--ignore-failure",
-		"--show-output",
-		"--warmup",
-		"1",
-	]);
-
-	if (result.exitCode) {
-		log(result.stderr);
-		log({ result });
-	} else {
-		log("\t✅");
-	}
-
-	return (
-		/[0-9.]+\s+\S+\s+±\s+[0-9.]+\s+\S+/.exec(result.stdout)?.[0] ??
-		result.stdout
+	command: Command,
+	{ cwd, environment }: RunContext,
+): Promise<TimedRun & { stdout: string }> {
+	const directory = await fs.mkdtemp(
+		path.join(os.tmpdir(), "flint-performance-"),
 	);
+	const outputPath = path.join(directory, "output.txt");
+
+	try {
+		const { stdout } = await execa(
+			"hyperfine",
+			[
+				quoteCommand(command),
+				"--shell=none",
+				"--metrics",
+				"time_wall_clock:ms,memory_peak_resident:MiB",
+				"--export-json",
+				"-",
+				"--style=none",
+				"--output",
+				outputPath,
+				"--runs",
+				"1",
+				"--ignore-failure",
+			],
+			{ cwd, env: environment, extendEnv: false },
+		);
+
+		return {
+			...parseHyperfine(stdout),
+			stdout: (await fs.readFile(outputPath)).toString(),
+		};
+	} finally {
+		await fs.rm(directory, { force: true, recursive: true });
+	}
 }

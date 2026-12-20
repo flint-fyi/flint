@@ -1,6 +1,5 @@
-import { SyntaxKind, type NodeArray } from "typescript";
-
 import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -86,16 +85,16 @@ function expressionMatchesName(expression: AST.Expression, name: string) {
 }
 
 function getSingleParameterName(
-	parameters: NodeArray<AST.ParameterDeclaration>,
+	parameters: readonly AST.ParameterDeclaration[],
 ) {
 	if (parameters.length !== 1) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const parameter = parameters[0]!;
 	if (parameter.name.kind !== SyntaxKind.Identifier) {
-		return undefined;
+		return;
 	}
 
 	return parameter.name.text;

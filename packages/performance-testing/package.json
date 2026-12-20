@@ -12,31 +12,30 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"scripts": {
 		"generate": "node src/generate.ts",
-		"measure": "DEBUG=\"*runInHyperfine\" node src/measure.ts",
-		"test": "vitest --project performance-testing"
+		"measure": "node src/measure.ts",
+		"report": "node src/report.ts",
+		"test": "vitest --config ../../vitest.config.ts --project performance-testing"
 	},
 	"dependencies": {
+		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/rule-data": "workspace:^",
-		"console-table-without-index": "catalog:dev",
 		"debug-for-file": "catalog:dev",
-		"eslint": "catalog:comparisons",
 		"execa": "catalog:dev",
-		"oxlint": "catalog:comparisons",
-		"oxlint-tsgolint": "catalog:comparisons",
-		"prettier": "catalog:dev"
+		"prettier": "catalog:dev",
+		"zod": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
+		"eslint": "catalog:comparisons",
 		"eslint-plugin-import": "catalog:comparisons",
 		"eslint-plugin-regexp": "catalog:comparisons",
 		"eslint-plugin-unicorn": "catalog:comparisons",
-		"typescript": "catalog:dev",
 		"typescript-eslint": "catalog:comparisons",
 		"vitest": "catalog:dev"
 	},

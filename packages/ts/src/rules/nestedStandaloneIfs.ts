@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -102,7 +101,6 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				node.parent.parent.kind === SyntaxKind.IfStatement &&
 				node.parent.parent.elseStatement === node.parent
 			) {
-				const grandparent = node.parent.parent;
 				const openBrace = node.parent.getStart(sourceFile);
 				const closeBrace = node.parent.getEnd();
 
@@ -117,14 +115,6 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				}
 
 				if (hasCommentsInRange(sourceFile, node.getEnd(), closeBrace - 1)) {
-					return;
-				}
-
-				const elseKeyword = grandparent
-					.getChildren(sourceFile)
-					.find((child) => child.kind === SyntaxKind.ElseKeyword);
-
-				if (!elseKeyword) {
 					return;
 				}
 
@@ -150,47 +140,49 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			}
 
 			if (
-				isIfWithoutElse(node.parent.parent) &&
-				node.parent.parent.thenStatement === node.parent
+				!isIfWithoutElse(node.parent.parent) ||
+				node.parent.parent.thenStatement !== node.parent
 			) {
-				const outerIf = node.parent.parent;
-				const openBrace = node.parent.getStart(sourceFile);
-				const closeBrace = node.parent.getEnd();
-
-				if (
-					hasCommentsInRange(
-						sourceFile,
-						openBrace + 1,
-						node.getStart(sourceFile),
-					) ||
-					hasCommentsInRange(sourceFile, node.getEnd(), closeBrace - 1)
-				) {
-					return;
-				}
-
-				const outerCondition = wrapWithParenthesesIfNeeded(
-					outerIf.expression,
-					sourceFile,
-				);
-				const innerCondition = wrapWithParenthesesIfNeeded(
-					node.expression,
-					sourceFile,
-				);
-
-				const consequentText = node.thenStatement.getText(sourceFile);
-				const fixedText = `if (${outerCondition} && ${innerCondition}) ${consequentText}`;
-
-				context.report({
-					fix: {
-						range: getTSNodeRange(outerIf, sourceFile),
-						text: fixedText,
-					},
-					message: "lonelyIfInIf",
-					range: getTSNodeRange(node, sourceFile),
-				});
-
 				return;
 			}
+
+			const outerIf = node.parent.parent;
+			const openBrace = node.parent.getStart(sourceFile);
+			const closeBrace = node.parent.getEnd();
+
+			if (
+				hasCommentsInRange(
+					sourceFile,
+					openBrace + 1,
+					node.getStart(sourceFile),
+				) ||
+				hasCommentsInRange(sourceFile, node.getEnd(), closeBrace - 1)
+			) {
+				return;
+			}
+
+			const outerCondition = wrapWithParenthesesIfNeeded(
+				outerIf.expression,
+				sourceFile,
+			);
+			const innerCondition = wrapWithParenthesesIfNeeded(
+				node.expression,
+				sourceFile,
+			);
+
+			const consequentText = node.thenStatement.getText(sourceFile);
+			const fixedText = `if (${outerCondition} && ${innerCondition}) ${consequentText}`;
+
+			context.report({
+				fix: {
+					range: getTSNodeRange(outerIf, sourceFile),
+					text: fixedText,
+				},
+				message: "lonelyIfInIf",
+				range: getTSNodeRange(node, sourceFile),
+			});
+
+			return;
 		}
 
 		function checkChildOfIfWithoutElse(

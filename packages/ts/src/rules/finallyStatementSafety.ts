@@ -1,6 +1,10 @@
-import { SyntaxKind } from "typescript";
-
-import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import {
+	getFirstTokenInRange,
+	typescriptLanguage,
+	type AST,
+} from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import { nullThrows } from "@flint.fyi/utils";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -40,35 +44,50 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							statement.kind === SyntaxKind.BreakStatement ||
 							statement.kind === SyntaxKind.ContinueStatement
 						) {
-							const firstToken = statement.getFirstToken(sourceFile);
-							if (!firstToken) {
-								return;
-							}
-
+							const statementStart = statement.getStart(sourceFile);
 							context.report({
 								message: "unsafeFinally",
-								range: {
-									begin: statement.getStart(sourceFile),
-									end:
-										statement.getStart(sourceFile) +
-										firstToken.getText().length,
-								},
+								range: nullThrows(
+									getFirstTokenInRange(
+										sourceFile,
+										statementStart,
+										statement.getEnd(),
+									),
+									"A statement is expected to start with a token",
+								),
 							});
 						}
 
-						if (statement.kind === SyntaxKind.Block) {
-							statement.statements.forEach(checkStatement);
-						} else if (statement.kind === SyntaxKind.IfStatement) {
-							checkStatement(statement.thenStatement);
-							if (statement.elseStatement) {
-								checkStatement(statement.elseStatement);
+						switch (statement.kind) {
+							case SyntaxKind.Block: {
+								for (const child of statement.statements) {
+									checkStatement(child);
+								}
+
+								break;
 							}
-						} else if (statement.kind === SyntaxKind.SwitchStatement) {
-							statement.caseBlock.clauses.forEach((clause) => {
-								clause.statements.forEach(checkStatement);
-							});
-						} else if (statement.kind === SyntaxKind.LabeledStatement) {
-							checkStatement(statement.statement);
+							case SyntaxKind.IfStatement: {
+								checkStatement(statement.thenStatement);
+								if (statement.elseStatement) {
+									checkStatement(statement.elseStatement);
+								}
+
+								break;
+							}
+							case SyntaxKind.LabeledStatement: {
+								checkStatement(statement.statement);
+
+								break;
+							}
+							case SyntaxKind.SwitchStatement: {
+								for (const clause of statement.caseBlock.clauses) {
+									for (const child of clause.statements) {
+										checkStatement(child);
+									}
+								}
+
+								break;
+							}
 						}
 					}
 

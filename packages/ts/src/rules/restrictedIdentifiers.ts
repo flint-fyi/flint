@@ -1,4 +1,3 @@
-import { SyntaxKind } from "typescript";
 import z from "zod/v4";
 
 import {
@@ -7,6 +6,7 @@ import {
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -38,7 +38,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	},
 	setup(context) {
 		function checkNode(
-			node: AST.AnyNode & { name?: AST.BindingName | undefined },
+			node: AST.AnyNode & { readonly name?: AST.BindingName | undefined },
 			{ options, sourceFile }: VisitorServices,
 		) {
 			if (

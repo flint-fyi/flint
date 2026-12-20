@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -34,11 +33,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					if (
 						node.tagName.kind === SyntaxKind.Identifier &&
 						node.tagName.text === "html" &&
-						!node.attributes.properties.some(
+						node.attributes.properties.every(
 							(property) =>
-								property.kind === SyntaxKind.JsxAttribute &&
-								property.name.kind === SyntaxKind.Identifier &&
-								property.name.text.toLowerCase() === "lang",
+								property.kind !== SyntaxKind.JsxAttribute ||
+								property.name.kind !== SyntaxKind.Identifier ||
+								property.name.text.toLowerCase() !== "lang",
 						)
 					) {
 						context.report({

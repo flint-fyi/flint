@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/jsx",
-	"version": "0.6.1",
+	"version": "0.6.7",
 	"description": "[Experimental] A Flint plugin for JSX code.",
-	"homepage": "https://flint.fyi/rules/jsx",
+	"homepage": "https://flint.fyi/rules/jsx/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,25 +11,25 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project jsx"
+		"test": "vitest --config ../../vitest.config.ts --project jsx"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/typescript-language": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
-		"language-tags": "catalog:prod",
-		"typescript": "catalog:prod"
+		"language-tags": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
@@ -44,7 +44,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

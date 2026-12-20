@@ -1,6 +1,5 @@
-import { SyntaxKind } from "typescript";
-
 import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -68,7 +67,7 @@ function getMessageForBody(node: AST.CallExpression) {
 		node.expression.expression.kind !== SyntaxKind.Identifier ||
 		node.expression.expression.text !== "Promise"
 	) {
-		return undefined;
+		return;
 	}
 
 	switch (node.expression.name.text) {
@@ -77,7 +76,7 @@ function getMessageForBody(node: AST.CallExpression) {
 		case "resolve":
 			return "unnecessaryResolve";
 		default:
-			return undefined;
+			return;
 	}
 }
 

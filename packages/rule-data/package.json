@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/rule-data",
-	"version": "0.5.1",
+	"version": "0.5.10",
 	"description": "Data for all of Flint's rules and mappings between Flint and other web linters.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,12 +11,13 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
@@ -25,24 +26,10 @@
 		"file-missing-rules-issues": "node scripts/file-missing-rules-issues.ts",
 		"report-missing-rules": "node scripts/report-missing-rules.ts",
 		"sort-data": "node scripts/sort-data.ts",
-		"test": "vitest --project rule-data"
+		"test": "vitest --config ../../vitest.config.ts --project rule-data"
 	},
 	"dependencies": {
-		"@flint.fyi/astro": "workspace:^",
-		"@flint.fyi/browser": "workspace:^",
 		"@flint.fyi/core": "workspace:^",
-		"@flint.fyi/css": "workspace:^",
-		"@flint.fyi/json": "workspace:^",
-		"@flint.fyi/jsx": "workspace:^",
-		"@flint.fyi/md": "workspace:^",
-		"@flint.fyi/node": "workspace:^",
-		"@flint.fyi/package-json": "workspace:^",
-		"@flint.fyi/performance": "workspace:^",
-		"@flint.fyi/plugin-flint": "workspace:^",
-		"@flint.fyi/spelling": "workspace:^",
-		"@flint.fyi/ts": "workspace:^",
-		"@flint.fyi/vitest": "workspace:^",
-		"@flint.fyi/yaml": "workspace:^",
 		"zod": "catalog:prod"
 	},
 	"devDependencies": {
@@ -52,7 +39,27 @@
 		"@eslint-community/eslint-plugin-eslint-comments": "catalog:comparisons",
 		"@eslint/json": "catalog:comparisons",
 		"@eslint/markdown": "catalog:comparisons",
+		"@flint.fyi/astro": "workspace:^",
+		"@flint.fyi/browser": "workspace:^",
 		"@flint.fyi/build": "workspace:^",
+		"@flint.fyi/changesets": "workspace:^",
+		"@flint.fyi/css": "workspace:^",
+		"@flint.fyi/json": "workspace:^",
+		"@flint.fyi/jsx": "workspace:^",
+		"@flint.fyi/md": "workspace:^",
+		"@flint.fyi/next": "workspace:^",
+		"@flint.fyi/node": "workspace:^",
+		"@flint.fyi/nuxt": "workspace:^",
+		"@flint.fyi/package-json": "workspace:^",
+		"@flint.fyi/plugin-flint": "workspace:^",
+		"@flint.fyi/react": "workspace:^",
+		"@flint.fyi/solid": "workspace:^",
+		"@flint.fyi/spelling": "workspace:^",
+		"@flint.fyi/svelte": "workspace:^",
+		"@flint.fyi/ts": "workspace:^",
+		"@flint.fyi/vitest": "workspace:^",
+		"@flint.fyi/vue": "workspace:^",
+		"@flint.fyi/yaml": "workspace:^",
 		"@next/eslint-plugin-next": "catalog:comparisons",
 		"@nuxt/eslint-plugin": "catalog:comparisons",
 		"@types/eslint-plugin-jsx-a11y": "catalog:comparisons",
@@ -81,6 +88,7 @@
 		"markdownlint": "catalog:comparisons",
 		"oxlint": "catalog:comparisons",
 		"tsdown": "catalog:dev",
+		"unplugin-macros": "catalog:dev",
 		"vitest": "catalog:dev",
 		"vue-eslint-parser": "catalog:comparisons"
 	},
@@ -90,7 +98,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

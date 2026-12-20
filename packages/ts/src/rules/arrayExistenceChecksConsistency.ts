@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -94,6 +93,8 @@ function detectIssue(operator: SyntaxKind, value: number) {
 		case SyntaxKind.LessThanToken:
 			return value === 0 && (["preferEqualsMinusOne", "==="] as const);
 	}
+
+	return;
 }
 
 function getNumericLiteralValue(node: AST.AnyNode): number | undefined {

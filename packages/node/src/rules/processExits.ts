@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { isDeclaredInNodeTypes } from "./utils/isDeclaredInNodeTypes.ts";
@@ -13,7 +12,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Prevent direct use of `process.exit()` for better error handling and testing.",
 		id: "processExits",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		noProcessExit: {

@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -148,7 +147,7 @@ const roleToSupportedProps: Partial<Record<string, Set<string>>> = {
 		"aria-setsize",
 	]),
 	navigation: new Set(["aria-expanded"]),
-	none: new Set([]),
+	none: new Set(),
 	note: new Set(["aria-expanded"]),
 	option: new Set([
 		"aria-checked",
@@ -157,7 +156,7 @@ const roleToSupportedProps: Partial<Record<string, Set<string>>> = {
 		"aria-selected",
 		"aria-setsize",
 	]),
-	presentation: new Set([]),
+	presentation: new Set(),
 	progressbar: new Set([
 		"aria-expanded",
 		"aria-valuemax",

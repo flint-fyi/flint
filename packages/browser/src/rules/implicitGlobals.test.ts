@@ -1,3 +1,5 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./implicitGlobals.ts";
 import { ruleTester } from "./ruleTester.ts";
 
@@ -61,6 +63,46 @@ function firstFunction() {}
 function secondFunction() {}
          ~~~~~~~~~~~~~~
          This function declaration creates an implicit global variable in browser scripts.
+`,
+		},
+		{
+			code: `
+/**
+ * @overload
+ * @param {string} value
+ * @returns {string}
+ */
+/**
+ * @param {string | number} value
+ * @returns {string | number}
+ */
+function globalFunction(value) {
+    return value;
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				lib: ["esnext", "dom"],
+				moduleDetection: "auto",
+				noEmit: true,
+			}),
+			snapshot: `
+/**
+ * @overload
+ * @param {string} value
+ * @returns {string}
+ */
+/**
+ * @param {string | number} value
+ * @returns {string | number}
+ */
+function globalFunction(value) {
+         ~~~~~~~~~~~~~~
+         This function declaration creates an implicit global variable in browser scripts.
+    return value;
+}
 `,
 		},
 	],

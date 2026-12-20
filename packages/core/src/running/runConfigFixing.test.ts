@@ -1,10 +1,14 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { cacheStorageSchema } from "../cache/cacheFormat.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { Fix } from "../types/changes.ts";
+import type { LanguageReport } from "../types/languages.ts";
 import type { CharacterReportRange } from "../types/ranges.ts";
+import { runConfig } from "./runConfig.ts";
 import { runConfigFixing } from "./runConfigFixing.ts";
 
 const filePath = "/root/file.txt";
@@ -13,6 +17,7 @@ const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 const writeFile = vi.spyOn(host, "writeFile");
 const visit = vi.fn();
 const getFix = vi.fn((): Fix[] => []);
+const getLanguageReports = vi.fn((): LanguageReport[] => []);
 const adjustReportRange = vi.fn(
 	(range: CharacterReportRange): CharacterReportRange | null => range,
 );
@@ -23,14 +28,20 @@ const fixes: Fix[] = [
 const language = createLanguage<{ text: string }>({
 	about: { name: "test" },
 	createFileFactory: () => ({
-		createFile: (about) => ({ about, adjustReportRange, services: {} }),
+		createFile: (about) => ({
+			about,
+			adjustReportRange,
+			getLanguageReports,
+			runFileVisitors({ enter }): void {
+				visit();
+				for (const subscription of getFileVisitorSubscriptions(enter, "text") ??
+					[]) {
+					subscription(about.sourceText);
+				}
+			},
+			services: {},
+		}),
 	}),
-	runFileVisitors(file, fileVisitors): void {
-		visit();
-		for (const { services, visitors } of fileVisitors) {
-			visitors.text?.(file.about.sourceText, services);
-		}
-	},
 });
 const ruleCreator = new RuleCreator({
 	docs: (ruleId) => `https://example.com/${ruleId}`,
@@ -70,6 +81,7 @@ const options = {
 describe(runConfigFixing, () => {
 	beforeEach(() => {
 		getFix.mockReset();
+		getLanguageReports.mockReset();
 		adjustReportRange.mockReset();
 		host.vfsUpsertFile(filePath, "abc");
 	});
@@ -80,7 +92,10 @@ describe(runConfigFixing, () => {
 		expect(visit).toHaveBeenCalledTimes(1);
 		expect(results.changed).toEqual(new Set());
 		expect(host.readFileSync(filePath)).toBe("abc");
-		expect(writeFile).not.toHaveBeenCalled();
+		expect(writeFile).toHaveBeenCalledExactlyOnceWith(
+			cacheLocation,
+			expect.any(String),
+		);
 		expect(
 			results.allFileResults.get(filePath)?.reports.map((report) => report.fix),
 		).toEqual([[]]);
@@ -97,10 +112,182 @@ describe(runConfigFixing, () => {
 		expect(visit).toHaveBeenCalledTimes(1);
 		expect(results.changed).toEqual(new Set());
 		expect(host.readFileSync(filePath)).toBe("abc");
-		expect(writeFile).not.toHaveBeenCalled();
+		expect(writeFile).toHaveBeenCalledExactlyOnceWith(
+			cacheLocation,
+			expect.any(String),
+		);
 		expect(
 			results.allFileResults.get(filePath)?.reports.map((report) => report.fix),
 		).toEqual([[]]);
+	});
+
+	it.each([10, 11])(
+		"verifies final contents after ten writes when convergence needs %d writes",
+		async (limit) => {
+			getLanguageReports.mockReturnValue([
+				{ kind: "semantic", text: "Language report" },
+			]);
+			const fixingHost = createVFSLinterHost({
+				caseSensitive: true,
+				cwd: "/root",
+			});
+			const writeFixingFile = vi.spyOn(fixingHost, "writeFile");
+			const cachedFilePath = "/root/cached.txt";
+			fixingHost.vfsUpsertFile(filePath, "0");
+			fixingHost.vfsUpsertFile(cachedFilePath, "5");
+			fixingHost.vfsUpsertFile(config.filePath, "");
+			fixingHost.vfsUpsertFile("package.json", "{}");
+			fixingHost.vfsUpsertFile(
+				cacheLocation,
+				cacheStorageSchema.encode({
+					configs: {
+						[config.filePath]: Date.now(),
+						"package.json": Date.now(),
+					},
+					files: { [cachedFilePath]: { timestamp: Date.now() } },
+				}),
+			);
+			const incrementRule = ruleCreator.createRule(language, {
+				about: { description: "Increment numbers", id: "increment" },
+				messages: {
+					increment: {
+						primary: "Increment {{ value }}",
+						secondary: ["The number is below the limit."],
+						suggestions: ["Increment the number."],
+					},
+				},
+				setup: (context) => ({
+					visitors: {
+						text(sourceText): void {
+							if (Number(sourceText) >= limit) {
+								return;
+							}
+							context.report({
+								data: { value: sourceText },
+								fix: {
+									range: { begin: 0, end: sourceText.length },
+									text: String(Number(sourceText) + 1),
+								},
+								message: "increment",
+								range: { begin: 0, end: sourceText.length },
+							});
+						},
+					},
+				}),
+			});
+
+			const results = await runConfigFixing(
+				{
+					...config,
+					cacheLocation: limit === 10 ? cacheLocation : "/root/unused.json",
+					use: [{ files: ["*.txt"], rules: [incrementRule] }],
+				},
+				fixingHost,
+				{
+					...options,
+					cacheLocation: limit === 10 ? undefined : cacheLocation,
+					ignoreCache: false,
+					skipLanguageReports: limit === 10,
+				},
+			);
+
+			expect(fixingHost.readFileSync(filePath)).toBe("10");
+			expect(results.changed).toEqual(new Set([filePath]));
+			expect(results.allFileResults.get(filePath)?.languageReports).toEqual(
+				limit === 10 ? [] : [{ kind: "semantic", text: "Language report" }],
+			);
+			expect(
+				results.allFileResults
+					.get(filePath)
+					?.reports.map((report) => report.data),
+			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
+			expect(fixingHost.readFileSync(cachedFilePath)).toBe("5");
+			expect(
+				results.allFileResults
+					.get(cachedFilePath)
+					?.reports.map((report) => report.data),
+			).toEqual([{ value: "5" }]);
+			expect(visit).toHaveBeenCalledTimes(12);
+			expect(
+				writeFixingFile.mock.calls.filter(
+					([writtenPath]) => writtenPath === filePath,
+				),
+			).toHaveLength(10);
+			const cache = cacheStorageSchema.decode(
+				fixingHost.readFileSync(cacheLocation) ?? "",
+			);
+			expect(
+				cache.files[filePath]?.reports?.map((report) => report.data) ?? [],
+			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
+			expect(
+				cache.files[cachedFilePath]?.reports?.map((report) => report.data),
+			).toEqual([{ value: "5" }]);
+			expect(fixingHost.readFileSync("/root/unused.json")).toBeUndefined();
+		},
+	);
+
+	it("defers a fix that overlaps another report's fix to the next pass", async () => {
+		const conflictingHost = createVFSLinterHost({
+			caseSensitive: true,
+			cwd: "/root",
+		});
+		const writeConflictingFile = vi.spyOn(conflictingHost, "writeFile");
+		conflictingHost.vfsUpsertFile(filePath, "abc");
+		const conflictingRule = ruleCreator.createRule(language, {
+			about: { description: "Report overlapping fixes", id: "overlapping" },
+			messages: {
+				overlapping: {
+					primary: "Overlapping report",
+					secondary: [],
+					suggestions: [],
+				},
+			},
+			setup: (context) => ({
+				visitors: {
+					text(sourceText): void {
+						if (sourceText === "abc") {
+							context.report({
+								fix: [
+									{ range: { begin: 0, end: 0 }, text: "(" },
+									{ range: { begin: 2, end: 2 }, text: ")" },
+								],
+								message: "overlapping",
+								range: { begin: 0, end: 2 },
+							});
+						}
+
+						if (!sourceText.endsWith("c")) {
+							return;
+						}
+
+						const range = {
+							begin: sourceText.length - 2,
+							end: sourceText.length,
+						};
+						context.report({
+							fix: { range, text: `${sourceText.slice(-2, -1)}d` },
+							message: "overlapping",
+							range,
+						});
+					},
+				},
+			}),
+		});
+
+		const results = await runConfigFixing(
+			{ ...config, use: [{ files: ["*.txt"], rules: [conflictingRule] }] },
+			conflictingHost,
+			options,
+		);
+
+		expect(conflictingHost.readFileSync(filePath)).toBe("(ab)d");
+		expect(
+			writeConflictingFile.mock.calls
+				.filter(([writtenPath]) => writtenPath === filePath)
+				.map(([, contents]) => contents),
+		).toEqual(["(ab)c", "(ab)d"]);
+		expect(results.changed).toEqual(new Set([filePath]));
+		expect(results.allFileResults.get(filePath)?.reports).toEqual([]);
 	});
 
 	it("writes nonempty fixes and lints the changed file again", async () => {
@@ -119,5 +306,75 @@ describe(runConfigFixing, () => {
 			expect.any(String),
 		);
 		expect(results.allFileResults.get(filePath)?.reports).toEqual([]);
+	});
+
+	it("does not apply fixes to a file edited after it was linted", async () => {
+		getFix.mockImplementation(() => {
+			host.vfsUpsertFile(filePath, "xyz");
+			return fixes;
+		});
+
+		const results = await runConfigFixing(config, host, options);
+
+		expect(results.changed).toEqual(new Set());
+		expect(host.readFileSync(filePath)).toBe("xyz");
+		expect(writeFile).toHaveBeenCalledExactlyOnceWith(
+			cacheLocation,
+			expect.any(String),
+		);
+	});
+
+	describe("with cached fixes", () => {
+		const cachedAt = 1000;
+
+		async function cacheFixes(): Promise<void> {
+			vi.spyOn(Date, "now").mockReturnValue(cachedAt);
+			getFix.mockReturnValue(fixes);
+			host.vfsUpsertFile(config.filePath, "");
+			host.vfsUpsertFile("package.json", "{}");
+			host.vfsUpsertFile(filePath, "abc");
+			await runConfig(config, host, { cacheLocation, ignoreCache: true });
+			visit.mockClear();
+			writeFile.mockClear();
+		}
+
+		afterEach(() => {
+			vi.restoreAllMocks();
+		});
+
+		it("applies them without re-linting when the file is untouched since caching", async () => {
+			await cacheFixes();
+			vi.spyOn(Date, "now").mockReturnValue(cachedAt + 1000);
+
+			const results = await runConfigFixing(config, host, {
+				...options,
+				ignoreCache: false,
+			});
+
+			expect(results.changed).toEqual(new Set([filePath]));
+			expect(host.readFileSync(filePath)).toBe("aBC");
+			expect(visit).toHaveBeenCalledTimes(1);
+		});
+
+		it("skips them when the file was touched after caching", async () => {
+			await cacheFixes();
+			vi.spyOn(Date, "now").mockReturnValue(cachedAt + 1);
+			const readFile = host.readFile.bind(host);
+			vi.spyOn(host, "readFile").mockImplementation(async (path) => {
+				if (path === filePath) {
+					host.vfsUpsertFile(filePath, "xyz");
+				}
+				return await readFile(path);
+			});
+
+			const results = await runConfigFixing(config, host, {
+				...options,
+				ignoreCache: false,
+			});
+
+			expect(visit).not.toHaveBeenCalled();
+			expect(results.changed).toEqual(new Set());
+			expect(host.readFileSync(filePath)).toBe("xyz");
+		});
 	});
 });

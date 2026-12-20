@@ -1,68 +1,247 @@
-import { globSync } from "node:fs";
+import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-import { table } from "console-table-without-index";
-
-import { calculateDelta } from "./calculateDelta.ts";
+import { createEnvironment } from "./createEnvironment.ts";
+import { createLinterCommand } from "./createLinterCommand.ts";
+import {
+	busyCoresThreshold,
+	createReport,
+	formatMemory,
+	formatTime,
+} from "./createReport.ts";
 import { createTestCaseSlug } from "./createTestCaseSlug.ts";
 import { countCaseFiles } from "./creators/createCaseFiles.ts";
-import { ruleCounts } from "./creators/files/rules.ts";
-import { runInHyperfine } from "./runInHyperfine.ts";
-import { testCaseEntries, testCasesPath } from "./testCases.ts";
+import { selectComparedRules } from "./creators/files/rules.ts";
+import { findStaleness } from "./describeCheckout.ts";
+import { countBusyCores, describeMachine } from "./describeMachine.ts";
+import { readManifest } from "./manifest.ts";
+import { measureVariant, type Measurement } from "./measureVariant.ts";
+import {
+	countNativeScenarioFiles,
+	getScenarioDirectory,
+	nativeCacheLocation,
+	nativeScenarios,
+	type NativeScenario,
+} from "./nativeScenarios.ts";
+import {
+	createComparison,
+	parseMeasureOptions,
+	selectRequested,
+} from "./options.ts";
+import { quoteCommand } from "./quoteCommand.ts";
+import type { MeasuredCase, Results } from "./results.ts";
+import { testCasesPath } from "./testCases.ts";
+import { createVariants, type Variant } from "./variants.ts";
 
-const results: unknown[] = [];
-
-const eslintCommand = `node ${path.resolve(
-	path.dirname(fileURLToPath(import.meta.resolve("eslint"))),
-	"../bin/eslint.js",
-)}`;
-
-// --cache-ignore stops Hyperfine's repeated runs from measuring a warm Flint
-// cache against ESLint runs that have none.
-const flintCommand = `node ${path.resolve(testCasesPath, "node_modules/flint/bin/index.js")} --cache-ignore --skip-formatting --skip-language-reports`;
-
-const oxlintExecutable = `node ${path.resolve(
-	path.dirname(fileURLToPath(import.meta.resolve("oxlint/package.json"))),
-	"bin/oxlint",
-)}`;
-
-function createOxlintCommand(testCaseSlug: string) {
-	// Oxlint honors the parent .gitignore even with --no-ignore.
-	// Explicit files allow it to lint the ignored generated cases.
-	return `${oxlintExecutable} ${globSync("src/**/*.ts", {
-		cwd: path.join(testCasesPath, testCaseSlug),
-	}).join(" ")}`;
+interface PlannedCase {
+	directory: string;
+	files: number;
+	prepare?: ((flint: string) => string) | undefined;
+	row: Omit<MeasuredCase, "variants">;
+	ruleCount: number | undefined;
+	variants: Variant[];
 }
 
-// flint-disable-lines-begin performance/loopAwaits
-for (const files of testCaseEntries[0].values) {
-	for (const rules of testCaseEntries[1].values) {
-		const testCase = { files, rules };
-		const testCaseSlug = createTestCaseSlug(testCase);
-		const eslint = await runInHyperfine(eslintCommand, "ESLint", testCaseSlug);
-		const flint = await runInHyperfine(flintCommand, "Flint", testCaseSlug);
-		const oxlint = await runInHyperfine(
-			createOxlintCommand(testCaseSlug),
-			"Oxlint",
-			testCaseSlug,
+const resultsPath = "results";
+
+const options = parseMeasureOptions(process.argv.slice(2));
+const manifest = await readManifest();
+const files = selectRequested(
+	manifest.files,
+	options.files?.map(String),
+	"--files",
+	String,
+);
+const rules = selectRequested(
+	manifest.rules,
+	options.rules,
+	"--rules",
+	(ruleSet) => ruleSet,
+);
+const scenarios = selectRequested(
+	nativeScenarios,
+	options.scenarios,
+	"--scenarios",
+	({ slug }) => slug,
+);
+const availableVariants = createVariants(
+	manifest.checkouts.map(({ name }) => name),
+);
+const variants = selectRequested(
+	availableVariants,
+	options.variants ??
+		availableVariants.flatMap(({ name, optional }) => (optional ? [] : name)),
+	"--variants",
+	({ name }) => name,
+);
+
+const plannedCases = files.flatMap((fileCount) =>
+	rules.map((ruleSet) => planCase(fileCount, ruleSet)),
+);
+const plannedScenarios = scenarios.map(planScenario).filter((planned) => {
+	if (!planned.variants.length && options.scenarios) {
+		throw new Error(
+			`No selected variant has the packages for ${planned.directory}.`,
+		);
+	}
+
+	return planned.variants.length;
+});
+const plannedVariants = new Set(
+	[...plannedCases, ...plannedScenarios].flatMap((planned) => planned.variants),
+);
+
+// Fails before measuring anything when a reference won't be measured.
+createComparison(
+	Array.from(plannedVariants, ({ name }) => name),
+	options.references,
+);
+
+async function measure(
+	variant: Variant,
+	{ directory, files, prepare, ruleCount }: PlannedCase,
+): Promise<Measurement | string> {
+	const workspacePath = path.join(testCasesPath, variant.workspace);
+	const command = await createLinterCommand(
+		variant.linter,
+		workspacePath,
+		prepare && nativeCacheLocation,
+	);
+
+	console.log(`Measuring ${variant.name} in ${directory}...`);
+
+	try {
+		const measurement = await measureVariant(command, {
+			childNames: variant.childNames,
+			cwd: path.join(workspacePath, directory),
+			environment: createEnvironment(variant, process.env),
+			files,
+			linter: variant.linter,
+			memoryRuns: options.memoryRuns,
+			prepare: prepare?.(quoteCommand(command)),
+			ruleCount,
+			runs: options.runs,
+		});
+
+		console.log(
+			`\t${formatTime(measurement.time)}, ${measurement.memory ? formatMemory(measurement.memory) : "memory unavailable"}`,
 		);
 
-		// Measurements run one at a time: linters sharing the machine would
-		// contend for CPU and report times that say nothing about either.
-		/* eslint-disable perfectionist/sort-objects */
-		results.push({
-			files: countCaseFiles(testCase),
-			rules: ruleCounts[rules],
-			eslint,
-			flint,
-			oxlint,
-			vsESLint: calculateDelta(eslint, flint),
-			vsOxlint: calculateDelta(oxlint, flint),
-		});
-		/* eslint-enable perfectionist/sort-objects */
+		return measurement;
+	} catch (error) {
+		console.error(`\tFailed: ${(error as Error).message}`);
+		return (error as Error).message;
 	}
 }
-// flint-disable-lines-end performance/loopAwaits
 
-console.table(table(results));
+async function measureInto(
+	measured: MeasuredCase[],
+	planned: PlannedCase,
+): Promise<void> {
+	const entry: MeasuredCase = { ...planned.row, variants: {} };
+	measured.push(entry);
+
+	// Measurements run one at a time: linters sharing the machine would
+	// contend for CPU and report times that say nothing about either.
+	for (const variant of planned.variants) {
+		entry.variants[variant.name] = await measure(variant, planned);
+
+		// Saving after each measurement keeps an interrupted session's results.
+		await fs.writeFile(
+			outputPath,
+			`${JSON.stringify(results, undefined, "\t")}\n`,
+		);
+	}
+}
+
+function planCase(fileCount: number, ruleSet: string): PlannedCase {
+	const testCase = { files: fileCount, rules: ruleSet };
+	const createdFiles = countCaseFiles(testCase);
+	const ruleCount = selectComparedRules(ruleSet).length;
+
+	return {
+		directory: createTestCaseSlug(testCase),
+		files: createdFiles,
+		row: {
+			labels: [
+				createdFiles.toString(),
+				ruleSet === ruleCount.toString()
+					? ruleSet
+					: `${ruleSet} (${ruleCount})`,
+			],
+			rules: ruleSet,
+		},
+		ruleCount,
+		variants,
+	};
+}
+
+function planScenario(scenario: NativeScenario): PlannedCase {
+	const ruleSet =
+		scenario.language === "typescript" ? scenario.rules.toString() : undefined;
+
+	return {
+		directory: getScenarioDirectory(scenario),
+		files: countNativeScenarioFiles(scenario),
+		prepare: scenario.prepare,
+		row: { labels: [scenario.label], rules: ruleSet },
+		ruleCount:
+			ruleSet === undefined ? undefined : selectComparedRules(ruleSet).length,
+		variants: variants.filter(({ name }) =>
+			manifest.checkouts.some(
+				(checkout) =>
+					checkout.name === name && checkout.scenarios.includes(scenario.slug),
+			),
+		),
+	};
+}
+
+const measuredCheckouts = manifest.checkouts.filter((checkout) =>
+	plannedVariants.values().some(({ name }) => name === checkout.name),
+);
+
+const results: Results = {
+	cases: [],
+	checkouts: measuredCheckouts.map(
+		({ branch, commit, name, uncommittedChanges }) =>
+			`${name}: ${commit.slice(0, 9)}${branch && ` on ${branch}`}${uncommittedChanges ? ", with uncommitted changes" : ""}`,
+	),
+	machine: await describeMachine(),
+	scenarios: [],
+	versions: Object.fromEntries(
+		Object.entries(manifest.versions).filter(([name]) =>
+			plannedVariants.values().some(({ workspace }) => workspace === name),
+		),
+	),
+	warnings: (await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
+};
+
+const busyCores = await countBusyCores();
+if (busyCores > busyCoresThreshold) {
+	results.warnings.push(
+		`Other work kept ${busyCores.toFixed(1)} cores busy before measuring started.`,
+	);
+}
+
+for (const warning of results.warnings) {
+	console.warn(`Warning: ${warning}`);
+}
+
+await fs.mkdir(resultsPath, { recursive: true });
+const outputPath = path.join(
+	resultsPath,
+	`${new Date().toISOString().replaceAll(":", "-")}.json`,
+);
+
+for (const planned of plannedCases) {
+	await measureInto(results.cases, planned);
+}
+
+for (const planned of plannedScenarios) {
+	await measureInto(results.scenarios, planned);
+}
+
+const report = createReport(results, options.references);
+
+await fs.writeFile(outputPath.replace(/json$/, "md"), `${report}\n`);
+console.log(`\n${report}\n\nSaved to ${outputPath}`);

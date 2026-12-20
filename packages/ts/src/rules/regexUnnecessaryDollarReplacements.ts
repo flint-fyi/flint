@@ -2,13 +2,14 @@ import {
 	visitRegExpAST,
 	type AST as RegExpAST,
 } from "@eslint-community/regexpp";
-import { SyntaxKind, TypeFlags } from "typescript";
 
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import { TypeFlags } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { getConstrainedTypeAtLocation } from "./utils/getConstrainedType.ts";
@@ -40,12 +41,12 @@ function getGroupInfo(regexpAst: RegExpAST.Pattern) {
 
 function getRegexPatternAndFlags(node: AST.Expression) {
 	if (node.kind !== SyntaxKind.RegularExpressionLiteral) {
-		return undefined;
+		return;
 	}
 
 	const match = /^\/(.+)\/([dgimsuyv]*)$/.exec(node.text);
 	if (!match) {
-		return undefined;
+		return;
 	}
 
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -98,7 +99,7 @@ function parseReplacementTokens(text: string) {
 					end: i + 3,
 					kind: "numeric",
 					raw: text.slice(i, i + 3),
-					reference: parseInt(next + secondDigit, 10),
+					reference: Number(next + secondDigit),
 					start: i,
 				});
 				i += 2;
@@ -107,7 +108,7 @@ function parseReplacementTokens(text: string) {
 					end: i + 2,
 					kind: "numeric",
 					raw: text.slice(i, i + 2),
-					reference: parseInt(next, 10),
+					reference: Number(next),
 					start: i,
 				});
 				i++;

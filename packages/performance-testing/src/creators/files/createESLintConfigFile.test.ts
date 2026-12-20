@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createESLintConfigFile } from "./createESLintConfigFile.ts";
-import { comparedRules } from "./rules.ts";
+import { selectComparedRules } from "./rules.ts";
 
 describe(createESLintConfigFile, () => {
 	it("imports no plugin packages when the only rule is preregistered", () => {
@@ -47,8 +47,10 @@ describe(createESLintConfigFile, () => {
 		const actual = createESLintConfigFile("many");
 
 		expect(
-			comparedRules.many.every(({ eslint }) =>
-				actual.includes(`"${eslint}": "error"`),
+			selectComparedRules("many").every(({ eslint }) =>
+				actual.includes(
+					`"${eslint}": ${eslint === "one-var" ? `["error","never"]` : `"error"`}`,
+				),
 			),
 		).toBe(true);
 	});

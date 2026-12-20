@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -58,6 +57,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						message: "emptyInterface",
 						range: getTSNodeRange(node, sourceFile),
 					});
+
+					return;
 				},
 				TypeLiteral: (node, { sourceFile }) => {
 					if (

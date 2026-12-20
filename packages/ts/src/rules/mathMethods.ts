@@ -1,5 +1,3 @@
-import { SyntaxKind, type Program } from "typescript";
-
 import {
 	getTSNodeRange,
 	hasSameTokens,
@@ -8,6 +6,8 @@ import {
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import type { Program } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { skipParentheses } from "./utils/skipParentheses.ts";
@@ -35,6 +35,8 @@ function checkLogDivideConstant(
 			replacement: `Math.${replacementMethod}(…)`,
 		};
 	}
+
+	return;
 }
 
 function checkLogTimesConstant(
@@ -70,6 +72,8 @@ function checkLogTimesConstant(
 			replacement: `Math.${replacementMethod}(…)`,
 		};
 	}
+
+	return;
 }
 
 function flattenPlusExpression(node: AST.Expression): AST.Expression[] {
@@ -109,7 +113,7 @@ function getMathMethodArgument(
 		argument.kind === SyntaxKind.SpreadElement ||
 		!isMathProperty(node.expression, methodName, typeChecker, program)
 	) {
-		return undefined;
+		return;
 	}
 
 	return argument;
@@ -239,7 +243,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					const expressions = flattenPlusExpression(argument);
 
 					if (
-						!expressions.every((expr) => isPowerTwoExpression(expr, sourceFile))
+						expressions.some((expr) => !isPowerTwoExpression(expr, sourceFile))
 					) {
 						return;
 					}

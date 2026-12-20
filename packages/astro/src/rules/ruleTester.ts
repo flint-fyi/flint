@@ -1,9 +1,10 @@
-import { describe, it } from "vitest";
+import { afterAll, describe, it } from "vitest";
 
 import { RuleTester } from "@flint.fyi/rule-tester";
 import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
 
 export const ruleTester = new RuleTester({
+	afterAll,
 	defaults: {
 		fileName: "file.astro",
 		files: {
@@ -12,6 +13,8 @@ export const ruleTester = new RuleTester({
 				lib: ["dom", "esnext"],
 			}),
 			"fixtures.d.ts": `
+declare const Fragment: (props: Record<string, unknown>) => unknown;
+
 declare module "*.astro" {
 	const Component: (props: Record<string, unknown>) => unknown;
 	export default Component;

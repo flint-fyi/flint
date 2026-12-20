@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -42,6 +41,12 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								: member.name.getText(sourceFile);
 						const range = getTSNodeRange(member, sourceFile);
 
+						// A string member followed by a member without an initializer fails with TS1061.
+						// https://github.com/microsoft/TypeScript/blob/v6.0.2/src/compiler/diagnosticMessages.json#L186-L189
+						const canAssignString = node.members
+							.slice(index + 1)
+							.every((laterMember) => laterMember.initializer !== undefined);
+
 						context.report({
 							data: {
 								name,
@@ -60,11 +65,18 @@ export default ruleCreator.createRule(typescriptLanguage, {
 									range,
 									text: `${name} = ${index + 1}`,
 								},
-								{
-									id: "assignStringValue",
-									range,
-									text: `${name} = '${name}'`,
-								},
+								...(canAssignString
+									? [
+											{
+												id: "assignStringValue",
+												range,
+												text:
+													member.name.kind === SyntaxKind.StringLiteral
+														? `${name} = ${name}`
+														: `${name} = '${name}'`,
+											},
+										]
+									: []),
 							],
 						});
 					}

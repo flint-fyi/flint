@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	isGlobalDeclaration,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -15,7 +14,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports uses of the global alert/confirm/prompt dialog APIs.",
 		id: "alerts",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		noAlert: {
@@ -31,7 +30,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		},
 	},
 	setup(context) {
-		function getCalleeNameAndNode(node: AST.LeftHandSideExpression) {
+		function getCalleeNameAndNode(node: AST.Node) {
 			if (node.kind === SyntaxKind.Identifier) {
 				return { name: node.text, node };
 			}
@@ -42,13 +41,13 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					name.kind !== SyntaxKind.Identifier ||
 					expression.kind !== SyntaxKind.Identifier
 				) {
-					return undefined;
+					return;
 				}
 
 				return { name: name.text, node: name };
 			}
 
-			return undefined;
+			return;
 		}
 
 		return {

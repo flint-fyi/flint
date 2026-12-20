@@ -2,9 +2,13 @@ import type { PromiseOrSync } from "@flint.fyi/utils";
 
 import type { BaseAbout } from "./about.ts";
 import type { RuleContext } from "./context.ts";
-import type { AnyLanguage } from "./languages.ts";
+import type { LanguageBase, LanguageFile } from "./languages.ts";
 import type { ReportMessageData } from "./reports.ts";
-import type { AnyOptionalSchema, InferredOutputObject } from "./shapes.ts";
+import type {
+	AnyOptionalSchema,
+	InferredOutputObject,
+	OptionalObjectSchema,
+} from "./shapes.ts";
 
 /**
  * A single lint rule, as used by users in configs.
@@ -12,14 +16,12 @@ import type { AnyOptionalSchema, InferredOutputObject } from "./shapes.ts";
 export type AnyRule<
 	About extends RuleAbout = RuleAbout,
 	OptionsSchema extends AnyOptionalSchema | undefined =
-		| AnyOptionalSchema
-		| undefined,
+		AnyOptionalSchema | undefined,
 > = Rule<About, string, OptionsSchema>;
 
 export type AnyRuleDefinition<
 	OptionsSchema extends AnyOptionalSchema | undefined =
-		| AnyOptionalSchema
-		| undefined,
+		AnyOptionalSchema | undefined,
 > = RuleDefinition<RuleAbout, unknown, object, string, OptionsSchema>;
 
 /**
@@ -47,14 +49,37 @@ export interface PluginRuleAbout<
 }
 
 /**
+ * Adds a rule's visitors to a file of its language, for the file's next `runFileVisitors`.
+ * @param file A file created by the rule's language.
+ * @param options The rule's options for the file, before parsing.
+ */
+export type AddFileVisitors = (file: LanguageFile, options: unknown) => void;
+
+/**
+ * A rule's runtime with its visitors bound to the rule's language,
+ * so they can only be given that language's files.
+ */
+export interface BoundRuleRuntime {
+	addFileVisitors?: AddFileVisitors;
+	dependencies?: string[];
+	teardown?: RuleTeardown;
+}
+
+/**
  * A single lint rule, as used by users in configs.
  */
 export interface Rule<
 	About extends RuleAbout,
 	MessageId extends string,
 	OptionsSchema extends AnyOptionalSchema | undefined,
-> extends RuleDefinition<About, object, object, MessageId, OptionsSchema> {
-	language: AnyLanguage;
+> {
+	about: About;
+	language: LanguageBase;
+	messages: Record<MessageId, ReportMessageData>;
+	options?: OptionalObjectSchema<OptionsSchema>;
+	setup: (
+		context: RuleContext<MessageId>,
+	) => Promise<BoundRuleRuntime | undefined>;
 }
 
 export interface RuleAbout<Preset extends string = string> extends BaseAbout {
@@ -93,7 +118,7 @@ export interface RuleDefinition<
 > {
 	about: About;
 	messages: Record<MessageId, ReportMessageData>;
-	options?: OptionsSchema;
+	options?: OptionalObjectSchema<OptionsSchema>;
 	setup: RuleSetup<
 		AstNodesByName,
 		FileServices,

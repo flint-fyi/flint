@@ -1,22 +1,21 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
-const interactiveHandlers = [
+const interactiveHandlers = new Set([
 	"onClick",
 	"onKeyDown",
 	"onKeyPress",
 	"onKeyUp",
 	"onMouseDown",
 	"onMouseUp",
-];
+]);
 
 const interactiveElements = new Set([
 	"a",
@@ -76,7 +75,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					if (interactiveHandlers.includes(property.name.text)) {
+					if (interactiveHandlers.has(property.name.text)) {
 						hadInteractiveHandler = true;
 					}
 				}

@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -28,7 +27,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Prefer strict assertion mode from Node.js for better error messages and behavior.",
 		id: "assertStrict",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		preferStrictAssert: {
@@ -55,24 +54,26 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					if (node.importClause) {
-						if (
-							node.importClause.namedBindings?.kind === SyntaxKind.NamedImports
-						) {
-							for (const element of node.importClause.namedBindings.elements) {
-								const importedName =
-									element.propertyName?.text ?? element.name.text;
-								if (importedName === "strict") {
-									return;
-								}
+					if (!node.importClause) {
+						return;
+					}
+
+					if (
+						node.importClause.namedBindings?.kind === SyntaxKind.NamedImports
+					) {
+						for (const element of node.importClause.namedBindings.elements) {
+							const importedName =
+								element.propertyName?.text ?? element.name.text;
+							if (importedName === "strict") {
+								return;
 							}
 						}
-
-						context.report({
-							message: "preferStrictAssert",
-							range: getTSNodeRange(node.moduleSpecifier, sourceFile),
-						});
 					}
+
+					context.report({
+						message: "preferStrictAssert",
+						range: getTSNodeRange(node.moduleSpecifier, sourceFile),
+					});
 				},
 				ImportEqualsDeclaration(node, { sourceFile }) {
 					if (

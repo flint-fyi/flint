@@ -1,19 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { comparedRules, ruleCounts } from "./rules.ts";
+import { selectComparedRules } from "./rules.ts";
 
-describe("comparedRules", () => {
-	it("narrows each rule set to rules every compared linter implements", () => {
-		expect(ruleCounts).toEqual({
-			1: 1,
-			common: 79,
-			many: 204,
-		});
+describe(selectComparedRules, () => {
+	it("splits many into common and extra when selecting sets", () => {
+		expect(
+			[
+				...selectComparedRules("common"),
+				...selectComparedRules("extra"),
+			].toSorted((a, b) => a.flint.localeCompare(b.flint)),
+		).toEqual(selectComparedRules("many"));
+	});
 
-		for (const compared of comparedRules.many) {
-			expect(compared.eslint).not.toHaveLength(0);
-			expect(compared.flint).not.toHaveLength(0);
-			expect(compared.oxlint).not.toHaveLength(0);
-		}
+	it("selects one rule when given its Flint name", () => {
+		expect(selectComparedRules("deprecated")).toEqual([
+			{
+				eslint: "@typescript-eslint/no-deprecated",
+				flint: "deprecated",
+				preset: "logical",
+			},
+		]);
+	});
+
+	it("throws when the name isn't a set or a compared rule", () => {
+		expect(() => selectComparedRules("toString")).toThrow(
+			"Unknown rules: toString.",
+		);
 	});
 });

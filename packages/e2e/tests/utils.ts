@@ -2,23 +2,10 @@ import { execa } from "execa";
 
 import { normalizePath } from "@flint.fyi/utils";
 
-declare global {
-	// TODO[typescript>=6.0]: Remove this declaration.
-	// https://github.com/microsoft/TypeScript/pull/63046
-	export interface RegExpConstructor {
-		/**
-		 * Escapes any RegExp syntax characters in the input string, returning a
-		 * new string that can be safely interpolated into a RegExp as a literal
-		 * string to match.
-		 * @example
-		 * ```ts
-		 * const regExp = new RegExp(RegExp.escape("foo.bar"));
-		 * regExp.test("foo.bar"); // true
-		 * regExp.test("foo!bar"); // false
-		 * ```
-		 */
-		escape(string: string): string;
-	}
+export interface RunFlintResult {
+	exitCode: number | undefined;
+	stderr: string;
+	stdout: string;
 }
 
 /**
@@ -29,9 +16,9 @@ export function normalizeOutput(stdout: string, cwd: string): string {
 	const normalizedCwd = normalizePath(cwd);
 
 	return stdout
-		.replace(/\\/g, "/")
-		.replace(new RegExp(RegExp.escape(normalizedCwd), "gi"), "<cwd>")
-		.replace(/Finished in \S+/g, "Finished in <time>");
+		.replaceAll("\\", "/")
+		.replaceAll(new RegExp(RegExp.escape(normalizedCwd), "gi"), "<cwd>")
+		.replaceAll(/Finished in \S+/g, "Finished in <time>");
 }
 
 /**
@@ -39,16 +26,25 @@ export function normalizeOutput(stdout: string, cwd: string): string {
  *
  * `GITHUB_ACTIONS` is cleared so the default presenter stays deterministic:
  * otherwise CI would auto-select the `github` presenter and change the output.
+ *
+ * The Node.js compile cache is disabled because CI always starts with an empty
+ * cache, and concurrent flint processes writing it are slow enough on Windows
+ * to time tests out.
  */
 export async function runFlint(
 	cwd: string,
 	args: string[] = [],
-): Promise<{ exitCode: number | undefined; stdout: string }> {
-	const { exitCode, stdout } = await execa({
+): Promise<RunFlintResult> {
+	const { exitCode, stderr, stdout } = await execa({
 		cwd,
-		env: { FORCE_COLOR: "1", GITHUB_ACTIONS: undefined },
+		env: {
+			FORCE_COLOR: "1",
+			GITHUB_ACTIONS: undefined,
+			NODE_DISABLE_COMPILE_CACHE: "1",
+		},
+		preferLocal: true,
 		reject: false,
 	})`flint ${args}`;
 
-	return { exitCode, stdout };
+	return { exitCode, stderr, stdout };
 }

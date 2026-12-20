@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -77,7 +76,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Prefer `Response.json()` over `new Response(JSON.stringify(...))` for JSON responses.",
 		id: "responseJsonMethods",
-		presets: ["stylistic"],
+		presets: ["stylistic", "stylisticStrict"],
 	},
 	messages: {
 		preferResponseJson: {

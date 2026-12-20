@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { getRuleTesterCaseArrays } from "../utils/getRuleTesterCaseArrays.ts";
 import { ruleCreator } from "./ruleCreator.ts";
@@ -22,6 +21,7 @@ function getCodeProperty(node: AST.ObjectLiteralExpression) {
 
 		return (
 			property.kind === SyntaxKind.ShorthandPropertyAssignment &&
+			property.name.kind === SyntaxKind.Identifier &&
 			property.name.text === "code"
 		);
 	});
@@ -54,7 +54,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Test case code should be a static string literal.",
 		id: "testCaseNonStaticCode",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		nonStaticTestCaseCode: {
@@ -124,13 +124,15 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			}
 
 			// `{ code }`
-			if (codeProperty.kind === SyntaxKind.ShorthandPropertyAssignment) {
-				const range = getTSNodeRange(codeProperty.name, sourceFile);
-				context.report({
-					message: "nonStaticTestCaseCode",
-					range,
-				});
+			if (codeProperty.kind !== SyntaxKind.ShorthandPropertyAssignment) {
+				return;
 			}
+
+			const range = getTSNodeRange(codeProperty.name, sourceFile);
+			context.report({
+				message: "nonStaticTestCaseCode",
+				range,
+			});
 		}
 
 		return {

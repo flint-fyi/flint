@@ -12,7 +12,7 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"type": "module",
 	"exports": {
@@ -20,13 +20,16 @@
 	},
 	"scripts": {
 		"flint": "flint",
-		"test": "vitest --project e2e"
+		"test": "vitest --config ../../vitest.config.ts --project e2e"
 	},
 	"devDependencies": {
+		"@flint.fyi/astro": "workspace:^",
 		"@flint.fyi/build": "workspace:^",
 		"@flint.fyi/spelling": "workspace:^",
+		"@flint.fyi/svelte": "workspace:^",
 		"@flint.fyi/ts": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
+		"@flint.fyi/vue": "workspace:^",
 		"execa": "catalog:dev",
 		"flint": "workspace:^",
 		"vitest": "catalog:dev",

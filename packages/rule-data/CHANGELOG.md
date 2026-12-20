@@ -1,5 +1,109 @@
 # @flint.fyi/rule-data
 
+## 0.5.10
+
+### Patch Changes
+
+- [#4205](https://github.com/flint-fyi/flint/pull/4205) [`0a3b574`](https://github.com/flint-fyi/flint/commit/0a3b5740f619a0879d7311ac8967d7da930f5c53) - Added 13 missing Oxlint rule mappings (`jest/padding-around-*`, `vitest/padding-around-*`, and `jsdoc/require-template-description`) to rule data.
+
+- [#4124](https://github.com/flint-fyi/flint/pull/4124) [`3f9d66a`](https://github.com/flint-fyi/flint/commit/3f9d66a3f7ae78dd9203a360ad17013b7d30be2f) - Merge duplicate rule data entries that map the same upstream rules under different Flint names.
+
+- [#4125](https://github.com/flint-fyi/flint/pull/4125) [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a) - Removed `ts/staticMemberOnlyClasses` because `ts/extraneousClasses` already reports classes that only contain static members.
+  Replace references to `staticMemberOnlyClasses` in your configuration with `extraneousClasses`, using its `allowStaticOnly` option to allow static-only classes.
+
+- [#4121](https://github.com/flint-fyi/flint/pull/4121) [`54b791b`](https://github.com/flint-fyi/flint/commit/54b791bbd0da114172313ef44100ae06cd666b43) - List each implemented rule's base preset, matching the presets the rule is in.
+
+- [#4121](https://github.com/flint-fyi/flint/pull/4121) [`54b791b`](https://github.com/flint-fyi/flint/commit/54b791bbd0da114172313ef44100ae06cd666b43) - Mark every implemented rule as implemented and add entries for rules that had none.
+- Updated dependencies [[`7b5bf5e`](https://github.com/flint-fyi/flint/commit/7b5bf5e34968ede52cda0a70b9b2128ad8304284), [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`8d28f7a`](https://github.com/flint-fyi/flint/commit/8d28f7a661f2041801ddf46eee47c13339eccbc4), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a), [`8761c23`](https://github.com/flint-fyi/flint/commit/8761c23920c71f336fd576db5fa11fe2710c1907), [`b93894e`](https://github.com/flint-fyi/flint/commit/b93894e05e185503c4e6607f7b81eeb1051336f1), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded), [`bc22568`](https://github.com/flint-fyi/flint/commit/bc22568fa50ead5a5e85fc796bf3d9b388b7c51f), [`03b134e`](https://github.com/flint-fyi/flint/commit/03b134eb2e234905e270d4748e8d94d32a8f2a54), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/ts@0.25.0
+  - @flint.fyi/core@0.31.0
+
+## 0.5.9
+
+### Patch Changes
+
+- [#4137](https://github.com/flint-fyi/flint/pull/4137) [`202b2fa`](https://github.com/flint-fyi/flint/commit/202b2fade8b064cf177aae1e3bbdb96bcf064eb6) - Add the missing `n/require-child-process-timeout` rule mapping.
+
+- [#4100](https://github.com/flint-fyi/flint/pull/4100) [`2cba9a1`](https://github.com/flint-fyi/flint/commit/2cba9a1ea5e185fd371cfc09e278f10bed8150c6) - Add the missing `svelte/no-at-const-tags`, `svelte/no-bind-value-on-checkable-inputs`, `svelte/no-conflicting-module-names`, `svelte/no-nested-style-tag`, `svelte/prefer-attribute-interpolation` and `svelte/prefer-derived-over-derived-by` rule mappings.
+
+- [#4092](https://github.com/flint-fyi/flint/pull/4092) [`0abe1e2`](https://github.com/flint-fyi/flint/commit/0abe1e23df5a971b622cfa82b28223b2b34456d9) - Add the missing `vitest/prefer-mock-return-shorthand`, `vitest/require-test-timeout` and `vitest/unbound-method` rule mappings.
+
+- [#3964](https://github.com/flint-fyi/flint/pull/3964) [`624eab5`](https://github.com/flint-fyi/flint/commit/624eab5d49e0c175bdaf50e481c8deec4c78bb52) - Add the missing Biome rule mappings for the Biome rules added since the last rule data sync.
+
+- [#4073](https://github.com/flint-fyi/flint/pull/4073) [`9d59f2c`](https://github.com/flint-fyi/flint/commit/9d59f2cb8e4beaf3a18edcc4e8bdcfaa3a8aa933) - Add missing Biome rule mappings for rules added since the last rule data sync.
+
+- [#4098](https://github.com/flint-fyi/flint/pull/4098) [`5fc2831`](https://github.com/flint-fyi/flint/commit/5fc283173bf6c0cf3bd708d62d0595d645edc047) - Add missing Oxlint `typescript/no-unsafe-class-instance-assignment` rule mapping to rule data.
+
+## 0.5.8
+
+### Patch Changes
+
+- [#3946](https://github.com/flint-fyi/flint/pull/3946) [`fbb0d78`](https://github.com/flint-fyi/flint/commit/fbb0d787a288fdd8b1960a278b9efbce2507bac0) - Add the missing Biome rule mappings for the Biome rules added since the last rule data sync.
+
+- [#3978](https://github.com/flint-fyi/flint/pull/3978) [`935c436`](https://github.com/flint-fyi/flint/commit/935c43661b94e3fe4994b5eb3e35f10f7537ec55) - Add the missing `yml/max-len` mapping, as a skipped formatting rule.
+
+## 0.5.7
+
+### Patch Changes
+
+- [#3900](https://github.com/flint-fyi/flint/pull/3900) [`798bfd0`](https://github.com/flint-fyi/flint/commit/798bfd010744ff9a1bd9b255e9839e28efe051bd) - Link Biome rule mappings to language-specific documentation pages.
+  Use the Biome rule names `noUnusedInstantiation` and `useTailwindSortedClasses` without duplicate mapping entries.
+
+- [#3904](https://github.com/flint-fyi/flint/pull/3904) [`c40882a`](https://github.com/flint-fyi/flint/commit/c40882ab4f66d38390d7057e3a133c241478f4ca) - Align rule catalog mappings with active ESLint, Oxlint, and Stylelint rules and documentation.
+  Exclude deprecated Unicorn no-op rules from coverage reports.
+- Updated dependencies [[`9778414`](https://github.com/flint-fyi/flint/commit/97784141ce4d5d7d10bd6e74412b966f0ad23099), [`03b7a1a`](https://github.com/flint-fyi/flint/commit/03b7a1ac6038cdf31598998dbfef9a3cd8319500)]:
+  - @flint.fyi/browser@0.6.0
+  - @flint.fyi/node@0.6.0
+
+## 0.5.6
+
+### Patch Changes
+
+- [#3712](https://github.com/flint-fyi/flint/pull/3712) [`3169c3f`](https://github.com/flint-fyi/flint/commit/3169c3fd282f495fbab2b2f46bef70954d90a2cf) - Added missing YAML rule mappings for boolean keys and trailing spaces.
+
+## 0.5.5
+
+### Patch Changes
+
+- [#3711](https://github.com/flint-fyi/flint/pull/3711) [`d22195c`](https://github.com/flint-fyi/flint/commit/d22195c9dc1db8bedf2391c0740a253bab8c8a6f) - Record the missing Node.js rules in the rule catalog.
+
+- [#3650](https://github.com/flint-fyi/flint/pull/3650) [`0079050`](https://github.com/flint-fyi/flint/commit/007905056b05b28c3f12226a10b755e1ae4b76d2) - Added a `toHaveLengthMatchers` rule.
+
+- [#3709](https://github.com/flint-fyi/flint/pull/3709) [`cd8c2bf`](https://github.com/flint-fyi/flint/commit/cd8c2bfc42e0501f1e1c0ab6652de8fd2e367afd) - Record Vue's native event shadowing rule in the rule catalog.
+- Updated dependencies [[`3374e11`](https://github.com/flint-fyi/flint/commit/3374e115105d2ca9f9cbad33cd3af9b93b1d0929)]:
+  - @flint.fyi/core@0.30.0
+
+## 0.5.4
+
+### Patch Changes
+
+- [#3559](https://github.com/flint-fyi/flint/pull/3559) [`0631b5b`](https://github.com/flint-fyi/flint/commit/0631b5b676b1b93720f5aeb6ad8f09cd40a17cb8) - Added an initial Changesets plugin with `summaryCasing`, `summaryPunctuation`, and `summaryReadability` rules.
+
+- [#3579](https://github.com/flint-fyi/flint/pull/3579) [`40bdb4b`](https://github.com/flint-fyi/flint/commit/40bdb4bf3a0b3eb945080d1c779ad791afb97fb3) - Added missing `package-json` data.
+- Updated dependencies [[`59363bf`](https://github.com/flint-fyi/flint/commit/59363bf3d0d4d14e42ab67905144ff5613e0b2a5), [`0631b5b`](https://github.com/flint-fyi/flint/commit/0631b5b676b1b93720f5aeb6ad8f09cd40a17cb8), [`f5032e7`](https://github.com/flint-fyi/flint/commit/f5032e72ee57e42bd30561a5ba08bc674b89b001), [`a13eac8`](https://github.com/flint-fyi/flint/commit/a13eac87040f4034baf58f58cba7724e870c81d9)]:
+  - @flint.fyi/core@0.29.0
+  - @flint.fyi/changesets@0.1.0
+
+## 0.5.3
+
+### Patch Changes
+
+- [#3523](https://github.com/flint-fyi/flint/pull/3523) [`7b37b92`](https://github.com/flint-fyi/flint/commit/7b37b92200a7455e1832ce92df6677092e51676e) - Removed `ts/nonOctalDecimalEscapes` because TypeScript already rejects non-octal decimal escapes in ordinary strings and untagged templates.
+  Tagged templates permit these sequences and should not be reported.
+  Remove explicit references to this rule from your configuration.
+
+- [#3533](https://github.com/flint-fyi/flint/pull/3533) [`663916f`](https://github.com/flint-fyi/flint/commit/663916fb3753c8157848fb0894c22cc2655bcf4f) - Export the package's `package.json`.
+- Updated dependencies [[`ac7c65d`](https://github.com/flint-fyi/flint/commit/ac7c65d0ca4500a7b38fb4fe0dbda600d99d0c39), [`12ad54b`](https://github.com/flint-fyi/flint/commit/12ad54bb504f1c54d215f9b6041fe8a79c263faf), [`c049ab9`](https://github.com/flint-fyi/flint/commit/c049ab9a74c48b2a3c75c2aac26ca33b99a3d6a3), [`7b37b92`](https://github.com/flint-fyi/flint/commit/7b37b92200a7455e1832ce92df6677092e51676e), [`663916f`](https://github.com/flint-fyi/flint/commit/663916fb3753c8157848fb0894c22cc2655bcf4f), [`2df6b52`](https://github.com/flint-fyi/flint/commit/2df6b526d4d503e1f2649a092486c7d540d8adda), [`b492077`](https://github.com/flint-fyi/flint/commit/b49207771a419030c8564a90a468f8f82841f9db)]:
+  - @flint.fyi/core@0.28.0
+  - @flint.fyi/ts@0.24.0
+
+## 0.5.2
+
+### Patch Changes
+
+- Updated dependencies [[`6a34cee`](https://github.com/flint-fyi/flint/commit/6a34cee256df6c575793bd9ab8b094ed06e0efe4), [`a32109c`](https://github.com/flint-fyi/flint/commit/a32109c1ef55226efd1c05b853a9651c4d4ece6b), [`b071991`](https://github.com/flint-fyi/flint/commit/b0719910c991f7b4b986062ccb182d31722c9fe2), [`fb6ceba`](https://github.com/flint-fyi/flint/commit/fb6ceba45d56c32294e27afff078736ac8e12e07), [`8950424`](https://github.com/flint-fyi/flint/commit/8950424bd54371e56344eff50f752aba1e5752a3), [`07f1ca7`](https://github.com/flint-fyi/flint/commit/07f1ca70461eff08d4bd096ca5d14f2f82dffc68), [`f02543b`](https://github.com/flint-fyi/flint/commit/f02543b8a418ae793b1b0ead1542db899486e7aa)]:
+  - @flint.fyi/core@0.27.0
+
 ## 0.5.1
 
 ### Patch Changes

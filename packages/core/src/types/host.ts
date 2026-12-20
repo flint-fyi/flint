@@ -27,6 +27,14 @@ export interface LinterHost extends FileSystemWatcher {
 	 */
 	glob(patterns: string[], options: LinterHostGlobOptions): Promise<string[]>;
 	isCaseSensitiveFS(): boolean;
+
+	/**
+	 * Whether the host is a direct view of the real file system: every file
+	 * and directory it reports exists on disk with the same contents.
+	 * Tooling that can read the disk itself may then skip asking the host to
+	 * confirm existence or list directories.
+	 */
+	readonly isDiskBacked?: boolean;
 	readDirectory(
 		directoryPathAbsolute: string,
 	): Promise<LinterHostDirectoryEntry[]>;
@@ -65,6 +73,10 @@ export interface WatchDirectoryOptions extends WatchOptions {
 }
 
 export interface WatchOptions {
+	/**
+	 * Literal, slash-prefixed path fragments excluded by disk directory watchers
+	 * at any depth, such as "/node_modules". Not glob patterns or cwd-relative paths.
+	 */
 	ignoredPaths: string[];
 	pollingInterval?: number;
 }

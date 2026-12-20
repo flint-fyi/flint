@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -23,7 +22,7 @@ function getNameTextIfMismatched(functionName: string, name: AST.PropertyName) {
 	const nameText = getNameText(name);
 
 	if (!nameText || nameText === functionName || !isValidIdentifier(nameText)) {
-		return undefined;
+		return;
 	}
 
 	return nameText;

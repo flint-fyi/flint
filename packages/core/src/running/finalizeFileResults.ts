@@ -1,6 +1,5 @@
-import { resolve } from "node:path";
-
 import { debugForFile } from "debug-for-file";
+import { resolve } from "pathe";
 
 import { pathKey } from "@flint.fyi/utils";
 
@@ -11,13 +10,24 @@ import type { LanguageReport } from "../types/languages.ts";
 import type { FileReport } from "../types/reports.ts";
 import type { LanguageAndFile } from "./types.ts";
 
-const log = debugForFile(import.meta.filename);
+const log = debugForFile(import.meta.url);
 
 export interface FinalizedFileResults {
 	dependencies: Set<string>;
-	invalidatesCache?: boolean;
+	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
 	reports: FileReport[];
+
+	/**
+	 * Text the reports' ranges and changes were computed against.
+	 * Absent for results restored from the cache.
+	 */
+	sourceText?: string | undefined;
+
+	/**
+	 * Unix milliseconds the results were cached at, for results restored from the cache.
+	 */
+	timestamp?: number;
 }
 
 /**
@@ -36,7 +46,7 @@ export function finalizeFileResults(
 	const directivesFilterer = new DirectivesFilterer();
 	const fileDependencies = new Set<string>();
 	const languageReports: LanguageReport[] = [];
-	let invalidatesCache = false;
+	let isGlobalDependency = false;
 
 	for (const { file, language } of languageAndFiles) {
 		if (file.directives) {
@@ -44,10 +54,10 @@ export function finalizeFileResults(
 			directivesFilterer.add(file.directives);
 		}
 
-		const cacheImpacts = language.getFileCacheImpacts?.(file);
+		const cacheImpacts = file.getFileCacheImpacts?.(host);
 
-		if (cacheImpacts?.invalidatesCache) {
-			invalidatesCache = true;
+		if (cacheImpacts?.isGlobalDependency) {
+			isGlobalDependency = true;
 			log(
 				'File "%s" contains code that is global in nature and will invalidate the linting cache when changed.',
 				filePath,
@@ -57,7 +67,7 @@ export function finalizeFileResults(
 		if (cacheImpacts?.dependencies) {
 			for (const dependency of cacheImpacts.dependencies) {
 				const normalized = pathKey(
-					resolve(dependency),
+					resolve(host.getCurrentDirectory(), dependency),
 					host.isCaseSensitiveFS(),
 				);
 				if (!fileDependencies.has(normalized)) {
@@ -67,13 +77,13 @@ export function finalizeFileResults(
 			}
 		}
 
-		if (!skipLanguageReports && language.getLanguageReports) {
+		if (!skipLanguageReports && file.getLanguageReports) {
 			log(
 				"Retrieving %s language reports for file %s",
 				language.about.name,
 				filePath,
 			);
-			languageReports.push(...language.getLanguageReports(file));
+			languageReports.push(...file.getLanguageReports(host));
 			log(
 				"Retrieved %s language reports for file %s",
 				language.about.name,
@@ -97,12 +107,13 @@ export function finalizeFileResults(
 
 	return {
 		dependencies: fileDependencies,
-		invalidatesCache,
+		isGlobalDependency,
 		languageReports,
 		reports: [
 			...filterResult.reports,
 			...directiveReportsFromCollector,
 			...unusedDirectiveReports,
 		],
+		sourceText: languageAndFiles[0]?.file.about.sourceText,
 	};
 }

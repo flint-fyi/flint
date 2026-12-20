@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getStaticStringValue,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -20,7 +19,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports string case method calls compared against literals with mismatched casing.",
 		id: "stringCaseMismatches",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		mismatch: {

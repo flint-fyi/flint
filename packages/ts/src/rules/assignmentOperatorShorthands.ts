@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	hasSameTokens,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -35,7 +34,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				case SyntaxKind.QuestionQuestionToken:
 					return "??=";
 				default:
-					return undefined;
+					return;
 			}
 		}
 

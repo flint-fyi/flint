@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 import { nullThrows } from "@flint.fyi/utils";
 
 import { ruleCreator } from "./ruleCreator.ts";
@@ -72,7 +71,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Prefer the `node:` protocol prefix for Node.js built-in modules for clarity and consistency.",
 		id: "nodeProtocols",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		preferNodeProtocol: {

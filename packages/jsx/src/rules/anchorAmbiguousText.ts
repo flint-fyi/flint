@@ -1,10 +1,9 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -76,17 +75,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					const textNodes = node.children.filter(
+					const textNode = node.children.find(
 						(child) => child.kind === SyntaxKind.JsxText && child.text.trim(),
 					);
 
 					context.report({
 						data: { text: textContent.trim() },
 						message: "ambiguousText",
-						range: getTSNodeRange(
-							textNodes[0] ?? node.openingElement,
-							sourceFile,
-						),
+						range: getTSNodeRange(textNode ?? node.openingElement, sourceFile),
 					});
 				},
 			},

@@ -1,10 +1,10 @@
-import { SyntaxKind, TypeFlags } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
+import { TypeFlags } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -29,16 +29,16 @@ function getRegexFlags(node: AST.Expression, sourceFile: AST.SourceFile) {
 				}
 			}
 
-			return undefined;
+			return;
 
 		case SyntaxKind.RegularExpressionLiteral: {
 			const text = node.getText(sourceFile);
 			const lastSlash = text.lastIndexOf("/");
-			return lastSlash >= 0 ? text.slice(lastSlash + 1) : "";
+			return lastSlash === -1 ? "" : text.slice(lastSlash + 1);
 		}
 
 		default:
-			return undefined;
+			return;
 	}
 }
 
@@ -47,7 +47,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports `matchAll()` and `replaceAll()` calls with regex arguments missing the global flag.",
 		id: "regexAllGlobalFlags",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		missingGlobalFlag: {

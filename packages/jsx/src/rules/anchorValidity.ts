@@ -1,11 +1,10 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -60,7 +59,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			);
 
 			if (hrefProperty?.kind !== SyntaxKind.JsxAttribute) {
-				return undefined;
+				return;
 			}
 
 			if (hrefProperty.initializer?.kind === SyntaxKind.StringLiteral) {

@@ -1,11 +1,11 @@
 /* eslint-disable perfectionist/sort-maps */
+import { CachedFactory } from "cached-factory";
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
-import type { FileCacheStorage } from "../types/cache.ts";
-import type { FileAboutData } from "../types/languages.ts";
+import type { FileAboutData, LanguageBase } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 
@@ -17,7 +17,7 @@ const ruleCreator = new RuleCreator({
 });
 
 describe(collectLanguageFilesByFilePath, () => {
-	it("orders uncached file creation per language", () => {
+	it("orders requested file creation per language", () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 		for (const filePath of ["/root/a.ts", "/root/b.ts", "/root/c.ts"]) {
 			host.vfsUpsertFile(filePath, "");
@@ -25,7 +25,7 @@ describe(collectLanguageFilesByFilePath, () => {
 
 		const orderedCreated: string[] = [];
 		const orderedFilePaths = vi.fn((filePaths: readonly string[]) =>
-			[...filePaths].reverse(),
+			filePaths.toReversed(),
 		);
 		const orderedLanguage = createStubLanguage(
 			"ordered",
@@ -44,9 +44,6 @@ describe(collectLanguageFilesByFilePath, () => {
 			messages,
 			setup: () => ({}),
 		});
-		const cached = new Map<string, FileCacheStorage>([
-			["/root/c.ts", { timestamp: 0 }],
-		]);
 		const rulesOptionsByFile = new Map<AnyRule, Map<string, unknown>>([
 			[
 				orderedRule,
@@ -66,9 +63,12 @@ describe(collectLanguageFilesByFilePath, () => {
 		]);
 
 		const filesByPath = collectLanguageFilesByFilePath(
-			cached,
 			rulesOptionsByFile,
 			host,
+			new Set(["/root/a.ts", "/root/b.ts"]),
+			new CachedFactory((language: LanguageBase) =>
+				language.createFileFactory(host),
+			),
 		);
 
 		expect(orderedFilePaths).toHaveBeenCalledWith(
@@ -78,6 +78,56 @@ describe(collectLanguageFilesByFilePath, () => {
 		expect(orderedCreated).toEqual(["/root/b.ts", "/root/a.ts"]);
 		expect(plainCreated).toEqual(["/root/b.ts", "/root/a.ts"]);
 		expect(filesByPath.has("/root/c.ts")).toBe(false);
+		expect([...filesByPath.keys()]).toEqual(["/root/a.ts", "/root/b.ts"]);
+	});
+
+	it("prepares every file of a language before creating any when the language supports preparation", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		for (const filePath of ["/root/a.ts", "/root/b.ts"]) {
+			host.vfsUpsertFile(filePath, "");
+		}
+		const events: string[] = [];
+		const language = createLanguage({
+			about: { name: "prepared" },
+			createFileFactory: () => ({
+				createFile(data: FileAboutData) {
+					events.push(`create ${data.filePath}`);
+					return { about: data, runFileVisitors: vi.fn(), services: {} };
+				},
+				prepareFiles(filePathsAbsolute) {
+					events.push(`prepare ${filePathsAbsolute.join(" ")}`);
+				},
+			}),
+			orderFilePaths: (filePaths) => filePaths.toReversed(),
+		});
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "prepared" },
+			messages,
+			setup: () => ({}),
+		});
+
+		collectLanguageFilesByFilePath(
+			new Map([
+				[
+					rule,
+					new Map([
+						["/root/a.ts", {}],
+						["/root/b.ts", {}],
+					]),
+				],
+			]),
+			host,
+			new Set(["/root/a.ts", "/root/b.ts"]),
+			new CachedFactory((language: LanguageBase) =>
+				language.createFileFactory(host),
+			),
+		);
+
+		expect(events).toEqual([
+			"prepare /root/b.ts /root/a.ts",
+			"create /root/b.ts",
+			"create /root/a.ts",
+		]);
 	});
 });
 
@@ -91,10 +141,9 @@ function createStubLanguage(
 		createFileFactory: () => ({
 			createFile(data: FileAboutData) {
 				created.push(data.filePath);
-				return { about: data, services: {} };
+				return { about: data, runFileVisitors: vi.fn(), services: {} };
 			},
 		}),
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors: vi.fn(),
 	});
 }

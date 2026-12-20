@@ -1,5 +1,3 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
@@ -7,6 +5,7 @@ import {
 	type Checker,
 	type TypeScriptFileServices,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -47,37 +46,32 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					return false;
 				}
 
-				if (
-					isImportFromNodeEvents(
-						declaration.parent.parent.parent.moduleSpecifier,
-					)
-				) {
+				const importDeclaration = declaration.parent.parent
+					.parent as AST.ImportDeclaration;
+				if (isImportFromNodeEvents(importDeclaration.moduleSpecifier)) {
 					return true;
 				}
 			}
 
-			if (
+			return (
 				declaration.kind === SyntaxKind.ImportEqualsDeclaration &&
 				declaration.name.text === "EventEmitter" &&
 				declaration.moduleReference.kind ===
 					SyntaxKind.ExternalModuleReference &&
 				isImportFromNodeEvents(declaration.moduleReference.expression)
-			) {
-				return true;
-			}
-
-			return false;
+			);
 		}
 
 		function isIdentifierEventEmitter(
 			identifier: AST.Identifier,
 			typeChecker: Checker,
 		) {
-			return (
-				typeChecker.getSymbolAtLocation(identifier)?.getDeclarations() as
-					| AST.AnyNode[]
-					| undefined
-			)?.some(isDeclarationEventEmitter);
+			return typeChecker
+				.getSymbolAtLocation(identifier)
+				?.declarations.some((declaration) => {
+					const resolved = declaration.resolve() as AST.AnyNode | undefined;
+					return !!resolved && isDeclarationEventEmitter(resolved);
+				});
 		}
 
 		function checkExpression(
@@ -112,6 +106,10 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						}
 
 						for (const type of heritageClause.types) {
+							if (type.kind !== SyntaxKind.ExpressionWithTypeArguments) {
+								continue;
+							}
+
 							checkExpression(type.expression, sourceFile, typeChecker);
 						}
 					}

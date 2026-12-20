@@ -1,15 +1,12 @@
-import {
-	getLeadingCommentRanges,
-	getTrailingCommentRanges,
-	SyntaxKind,
-} from "typescript";
 import { z } from "zod/v4";
 
 import {
+	collectComments,
 	forEachChild,
 	typescriptLanguage,
 	type AST,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -44,14 +41,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports irregular whitespace characters that can cause issues with code parsing and display.",
 		id: "irregularWhitespaces",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		irregularWhitespace: {
 			primary:
 				"Irregular whitespace characters can cause unexpected behavior and display issues.",
 			secondary: [
-				"Irregular whitespace includes characters like non-breaking spaces (\\u00A0), zero-width spaces (\\u200B), and various Unicode space characters.",
+				String.raw`Irregular whitespace includes characters like non-breaking spaces (\u00A0), zero-width spaces (\u200B), and various Unicode space characters.`,
 				"These characters are often invisible or look like regular spaces, but may be interpreted differently by tools and parsers.",
 				"They can be accidentally introduced through copy-paste from external sources.",
 			],
@@ -138,32 +135,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					collectExcludedRanges(node);
 
 					if (options.skipComments) {
-						const commentRanges = [...(getLeadingCommentRanges(text, 0) ?? [])];
-
-						function collectCommentRanges(astNode: AST.AnyNode) {
-							const leading = getLeadingCommentRanges(
-								text,
-								astNode.getFullStart(),
-							);
-							if (leading) {
-								commentRanges.push(...leading);
-							}
-
-							const trailing = getTrailingCommentRanges(text, astNode.getEnd());
-							if (trailing) {
-								commentRanges.push(...trailing);
-							}
-
-							forEachChild(astNode, collectCommentRanges);
-						}
-
-						collectCommentRanges(node);
-
-						for (const range of commentRanges) {
-							excludedRanges.push({
-								end: range.end,
-								start: range.pos,
-							});
+						for (const comment of collectComments(sourceFile)) {
+							excludedRanges.push({ end: comment.end, start: comment.pos });
 						}
 					}
 

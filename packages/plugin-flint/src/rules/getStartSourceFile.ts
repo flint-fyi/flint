@@ -1,9 +1,8 @@
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { isTypeFromTS } from "../utils/isTypeFromTS.ts";
 import { ruleCreator } from "./ruleCreator.ts";
@@ -13,7 +12,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Requires passing `sourceFile` to `getStart()` for better performance.",
 		id: "getStartSourceFile",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		missingSourceFile: {

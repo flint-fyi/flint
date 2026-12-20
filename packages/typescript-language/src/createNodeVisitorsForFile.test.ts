@@ -1,100 +1,114 @@
-import ts, { type Node } from "typescript";
+import { SyntaxKind } from "typescript-native/ast";
 import { describe, expect, it } from "vitest";
 
-import { createNodeVisitorsForFile } from "./createNodeVisitorsForFile.ts";
-import type { TypeScriptFileServices } from "./types/services.ts";
+import { groupFileVisitors, type FileVisitors } from "@flint.fyi/core";
 
-function createSourceFile(): ts.SourceFile {
-	return ts.createSourceFile(
-		"file.ts",
-		"const value = 1;",
-		ts.ScriptTarget.Latest,
-	);
+import {
+	createNodeVisitorsForFile,
+	type NodeVisitorsForFile,
+} from "./createNodeVisitorsForFile.ts";
+import type { TypeScriptNodeVisitors } from "./nodes.ts";
+import { createNativeSourceFile } from "./test/createNativeSourceFile.testUtils.ts";
+
+function collectVisitedKinds(sourceText: string, extension?: string): string[] {
+	const visited: string[] = [];
+	const visit = (node: { kind: SyntaxKind }): void => {
+		visited.push(SyntaxKind[node.kind]);
+	};
+	createGroupedNodeVisitors([
+		{
+			AsExpression: visit,
+			ExportKeyword: visit,
+			Identifier: visit,
+			NumberKeyword: visit,
+		},
+	])?.visit(createNativeSourceFile(sourceText, extension));
+	return visited;
 }
 
-const services = {} as TypeScriptFileServices;
+function createGroupedNodeVisitors(
+	fileVisitors: readonly FileVisitors<TypeScriptNodeVisitors>[],
+): NodeVisitorsForFile | undefined {
+	return createNodeVisitorsForFile(groupFileVisitors(fileVisitors));
+}
 
 describe(createNodeVisitorsForFile, () => {
 	it("returns undefined when no visitors are provided", () => {
-		expect(
-			createNodeVisitorsForFile([{ services, visitors: {} }]),
-		).toBeUndefined();
+		expect(createGroupedNodeVisitors([{}])).toBeUndefined();
 	});
 
-	it("does not run visitors when their names are unsupported", () => {
-		const visited: string[] = [];
-		const visitors = createNodeVisitorsForFile([
-			{
-				services,
-				visitors: {
-					FirstStatement: () => visited.push("alias"),
-					Missing: () => visited.push("missing"),
-				},
-			},
+	it("skips nodes reparsed from JSDoc when the file is JavaScript", () => {
+		expect(
+			collectVisitedKinds(
+				"/** @typedef {number} Count */\nconst count = /** @type {number} */ (value);",
+				".js",
+			),
+		).toEqual(["Identifier", "Identifier"]);
+	});
+
+	it("skips modifiers TypeScript synthesizes for nested namespaces when the file is TypeScript", () => {
+		expect(collectVisitedKinds("namespace Outer.Inner {}\nexport {};")).toEqual(
+			["Identifier", "Identifier"],
+		);
+	});
+
+	it("visits authored modifiers and type annotations when the file is TypeScript", () => {
+		expect(
+			collectVisitedKinds("export const count: number = value as number;"),
+		).toEqual([
+			"ExportKeyword",
+			"Identifier",
+			"NumberKeyword",
+			"AsExpression",
+			"Identifier",
+			"NumberKeyword",
 		]);
-
-		visitors?.visit(createSourceFile());
-
-		expect(visited).toEqual([]);
 	});
 
 	it("runs visitors before their children when only enter visitors are provided", () => {
 		const visited: string[] = [];
-		const visitors = createNodeVisitorsForFile([
+		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					Identifier: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					SourceFile: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-				},
+				Identifier: (node) => visited.push(`enter ${SyntaxKind[node.kind]}`),
+				SourceFile: (node) => visited.push(`enter ${SyntaxKind[node.kind]}`),
 			},
 		]);
 
-		visitors?.visit(createSourceFile());
+		visitors?.visit(createNativeSourceFile("const value = 1;"));
 
 		expect(visited).toEqual(["enter SourceFile", "enter Identifier"]);
 	});
 
 	it("runs visitors after their children when only exit visitors are provided", () => {
 		const visited: string[] = [];
-		const visitors = createNodeVisitorsForFile([
+		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					"Identifier:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-					"SourceFile:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-				},
+				"Identifier:exit": (node) =>
+					visited.push(`exit ${SyntaxKind[node.kind]}`),
+				"SourceFile:exit": (node) =>
+					visited.push(`exit ${SyntaxKind[node.kind]}`),
 			},
 		]);
 
-		visitors?.visit(createSourceFile());
+		visitors?.visit(createNativeSourceFile("const value = 1;"));
 
 		expect(visited).toEqual(["exit Identifier", "exit SourceFile"]);
 	});
 
 	it("runs visitors around their children when enter and exit visitors are provided", () => {
 		const visited: string[] = [];
-		const visitors = createNodeVisitorsForFile([
+		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					Identifier: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					"Identifier:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-					SourceFile: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					"SourceFile:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-				},
+				Identifier: (node) => visited.push(`enter ${SyntaxKind[node.kind]}`),
+				"Identifier:exit": (node) =>
+					visited.push(`exit ${SyntaxKind[node.kind]}`),
+				SourceFile: (node) => visited.push(`enter ${SyntaxKind[node.kind]}`),
+				"SourceFile:exit": (node) =>
+					visited.push(`exit ${SyntaxKind[node.kind]}`),
 			},
 		]);
 
-		visitors?.visit(createSourceFile());
+		visitors?.visit(createNativeSourceFile("const value = 1;"));
 
 		expect(visited).toEqual([
 			"enter SourceFile",

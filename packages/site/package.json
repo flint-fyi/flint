@@ -24,20 +24,22 @@
 		"konami-emoji-blast": "catalog:site",
 		"markdown-it": "catalog:site",
 		"react": "catalog:site",
-		"starlight-package-managers": "catalog:site",
-		"typescript": "catalog:dev"
+		"starlight-package-managers": "catalog:site"
 	},
 	"devDependencies": {
 		"@astrojs/check": "catalog:site",
 		"@astrojs/markdown-remark": "catalog:site",
 		"@astrojs/react": "catalog:site",
 		"@expressive-code/core": "catalog:site",
+		"@flint.fyi/expressive-code-ansi-links": "workspace:^",
 		"@flint.fyi/typescript-language": "workspace:^",
 		"@konami-emoji-blast/astro": "catalog:site",
+		"@shikijs/colorized-brackets": "catalog:site",
 		"@types/node": "catalog:dev",
 		"@types/react-dom": "catalog:site",
 		"expressive-code": "catalog:site",
 		"expressive-code-twoslash": "catalog:site",
+		"fontless": "catalog:site",
 		"react-dom": "catalog:site",
 		"remark-add-twoslash": "catalog:site",
 		"remark-custom-heading-id": "catalog:site",
@@ -45,6 +47,8 @@
 		"starlight-blog": "catalog:site",
 		"starlight-links-validator": "catalog:site",
 		"starlight-sidebar-topics": "catalog:site",
+		"typescript": "catalog:site",
+		"unplugin-macros": "catalog:dev",
 		"zod": "catalog:site"
 	},
 	"engines": {
