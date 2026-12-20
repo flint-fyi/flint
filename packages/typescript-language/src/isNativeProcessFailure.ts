@@ -1,5 +1,5 @@
 /**
- * Whether an error came from TypeScript's native process exiting, as opposed
+ * Whether an error came from the tsrs process exiting, as opposed
  * to the process answering a request with an error. Every later request to
  * the same process fails the same way.
  */
