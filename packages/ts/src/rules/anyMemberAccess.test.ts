@@ -1,8 +1,26 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./anyMemberAccess.ts";
 import { ruleTester } from "./ruleTester.ts";
 
 ruleTester.describe(rule, {
 	invalid: [
+		{
+			code: `
+/** @type {any} */ (JSON.parse("{}")).property;
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+			snapshot: `
+/** @type {any} */ (JSON.parse("{}")).property;
+                                      ~~~~~~~~
+                                      Unsafe member access on \`any\` typed value.
+`,
+		},
 		{
 			code: `
 declare const value: any;
@@ -494,5 +512,16 @@ declare namespace F {
 }
 interface B extends F.S.T.A {}
 `,
+		{
+			code: `
+/** @type {{ property: string }} */ (JSON.parse("{}")).property;
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+		},
 	],
 });

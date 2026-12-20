@@ -7,6 +7,22 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
+/** @type {any} */ (JSON.parse("1"))();
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+			snapshot: `
+/** @type {any} */ (JSON.parse("1"))();
+                   ~~~~~~~~~~~~~~~~~
+                   Unsafe call of \`any\` typed value.
+`,
+		},
+		{
+			code: `
 declare const value: any;
 value();
 `,
@@ -393,5 +409,16 @@ interface SafeTemplateTag extends Function {
 declare const tag: SafeTemplateTag;
 tag\`template\`;
 `,
+		{
+			code: `
+/** @type {() => void} */ (JSON.parse("1"))();
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+		},
 	],
 });
