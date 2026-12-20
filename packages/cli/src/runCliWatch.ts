@@ -53,6 +53,7 @@ export async function runCliWatch(
 		let currentRenderer: Renderer | undefined;
 		let currentTask: Promise<unknown> = Promise.resolve();
 		let importVersion = 0;
+		let lastRunCompleted = false;
 		let lintSession: LintSession | undefined;
 		let quitting = false;
 
@@ -90,11 +91,6 @@ export async function runCliWatch(
 				currentRenderer?.dispose?.();
 				currentRenderer = undefined;
 				console.error(addFlintAssertionContext(error, args));
-
-				// The next change would only lint the files it touches, so start over
-				// rather than reporting on the rest as if they had been linted.
-				lintSession?.[Symbol.dispose]();
-				lintSession = undefined;
 			});
 		}
 
@@ -177,11 +173,9 @@ export async function runCliWatch(
 
 		async function run({
 			filePaths,
-			ignoreCache = false,
 			rebuild,
 		}: {
 			filePaths?: Set<string>;
-			ignoreCache?: boolean;
 			rebuild: boolean;
 		}) {
 			if (quitting) {
@@ -197,6 +191,10 @@ export async function runCliWatch(
 
 			const renderer = createRenderer();
 			renderer.announce();
+
+			const ignoreCache =
+				!lastRunCompleted && (values["cache-ignore"] ?? false);
+			lastRunCompleted = false;
 
 			const startTime = performance.now();
 			const cacheLocation =
@@ -216,9 +214,10 @@ export async function runCliWatch(
 			const lintResults = createLintResults(lintSession, changed);
 
 			await writeToCache(host, configFileName, lintResults, cacheLocation);
+			lastRunCompleted = true;
 
 			if (currentRenderer !== renderer) {
-				return lintSession;
+				return;
 			}
 
 			await renderCliResults(host, lintResults, renderer, values, {
@@ -226,8 +225,21 @@ export async function runCliWatch(
 				ignoreCache,
 				startTime,
 			});
+		}
 
-			return lintSession;
+		function addKnownUnrelatedFilePaths(filePaths: string[]) {
+			if (!lintSession) {
+				return;
+			}
+
+			for (const filePath of filePaths) {
+				if (
+					!lintSession.hasFilePath(filePath) &&
+					!lintSession.hasDependents(filePath)
+				) {
+					knownUnrelatedFilePaths.add(pathKey(filePath, isCaseSensitiveFS));
+				}
+			}
 		}
 
 		async function processChanges(changedFilePaths: string[]) {
@@ -275,17 +287,12 @@ export async function runCliWatch(
 
 			if (filesetChanged) {
 				log("Rebuilding watch session after a possible fileset change.");
-				const rebuiltSession = await run({ rebuild: true });
-
-				if (rebuiltSession != null) {
-					for (const filePath of changedFilePaths) {
-						if (
-							!rebuiltSession.hasFilePath(filePath) &&
-							!rebuiltSession.hasDependents(filePath)
-						) {
-							knownUnrelatedFilePaths.add(pathKey(filePath, isCaseSensitiveFS));
-						}
-					}
+				try {
+					await run({ rebuild: true });
+				} finally {
+					// Even if the run failed: otherwise, a run that writes its cache and
+					// then fails would keep starting another one.
+					addKnownUnrelatedFilePaths(changedFilePaths);
 				}
 				return;
 			}
@@ -295,6 +302,14 @@ export async function runCliWatch(
 					"Skipping watch run for unrelated file changes: %o",
 					changedFilePaths,
 				);
+				return;
+			}
+
+			// A failed run may not have linted every file, so the next one has to
+			// start over rather than only report on the files that just changed.
+			if (!lastRunCompleted) {
+				log("Rebuilding watch session after a failed run.");
+				await run({ rebuild: true });
 				return;
 			}
 
@@ -321,9 +336,7 @@ export async function runCliWatch(
 		);
 
 		log("Running initial watch lint.");
-		queueTask(() =>
-			run({ ignoreCache: values["cache-ignore"] ?? false, rebuild: true }),
-		);
+		queueTask(() => run({ rebuild: true }));
 	});
 }
 

@@ -113,6 +113,7 @@ jobs:
         env:
           FLINT_E2E_PACK_DIR: ${{ runner.temp }}/flint-packs
 
+  # Fails while tsrs hasn't ported the TypeScript version Flint uses yet.
   test_tsrs:
     name: Test (tsrs Backend)
     runs-on: ubuntu-latest

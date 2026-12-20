@@ -70,7 +70,7 @@ function getTsrsBackend(): TypeScriptBackend {
 
 	// Neither side of the API checks the other's protocol version, and it can
 	// change between any two TypeScript versions: it did from 7.1.1-rc to 7.1.2.
-	// The file is read each time, as tsrs may be updated during a watch session.
+	// Read the file each time, as tsrs may be updated in place while watching.
 	const { tsrs, version } = JSON.parse(
 		fs.readFileSync(packageJsonPath).toString(),
 	) as TsrsPackageJson;

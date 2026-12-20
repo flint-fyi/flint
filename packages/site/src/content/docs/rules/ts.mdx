@@ -216,6 +216,7 @@ The default value is `tsgo`, TypeScript's own implementation.
 
 tsrs must port exactly the TypeScript version that your version of Flint uses, or Flint throws an error naming the version it needs.
 tsrs numbers its releases separately from TypeScript's: for example, tsrs `7.1.0` ports TypeScript `7.1.2`.
+In a monorepo, every package that depends on Flint's packages must use the same tsrs version.
 If the latest tsrs doesn't match, install an earlier release that does.
 If no release matches yet, stay on the default backend until one does.
 To see which TypeScript version a release ports, run:

@@ -303,6 +303,73 @@ describe(runCliWatch, () => {
 		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
+	it("keeps ignoring the cache when the run that should have ignored it fails", async () => {
+		const project = createTestProject();
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+		const watch = (options: OptionsValues): Promise<void> =>
+			runCliWatch(
+				project.host,
+				"flint.config.ts",
+				() =>
+					({
+						announce: vi.fn(),
+						onQuit(callback) {
+							quit = callback;
+						},
+						render() {
+							quit?.();
+						},
+					}) satisfies Renderer,
+				options,
+				[],
+			);
+
+		await watch(values);
+		project.visitedSourceTexts.length = 0;
+		vi.spyOn(console, "error").mockImplementation(() => {
+			project.host.vfsUpsertFile(project.aPath, "a2");
+		});
+		project.createFile.mockImplementationOnce(() => {
+			throw new Error("Could not create a file.");
+		});
+		await watch({ ...values, "cache-ignore": true });
+
+		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
+	});
+
+	it("doesn't start another run for its own cache file when runs fail after writing it", async () => {
+		const project = createTestProject();
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		vi.spyOn(console, "error").mockReturnValue(undefined);
+		let renderCount = 0;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						if (!renderCount) {
+							setTimeout(callback, 600);
+						}
+					},
+					render() {
+						renderCount += 1;
+						throw new Error("Could not render.");
+					},
+				}) satisfies Renderer,
+			{
+				...values,
+				"cache-location": path.posix.join(project.root, "cache.json"),
+			},
+			[],
+		);
+
+		expect(renderCount).toBe(2);
+	});
+
 	it("caches results under the languages' cache key when a language has one", async () => {
 		const project = createTestProject();
 		project.getCacheKey.mockReturnValue("key");
