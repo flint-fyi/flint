@@ -27,7 +27,7 @@ const library =
 		win32: "flint_tsrs_binding.dll",
 	}[process.platform as string] ?? "libflint_tsrs_binding.so";
 
-// Writing to a loaded addon makes macOS kill the processes that use it, so the
+// Writing to a loaded addon makes macOS kill the processes that load it next, so the
 // old one is replaced instead.
 const binding = path.join(root, "tsrs.node");
 const copy = `${binding}.${process.pid}`;

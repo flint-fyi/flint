@@ -123,7 +123,7 @@ function memoized<Key extends object, Value>(
  * Wraps a project's checker so that rules' queries cost as few requests to
  * tsrs as possible.
  *
- * Every checker query is a synchronous round trip, and rules repeat them:
+ * Every query is encoded, answered, and decoded again, and rules repeat them:
  * several ask for the symbol of every identifier they visit, several ask for
  * the type of the same expression, and the same property of the same type
  * is looked up once per file. The wrapper answers:
