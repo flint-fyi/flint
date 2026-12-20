@@ -3,7 +3,7 @@ import path from "node:path";
 import url from "node:url";
 
 import { decode } from "@jridgewell/sourcemap-codec";
-import { svelte2tsx } from "svelte2tsx";
+import { svelte2tsx } from "svelte2tsx/tsgo";
 
 import {
 	createMappedOutput,
@@ -22,6 +22,7 @@ import {
 } from "@flint.fyi/core";
 
 import { errorToSvelteFailure } from "./errorToLanguageReport.ts";
+import { getTypeScriptFacade } from "./typeScriptFacade.ts";
 
 const sveltePath = path.dirname(
 	url.fileURLToPath(import.meta.resolve("svelte/package.json")),
@@ -58,19 +59,20 @@ export interface SvelteTransformOptions {
 	namespace?: string;
 }
 
-export function transformSvelte(
+export async function transformSvelte(
 	{ content, fileName }: TransformParams,
 	options: SvelteTransformOptions = {},
-): TransformResult {
+): Promise<TransformResult> {
 	const isTsFile = /<script[^>]+\blang\s*=\s*["']ts["']/i.test(content);
 	try {
-		const transformed = svelte2tsx(content, {
+		const transformed = await svelte2tsx(content, {
 			...options,
 			emitJsDoc: !isTsFile,
 			emitOnTemplateError: false,
 			filename: fileName,
 			isTsFile,
 			mode: "ts",
+			typescript: await getTypeScriptFacade(),
 		});
 		return createMappedOutput({
 			content,
