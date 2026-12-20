@@ -48,7 +48,9 @@ describe(createESLintConfigFile, () => {
 
 		expect(
 			selectComparedRules("many").every(({ eslint }) =>
-				actual.includes(`"${eslint}": "error"`),
+				actual.includes(
+					`"${eslint}": ${eslint === "one-var" ? `["error","never"]` : `"error"`}`,
+				),
 			),
 		).toBe(true);
 	});
