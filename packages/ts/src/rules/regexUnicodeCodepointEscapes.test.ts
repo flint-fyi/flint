@@ -17,9 +17,9 @@ ruleTester.describe(rule, {
  ~~~~~~~~~~~~
  Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE00`" +
-				String.raw`.
+				`.
 `,
 		},
 		{
@@ -35,9 +35,9 @@ ruleTester.describe(rule, {
  ~~~~~~~~~~~~
  Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1f600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\ud83d\\ude00`" +
-				String.raw`.
+				`.
 `,
 		},
 		{
@@ -53,9 +53,9 @@ ruleTester.describe(rule, {
   ~~~~~~~~~~~~
   Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE00`" +
-				String.raw`.
+				`.
 `,
 		},
 		{
@@ -71,9 +71,9 @@ ruleTester.describe(rule, {
  ~~~~~~~~~~~~
  Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE00`" +
-				String.raw`.
+				`.
 `,
 		},
 		{
@@ -89,33 +89,38 @@ new RegExp("\\uD83D\\uDE00", "u");
             ~~~~~~~~~~~~~~
             Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE00`" +
-				String.raw`.
+				`.
 `,
 		},
 		{
 			code: String.raw`
 /\uD83D\uDE00\uD83D\uDE01/u;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
+/\u{1F600}\uD83D\uDE01/u;
+`,
+				String.raw`
 /\u{1F600}\u{1F601}/u;
 `,
+			],
 			snapshot:
 				String.raw`
 /\uD83D\uDE00\uD83D\uDE01/u;
  ~~~~~~~~~~~~
  Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F600}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE00`" +
-				String.raw`.
+				`.
              ~~~~~~~~~~~~
              Prefer the more expressive Unicode codepoint escape ` +
 				"`\\u{1F601}`" +
-				String.raw` instead of surrogate pair ` +
+				" instead of surrogate pair " +
 				"`\\uD83D\\uDE01`" +
-				String.raw`.
+				`.
 `,
 		},
 	],

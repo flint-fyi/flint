@@ -1,46 +1,93 @@
-import { describe, expect, it } from "vitest";
+import { createProjectService } from "@typescript-eslint/project-service";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { createVFSLinterHost } from "@flint.fyi/core";
+import { createVFSLinterHost, type VFSLinterHost } from "@flint.fyi/core";
 
 import { createTypeScriptServerHost } from "./createTypeScriptServerHost.ts";
+import { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 
-function createHost() {
-	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
-	host.vfsUpsertFile("/repo/src/index.ts", "export {};");
-	host.vfsUpsertFile("/repo/src/nested/deep/other.ts", "export {};");
-	host.vfsUpsertFile("/repo/src/nested/styles.css", "");
-	host.vfsUpsertFile("/repo/node_modules/dependency/index.d.ts", "export {};");
-	return createTypeScriptServerHost(host);
-}
+const root = "/virtual";
 
 describe(createTypeScriptServerHost, () => {
-	it("reads directories through the linter host with TypeScript's glob semantics", () => {
-		const serverHost = createHost();
+	let host: VFSLinterHost;
 
-		expect(
-			serverHost.readDirectory("/repo", [".ts"], undefined, ["src/**/*"]),
-		).toEqual(["/repo/src/index.ts", "/repo/src/nested/deep/other.ts"]);
-		expect(
-			serverHost.readDirectory("/repo/src", undefined, undefined, ["*.*"]),
-		).toEqual(["/repo/src/index.ts"]);
-		expect(
-			serverHost.readDirectory("/repo/src", undefined, ["**/deep"], undefined),
-		).toEqual(["/repo/src/index.ts", "/repo/src/nested/styles.css"]);
+	beforeEach(() => {
+		host = createVFSLinterHost({ caseSensitive: true, cwd: root });
+
+		for (const [fileName, content] of Object.entries(
+			createRuleTesterTSConfig(),
+		)) {
+			host.vfsUpsertFile(`${root}/${fileName}`, content);
+		}
+
+		host.vfsUpsertFile(
+			`${root}/src/index.ts`,
+			'import { value } from "./nested/value.ts";\nexport const doubled = value * 2;\n',
+		);
+		host.vfsUpsertFile(
+			`${root}/src/nested/value.ts`,
+			"export const value = 1;\n",
+		);
+		host.vfsUpsertFile(`${root}/src/styles.css`, "");
+		host.vfsUpsertFile(`${root}/node_modules/ignored/index.ts`, "");
 	});
 
-	it("limits recursion to the requested depth", () => {
-		const serverHost = createHost();
+	it("answers file system queries from the host", () => {
+		const serverHost = createTypeScriptServerHost(host);
+
+		expect(serverHost.useCaseSensitiveFileNames).toBe(true);
+		expect(serverHost.getCurrentDirectory()).toBe(root);
+		expect(serverHost.fileExists("src/index.ts")).toBe(true);
+		expect(serverHost.directoryExists(`${root}/src/nested`)).toBe(true);
+		expect(serverHost.readFile(`${root}/src/nested/value.ts`)).toBe(
+			"export const value = 1;\n",
+		);
+		expect(serverHost.getDirectories(root)).toEqual(["node_modules", "src"]);
+	});
+
+	it("matches directory contents without a Node file system", () => {
+		const serverHost = createTypeScriptServerHost(host);
 
 		expect(
-			serverHost.readDirectory("/repo/src", undefined, undefined, undefined, 1),
-		).toEqual(["/repo/src/index.ts"]);
+			serverHost.readDirectory(
+				root,
+				[".ts"],
+				["**/node_modules/**"],
+				["src/**/*"],
+				undefined,
+			),
+		).toEqual([`${root}/src/index.ts`, `${root}/src/nested/value.ts`]);
 	});
 
 	it("treats missing directories as empty", () => {
-		const serverHost = createHost();
+		const serverHost = createTypeScriptServerHost(host);
 
+		expect(serverHost.getDirectories(`${root}/missing`)).toEqual([]);
 		expect(
-			serverHost.readDirectory("/repo/missing", undefined, undefined, ["**/*"]),
+			serverHost.readDirectory(
+				`${root}/missing`,
+				[".ts"],
+				undefined,
+				["**/*"],
+				undefined,
+			),
 		).toEqual([]);
+	});
+
+	it("serves a project service from the host alone", () => {
+		const { service } = createProjectService({
+			host: createTypeScriptServerHost(host),
+		});
+		const filePath = `${root}/src/index.ts`;
+
+		service.openClientFile(filePath);
+
+		const scriptInfo = service.getScriptInfo(filePath);
+		const project =
+			scriptInfo && service.getDefaultProjectForFile(scriptInfo.fileName, true);
+		const program = project?.getLanguageService(true).getProgram();
+
+		expect(program?.getSourceFile(filePath)?.text).toContain("doubled");
+		expect(program?.getSourceFile(`${root}/src/nested/value.ts`)).toBeDefined();
 	});
 });

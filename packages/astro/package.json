@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/astro",
-	"version": "0.5.2",
+	"version": "0.5.7",
 	"description": "[Experimental] A Flint plugin for Astro code.",
-	"homepage": "https://flint.fyi/rules/astro",
+	"homepage": "https://flint.fyi/rules/astro/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,18 +11,19 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project astro"
+		"test": "vitest --config ../../vitest.config.ts --project astro"
 	},
 	"dependencies": {
 		"@flint.fyi/astro-language": "workspace:^",
@@ -46,7 +47,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }

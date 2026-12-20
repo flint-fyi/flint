@@ -1,22 +1,26 @@
 import type * as mdast from "mdast";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { gfm } from "micromark-extension-gfm";
-import type { Node } from "unist";
+import { markdownToMdast } from "satteri";
+import { visit } from "unist-util-visit";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
 
 import { parseDirectivesFromMarkdownFile } from "./directives/parseDirectivesFromMarkdownFile.ts";
-import type { MarkdownNodeVisitors, WithPosition } from "./nodes.ts";
+import type {
+	MarkdownNodesByName,
+	MarkdownNodeVisitors,
+	WithPosition,
+} from "./nodes.ts";
 
 export interface MarkdownFileServices {
 	root: WithPosition<mdast.Root>;
+	sourceText: string;
 }
+
+type MarkdownNode = MarkdownNodesByName[keyof MarkdownNodesByName];
 
 export const markdownLanguage: Language<
 	MarkdownNodeVisitors,
@@ -27,47 +31,33 @@ export const markdownLanguage: Language<
 	},
 	createFileFactory: () => {
 		return {
-			// Eventually, it might make sense to use markdown-rs...
-			// However, there aren't currently JS bindings, so
-			// it'll be a while before we can replace it with a native parser.
-			// See the discussion in https://github.com/flint-fyi/flint/issues/1043.
 			createFile: (data) => {
-				const root = fromMarkdown(data.sourceText, {
-					extensions: [gfm()],
-					mdastExtensions: [gfmFromMarkdown()],
-				}) as WithPosition<mdast.Root>;
+				const root = markdownToMdast(
+					data.sourceText,
+				) as WithPosition<mdast.Root>;
 
 				return {
 					...parseDirectivesFromMarkdownFile(root, data.sourceText),
 					about: data,
-					services: { root },
+					runFileVisitors: ({ enter, exit }) => {
+						visit(root, {
+							enter(node) {
+								if (enter) {
+									// markdownToMdast sets positions with offsets on every node, as root's assertion above assumes.
+									runFileVisitorSubscriptions(enter, node as MarkdownNode);
+								}
+							},
+							exit(node) {
+								if (exit) {
+									// markdownToMdast sets positions with offsets on every node, as root's assertion above assumes.
+									runFileVisitorSubscriptions(exit, node as MarkdownNode);
+								}
+							},
+						});
+					},
+					services: { root, sourceText: data.sourceText },
 				};
 			},
 		};
-	},
-	runFileVisitors: (file, fileVisitors) => {
-		const { enter, exit } = groupFileVisitors<Node, MarkdownFileServices>(
-			fileVisitors,
-		);
-
-		const visit = (node: Node) => {
-			const entering = enter?.get(node.type);
-			if (entering !== undefined) {
-				runFileVisitorSubscriptions(entering, node);
-			}
-
-			if ("children" in node && Array.isArray(node.children)) {
-				for (const child of node.children as Node[]) {
-					visit(child);
-				}
-			}
-
-			const exiting = exit?.get(node.type);
-			if (exiting !== undefined) {
-				runFileVisitorSubscriptions(exiting, node);
-			}
-		};
-
-		visit(file.services.root);
 	},
 });

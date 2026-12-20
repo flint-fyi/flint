@@ -44,6 +44,8 @@ function getInitializerKey(node: AST.Expression): string | undefined {
 		case SyntaxKind.ThisKeyword:
 			return "this";
 	}
+
+	return undefined;
 }
 
 function isLeftHandSide(node: AST.AnyNode) {
@@ -125,9 +127,6 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					const variableName =
-						destructured.destructuredProperties.get(propertyName);
-
 					if (
 						(node.parent.kind === SyntaxKind.CallExpression &&
 							node.parent.expression === node) ||
@@ -136,6 +135,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
+					const variableName =
+						destructured.destructuredProperties.get(propertyName);
 					const range = getTSNodeRange(node, sourceFile);
 					const expression = node.getText(sourceFile);
 

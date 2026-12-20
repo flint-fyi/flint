@@ -56,19 +56,36 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							});
 						}
 
-						if (statement.kind === SyntaxKind.Block) {
-							statement.statements.forEach(checkStatement);
-						} else if (statement.kind === SyntaxKind.IfStatement) {
-							checkStatement(statement.thenStatement);
-							if (statement.elseStatement) {
-								checkStatement(statement.elseStatement);
+						switch (statement.kind) {
+							case SyntaxKind.Block: {
+								for (const child of statement.statements) {
+									checkStatement(child);
+								}
+
+								break;
 							}
-						} else if (statement.kind === SyntaxKind.SwitchStatement) {
-							statement.caseBlock.clauses.forEach((clause) => {
-								clause.statements.forEach(checkStatement);
-							});
-						} else if (statement.kind === SyntaxKind.LabeledStatement) {
-							checkStatement(statement.statement);
+							case SyntaxKind.IfStatement: {
+								checkStatement(statement.thenStatement);
+								if (statement.elseStatement) {
+									checkStatement(statement.elseStatement);
+								}
+
+								break;
+							}
+							case SyntaxKind.LabeledStatement: {
+								checkStatement(statement.statement);
+
+								break;
+							}
+							case SyntaxKind.SwitchStatement: {
+								for (const clause of statement.caseBlock.clauses) {
+									for (const child of clause.statements) {
+										checkStatement(child);
+									}
+								}
+
+								break;
+							}
 						}
 					}
 

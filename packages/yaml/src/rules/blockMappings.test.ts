@@ -96,10 +96,17 @@ items:
 			code: `
 nested: {outer: {inner: value}}
 `,
-			output: `
+			output: [
+				`
 nested:
   outer: {inner: value}
 `,
+				`
+nested:
+  outer:
+    inner: value
+`,
+			],
 			snapshot: `
 nested: {outer: {inner: value}}
         ~~~~~~~~~~~~~~~~~~~~~~~

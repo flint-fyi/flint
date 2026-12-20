@@ -1,101 +1,93 @@
-import timers from "node:timers";
-
-import { resolve } from "pathe";
+import { join, resolve } from "pathe";
 import ts from "typescript";
 
 import { commonlyIgnoredPaths, type LinterHost } from "@flint.fyi/core";
 import { FlintAssertionError } from "@flint.fyi/utils";
 
-function serverHostMethodNotImplemented(methodName: string): never {
-	throw new FlintAssertionError(
-		`ts.ServerHost's method '${methodName}' is not implemented.`,
-	);
-}
+const sys: ts.System | undefined = ts.sys;
 
-// Internal API: the glob matcher behind `ts.sys.readDirectory`, which takes
-// its directory listings from a callback instead of the disk. It is not in
-// TypeScript's public typings but is exported at runtime.
-// https://github.com/microsoft/TypeScript/blob/v6.0.3/src/compiler/utilities.ts
-const { matchFiles } = ts as unknown as {
-	matchFiles: (
-		path: string,
-		extensions: readonly string[] | undefined,
-		excludes: readonly string[] | undefined,
-		includes: readonly string[] | undefined,
-		useCaseSensitiveFileNames: boolean,
-		currentDirectory: string,
-		depth: number | undefined,
-		getFileSystemEntries: (path: string) => {
-			directories: readonly string[];
-			files: readonly string[];
-		},
-		realpath: (path: string) => string,
-	) => string[];
-};
+// eslint-disable-next-line @typescript-eslint/no-restricted-types
+type Timeout = ReturnType<typeof setTimeout>;
 
 export function createTypeScriptServerHost(
 	host: LinterHost,
 ): ts.server.ServerHost {
-	const getFileSystemEntries = (directoryPath: string) => {
+	const useCaseSensitiveFileNames = host.isCaseSensitiveFS();
+
+	function realpath(filePath: string) {
+		return sys?.realpath?.(filePath) ?? filePath;
+	}
+
+	function resolvePath(filePath: string) {
+		return resolve(host.getCurrentDirectory(), filePath);
+	}
+
+	function getFileSystemEntries(directoryPath: string) {
 		const directories: string[] = [];
 		const files: string[] = [];
-		let entries;
-		try {
-			entries = host.readDirectorySync(
-				resolve(host.getCurrentDirectory(), directoryPath),
-			);
-		} catch {
-			// Like `ts.sys.readDirectory`, an unreadable directory has no entries.
-			return { directories, files };
+
+		if (host.fileTypeSync(directoryPath) === "directory") {
+			for (const entry of host.readDirectorySync(directoryPath)) {
+				(entry.type === "directory" ? directories : files).push(entry.name);
+			}
 		}
-		for (const { name, type } of entries) {
-			(type === "directory" ? directories : files).push(name);
-		}
-		// `ts.sys` sorts its entries, and the project service binary-searches
-		// the directory lists it gets back, so they must be sorted here too.
-		return { directories: directories.sort(), files: files.sort() };
-	};
-	// Virtual hosts have nothing on disk to resolve; TypeScript's own realpath
-	// already answers with the path itself when it cannot be resolved.
-	const realpath = (path: string) => ts.sys.realpath?.(path) ?? path;
+
+		return { directories: directories.toSorted(), files: files.toSorted() };
+	}
 
 	return {
-		...ts.sys,
 		args: [],
-		clearImmediate: timers.clearImmediate,
-		clearTimeout: timers.clearTimeout,
+		// https://github.com/microsoft/vscode/blob/2d698cf0544ccd408de942ece55ff916f8d442a8/extensions/typescript-language-features/web/src/serverHost.ts#L86-L88
+		clearImmediate(immediate: Timeout) {
+			clearTimeout(immediate);
+		},
+		// https://github.com/microsoft/vscode/blob/2d698cf0544ccd408de942ece55ff916f8d442a8/extensions/typescript-language-features/web/src/serverHost.ts#L80-L82
+		clearTimeout(timeout: Timeout) {
+			clearTimeout(timeout);
+		},
 		createDirectory() {
 			serverHostMethodNotImplemented("createDirectory");
 		},
 		directoryExists(directoryPath) {
-			return (
-				host.fileTypeSync(
-					resolve(host.getCurrentDirectory(), directoryPath),
-				) === "directory"
-			);
+			return host.fileTypeSync(resolvePath(directoryPath)) === "directory";
 		},
 		exit() {
 			serverHostMethodNotImplemented("exit");
 		},
 		fileExists(filePath) {
-			return (
-				host.fileTypeSync(resolve(host.getCurrentDirectory(), filePath)) ===
-				"file"
-			);
+			return host.fileTypeSync(resolvePath(filePath)) === "file";
 		},
 		getCurrentDirectory() {
 			return host.getCurrentDirectory();
 		},
+		getDirectories(directoryPath) {
+			return getFileSystemEntries(
+				resolvePath(directoryPath),
+			).directories.slice();
+		},
+		getExecutingFilePath() {
+			return (
+				sys?.getExecutingFilePath() ??
+				join(
+					host.getCurrentDirectory(),
+					"node_modules/typescript/lib/typescript.js",
+				)
+			);
+		},
+		getModifiedTime(filePath) {
+			const touchTime = host.getFileTouchTimeSync(resolvePath(filePath));
+			return touchTime === undefined ? undefined : new Date(touchTime);
+		},
+		// https://github.com/microsoft/TypeScript-Website/blob/ece88b9994c14ccb987f7e47114eea2c2993151f/packages/typescript-vfs/src/index.ts#L522
+		newLine: "\n",
+		// https://github.com/microsoft/vscode/blob/2d698cf0544ccd408de942ece55ff916f8d442a8/extensions/typescript-language-features/web/src/serverHost.ts#L307-L311
 		readDirectory(directoryPath, extensions, exclude, include, depth) {
-			// The project service asks for one directory at a time (thousands of
-			// calls over a run), so the matcher is fed the host's listings directly
-			// rather than through `ts.sys.readDirectory` with `fs` patched per call.
-			return matchFiles(
-				directoryPath,
+			return ts.matchFiles(
+				resolvePath(directoryPath),
 				extensions,
 				exclude,
 				include,
-				host.isCaseSensitiveFS(),
+				useCaseSensitiveFileNames,
 				host.getCurrentDirectory(),
 				depth,
 				getFileSystemEntries,
@@ -103,13 +95,26 @@ export function createTypeScriptServerHost(
 			);
 		},
 		readFile(filePath) {
-			return host.readFileSync(resolve(host.getCurrentDirectory(), filePath));
+			return host.readFileSync(resolvePath(filePath));
 		},
-		setImmediate: timers.setImmediate,
-		setTimeout: timers.setTimeout,
+		realpath,
+		resolvePath,
+		// https://github.com/microsoft/vscode/blob/2d698cf0544ccd408de942ece55ff916f8d442a8/extensions/typescript-language-features/web/src/serverHost.ts#L83-L85
+		setImmediate(callback: (...args: unknown[]) => void, ...args: unknown[]) {
+			return setTimeout(callback, 0, ...args);
+		},
+		// https://github.com/microsoft/vscode/blob/2d698cf0544ccd408de942ece55ff916f8d442a8/extensions/typescript-language-features/web/src/serverHost.ts#L77-L79
+		setTimeout(
+			callback: (...args: unknown[]) => void,
+			ms: number,
+			...args: unknown[]
+		) {
+			return setTimeout(callback, ms, ...args);
+		},
+		useCaseSensitiveFileNames,
 		watchDirectory(directoryPath, callback, recursive = false) {
 			const watcher = host.watchDirectorySync(
-				resolve(host.getCurrentDirectory(), directoryPath),
+				resolvePath(directoryPath),
 				(filePathAbsolute) => {
 					callback(filePathAbsolute);
 				},
@@ -123,7 +128,7 @@ export function createTypeScriptServerHost(
 		},
 		watchFile(filePath, callback) {
 			const watcher = host.watchFileSync(
-				resolve(host.getCurrentDirectory(), filePath),
+				resolvePath(filePath),
 				(event) => {
 					let eventKind: ts.FileWatcherEventKind;
 					switch (event) {
@@ -154,4 +159,10 @@ export function createTypeScriptServerHost(
 			serverHostMethodNotImplemented("writeFile");
 		},
 	};
+}
+
+function serverHostMethodNotImplemented(methodName: string): never {
+	throw new FlintAssertionError(
+		`ts.ServerHost's method '${methodName}' is not implemented.`,
+	);
 }

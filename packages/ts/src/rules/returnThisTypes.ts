@@ -24,7 +24,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Enforce that `this` is used when only `this` type is returned.",
 		id: "returnThisTypes",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		preferThis: {
@@ -113,17 +113,18 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				if (classType === type) {
 					hasReturnClassType = true;
 					return true;
-				}
-
-				if (classType.thisType === type) {
+				} else if (classType.thisType === type) {
 					hasReturnThis = true;
 					return;
-				}
-
-				if (tsutils.isUnionType(type) && type.types.includes(classType)) {
+				} else if (
+					tsutils.isUnionType(type) &&
+					type.types.includes(classType)
+				) {
 					hasReturnClassType = true;
 					return true;
 				}
+
+				return;
 			});
 
 			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
