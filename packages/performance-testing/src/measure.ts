@@ -101,7 +101,7 @@ createComparison(
 );
 
 function findUnequalRuleSets(): string[] {
-	if (!variants.some(({ linter }) => linter === "oxlint")) {
+	if (variants.every(({ linter }) => linter !== "oxlint")) {
 		return [];
 	}
 

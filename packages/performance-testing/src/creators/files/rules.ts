@@ -104,7 +104,7 @@ if (!singleRule) {
 }
 
 type ComparedRuleSet =
-	1 | "common-oxlint" | "common" | "extra" | "many-oxlint" | "many";
+	1 | "common" | "common-oxlint" | "extra" | "many" | "many-oxlint";
 
 const comparedRules: Record<ComparedRuleSet, ComparedRule[]> = {
 	1: [singleRule],

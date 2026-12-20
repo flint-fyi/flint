@@ -21,8 +21,10 @@ export function createOxlintConfigFile(
 		ignorePatterns: ["node_modules", "*.config.*"],
 		options: { typeAware: true },
 		plugins: [
-			...new Set(enabled.map(({ oxlint }) => oxlint.split("/", 1)[0])),
-		].toSorted(),
+			...new Set(
+				enabled.map(({ oxlint }) => oxlint.slice(0, oxlint.indexOf("/"))),
+			),
+		].toSorted((left, right) => left.localeCompare(right)),
 		rules: Object.fromEntries(
 			enabled.map(({ eslint, oxlint }) => [oxlint, createRuleEntry(eslint)]),
 		),

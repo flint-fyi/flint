@@ -51,6 +51,8 @@ const config: KnipConfig = {
 				"eslint-plugin-unicorn",
 				// Installed from packed artifacts in the generated cases consumer.
 				"flint!",
+				"oxlint",
+				"oxlint-tsgolint",
 				"typescript-eslint",
 			],
 			project: ["src/**/*.ts!"],
