@@ -438,8 +438,8 @@ catalogs:
       specifier: 3.5.47
       version: 3.5.47
     yaml-unist-parser:
-      specifier: 3.2.1
-      version: 3.2.1
+      specifier: 3.2.2
+      version: 3.2.2
   prod:
     '@altano/repository-tools':
       specifier: ^2.1.1
@@ -581,7 +581,7 @@ catalogs:
       version: 11.0.0
     yaml-unist-parser:
       specifier: ^3.0.0
-      version: 3.2.1
+      version: 3.2.2
     zod:
       specifier: ^4.5.4
       version: 4.6.7
@@ -2319,7 +2319,7 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
       yaml-unist-parser:
         specifier: catalog:dev
-        version: 3.2.1
+        version: 3.2.2
 
   packages/yaml-language:
     dependencies:
@@ -2334,7 +2334,7 @@ importers:
         version: 5.2.0
       yaml-unist-parser:
         specifier: catalog:prod
-        version: 3.2.1
+        version: 3.2.2
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -8640,8 +8640,8 @@ packages:
     resolution: {integrity: sha512-3qVyCOexLCWw06PQa5kRPwvMWMZ/eZeCRWUvgD6a0OkqL/4iCnxy2WumbWifa937Uo5xhyWJ0uxlU39ljhNh7A==}
     hasBin: true
 
-  yaml-unist-parser@3.2.1:
-    resolution: {integrity: sha512-YGPcxHGikNhfGu0v2UZUXYIAZGDOLdPuK2cFsgko5xnfDRSi0guKTVv3IQGAjPWwok8Rsr2ybB3WGHUd8/tFfg==}
+  yaml-unist-parser@3.2.2:
+    resolution: {integrity: sha512-J+KKVQEUBQfV6bKLgfQNKZZcZIh5cidfj1ULIw8+CBKSwjJP5JHZUJDTlnRMwbKAsNr0f2gt8BR7Xa5JwT969w==}
     engines: {node: '>= 14'}
 
   yaml@1.10.3:
@@ -15828,7 +15828,7 @@ snapshots:
       vscode-uri: 3.2.0
       yaml: 2.8.3
 
-  yaml-unist-parser@3.2.1:
+  yaml-unist-parser@3.2.2:
     dependencies:
       yaml: 2.9.1
 
