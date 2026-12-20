@@ -16,6 +16,7 @@ import {
 	transformSvelte,
 	type SvelteTransformOptions,
 } from "./transformSvelte.ts";
+import { disposeTypeScriptFacade } from "./typeScriptFacade.ts";
 
 export async function openSvelteProject(
 	params: OpenProjectParams,
@@ -93,10 +94,14 @@ function validateOptions(options: unknown): OptionDiagnostic[] {
 
 /** Starts the Svelte content-mapper JSON-RPC server over stdio. */
 export async function runSvelteContentMapper(): Promise<void> {
-	await runContentMapper({
-		diagnosticSource: "svelte",
-		openProject: openSvelteProject,
-	});
+	try {
+		await runContentMapper({
+			diagnosticSource: "svelte",
+			openProject: openSvelteProject,
+		});
+	} finally {
+		await disposeTypeScriptFacade();
+	}
 }
 
 // Thin wrapper packages (`@flint.fyi/svelte` re-exporting `@flint.fyi/svelte-language`)

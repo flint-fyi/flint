@@ -29,6 +29,6 @@ The native API's own exports, such as `SyntaxKind` and `TypeFlags`, are re-expor
 Rules do not visit the nodes TypeScript reparses from JSDoc in JavaScript files, nor the nodes it synthesizes in TypeScript files, such as the `export` modifiers of nested namespaces.
 Properties such as `type`, `modifiers`, `parameters`, and `statements` can still hold those nodes, which have `NodeFlags.Reparsed` set.
 Astro, Svelte, and Vue files are type-checked through TypeScript content mappers spawned from each language package's new `./content-mapper` entry, so `@flint.fyi/volar-language` and `@flint.fyi/ts-patch` are no longer published.
-Flint packages no longer depend on `typescript`, except `@flint.fyi/svelte-language`, whose `svelte2tsx` dependency requires it.
+Flint packages no longer depend on TypeScript 6: `@flint.fyi/svelte-language` now parses Svelte scripts with `svelte2tsx`'s TypeScript 7 entry point.
 TypeScript only runs content mappers, including ones a `tsconfig.json` names, once a Flint plugin has registered one.
 `RuleTester` now requires an `afterAll` hook, from its options or the calling scope, to dispose native TypeScript sessions after each described rule.
