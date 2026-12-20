@@ -13,6 +13,7 @@ export interface LintResults {
 	allFilePaths: Set<string>;
 	allFileResults: Map<string, FinalizedFileResults>;
 	cached: Map<string, FileCacheStorage> | undefined;
+	languagesCacheKey?: string | undefined;
 	ruleCount: number;
 }
 

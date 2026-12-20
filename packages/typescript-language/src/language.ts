@@ -23,6 +23,7 @@ import {
 } from "./createTypeScriptProjectSession.ts";
 import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesFromTypeScriptFile.ts";
 import { getMappedSourceFiles } from "./getMappedSourceFiles.ts";
+import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
 import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
@@ -451,6 +452,7 @@ export const typescriptLanguage: Language<
 		};
 	},
 
+	getCacheKey: () => getTypeScriptBackend().cacheKey,
 	orderFilePaths: orderTypeScriptFilePaths,
 });
 

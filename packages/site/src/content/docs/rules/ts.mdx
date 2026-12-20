@@ -3,6 +3,7 @@ description: "Consecutive non-null assertion operators are unnecessary."
 title: "TypeScript (and JavaScript) Plugin"
 ---
 
+import PackageManagers from "~/components/PackageManagers.astro";
 import PluginTop from "~/components/PluginTop.astro";
 import { RulesTable } from "~/components/RulesTable.tsx";
 
@@ -197,3 +198,27 @@ Flint's TypeScript plugin provides the following file selectors:
 - `all`: `**/*.{cjs,cts,js,jsx,mjs,mts,ts,tsx}`
 - `javascript`: `**/*.{cjs,js,jsx,mjs}`
 - `typescript`: `**/*.{cts,mts,ts,tsx}`
+
+## Experimental tsrs Backend
+
+Flint asks TypeScript's native implementation for type information.
+It can instead ask [tsrs](https://github.com/oxc-project/tsrs), a Rust port of that implementation, if you install it:
+
+<PackageManagers dev pkg="tsrs" />
+
+Opt in by setting the `FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND` environment variable to `tsrs`:
+
+```shell
+FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND=tsrs npx flint
+```
+
+The default value is `tsgo`, TypeScript's own implementation.
+
+tsrs must port exactly the TypeScript version that your version of Flint uses, or Flint throws an error naming the version it needs.
+tsrs numbers its releases separately from TypeScript's: for example, tsrs `7.1.0` ports TypeScript `7.1.2`.
+
+Setting `TSRS_FAST=1` as well turns on [tsrs's fast mode](https://github.com/oxc-project/tsrs#fast-mode), which can report different type errors than TypeScript does for some recursive types.
+
+:::caution
+This backend is experimental, and may be changed or removed in any Flint release.
+:::

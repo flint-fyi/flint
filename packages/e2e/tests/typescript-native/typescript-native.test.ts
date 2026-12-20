@@ -21,8 +21,10 @@ let fixtureDirectory: string;
 
 // Formatting would need Prettier plugins for Astro and Svelte, and these tests
 // are only about linting.
-function runFixtureFlint(): Promise<RunFlintResult> {
-	return runFlint(fixtureDirectory, ["--skip-formatting"]);
+function runFixtureFlint(
+	env?: Record<string, string>,
+): Promise<RunFlintResult> {
+	return runFlint(fixtureDirectory, ["--skip-formatting"], env);
 }
 
 // These tests install Flint from tarballs, so they only run in the CI job that
@@ -216,4 +218,22 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 			"Compiler option 'target' requires a value of type enum.",
 		);
 	}, 60_000);
+
+	it("reports the same issues when the tsrs backend is installed and chosen", async () => {
+		const env = { FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND: "tsrs" };
+		const getOutput = ({ stderr, stdout }: RunFlintResult): string =>
+			normalizeOutput(`${stdout}\n${stderr}`, fixtureDirectory);
+
+		expect(getOutput(await runFixtureFlint(env))).toContain(
+			"the tsrs package is not installed",
+		);
+
+		await execa("pnpm", ["add", "--save-dev", "tsrs@7.1.0"], {
+			cwd: fixtureDirectory,
+		});
+		const expected = getOutput(await runFixtureFlint());
+
+		expect(expected).toContain("ts/debuggerStatements");
+		expect(getOutput(await runFixtureFlint(env))).toBe(expected);
+	}, 120_000);
 });

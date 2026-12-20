@@ -43,7 +43,16 @@
 		"@flint.fyi/build": "workspace:^",
 		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev",
+		"tsrs": "catalog:dev",
 		"vitest": "catalog:dev"
+	},
+	"peerDependencies": {
+		"tsrs": "catalog:peer"
+	},
+	"peerDependenciesMeta": {
+		"tsrs": {
+			"optional": true
+		}
 	},
 	"engines": {
 		"node": ">=26.1.0"

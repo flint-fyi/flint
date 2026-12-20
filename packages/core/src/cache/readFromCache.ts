@@ -14,6 +14,7 @@ export async function readFromCache(
 	allFilePaths: Set<string>,
 	configFilePath: string,
 	cacheLocation: string | undefined,
+	languagesCacheKey?: string,
 ): Promise<Map<string, FileCacheStorage> | undefined> {
 	const cacheFilePath = getCacheFilePath(cacheLocation);
 	const rawCacheString = await host.readFile(cacheFilePath);
@@ -34,6 +35,16 @@ export async function readFromCache(
 	}
 
 	const cache = decodeResult.data;
+	if (cache.languagesCacheKey !== languagesCacheKey) {
+		log(
+			"Linting all %d file path(s) due to languages cache key changing from %s to %s",
+			allFilePaths.size,
+			cache.languagesCacheKey,
+			languagesCacheKey,
+		);
+		return undefined;
+	}
+
 	const caseSensitiveFS = host.isCaseSensitiveFS();
 	const allFilePathKeys = new Set(
 		Array.from(allFilePaths, (filePath) => pathKey(filePath, caseSensitiveFS)),

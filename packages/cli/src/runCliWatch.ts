@@ -119,6 +119,7 @@ export async function runCliWatch(
 				allFileResults: new Map(session.storedResults),
 				cached: undefined,
 				changed,
+				languagesCacheKey: session.languagesCacheKey,
 				ruleCount: session.ruleCount,
 			};
 		}

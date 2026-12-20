@@ -1,12 +1,21 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type Mock,
+} from "vitest";
 
 import { createVFSLinterHost } from "@flint.fyi/core";
 
 import { registerTypeScriptContentMapper } from "./contentMappers.ts";
 import { createTypeScriptProjectSession } from "./createTypeScriptProjectSession.ts";
+import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 
 const mocks = vi.hoisted(() => ({
-	apis: [] as { close: Mock }[],
+	apis: [] as { close: Mock; tsserverPath: string | undefined }[],
 	dispose: vi.fn(),
 	openedProjectSourceTexts: [] as (string | undefined)[],
 	snapshotCalls: [] as unknown[],
@@ -22,14 +31,17 @@ vi.mock("typescript-native/sync", () => ({
 			fileExists?: (fileName: string) => boolean;
 			readFile?: (fileName: string) => unknown;
 		};
+		tsserverPath: string | undefined;
 
 		constructor(options: {
 			fs: {
 				fileExists?: (fileName: string) => boolean;
 				readFile?: (fileName: string) => unknown;
 			};
+			tsserverPath?: string | undefined;
 		}) {
 			this.fs = options.fs;
+			this.tsserverPath = options.tsserverPath;
 			mocks.apis.push(this);
 		}
 
@@ -68,6 +80,28 @@ vi.mock("typescript-native/sync", () => ({
 		}
 	},
 }));
+
+describe(`${createTypeScriptProjectSession.name} backend`, () => {
+	afterEach(() => {
+		mocks.apis.length = 0;
+		vi.unstubAllEnvs();
+	});
+
+	it.each(["tsgo", "tsrs"])(
+		"starts the backend's executable when the backend is %s",
+		(backend) => {
+			vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", backend);
+
+			createTypeScriptProjectSession(
+				createVFSLinterHost({ caseSensitive: true, cwd: "/repo" }),
+			)[Symbol.dispose]();
+
+			const { executablePath } = getTypeScriptBackend();
+			expect(executablePath === undefined).toBe(backend === "tsgo");
+			expect(mocks.apis[0]?.tsserverPath).toBe(executablePath);
+		},
+	);
+});
 
 describe(`${createTypeScriptProjectSession.name} error handling`, () => {
 	beforeEach(() => {

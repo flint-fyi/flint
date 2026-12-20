@@ -19,6 +19,7 @@ import { createTypeScriptFileSystem } from "./createTypeScriptFileSystem.ts";
 import { createTypeScriptOverlayConfig } from "./createTypeScriptOverlayConfig.ts";
 import { createVirtualFiles } from "./createVirtualFiles.ts";
 import { findNearestConfigFile } from "./findNearestConfigFile.ts";
+import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import { createDefaultProjectResolver } from "./resolveDefaultProjectForFile.ts";
 import { isUnderDirectory } from "./utils/isUnderDirectory.ts";
 
@@ -106,6 +107,7 @@ export function createTypeScriptProjectSession(
 			{ diskBacked: !!host.isDiskBacked },
 		),
 		runExternalCode,
+		tsserverPath: getTypeScriptBackend().executablePath,
 	});
 	const resolveDefaultProject = createDefaultProjectResolver((fileName) =>
 		api.getCanonicalFileName(fileName),

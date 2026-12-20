@@ -1,4 +1,12 @@
-import { afterEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import {
+	afterEach,
+	describe,
+	expect,
+	it,
+	vi,
+	type Mock,
+	type MockInstance,
+} from "vitest";
 
 import { writeToCache } from "../cache/writeToCache.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
@@ -52,10 +60,27 @@ describe(lintSessionWithCache, () => {
 		expect(visited.toSorted()).toEqual([aPath, bPath, cPath]);
 		expect(results.cached && Array.from(results.cached.keys())).toEqual([]);
 	});
+
+	it("re-lints every file when a language's cache key changes", async () => {
+		const { getCacheKey, lint, visited } = createTestProject();
+		await lint();
+		visited.length = 0;
+		await lint();
+		expect(visited).toEqual([]);
+
+		getCacheKey.mockReturnValue("changed");
+		await lint();
+		expect(visited.toSorted()).toEqual([aPath, bPath, cPath]);
+
+		visited.length = 0;
+		await lint();
+		expect(visited).toEqual([]);
+	});
 });
 
 function createTestProject(): {
 	clock: MockInstance<() => number>;
+	getCacheKey: Mock<() => string | undefined>;
 	globalFilePaths: Set<string>;
 	host: VFSLinterHost;
 	lint: () => Promise<LintResults>;
@@ -63,6 +88,7 @@ function createTestProject(): {
 } {
 	const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+	const getCacheKey = vi.fn<() => string | undefined>();
 	const globalFilePaths = new Set<string>();
 	const visited: string[] = [];
 	const language = createLanguage<{ text: string }>({
@@ -86,6 +112,7 @@ function createTestProject(): {
 				services: {},
 			}),
 		}),
+		getCacheKey,
 	});
 	const rule = new RuleCreator({
 		docs: (ruleId) => `https://example.com/${ruleId}`,
@@ -133,5 +160,5 @@ function createTestProject(): {
 		return results;
 	}
 
-	return { clock, globalFilePaths, host, lint, visited };
+	return { clock, getCacheKey, globalFilePaths, host, lint, visited };
 }

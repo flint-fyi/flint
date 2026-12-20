@@ -52,6 +52,7 @@ catalogs:
     simple-git-hooks: 2.14.0
     svelte: 5.61.1
     tsdown: 0.23.10
+    tsrs: 7.1.0
     typescript: npm:@typescript/typescript6@6.0.2
     typescript-eslint: 8.76.0
     unplugin-macros: 0.23.4
@@ -144,6 +145,7 @@ catalogs:
     zod: ^4.5.4
 
   peer:
+    tsrs: ^7.1.0
     vitest: ">=0.30.0"
 
   site:

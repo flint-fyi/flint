@@ -34,6 +34,7 @@ export function normalizeOutput(stdout: string, cwd: string): string {
 export async function runFlint(
 	cwd: string,
 	args: string[] = [],
+	env: Record<string, string> = {},
 ): Promise<RunFlintResult> {
 	const { exitCode, stderr, stdout } = await execa({
 		cwd,
@@ -41,6 +42,7 @@ export async function runFlint(
 			FORCE_COLOR: "1",
 			GITHUB_ACTIONS: undefined,
 			NODE_DISABLE_COMPILE_CACHE: "1",
+			...env,
 		},
 		preferLocal: true,
 		reject: false,

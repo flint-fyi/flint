@@ -105,4 +105,5 @@ const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
 	configs: z.record(z.string(), z.number()),
 	files: z.record(z.string(), fileCacheStorageSchema),
+	languagesCacheKey: z.string().exactOptional(),
 });

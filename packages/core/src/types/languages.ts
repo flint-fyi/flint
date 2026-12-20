@@ -65,7 +65,7 @@ export interface LanguageAbout {
  */
 export interface LanguageBase extends Pick<
 	LanguageDefinition<unknown, object>,
-	"about" | "orderFilePaths"
+	"about" | "getCacheKey" | "orderFilePaths"
 > {
 	createFileFactory(host: LinterHost): LanguageFileFactory;
 }
@@ -100,6 +100,13 @@ export interface LanguageDefinition<
 	createFileFactory(
 		host: LinterHost,
 	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
+
+	/**
+	 * Optionally identifies what this language's results depend on besides
+	 * files and Flint's own version, such as an alternate compiler.
+	 * Results cached under a different key are not reused.
+	 */
+	getCacheKey?: () => string | undefined;
 	orderFilePaths?: (filePaths: readonly string[], host: LinterHost) => string[];
 }
 
