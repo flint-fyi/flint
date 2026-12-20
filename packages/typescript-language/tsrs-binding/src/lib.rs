@@ -107,13 +107,13 @@ impl Session {
         let os = osvfs::fs();
         let case_sensitive = os.use_case_sensitive_file_names();
         let config = CallbackConfig::parse(&callbacks).map_err(Error::from_reason)?;
-        let file_system =
-            CallbackFs::new(Arc::new(bundled::wrap_fs(os)), &config, Some(case_sensitive));
+        let file_system = CallbackFs::new(Arc::new(os), &config, Some(case_sensitive));
         let bridge = Arc::new(CallbackBridge::default());
         file_system.set_connection(Arc::<CallbackBridge>::clone(&bridge));
 
-        let mut options =
-            SessionOptions::new(cwd, bundled::default_lib_path(), Arc::new(file_system), true);
+        // The library files are in the addon, so JavaScript is never asked for them.
+        let file_system = Arc::new(bundled::wrap_fs(Arc::new(file_system)));
+        let mut options = SessionOptions::new(cwd, bundled::default_lib_path(), file_system, true);
         options.run_external_code = run_external_code;
         options.content_mapper_spawner = Some(Arc::new(tsrs_contentmapper::ProcessSpawner));
         let session = tsrs_api::Session::new(options);

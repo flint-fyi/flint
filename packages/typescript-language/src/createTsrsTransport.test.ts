@@ -52,6 +52,18 @@ describe(createTsrsTransport, () => {
 		api.close();
 	});
 
+	it("has TypeScript's library files when the client's file system doesn't", () => {
+		const api = createAPI();
+
+		expect(
+			api
+				.createProgram([fileName], { lib: ["lib.es2025.d.ts"] })
+				.getGlobalDiagnostics(),
+		).toEqual([]);
+
+		api.close();
+	});
+
 	it("lists directories from callbacks when a config includes a large tree", () => {
 		const directories = Array.from({ length: 12 }, (_, index) => `d${index}`);
 		const api = createAPI({
