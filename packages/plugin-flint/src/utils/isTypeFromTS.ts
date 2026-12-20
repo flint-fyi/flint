@@ -53,5 +53,7 @@ function isDeclaredByFlintAST(fileName: string): boolean {
 }
 
 function isDeclaredByTypeScript(fileName: string): boolean {
-	return /[/\\]node_modules[/\\]typescript[/\\].+\.d\.ts$/i.test(fileName);
+	return /[/\\]node_modules[/\\](?:tsrs|typescript)[/\\].+\.d\.ts$/i.test(
+		fileName,
+	);
 }

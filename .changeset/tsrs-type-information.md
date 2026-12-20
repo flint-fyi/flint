@@ -1,4 +1,5 @@
 ---
+"@flint.fyi/plugin-flint": patch
 "@flint.fyi/typescript-language": minor
 ---
 
