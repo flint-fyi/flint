@@ -15,6 +15,7 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 				start: undefined,
 			},
 			"/root",
+			"semantic",
 		);
 
 		expect(report).toMatchObject({
@@ -33,6 +34,7 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 				start: 4,
 			},
 			"/root",
+			"semantic",
 		);
 
 		expect(stripVTControlCharacters(report.text)).toMatch(

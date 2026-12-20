@@ -10,7 +10,7 @@ import { ruleCreator } from "./ruleCreator.ts";
 const REGEX_METACHARACTERS = /[+[{(.?*|\\]/;
 
 function escapeString(str: string): string {
-	return str.replace(/["'\\]/g, "\\$&");
+	return str.replaceAll(/["'\\]/g, String.raw`\$&`);
 }
 
 function isSimpleString(pattern: string): boolean {
@@ -22,7 +22,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports regex patterns that can be replaced with `endsWith` or `startsWith`.",
 		id: "stringStartsEndsWith",
-		presets: ["stylistic"],
+		presets: ["stylistic", "stylisticStrict"],
 	},
 	messages: {
 		preferEndsWith: {

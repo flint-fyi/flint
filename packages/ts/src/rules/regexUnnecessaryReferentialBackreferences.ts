@@ -65,10 +65,7 @@ function groupCanOnlyMatchEmpty(group: CapturingGroup): boolean {
 			if (element.type === "Group" || element.type === "CapturingGroup") {
 				return groupCanOnlyMatchEmpty(element as CapturingGroup);
 			}
-			if (element.type === "Assertion") {
-				return true;
-			}
-			return false;
+			return element.type === "Assertion";
 		}),
 	);
 }
@@ -162,7 +159,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports backreferences that may reference a capturing group that was not matched.",
 		id: "regexUnnecessaryReferentialBackreferences",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		potentiallyUselessBackref: {

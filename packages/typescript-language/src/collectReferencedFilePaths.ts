@@ -1,4 +1,3 @@
-import { relative } from "pathe";
 import ts, { SyntaxKind } from "typescript";
 
 import type * as AST from "./types/ast.ts";
@@ -7,6 +6,7 @@ import { forEachChild } from "./utils/forEachChild.ts";
 export function collectReferencedFilePaths(
 	program: ts.Program,
 	sourceFile: AST.SourceFile,
+	moduleResolutionHost: ts.ModuleResolutionHost,
 ): string[] {
 	const modulePaths = new Set<string>();
 
@@ -15,18 +15,15 @@ export function collectReferencedFilePaths(
 			moduleSpecifier,
 			sourceFile.fileName,
 			program.getCompilerOptions(),
-			// TODO: Eventually, the file system should be abstracted
-			// https://github.com/flint-fyi/flint/issues/73
-			ts.sys,
+			moduleResolutionHost,
 		);
 
-		if (resolved.resolvedModule?.isExternalLibraryImport === false) {
-			return relative(
-				program.getCurrentDirectory(),
-				resolved.resolvedModule.resolvedFileName,
-			);
-		}
-		return undefined;
+		const resolvedFileName = resolved.resolvedModule?.resolvedFileName;
+
+		// Workspace packages are linked through node_modules, so check where the link points.
+		return resolvedFileName && !resolvedFileName.includes("/node_modules/")
+			? resolvedFileName
+			: undefined;
 	}
 
 	function visit(node: AST.AnyNode) {

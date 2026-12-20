@@ -5,12 +5,12 @@ import { resolve } from "pathe";
 
 import {
 	processRuleReport,
-	type AnyLanguage,
-	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
 	type FileReport,
-	type InferredOutputObject,
+	type InferredInputObject,
+	type LanguageBase,
+	type LanguageFileFactory,
 	type LanguageReport,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -19,25 +19,20 @@ import { normalizePath, pathKey } from "@flint.fyi/utils";
 
 import type { TestCaseNormalized } from "./normalizeTestCase.ts";
 
-export interface RunTestCaseRuleOptions {
-	collectLanguageReports?: boolean;
-}
-
 export interface TestCaseRuleConfiguration<
 	OptionsSchema extends AnyOptionalSchema | undefined,
 > {
-	options?: InferredOutputObject<OptionsSchema | undefined>;
+	options: InferredInputObject<OptionsSchema> | undefined;
 	rule: AnyRule<RuleAbout, OptionsSchema>;
 }
 
 export async function runTestCaseRule<
 	OptionsSchema extends AnyOptionalSchema | undefined,
 >(
-	fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>,
+	fileFactories: CachedFactory<LanguageBase, LanguageFileFactory>,
 	linterHost: VFSLinterHost,
-	{ options, rule }: Required<TestCaseRuleConfiguration<OptionsSchema>>,
-	{ code, fileName, files }: TestCaseNormalized,
-	{ collectLanguageReports = false }: RunTestCaseRuleOptions = {},
+	{ options, rule }: TestCaseRuleConfiguration<OptionsSchema>,
+	{ code, fileName, files = {} }: TestCaseNormalized,
 ): Promise<{ languageReports: LanguageReport[]; reports: FileReport[] }> {
 	const filePathAbsolute = normalizePath(
 		resolve(linterHost.getCurrentDirectory(), fileName),
@@ -49,7 +44,7 @@ export async function runTestCaseRule<
 			linterHost.vfsDeleteFile(oldFile);
 		}
 	}
-	for (const [name, content] of Object.entries(files ?? {})) {
+	for (const [name, content] of Object.entries(files)) {
 		const filePath = normalizePath(
 			resolve(linterHost.getCurrentDirectory(), name),
 		);
@@ -82,22 +77,16 @@ export async function runTestCaseRule<
 	});
 
 	if (ruleRuntime) {
-		if (ruleRuntime.visitors) {
-			rule.language.runFileVisitors(file, [
-				{
-					services: { options, ...file.services },
-					visitors: ruleRuntime.visitors,
-				},
-			]);
+		if (ruleRuntime.addFileVisitors) {
+			ruleRuntime.addFileVisitors(file, options);
+			file.runFileVisitors();
 		}
 
 		await ruleRuntime.teardown?.();
 	}
 
 	return {
-		languageReports: collectLanguageReports
-			? (rule.language.getLanguageReports?.(file, linterHost) ?? [])
-			: [],
+		languageReports: file.getLanguageReports?.(linterHost) ?? [],
 		reports: reports.toSorted(
 			(a, b) =>
 				a.range.begin.raw - b.range.begin.raw ||

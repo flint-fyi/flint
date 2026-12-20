@@ -1,11 +1,13 @@
-import type { LanguageFile, LanguageFileCacheImpacts } from "@flint.fyi/core";
+import type { LanguageFileCacheImpacts, LinterHost } from "@flint.fyi/core";
 
 import { collectReferencedFilePaths } from "./collectReferencedFilePaths.ts";
+import { createTypeScriptServerHost } from "./createTypeScriptServerHost.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
 import { containsGlobalDeclarations } from "./utils/containsGlobalDeclarations.ts";
 
 export function getTypeScriptFileCacheImpacts(
-	file: LanguageFile<TypeScriptFileServices>,
+	services: TypeScriptFileServices,
+	host: LinterHost,
 ): LanguageFileCacheImpacts {
 	return {
 		dependencies: [
@@ -14,10 +16,11 @@ export function getTypeScriptFileCacheImpacts(
 			"tsconfig.json",
 
 			...collectReferencedFilePaths(
-				file.services.program,
-				file.services.sourceFile,
+				services.program,
+				services.sourceFile,
+				createTypeScriptServerHost(host),
 			),
 		],
-		invalidatesCache: containsGlobalDeclarations(file.services.sourceFile),
+		isGlobalDependency: containsGlobalDeclarations(services.sourceFile),
 	};
 }

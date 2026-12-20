@@ -2,11 +2,7 @@
 import z from "zod/v4";
 
 import type { BaseAbout } from "../types/about.ts";
-import type {
-	CacheStorage,
-	FileCacheStorage,
-	GlobalInvalidation,
-} from "../types/cache.ts";
+import type { CacheStorage, FileCacheStorage } from "../types/cache.ts";
 import type {
 	Fix,
 	Suggestion,
@@ -21,7 +17,6 @@ import type {
 	ReportInterpolationData,
 	ReportMessageData,
 } from "../types/reports.ts";
-import { jsonCodec } from "../utils/codecs.ts";
 
 const characterReportRangeSchema: z.ZodType<CharacterReportRange> = z.object({
 	begin: z.number(),
@@ -71,10 +66,12 @@ const reportMessageDataSchema: z.ZodType<ReportMessageData> = z.object({
 	suggestions: z.array(z.string()),
 });
 
-const baseAboutSchema: z.ZodType<BaseAbout> = z.object({
-	id: z.string(),
-	url: z.string().exactOptional(),
-});
+const baseAboutSchema: z.ZodType<BaseAbout> = z
+	.object({
+		id: z.string(),
+		url: z.string().exactOptional(),
+	})
+	.readonly();
 
 const reportInterpolationDataSchema: z.ZodType<ReportInterpolationData> =
 	z.record(z.string(), z.union([z.boolean(), z.number(), z.string()]));
@@ -91,6 +88,7 @@ const fileReportSchema: z.ZodType<FileReport> = z.object({
 
 const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 	code: z.string().exactOptional(),
+	kind: z.enum(["semantic", "syntax"]),
 	range: characterReportRangeSchema.exactOptional(),
 	source: z.string().exactOptional(),
 	text: z.string(),
@@ -98,23 +96,13 @@ const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 
 const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	dependencies: z.array(z.string()).exactOptional(),
+	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),
 	timestamp: z.number(),
 });
 
-const globalInvalidation: z.ZodType<GlobalInvalidation> = z.object({
-	filePath: z.string(),
-	touchTime: z.number(),
-});
-
-const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
+export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
 	configs: z.record(z.string(), z.number()),
 	files: z.record(z.string(), fileCacheStorageSchema),
-	globalInvalidations: z.array(globalInvalidation),
 });
-
-export const cacheStorageSchema: z.ZodCodec<
-	z.ZodString,
-	z.ZodType<CacheStorage>
-> = jsonCodec(cacheStorageSchemaObject);

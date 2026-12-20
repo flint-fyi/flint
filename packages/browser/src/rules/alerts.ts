@@ -15,7 +15,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports uses of the global alert/confirm/prompt dialog APIs.",
 		id: "alerts",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		noAlert: {
@@ -42,13 +42,13 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					name.kind !== SyntaxKind.Identifier ||
 					expression.kind !== SyntaxKind.Identifier
 				) {
-					return undefined;
+					return;
 				}
 
 				return { name: name.text, node: name };
 			}
 
-			return undefined;
+			return;
 		}
 
 		return {

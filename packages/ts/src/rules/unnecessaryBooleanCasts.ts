@@ -29,21 +29,17 @@ function isDoubleNegation(
 	}
 
 	const operand = node.operand;
-	if (
+	return (
 		operand.kind === SyntaxKind.PrefixUnaryExpression &&
 		operand.operator === SyntaxKind.ExclamationToken
-	) {
-		return true;
-	}
-
-	return false;
+	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Reports unnecessary boolean casts.",
 		id: "unnecessaryBooleanCasts",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		unnecessary: {

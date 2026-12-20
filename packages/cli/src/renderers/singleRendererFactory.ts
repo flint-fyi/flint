@@ -1,3 +1,5 @@
+import { relative } from "pathe";
+
 import { nullThrows } from "@flint.fyi/utils";
 
 import type { RendererFactory } from "./types.ts";
@@ -19,7 +21,7 @@ export const singleRendererFactory: RendererFactory = {
 						.entries()
 						.map(async ([filePath, fileResults]) => {
 							if (!fileResults.reports.length) {
-								return undefined;
+								return;
 							}
 
 							// TODO: Can we re-use the sourcefile representation?
@@ -29,7 +31,10 @@ export const singleRendererFactory: RendererFactory = {
 							);
 							return {
 								file: {
-									filePath,
+									filePath: relative(
+										host.getRepositoryRoot() ?? host.getCurrentDirectory(),
+										filePath,
+									),
 									text: sourceFileText,
 								},
 								reports: fileResults.reports,
