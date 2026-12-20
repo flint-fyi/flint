@@ -22,11 +22,21 @@ The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as 
   Waking another thread and sleeping until it answers takes longer than most of these requests do.
 - They run on a separate 512 MiB stack, the size `tsrs --api` uses, as type checking recurses far deeper than Node.js's stack allows.
   If one needs a file from JavaScript, it is suspended and JavaScript runs on its usual stack until it has the answer.
-- Other requests, such as loading programs, parsing configs and getting diagnostics, run on a thread that the session keeps for them.
+- Other requests, such as loading programs, parsing configs and getting diagnostics, run on a second thread while JavaScript's waits.
   tsrs can read files for those on its thread pool, and only JavaScript's thread can answer those reads.
 
-A panic unwinds to the session, which answers with a `panic: ` error.
-A stack overflow or running out of memory ends the whole process, where it would otherwise end only the child process.
+Sessions of one JavaScript thread share its stack and its second thread.
+Every session in the process shares tsrs's thread pool:
 
-tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
-Several sessions and worker threads can share one copy.
+- While JavaScript answers a read for one session, its thread can't make requests to others, as the whole pool may be waiting for that answer.
+- A slow answer in one worker thread delays loading programs in the others.
+
+## Limits
+
+- A panic unwinds to the session, which answers with a `panic: ` error.
+  A stack overflow or running out of memory ends the whole process, where it would otherwise end only the child process.
+  A stack overflow prints no message.
+- tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
+  Several sessions and worker threads can share one copy.
+- The addon doesn't build for Windows on Arm, which corosensei doesn't support, and is untested on Linux with musl.
+- Publishing the addon would need the license notices of tsrs and the crates it is built from.

@@ -1,15 +1,17 @@
+import { execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { Worker } from "node:worker_threads";
 
 import { serverFS, type FileSystemCallbacks } from "tsrs/fs";
 import tsrsPackage from "tsrs/package.json" with { type: "json" };
-import { API, type Program } from "tsrs/sync";
+import { API, ModuleKind, type Program, type Type } from "tsrs/sync";
 import { describe, expect, it } from "vitest";
 
 import { nullThrows } from "@flint.fyi/utils";
 
 import { createTsrsTransport } from "./createTsrsTransport.ts";
+import type * as AST from "./types/ast.ts";
 
 const fileName = "/repo/index.ts";
 
@@ -83,14 +85,16 @@ describe(createTsrsTransport, () => {
 		api.close();
 	});
 
-	it("reports the error when a callback throws", () => {
+	it("throws the callback's own error when a callback throws", () => {
+		const error = new TypeError("The disk is on fire.");
 		const api = createAPI({
 			readFile: () => {
-				throw new Error("The disk is on fire.");
+				throw error;
 			},
 		});
 
-		expect(() => createProgram(api)).toThrow("The disk is on fire.");
+		expect(() => createProgram(api)).toThrow(error);
+		expect(api.parseCommandLine([]).errors).toEqual([]);
 
 		api.close();
 	});
@@ -117,55 +121,140 @@ describe(createTsrsTransport, () => {
 		api.close();
 	});
 
-	it("answers another session when it is asked from a callback", () => {
-		const files = new Map([
-			["/repo/index.ts", 'import { a } from "a"; export const b = a();'],
-			["/repo/node_modules/a/b.d.ts", "export interface B {}"],
-			[
-				"/repo/node_modules/a/index.d.ts",
-				'import { B } from "./b"; export declare function a(): B;',
-			],
-			["/repo/node_modules/a/package.json", '{ "name": "a" }'],
-			["/repo/package.json", '{ "dependencies": { "a": "1" } }'],
-		]);
-		let onRealpath: (() => void) | undefined;
+	it("rejects another session's request when the thread pool may wait for a callback", () => {
+		const errors: unknown[] = [];
+		const inner = createAPI();
+		const outer = createAPI({
+			readFile: () => {
+				try {
+					createProgram(inner);
+				} catch (error) {
+					errors.push(error);
+				}
+				return "export {};";
+			},
+		});
+
+		createProgram(outer);
+
+		expect(errors[0]).toMatchObject({
+			message: "tsrs can't be asked anything while it waits for a callback",
+		});
+		expect(createProgram(inner).getSourceFileNames()).toEqual([fileName]);
+
+		inner.close();
+		outer.close();
+	});
+
+	it("answers another session when a checker waits for a callback", () => {
+		let onFileExists: (() => void) | undefined;
 		const openProgram = () => {
 			const api = createAPI({
-				directoryExists: (directory) =>
-					files.keys().some((file) => file.startsWith(`${directory}/`)),
-				fileExists: (requested) => files.has(requested),
-				readFile: (requested) => files.get(requested),
-				realpath: (requested) => {
-					onRealpath?.();
-					return requested;
+				fileExists: (requested) => {
+					onFileExists?.();
+					return requested === "/repo/index.mts";
 				},
+				readFile: () => 'import { other } from "./other"; other;',
 			});
-			const program = api.createProgram([fileName], {
-				declaration: true,
-				noLib: true,
+			const snapshot = api.createSnapshot({
+				createPrograms: [
+					{
+						compilerOptions: { module: ModuleKind.NodeNext, noLib: true },
+						rootFiles: ["/repo/index.mts"],
+					},
+				],
 			});
-			// Requests in a batch run on this thread, and these ask for real paths.
+			const { checker, program } = nullThrows(
+				snapshot.getProjects()[0],
+				"The snapshot should have a project.",
+			);
+			const [, statement] = nullThrows(
+				program.getSourceFile("/repo/index.mts"),
+				"The program should have the file.",
+			).statements;
 			return {
 				api,
-				getDiagnostics: () =>
-					api.batch(program.getDeclarationDiagnostics.gen(fileName)),
+				// The checker looks for a file to suggest the extension of.
+				getType: () =>
+					checker.getTypeAtLocation(
+						(statement as AST.ExpressionStatement).expression,
+					),
 			};
 		};
 		const inner = openProgram();
 		const outer = openProgram();
-		const innerDiagnostics: unknown[] = [];
-		onRealpath = () => {
-			onRealpath = undefined;
-			innerDiagnostics.push(inner.getDiagnostics());
+		let innerType: Type | undefined;
+		onFileExists = () => {
+			onFileExists = undefined;
+			innerType = inner.getType();
 		};
 
-		const outerDiagnostics = outer.getDiagnostics();
+		const outerType = outer.getType();
 
-		expect(innerDiagnostics).toEqual([outerDiagnostics]);
+		expect(innerType?.isErrorType()).toBe(true);
+		expect(outerType.isErrorType()).toBe(true);
 
 		inner.api.close();
 		outer.api.close();
 	});
+
+	it("loads a program in a batch when its files come from callbacks", () => {
+		const api = createAPI();
+		const [snapshot] = api.batch(
+			api.createSnapshot.gen({
+				createPrograms: [
+					{ compilerOptions: { noLib: true }, rootFiles: [fileName] },
+				],
+			}),
+		);
+
+		expect(snapshot.operation.createdPrograms[0].getSourceFileNames()).toEqual([
+			fileName,
+		]);
+
+		api.close();
+	});
+
+	it("rejects requests when its client closed it", () => {
+		const transport = createTsrsTransport({ cwd: "/repo/../repo/" });
+
+		expect(JSON.parse(transport.requestSync("initialize", "null"))).toEqual(
+			expect.objectContaining({ currentDirectory: "/repo" }),
+		);
+		transport.close();
+
+		expect(() => transport.requestSync("initialize", "null")).toThrow(
+			"this tsrs session is closed",
+		);
+	});
+
+	it.skipIf(process.platform === "win32")(
+		"keeps one thread when many sessions were opened and closed",
+		() => {
+			const countThreads = () =>
+				execFileSync(
+					"ps",
+					process.platform === "darwin"
+						? ["-M", String(process.pid)]
+						: ["-L", "-p", String(process.pid)],
+				)
+					.toString()
+					.split("\n").length;
+			const openAndClose = () => {
+				const api = createAPI();
+				createProgram(api);
+				api.close();
+			};
+			openAndClose();
+			const initialThreads = countThreads();
+
+			for (let index = 0; index < 100; index += 1) {
+				openAndClose();
+			}
+
+			expect(countThreads()).toBeLessThan(initialThreads + 10);
+		},
+	);
 
 	it("keeps answering when a request panicked", () => {
 		const api = createAPI();
@@ -236,12 +325,28 @@ describe(createTsrsTransport, () => {
 		);
 	});
 
+	it("stops a worker when it is terminated during a callback", async () => {
+		const worker = new Worker(
+			new URL("test/blockInCallback.testWorker.ts", import.meta.url),
+		);
+		const messages: unknown[] = [];
+		const answering = once(worker, "message");
+		worker.on("message", (message) => {
+			messages.push(message);
+		});
+		await answering;
+
+		await worker.terminate();
+
+		expect(messages).toEqual(["answering a callback"]);
+	});
+
 	it("runs the same tsrs as its client when both are up to date", () => {
 		expect(
 			readFileSync(
 				new URL("../tsrs-binding/Cargo.toml", import.meta.url),
 				"utf8",
 			).match(/(?<=^tsrs_\w+ = "=).+(?=")/gm),
-		).toEqual(Array.from({ length: 4 }, () => tsrsPackage.version));
+		).toEqual(Array.from({ length: 5 }, () => tsrsPackage.version));
 	});
 });

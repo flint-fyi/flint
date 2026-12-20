@@ -1,17 +1,21 @@
 //! Runs tsrs's API session inside Node.js, so that a request is a function call.
 
-use std::cell::Cell;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::cell::{Cell, OnceCell};
+use std::ptr;
+use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
 
 use corosensei::stack::DefaultStack;
 use corosensei::{Coroutine, CoroutineResult, Yielder};
 use napi::bindgen_prelude::*;
-use napi::{Env, JsString};
+use napi::{Env, JsString, JsValue, sys};
 use napi_derive::napi;
+use serde::Deserialize;
+use serde::de::IgnoredAny;
 use tsrs_api::{Handler as _, Response, SessionOptions};
 use tsrs_api_transport::{CallbackConfig, CallbackFs, Caller, TransportError};
+use tsrs_core::tspath::to_rooted_path;
 use tsrs_vfs::{bundled, osvfs};
 
 #[global_allocator]
@@ -37,14 +41,24 @@ enum Event {
 }
 
 struct Job {
+    session: Arc<tsrs_api::Session>,
     method: String,
-    payload: String,
+    payload: Vec<u8>,
     events: Sender<Event>,
 }
 
 thread_local! {
     /// The running coroutine's yielder, while this thread runs one.
     static YIELDER: Cell<Option<*const CallbackYielder>> = const { Cell::new(None) };
+
+    /// Whether JavaScript is answering a callback that a thread of tsrs's pool may be waiting for.
+    static ANSWERING_POOL: Cell<bool> = const { Cell::new(false) };
+
+    /// Where this thread's sessions send the requests that it has to wait for.
+    static JOBS: OnceCell<Sender<Job>> = const { OnceCell::new() };
+
+    /// A stack to run the next request on.
+    static STACK: Cell<Option<DefaultStack>> = const { Cell::new(None) };
 }
 
 /// Brings tsrs's callbacks to the thread that JavaScript runs on.
@@ -93,10 +107,9 @@ impl Caller for CallbackBridge {
 #[napi]
 pub struct Session {
     bridge: Arc<CallbackBridge>,
-    jobs: Sender<Job>,
     session: Arc<tsrs_api::Session>,
-    /// Empty while a request runs.
-    stack: Cell<Option<DefaultStack>>,
+    busy: Cell<bool>,
+    closed: Cell<bool>,
 }
 
 #[napi]
@@ -104,6 +117,9 @@ impl Session {
     /// `callbacks` are file system operations in the format of `tsrs --api --callbacks`.
     #[napi(constructor)]
     pub fn new(cwd: String, callbacks: Vec<String>, run_external_code: bool) -> Result<Self> {
+        // Node.js unloads addons when a worker thread that loaded them exits, while tsrs's own threads keep running.
+        retain_current_module_for_unload_safety();
+
         let os = osvfs::fs();
         let case_sensitive = os.use_case_sensitive_file_names();
         let config = CallbackConfig::parse(&callbacks).map_err(Error::from_reason)?;
@@ -111,21 +127,14 @@ impl Session {
         let bridge = Arc::new(CallbackBridge::default());
         file_system.set_connection(Arc::<CallbackBridge>::clone(&bridge));
 
+        let cwd = to_rooted_path(&cwd, &std::env::current_dir()?.to_string_lossy());
         // The library files are in the addon, so JavaScript is never asked for them.
         let file_system = Arc::new(bundled::wrap_fs(Arc::new(file_system)));
         let mut options = SessionOptions::new(cwd, bundled::default_lib_path(), file_system, true);
         options.run_external_code = run_external_code;
         options.content_mapper_spawner = Some(Arc::new(tsrs_contentmapper::ProcessSpawner));
         let session = tsrs_api::Session::new(options);
-
-        let (jobs, received) = channel();
-        let thread_session = Arc::clone(&session);
-        thread::Builder::new()
-            .name("tsrs".into())
-            .stack_size(STACK_SIZE)
-            .spawn(move || serve(&thread_session, &received))?;
-        let stack = Cell::new(Some(DefaultStack::new(STACK_SIZE)?));
-        Ok(Session { bridge, jobs, session, stack })
+        Ok(Session { bridge, session, busy: Cell::new(false), closed: Cell::new(false) })
     }
 
     #[napi]
@@ -136,7 +145,7 @@ impl Session {
         payload: String,
         answer_callback: AnswerCallback,
     ) -> Result<JsString<'env>> {
-        match self.run(method, payload, answer_callback)? {
+        match self.run(env, method, payload.into_bytes(), answer_callback)? {
             Response::Json(reply) if reply.is_ascii() => env.create_string_latin1(reply),
             Response::Json(reply) => env.create_string(reply),
             Response::Binary(reply) => env.create_string(String::from_utf8_lossy(&reply)),
@@ -146,64 +155,96 @@ impl Session {
     #[napi]
     pub fn request_binary(
         &self,
+        env: &Env,
         method: String,
         payload: &[u8],
         answer_callback: AnswerCallback,
     ) -> Result<Buffer> {
-        let payload = String::from_utf8_lossy(payload).into_owned();
-        Ok(match self.run(method, payload, answer_callback)? {
+        Ok(match self.run(env, method, payload.to_vec(), answer_callback)? {
             Response::Json(reply) => reply.into_bytes().into(),
             Response::Binary(reply) => reply.into(),
         })
     }
 
+    /// Closing from a callback waits for the request that made it.
     #[napi]
     pub fn close(&self) {
-        self.session.close();
+        self.closed.set(true);
+        if !self.busy.get() {
+            self.session.close();
+        }
     }
 
     fn run(
         &self,
+        env: &Env,
         method: String,
-        payload: String,
+        payload: Vec<u8>,
         answer_callback: AnswerCallback,
     ) -> Result<Response> {
-        let stack = self.stack.take().ok_or_else(|| {
-            Error::from_reason("tsrs can't be asked anything while it waits for a callback")
-        })?;
+        if self.closed.get() {
+            return Err(Error::from_reason("this tsrs session is closed"));
+        }
+        // Every thread of the pool, which all sessions share, may be waiting for the callback.
+        if self.busy.get() || ANSWERING_POOL.get() {
+            return Err(Error::from_reason(
+                "tsrs can't be asked anything while it waits for a callback",
+            ));
+        }
+        self.busy.set(true);
+        let threw = Cell::new(false);
         let answer = |callback: Callback| -> Answer {
-            answer_callback
-                .call((callback.name, callback.payload).into())
-                .map(String::into_bytes)
-                .map_err(|error| error.reason.to_string())
+            if threw.get() {
+                return Err("an earlier callback threw".into());
+            }
+            let answer = call_javascript(env, &answer_callback, &callback);
+            threw.set(answer.is_err());
+            answer.map_err(|error| error.to_string())
         };
-        let (reply, stack) = if runs_on_one_thread(&method) {
-            run_here(stack, Arc::clone(&self.session), method, payload, answer)
+        let reply = if runs_on_one_thread(&method, &payload) {
+            run_here(Arc::clone(&self.session), method, payload, answer)
         } else {
-            (self.run_on_session_thread(method, payload, answer), stack)
+            self.run_on_session_thread(method, payload, answer)
         };
-        self.stack.set(Some(stack));
+        self.busy.set(false);
+        if self.closed.get() {
+            self.session.close();
+        }
+        if threw.get() {
+            // JavaScript throws what the callback did once this returns.
+            return Err(Error::new(Status::PendingException, "a callback threw"));
+        }
         reply.map_err(Error::from_reason)
     }
 
     fn run_on_session_thread(
         &self,
         method: String,
-        payload: String,
+        payload: Vec<u8>,
         answer: impl Fn(Callback) -> Answer,
     ) -> Reply {
         let (events, received) = channel();
         self.bridge.set_events(Some(events.clone()));
-        let sent = self.jobs.send(Job { method, payload, events });
-        let reply = loop {
-            match sent.as_ref().ok().and_then(|()| received.recv().ok()) {
-                Some(Event::Callback(callback, sender)) => {
-                    let _ = sender.send(answer(callback));
+        let job = Job { session: Arc::clone(&self.session), method, payload, events };
+        let sent = JOBS.with(|jobs| match jobs.get() {
+            Some(jobs) => jobs.send(job).map_err(|error| error.to_string()),
+            None => start_thread().map_err(|error| error.to_string()).and_then(|started| {
+                jobs.get_or_init(|| started).send(job).map_err(|error| error.to_string())
+            }),
+        });
+        let reply = sent.and_then(|()| {
+            loop {
+                match received.recv() {
+                    Ok(Event::Callback(callback, sender)) => {
+                        ANSWERING_POOL.set(true);
+                        let _ = sender.send(answer(callback));
+                        ANSWERING_POOL.set(false);
+                    }
+                    Ok(Event::Reply(reply)) => return reply,
+                    Err(error) => return Err(error.to_string()),
                 }
-                Some(Event::Reply(reply)) => break reply,
-                None => break Err("the tsrs session thread ended".into()),
             }
-        };
+        });
         self.bridge.set_events(None);
         reply
     }
@@ -215,28 +256,102 @@ impl Drop for Session {
     }
 }
 
-/// Whether a request leaves tsrs's thread pool alone. Others, such as loading programs, parsing configs and checking a
-/// whole program, can read files there. Only JavaScript's thread can answer the callbacks for those, so it has to wait
-/// for another thread rather than be the one running the request.
-fn runs_on_one_thread(method: &str) -> bool {
-    method == "batchRequests"
-        || method.starts_with("is")
-        || method.starts_with("get")
-            && !method.ends_with("Diagnostics")
-            && !method.ends_with("Emit")
+/// Leaves what the callback throws pending. That is how a worker that is being terminated stops, as it would go on
+/// running JavaScript if the exception were cleared.
+fn call_javascript(env: &Env, function: &AnswerCallback, callback: &Callback) -> Result<Vec<u8>> {
+    let arguments =
+        [env.create_string(&callback.name)?.raw(), env.create_string(&callback.payload)?.raw()];
+    let mut result = ptr::null_mut();
+    // SAFETY: this is JavaScript's thread, and every value belongs to the request that it is running.
+    unsafe {
+        let status = sys::napi_call_function(
+            env.raw(),
+            function.raw(),
+            function.raw(),
+            arguments.len(),
+            arguments.as_ptr(),
+            &raw mut result,
+        );
+        if status != sys::Status::napi_ok {
+            return Err(Error::new(Status::from(status), "a callback threw"));
+        }
+        String::from_napi_value(env.raw(), result).map(String::into_bytes)
+    }
+}
+
+/// Whether tsrs handles a request without its thread pool. Others, such as loading programs, can read files there.
+/// Only JavaScript's thread can answer the callbacks for those, so it has to wait for another thread rather than be the
+/// one running the request. Methods that aren't listed only take longer.
+fn runs_on_one_thread(method: &str, payload: &[u8]) -> bool {
+    #[derive(Deserialize)]
+    struct Batch<'a> {
+        #[serde(borrow)]
+        requests: Vec<BatchedRequest<'a>>,
+    }
+
+    #[derive(Deserialize)]
+    struct BatchedRequest<'a> {
+        method: &'a str,
+        #[serde(rename = "params")]
+        _params: IgnoredAny,
+    }
+
+    if method == "batchRequests" {
+        return serde_json::from_slice::<Batch>(payload).is_ok_and(|batch| {
+            batch.requests.iter().all(|request| is_frequent_query(request.method))
+        });
+    }
+    is_frequent_query(method)
+}
+
+/// The requests that Flint makes most.
+fn is_frequent_query(method: &str) -> bool {
+    matches!(
+        method,
+        "getAliasedSymbol"
+            | "getApparentType"
+            | "getAwaitedType"
+            | "getBaseConstraintOfType"
+            | "getBaseTypes"
+            | "getContextualType"
+            | "getImmediateAliasedSymbol"
+            | "getJsDocTags"
+            | "getNonMissingTypeOfSymbol"
+            | "getParametersOfSignature"
+            | "getPropertyOfType"
+            | "getResolvedSignature"
+            | "getReturnTypeOfSignature"
+            | "getShorthandAssignmentValueSymbol"
+            | "getSignaturesOfType"
+            | "getSourceFile"
+            | "getSourceFileMetadata"
+            | "getSymbolAtLocation"
+            | "getSymbolOfType"
+            | "getSymbolsAtLocations"
+            | "getTargetOfType"
+            | "getTypeArguments"
+            | "getTypeAtLocation"
+            | "getTypeAtLocations"
+            | "getTypesOfSymbols"
+            | "getTypesOfType"
+            | "isArrayType"
+    )
 }
 
 /// Runs a request on the current thread, on a stack deep enough for it. JavaScript only ever runs on the thread's own
 /// stack: a callback suspends the request until it is answered.
 fn run_here(
-    stack: DefaultStack,
     session: Arc<tsrs_api::Session>,
     method: String,
-    payload: String,
+    payload: Vec<u8>,
     answer: impl Fn(Callback) -> Answer,
-) -> (Reply, DefaultStack) {
+) -> Reply {
+    let stack = match STACK.take() {
+        Some(stack) => stack,
+        None => DefaultStack::new(STACK_SIZE).map_err(|error| error.to_string())?,
+    };
     let mut coroutine = Coroutine::with_stack(stack, move |yielder: &CallbackYielder, _| {
-        YIELDER.set(Some(std::ptr::from_ref(yielder)));
+        YIELDER.set(Some(ptr::from_ref(yielder)));
         let reply = handle(&session, &method, &payload);
         YIELDER.set(None);
         reply
@@ -244,19 +359,27 @@ fn run_here(
     let mut input = None;
     loop {
         match coroutine.resume(input) {
-            CoroutineResult::Return(reply) => return (reply, coroutine.into_stack()),
+            CoroutineResult::Return(reply) => {
+                STACK.set(Some(coroutine.into_stack()));
+                return reply;
+            }
             CoroutineResult::Yield(callback) => input = Some(answer(callback)),
         }
     }
 }
 
-fn serve(session: &tsrs_api::Session, jobs: &Receiver<Job>) {
-    for Job { method, payload, events } in jobs {
-        let _ = events.send(Event::Reply(handle(session, &method, &payload)));
-    }
+/// Starts the thread that runs the requests which this one has to wait for, until this one ends.
+fn start_thread() -> std::io::Result<Sender<Job>> {
+    let (jobs, received) = channel::<Job>();
+    thread::Builder::new().name("tsrs".into()).stack_size(STACK_SIZE).spawn(move || {
+        for Job { session, method, payload, events } in received {
+            let _ = events.send(Event::Reply(handle(&session, &method, &payload)));
+        }
+    })?;
+    Ok(jobs)
 }
 
 /// tsrs turns a panic into an error that starts with `panic: `.
-fn handle(session: &tsrs_api::Session, method: &str, payload: &str) -> Reply {
-    session.handle_request(method, payload.as_bytes()).map_err(|error| error.to_string())
+fn handle(session: &tsrs_api::Session, method: &str, payload: &[u8]) -> Reply {
+    session.handle_request(method, payload).map_err(|error| error.to_string())
 }
