@@ -16,6 +16,7 @@ import { describe, expect, it, vi } from "vitest";
 import { nullThrows } from "@flint.fyi/utils";
 
 import { collectReferencedFilePaths } from "./collectReferencedFilePaths.ts";
+import { createTsrsTransport } from "./createTsrsTransport.ts";
 import type * as AST from "./types/ast.ts";
 
 describe(collectReferencedFilePaths, () => {
@@ -41,7 +42,6 @@ describe(collectReferencedFilePaths, () => {
 			["/repo/src/types.d.mts", "export {};"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -66,6 +66,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.ts"], {
 			allowJs: true,
@@ -112,7 +113,6 @@ describe(collectReferencedFilePaths, () => {
 			["/repo/src/typed.ts", "export interface Typed {}"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -126,6 +126,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.js"], {
 			allowImportingTsExtensions: true,
@@ -156,7 +157,6 @@ describe(collectReferencedFilePaths, () => {
 			["/elsewhere/src/index.ts", 'import "./dependency";'],
 		]);
 		const api = new API({
-			cwd: "/elsewhere",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -170,6 +170,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ cwd: "/elsewhere" }),
 		});
 		const program = api.createProgram(["/elsewhere/src/index.ts"], {
 			noLib: true,
@@ -198,7 +199,6 @@ describe(collectReferencedFilePaths, () => {
 			["/repo/src/root.ts", "export const root = 1;"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -212,6 +212,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ cwd: "/repo" }),
 		});
 		const program = api.createProgram(
 			["/repo/src/index.ts", "/repo/src/root.ts"],
@@ -281,7 +282,7 @@ describe(collectReferencedFilePaths, () => {
 			);
 
 			const indexPath = path.join(root, "packages/app/index.ts");
-			const api = new API({ cwd: root });
+			const api = new API({ transport: createTsrsTransport({ cwd: root }) });
 			const program = api.createProgram([indexPath], {
 				module: ModuleKind.NodeNext,
 				moduleResolution: ModuleResolutionKind.NodeNext,

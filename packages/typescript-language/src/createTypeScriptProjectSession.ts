@@ -15,6 +15,7 @@ import {
 	type TypeScriptContentMapperRegistration,
 } from "./contentMappers.ts";
 import type { BatchRequests } from "./createCachedChecker.ts";
+import { createTsrsTransport } from "./createTsrsTransport.ts";
 import { createTypeScriptFileSystem } from "./createTypeScriptFileSystem.ts";
 import { createTypeScriptOverlayConfig } from "./createTypeScriptOverlayConfig.ts";
 import { createVirtualFiles } from "./createVirtualFiles.ts";
@@ -83,7 +84,6 @@ export function createTypeScriptProjectSession(
 	let nearestConfigCache = new Map<string, string | undefined>();
 	let parsedConfigCache = new Map<string, ParsedCommandLine | undefined>();
 	const api = new API({
-		cwd: host.getCurrentDirectory(),
 		fs: createTypeScriptFileSystem(
 			host,
 			(fileName) => {
@@ -103,7 +103,10 @@ export function createTypeScriptProjectSession(
 			virtualFiles,
 			{ diskBacked: !!host.isDiskBacked },
 		),
-		runExternalCode,
+		transport: createTsrsTransport({
+			cwd: host.getCurrentDirectory(),
+			runExternalCode,
+		}),
 	});
 	const resolveDefaultProject = createDefaultProjectResolver((fileName) =>
 		api.getCanonicalFileName(fileName),

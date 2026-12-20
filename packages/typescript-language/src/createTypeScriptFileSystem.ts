@@ -11,11 +11,11 @@ export interface TypeScriptFileSystemOptions {
 	/**
 	 * Whether the host is a direct view of the disk. TypeScript can then read
 	 * the disk itself: only Flint's virtual files are served, and the rest of
-	 * the file system is not delegated at all. Every delegated answer is a
-	 * synchronous round trip out of the native process — TypeScript probes
-	 * each ancestor directory of every opened file for a config, and shipping
-	 * file contents through the channel costs a read and a serialization per
-	 * file — so a host that can be bypassed is.
+	 * the file system is not delegated at all. Every delegated answer makes
+	 * tsrs wait for JavaScript's thread — TypeScript probes each ancestor
+	 * directory of every opened file for a config, and passing file contents
+	 * along costs a read and a serialization per file — so a host that can be
+	 * bypassed is.
 	 */
 	diskBacked?: boolean;
 }
