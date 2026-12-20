@@ -2,18 +2,21 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 
 import { openSvelteProject } from "./content-mapper.ts";
 import { createSvelteFileContext } from "./language.ts";
 import { transformSvelte } from "./transformSvelte.ts";
+import { disposeTypeScriptFacade } from "./typeScriptFacade.ts";
 
 describe("transformSvelte", () => {
+	afterAll(disposeTypeScriptFacade);
+
 	it.each([
 		["TypeScript", '<script lang="ts">let count: number = 1;</script>'],
 		["JavaScript", "<script>let count = 1;</script>"],
-	])("transforms %s script mode", (_, content) => {
-		const result = transformSvelte({
+	])("transforms %s script mode", async (_, content) => {
+		const result = await transformSvelte({
 			content,
 			fileName: "/project/Component.svelte",
 			projectHandle: "project",
@@ -24,9 +27,9 @@ describe("transformSvelte", () => {
 		expect(result.mappings?.length).toBeGreaterThan(0);
 	});
 
-	it("maps authored template text and leaves generated scaffolding unmapped", () => {
+	it("maps authored template text and leaves generated scaffolding unmapped", async () => {
 		const content = "<h1>Hello, 世界 {name}</h1>";
-		const result = transformSvelte({
+		const result = await transformSvelte({
 			content,
 			fileName: "/project/Component.svelte",
 			projectHandle: "project",
@@ -48,9 +51,9 @@ describe("transformSvelte", () => {
 		).toBe(false);
 	});
 
-	it("does not split surrogate pairs when a script contains emoji", () => {
+	it("does not split surrogate pairs when a script contains emoji", async () => {
 		const content = '<script lang="ts">const emoji = "😀 é";</script>';
-		const result = transformSvelte({
+		const result = await transformSvelte({
 			content,
 			fileName: "/project/Component.svelte",
 			projectHandle: "project",
@@ -73,8 +76,8 @@ describe("transformSvelte", () => {
 		).toBe(true);
 	});
 
-	it("returns ranged Svelte diagnostics for malformed input", () => {
-		const result = transformSvelte({
+	it("returns ranged Svelte diagnostics for malformed input", async () => {
+		const result = await transformSvelte({
 			content: "<div>",
 			fileName: "/project/Broken.svelte",
 			projectHandle: "project",
@@ -83,8 +86,8 @@ describe("transformSvelte", () => {
 		expect(result.diagnostics).toMatchObject([{ length: 1, start: 0 }]);
 	});
 
-	it("preserves svelte2tsx global type imports", () => {
-		const result = transformSvelte({
+	it("preserves svelte2tsx global type imports", async () => {
+		const result = await transformSvelte({
 			content: "<button>Save</button>",
 			fileName: "/project/Component.svelte",
 			projectHandle: "project",
