@@ -74,10 +74,11 @@ export default ruleCreator.createRule(textLanguage, {
 							return [];
 						}
 
-						const issues = documentValidator.checkText(
-							[0, text.length],
-							undefined,
-							undefined,
+						const ranges = context.getSpellCheckRanges(filePath) ?? [
+							{ begin: 0, end: text.length },
+						];
+						const issues = ranges.flatMap(({ begin, end }) =>
+							documentValidator.checkText([begin, end], undefined, undefined),
 						);
 
 						const finalizedSettings =

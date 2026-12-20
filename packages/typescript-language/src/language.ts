@@ -20,6 +20,7 @@ import { convertTypeScriptDiagnosticToLanguageReport } from "./convertTypeScript
 import { createNodeVisitorsForFile } from "./createNodeVisitorsForFile.ts";
 import { createTypeScriptServerHost } from "./createTypeScriptServerHost.ts";
 import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesFromTypeScriptFile.ts";
+import { getSpellCheckRanges } from "./getSpellCheckRanges.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
 import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
@@ -132,6 +133,7 @@ export const typescriptLanguage: Language<
 								),
 						);
 					},
+					getSpellCheckRanges: () => getSpellCheckRanges(sourceFile),
 					runFileVisitors: (fileVisitors) => {
 						createNodeVisitorsForFile(fileVisitors)?.visit(services.sourceFile);
 					},
