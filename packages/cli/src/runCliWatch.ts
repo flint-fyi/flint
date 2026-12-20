@@ -6,7 +6,6 @@ import { debugForFile } from "debug-for-file";
 import {
 	applyChangesToFiles,
 	createRelayFileSystemWatcher,
-	getCacheFilePath,
 	isIgnoredRelativePath,
 	LintSession,
 	lintSessionWithCache,
@@ -54,7 +53,6 @@ export async function runCliWatch(
 		let currentRenderer: Renderer | undefined;
 		let currentTask: Promise<unknown> = Promise.resolve();
 		let importVersion = 0;
-		let lastRunCompleted = false;
 		let lintSession: LintSession | undefined;
 		let quitting = false;
 
@@ -95,10 +93,6 @@ export async function runCliWatch(
 			});
 		}
 
-		function getCacheLocation({ cacheLocation }: ProcessedConfigDefinition) {
-			return values["cache-location"] || cacheLocation;
-		}
-
 		async function rebuildSession() {
 			currentRenderer?.dispose?.();
 			currentRenderer = undefined;
@@ -114,17 +108,6 @@ export async function runCliWatch(
 			if (configDefinition === undefined) {
 				return;
 			}
-
-			// Otherwise, a run that fails after writing its cache would start another.
-			knownUnrelatedFilePaths.add(
-				pathKey(
-					path.resolve(
-						cwd,
-						getCacheFilePath(getCacheLocation(configDefinition)),
-					),
-					isCaseSensitiveFS,
-				),
-			);
 
 			lintSession = await LintSession.create(configDefinition, sessionHost);
 		}
@@ -189,9 +172,11 @@ export async function runCliWatch(
 
 		async function run({
 			filePaths,
+			ignoreCache = false,
 			rebuild,
 		}: {
 			filePaths?: Set<string>;
+			ignoreCache?: boolean;
 			rebuild: boolean;
 		}) {
 			if (quitting) {
@@ -208,12 +193,9 @@ export async function runCliWatch(
 			const renderer = createRenderer();
 			renderer.announce();
 
-			const ignoreCache =
-				!lastRunCompleted && (values["cache-ignore"] ?? false);
-			lastRunCompleted = false;
-
 			const startTime = performance.now();
-			const cacheLocation = getCacheLocation(configDefinition);
+			const cacheLocation =
+				values["cache-location"] || configDefinition.cacheLocation;
 			const { changed, formatFilePaths } = await applyFixes(
 				lintSession,
 				filePaths
@@ -229,7 +211,6 @@ export async function runCliWatch(
 			const lintResults = createLintResults(lintSession, changed);
 
 			await writeToCache(host, configFileName, lintResults, cacheLocation);
-			lastRunCompleted = true;
 
 			if (currentRenderer !== renderer) {
 				return lintSession;
@@ -312,14 +293,6 @@ export async function runCliWatch(
 				return;
 			}
 
-			// A failed run may not have linted every file, so the next one has to
-			// start over rather than only report on the files that just changed.
-			if (!lastRunCompleted) {
-				log("Rebuilding watch session after a failed run.");
-				await run({ rebuild: true });
-				return;
-			}
-
 			log("Re-linting after file changes: %o", changedFilePaths);
 			await run({ filePaths, rebuild: false });
 		}
@@ -343,7 +316,9 @@ export async function runCliWatch(
 		);
 
 		log("Running initial watch lint.");
-		queueTask(() => run({ rebuild: true }));
+		queueTask(() =>
+			run({ ignoreCache: values["cache-ignore"] ?? false, rebuild: true }),
+		);
 	});
 }
 
