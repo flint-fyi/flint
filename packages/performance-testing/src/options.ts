@@ -84,7 +84,11 @@ export function parseGenerateOptions(
 
 	const checkouts = [currentCheckout, ...values.flint.map(parseCheckout)];
 
-	if (new Set(checkouts.map(({ name }) => name)).size !== checkouts.length) {
+	// Labels name directories, which macOS and Windows don't tell apart by case.
+	if (
+		new Set(checkouts.map(({ name }) => name.toLowerCase())).size !==
+		checkouts.length
+	) {
 		throw new Error("Each --flint needs its own label.");
 	}
 

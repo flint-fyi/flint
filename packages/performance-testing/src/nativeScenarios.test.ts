@@ -1,3 +1,4 @@
+import { execa } from "execa";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -6,6 +7,23 @@ import {
 } from "./nativeScenarios.ts";
 
 describe("native timing scenarios", () => {
+	it.each([
+		[0, 0],
+		[1, 0],
+		[2, 1],
+	])(
+		"fills the cache and exits with a failure only when Flint crashes with %i",
+		async (exitCode, expected) => {
+			const warm = nativeScenarios.find(({ slug }) => slug === "warm");
+			const actual = await execa({
+				reject: false,
+				shell: true,
+			})(warm?.prepare?.(`echo filled; (exit ${exitCode})`) ?? "");
+
+			expect(actual).toMatchObject({ exitCode: expected, stdout: "filled" });
+		},
+	);
+
 	it.each(nativeScenarios)("creates a package file for $label", (scenario) => {
 		expect(createNativeScenarioFiles(scenario)["package.json"]).toEqual([
 			'{"type":"module"}',

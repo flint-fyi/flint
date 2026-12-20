@@ -34,6 +34,7 @@ const observed: ObservedRun = {
 		{ bytes: 100, name: "node" },
 		{ bytes: 50, name: "tsc" },
 	],
+	samples: 20,
 	seconds: 1,
 	stderr: "",
 	stdout:
@@ -76,6 +77,7 @@ describe(measureVariant, () => {
 			mean: 150,
 			missedProcesses: [],
 			peaks: [observed.peak, observed.peak, observed.peak],
+			samples: [20, 20, 20],
 			seconds: [1, 1, 1],
 			standardDeviation: 0,
 		});
@@ -133,13 +135,13 @@ describe(measureVariant, () => {
 		observeRun.mockResolvedValue({ ...observed, childNames: [] });
 
 		await expect(measure()).rejects.toThrow(
-			"Expected to start [tsc], but started [].",
+			"Expected to see [tsc] start, but saw [].",
 		);
 	});
 
 	it("throws when a native process wasn't expected", async () => {
 		await expect(measure({ childNames: [] })).rejects.toThrow(
-			"Expected to start [], but started [tsc].",
+			"Expected to see [] start, but saw [tsc].",
 		);
 	});
 

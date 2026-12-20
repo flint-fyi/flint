@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
 	describeCheckout,
+	findStaleness,
 	type CheckoutDescription,
 } from "./describeCheckout.ts";
 
@@ -24,13 +25,14 @@ describe(describeCheckout, () => {
 		await fs.mkdir(path.join(core, "src/nested"), { recursive: true });
 		await fs.writeFile(path.join(directory, "core.tgz"), "");
 		await fs.writeFile(path.join(directory, ".gitignore"), "dist\n*.tgz\n");
+		await fs.writeFile(path.join(directory, "pnpm-workspace.yaml"), "");
 		await fs.writeFile(path.join(core, "package.json"), "{}");
 		await fs.writeFile(path.join(core, "src/nested/index.ts"), "");
 		await fs.writeFile(path.join(core, "src/nested/index.test.ts"), "");
 
 		for (const commandArguments of [
 			["init", "--initial-branch=example"],
-			["add", "packages", ".gitignore"],
+			["add", "."],
 			[
 				"-c",
 				"user.name=Test",
@@ -46,6 +48,7 @@ describe(describeCheckout, () => {
 		}
 
 		await setModified(path.join(core, "package.json"), 1000);
+		await setModified(path.join(directory, "pnpm-workspace.yaml"), 1000);
 		await setModified(path.join(core, "src/nested/index.ts"), 1000);
 		await setModified(path.join(core, "src/nested/index.test.ts"), 5000);
 		await setModified(path.join(core, "dist"), 2000);
@@ -63,6 +66,17 @@ describe(describeCheckout, () => {
 		);
 	}
 
+	async function findExampleStaleness(
+		overrides?: Partial<CheckoutDescription>,
+	): Promise<string[]> {
+		return await findStaleness({
+			...(await describeExample()),
+			artifacts: { "@flint.fyi/core": path.join(directory, "core.tgz") },
+			path: directory,
+			...overrides,
+		});
+	}
+
 	it("describes the commit when packed after it", async () => {
 		const { stdout } = await execa("git", ["rev-parse", "HEAD"], {
 			cwd: directory,
@@ -72,7 +86,8 @@ describe(describeCheckout, () => {
 			branch: "example",
 			commit: stdout,
 			name: "flint@example",
-			stalePackages: [],
+			packed: 3_000_000,
+			stale: [],
 			uncommittedChanges: false,
 		});
 	});
@@ -88,11 +103,33 @@ describe(describeCheckout, () => {
 				time,
 			);
 
-			expect((await describeExample()).stalePackages).toEqual([
-				"@flint.fyi/core",
-			]);
+			expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
 		},
 	);
+
+	it("lists the workspace file when its catalog changed after packing", async () => {
+		await setModified(path.join(directory, "pnpm-workspace.yaml"), 4000);
+
+		expect((await describeExample()).stale).toEqual(["pnpm-workspace.yaml"]);
+	});
+
+	it("finds no staleness when nothing changed since generating", async () => {
+		expect(await findExampleStaleness()).toEqual([]);
+	});
+
+	it("warns when a checkout was built and packed again since generating", async () => {
+		expect(await findExampleStaleness({ packed: 2_000_000 })).toEqual([
+			"flint@example changed after its cases were generated, and those changes weren't measured.",
+		]);
+	});
+
+	it("warns when the packages were already stale when generating", async () => {
+		expect(
+			(await findExampleStaleness({ stale: ["@flint.fyi/core"] }))[0],
+		).toBe(
+			"flint@example was built or packed before the latest changes to @flint.fyi/core, so its packages may not match the commit listed below.",
+		);
+	});
 
 	it("notices uncommitted changes when a new file isn't tracked", async () => {
 		const added = path.join(directory, "packages/core/src/added.ts");

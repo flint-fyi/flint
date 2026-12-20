@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
-import { createRequire } from "node:module";
 import path from "node:path";
 
 import { createEnvironment } from "./createEnvironment.ts";
+import { createLinterCommand } from "./createLinterCommand.ts";
 import {
 	busyCoresThreshold,
 	createReport,
@@ -12,6 +12,7 @@ import {
 import { createTestCaseSlug } from "./createTestCaseSlug.ts";
 import { countCaseFiles } from "./creators/createCaseFiles.ts";
 import { selectComparedRules } from "./creators/files/rules.ts";
+import { findStaleness } from "./describeCheckout.ts";
 import { countBusyCores, describeMachine } from "./describeMachine.ts";
 import { readManifest } from "./manifest.ts";
 import { measureVariant, type Measurement } from "./measureVariant.ts";
@@ -20,23 +21,25 @@ import {
 	getScenarioDirectory,
 	nativeCacheLocation,
 	nativeScenarios,
+	type NativeScenario,
 } from "./nativeScenarios.ts";
 import {
 	createComparison,
 	parseMeasureOptions,
 	selectRequested,
 } from "./options.ts";
-import { quoteCommand, type Command } from "./quoteCommand.ts";
-import { resolveLinterCommand } from "./resolveLinterCommand.ts";
+import { quoteCommand } from "./quoteCommand.ts";
 import type { MeasuredCase, Results } from "./results.ts";
 import { testCasesPath } from "./testCases.ts";
 import { createVariants, type Variant } from "./variants.ts";
 
-interface Scenario {
+interface PlannedCase {
 	directory: string;
 	files: number;
 	prepare?: ((flint: string) => string) | undefined;
+	row: Omit<MeasuredCase, "variants">;
 	ruleCount: number | undefined;
+	variants: Variant[];
 }
 
 const resultsPath = "results";
@@ -72,42 +75,34 @@ const variants = selectRequested(
 	({ name }) => name,
 );
 
+const plannedCases = files.flatMap((fileCount) =>
+	rules.map((ruleSet) => planCase(fileCount, ruleSet)),
+);
+const plannedScenarios = scenarios
+	.map(planScenario)
+	.filter((planned) => planned.variants.length);
+
 // Fails before measuring anything when a reference won't be measured.
 createComparison(
-	variants.map(({ name }) => name),
+	[
+		...new Set(
+			[...plannedCases, ...plannedScenarios].flatMap((planned) =>
+				planned.variants.map(({ name }) => name),
+			),
+		),
+	],
 	options.references,
 );
 
-async function createCommand(
-	{ linter, workspace }: Variant,
-	flintArguments: readonly string[],
-): Promise<Command> {
-	const command = await resolveLinterCommand(
-		linter,
-		createRequire(
-			path.resolve(testCasesPath, workspace, "package.json"),
-		).resolve(`${linter}/package.json`),
-	);
-
-	return linter === "eslint"
-		? command
-		: [
-				...command,
-				...flintArguments,
-				"--skip-formatting",
-				"--skip-language-reports",
-			];
-}
-
 async function measure(
 	variant: Variant,
-	{ directory, files, prepare, ruleCount }: Scenario,
+	{ directory, files, prepare, ruleCount }: PlannedCase,
 ): Promise<Measurement | string> {
-	// --cache-ignore stops repeated runs from measuring a warm Flint cache
-	// against ESLint runs that have none.
-	const command = await createCommand(
-		variant,
-		prepare ? ["--cache-location", nativeCacheLocation] : ["--cache-ignore"],
+	const workspacePath = path.join(testCasesPath, variant.workspace);
+	const command = await createLinterCommand(
+		variant.linter,
+		workspacePath,
+		prepare && nativeCacheLocation,
 	);
 
 	console.log(`Measuring ${variant.name} in ${directory}...`);
@@ -115,7 +110,7 @@ async function measure(
 	try {
 		const measurement = await measureVariant(command, {
 			childNames: variant.childNames,
-			cwd: path.join(testCasesPath, variant.workspace, directory),
+			cwd: path.join(workspacePath, directory),
 			environment: createEnvironment(variant, process.env),
 			files,
 			linter: variant.linter,
@@ -136,6 +131,68 @@ async function measure(
 	}
 }
 
+async function measureInto(
+	measured: MeasuredCase[],
+	planned: PlannedCase,
+): Promise<void> {
+	const entry: MeasuredCase = { ...planned.row, variants: {} };
+	measured.push(entry);
+
+	// Measurements run one at a time: linters sharing the machine would
+	// contend for CPU and report times that say nothing about either.
+	for (const variant of planned.variants) {
+		entry.variants[variant.name] = await measure(variant, planned);
+
+		// Saving after each measurement keeps an interrupted session's results.
+		await fs.writeFile(
+			outputPath,
+			`${JSON.stringify(results, undefined, "\t")}\n`,
+		);
+	}
+}
+
+function planCase(fileCount: number, ruleSet: string): PlannedCase {
+	const testCase = { files: fileCount, rules: ruleSet };
+	const createdFiles = countCaseFiles(testCase);
+	const ruleCount = selectComparedRules(ruleSet).length;
+
+	return {
+		directory: createTestCaseSlug(testCase),
+		files: createdFiles,
+		row: {
+			labels: [
+				createdFiles.toString(),
+				ruleSet === ruleCount.toString()
+					? ruleSet
+					: `${ruleSet} (${ruleCount})`,
+			],
+			rules: ruleSet,
+		},
+		ruleCount,
+		variants,
+	};
+}
+
+function planScenario(scenario: NativeScenario): PlannedCase {
+	const ruleSet =
+		scenario.language === "typescript" ? scenario.rules.toString() : undefined;
+
+	return {
+		directory: getScenarioDirectory(scenario),
+		files: countNativeScenarioFiles(scenario),
+		prepare: scenario.prepare,
+		row: { labels: [scenario.label], rules: ruleSet },
+		ruleCount:
+			ruleSet === undefined ? undefined : selectComparedRules(ruleSet).length,
+		variants: variants.filter(({ name }) =>
+			manifest.checkouts.some(
+				(checkout) =>
+					checkout.name === name && checkout.scenarios.includes(scenario.slug),
+			),
+		),
+	};
+}
+
 const measuredCheckouts = manifest.checkouts.filter((checkout) =>
 	variants.some(({ name }) => name === checkout.name),
 );
@@ -153,12 +210,7 @@ const results: Results = {
 			variants.some(({ workspace }) => workspace === name),
 		),
 	),
-	warnings: measuredCheckouts
-		.filter(({ stalePackages }) => stalePackages.length)
-		.map(
-			({ name, stalePackages }) =>
-				`${name} has source files newer than its built or packed ${stalePackages.join(", ")}, so its packages may not match the commit listed below.`,
-		),
+	warnings: (await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
 };
 
 const busyCores = await countBusyCores();
@@ -178,80 +230,12 @@ const outputPath = path.join(
 	`${new Date().toISOString().replaceAll(":", "-")}.json`,
 );
 
-// Saving after each measurement keeps an interrupted session's results.
-async function measureInto(
-	measured: MeasuredCase[],
-	row: Omit<MeasuredCase, "variants">,
-	scenario: Scenario,
-	measuredVariants: readonly Variant[],
-): Promise<void> {
-	const entry: MeasuredCase = { ...row, variants: {} };
-	measured.push(entry);
-
-	// Measurements run one at a time: linters sharing the machine would
-	// contend for CPU and report times that say nothing about either.
-	for (const variant of measuredVariants) {
-		entry.variants[variant.name] = await measure(variant, scenario);
-		await fs.writeFile(
-			outputPath,
-			`${JSON.stringify(results, undefined, "\t")}\n`,
-		);
-	}
+for (const planned of plannedCases) {
+	await measureInto(results.cases, planned);
 }
 
-for (const fileCount of files) {
-	for (const ruleSet of rules) {
-		const testCase = { files: fileCount, rules: ruleSet };
-		const createdFiles = countCaseFiles(testCase);
-		const ruleCount = selectComparedRules(ruleSet).length;
-
-		await measureInto(
-			results.cases,
-			{
-				labels: [
-					createdFiles.toString(),
-					ruleSet === ruleCount.toString()
-						? ruleSet
-						: `${ruleSet} (${ruleCount})`,
-				],
-				rules: ruleSet,
-			},
-			{
-				directory: createTestCaseSlug(testCase),
-				files: createdFiles,
-				ruleCount,
-			},
-			variants,
-		);
-	}
-}
-
-for (const scenario of scenarios) {
-	const scenarioVariants = variants.filter(({ name }) =>
-		manifest.checkouts.some(
-			(checkout) =>
-				checkout.name === name && checkout.scenarios.includes(scenario.slug),
-		),
-	);
-	if (!scenarioVariants.length) {
-		continue;
-	}
-
-	const ruleSet =
-		scenario.language === "typescript" ? scenario.rules.toString() : undefined;
-
-	await measureInto(
-		results.scenarios,
-		{ labels: [scenario.label], rules: ruleSet },
-		{
-			directory: getScenarioDirectory(scenario),
-			files: countNativeScenarioFiles(scenario),
-			prepare: scenario.prepare,
-			ruleCount:
-				ruleSet === undefined ? undefined : selectComparedRules(ruleSet).length,
-		},
-		scenarioVariants,
-	);
+for (const planned of plannedScenarios) {
+	await measureInto(results.scenarios, planned);
 }
 
 const report = createReport(results, options.references);

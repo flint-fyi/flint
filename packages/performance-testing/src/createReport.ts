@@ -8,6 +8,9 @@ import type { Summary } from "./summarize.ts";
 /** How many cores unrelated work can keep busy before there's a warning. */
 export const busyCoresThreshold = 1.5;
 
+/** How many samples a run needs for its peak memory to be trusted. */
+const leastSamples = 8;
+
 interface Metric {
 	format: (measurement: Measurement, mostRuns: number) => string;
 	getSummary: (measurement: Measurement) => Summary | undefined;
@@ -59,8 +62,8 @@ export function createReport(
 	].toSorted((left, right) => left - right);
 
 	return [
-		`Each time is the mean of ${mostRuns} runs${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
-		`Peak memory is summed across every process of the linter, with the mean for each in parentheses, from ${memoryRuns.join(" or ") || "no"} separate runs.`,
+		`Each time is the mean of ${mostRuns} run${mostRuns === 1 ? "" : "s"}${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
+		`Peak memory is summed across every process of the linter, with the mean for each in parentheses, from separate runs (${memoryRuns.join(" or ") || "none"}).`,
 		...createSection(["files", "rules"], results.cases, mostRuns, comparison),
 		...createSection(["scenario"], results.scenarios, mostRuns, comparison),
 		...createReportDifferences(measured),
@@ -108,13 +111,18 @@ export function formatTime(time: Summary): string {
 }
 
 function countByFlintRule(
-	{ reports }: Measurement,
+	{ reports, ruleCount }: Measurement,
 	rules: string | undefined,
 ): Map<string, number> {
 	const compared = rules === undefined ? [] : selectComparedRules(rules);
 
 	return new Map(
-		Object.entries(reports)
+		Object.entries(
+			// Which rules run is only known in advance for named sets of rules.
+			rules === undefined && ruleCount !== undefined
+				? { ...reports, "(rules run)": ruleCount }
+				: reports,
+		)
 			.map(([rule, count]): [string, number] => [
 				compared.find(({ eslint }) => eslint === rule)?.flint ??
 					rule.replace(/^ts\//, ""),
@@ -189,7 +197,7 @@ function createSection(
 						[
 							...headings,
 							...names.map((name) => `${name} ${metric.heading}`),
-							...compared.map((name) => `Δ vs ${name}`),
+							...compared.map((name) => `Δ ${candidate} vs ${name}`),
 						],
 						...measured.map((row) => [
 							...row.labels,
@@ -244,6 +252,13 @@ function findWarnings({ labels, variants }: MeasuredCase): string[] {
 		) {
 			warnings.push(
 				`${prefix} used at least ${formatMebibytes(memory.largestProcessBytes)} MiB, which sampling missed.`,
+			);
+		}
+
+		const fewestSamples = Math.min(...(memory?.samples ?? []));
+		if (fewestSamples < leastSamples) {
+			warnings.push(
+				`${prefix} only had its memory sampled ${fewestSamples} times in a run, so it could have used more.`,
 			);
 		}
 

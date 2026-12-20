@@ -19,6 +19,11 @@ export interface Manifest {
 }
 
 interface GeneratedCheckout extends CheckoutDescription {
+	/** The path of each packed artifact, by package name. */
+	artifacts: Record<string, string>;
+
+	path: string;
+
 	/** Slugs of the native scenarios that the checkout has packages for. */
 	scenarios: string[];
 }
@@ -26,11 +31,14 @@ interface GeneratedCheckout extends CheckoutDescription {
 const manifestSchema: z.ZodType<Manifest> = z.object({
 	checkouts: z.array(
 		z.object({
+			artifacts: z.record(z.string(), z.string()),
 			branch: z.string(),
 			commit: z.string(),
 			name: z.string(),
+			packed: z.number(),
+			path: z.string(),
 			scenarios: z.array(z.string()),
-			stalePackages: z.array(z.string()),
+			stale: z.array(z.string()),
 			uncommittedChanges: z.boolean(),
 		}),
 	),

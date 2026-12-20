@@ -26,10 +26,12 @@ function createMeasurement(
 					{ bytes: 50 * mebibyte, name: "tsc" },
 				],
 			],
+			samples: [20, 20],
 			seconds: [mean, mean],
 			standardDeviation: 10 * mebibyte,
 		},
 		reports: { "ts/forInArrays": 1 },
+		ruleCount: undefined,
 		time: {
 			cpuSeconds: Array.from({ length: runs }, () => mean),
 			mean,
@@ -74,13 +76,13 @@ describe(createReport, () => {
 		).toMatchInlineSnapshot(`
 			"Each time is the mean of 10 runs.
 
-			Peak memory is summed across every process of the linter, with the mean for each in parentheses, from 2 separate runs.
+			Peak memory is summed across every process of the linter, with the mean for each in parentheses, from separate runs (2).
 
-			| files | rules | flint time | flint@main time | tseslint time | Δ vs flint@main | Δ vs tseslint |
+			| files | rules | flint time | flint@main time | tseslint time | Δ flint vs flint@main | Δ flint vs tseslint |
 			| --- | --- | --- | --- | --- | --- | --- |
 			| 2 | 1 | 228 ms ± 4 ms | 463 ms ± 4 ms | 1.57 s ± 0.00 s | -50.7% | -85.5% |
 
-			| files | rules | flint peak memory | flint@main peak memory | tseslint peak memory | Δ vs flint@main | Δ vs tseslint |
+			| files | rules | flint peak memory | flint@main peak memory | tseslint peak memory | Δ flint vs flint@main | Δ flint vs tseslint |
 			| --- | --- | --- | --- | --- | --- | --- |
 			| 2 | 1 | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 0.0% | 0.0% |"
 		`);
@@ -163,6 +165,47 @@ describe(createReport, () => {
 		);
 		expect(actual).toContain(
 			"- flint in 2 / 1 used at least 200 MiB, which sampling missed.",
+		);
+	});
+
+	it("marks changes when variants ran different numbers of a preset's rules", () => {
+		const actual = report([], {
+			scenarios: [
+				{
+					labels: ["Vue"],
+					rules: undefined,
+					variants: {
+						flint: createMeasurement(1, { ruleCount: 1 }),
+						"flint@main": createMeasurement(2, { ruleCount: 41 }),
+					},
+				},
+			],
+		});
+
+		expect(actual).toContain("| -50.0%\\* |");
+		expect(actual).toContain("| Vue | (rules run) | 1 | 41 |");
+	});
+
+	it("warns when a run had too few samples to find its peak", () => {
+		const measurement = createMeasurement(1);
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: {
+						...measurement,
+						memory: measurement.memory && {
+							...measurement.memory,
+							samples: [20, 3],
+						},
+					},
+				},
+			},
+		]);
+
+		expect(actual).toContain(
+			"- flint in 2 / 1 only had its memory sampled 3 times in a run, so it could have used more.",
 		);
 	});
 

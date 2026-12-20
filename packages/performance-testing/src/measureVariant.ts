@@ -32,6 +32,9 @@ export interface Measurement {
 	/** Reports made by each rule, by the linter's name for the rule. */
 	reports: Record<string, number>;
 
+	/** How many rules ran, if the linter says. */
+	ruleCount: number | undefined;
+
 	time: Summary & { cpuSeconds: number[]; seconds: number[] };
 }
 
@@ -70,6 +73,9 @@ export interface MemoryMeasurement extends Summary {
 	/** Each run's processes, at the moment their memory summed highest. */
 	peaks: ProcessMemory[][];
 
+	/** How many times each run's processes were listed. */
+	samples: number[];
+
 	/** How long the runs took while sampled, to compare with the timed ones. */
 	seconds: number[];
 }
@@ -101,7 +107,7 @@ export async function measureVariant(
 		linter === "eslint" ? [...command, "--format", "json"] : command,
 		options,
 	);
-	const reports = checkRun(
+	const { ruleCount, rules: reports } = checkRun(
 		warmup,
 		linter === "eslint"
 			? parseESLintJson(warmup.stdout)
@@ -114,7 +120,11 @@ export async function measureVariant(
 	const runs = options.runs ?? (slow ? 3 : 10);
 
 	function checkRepeated(run: CheckableRun): void {
-		const repeated = checkRun(run, parseReports(linter, run.stdout), options);
+		const { rules: repeated } = checkRun(
+			run,
+			parseReports(linter, run.stdout),
+			options,
+		);
 		if (!isDeepStrictEqual(repeated, reports)) {
 			throw new Error(
 				`Runs made different reports: ${JSON.stringify([reports, repeated])}`,
@@ -152,6 +162,7 @@ export async function measureVariant(
 		backgroundCores: summarize(backgroundCores).mean,
 		memory: summarizeMemory(observed, timed, childNames),
 		reports,
+		ruleCount,
 		time: {
 			...summarize(seconds),
 			cpuSeconds: timed.map((run) => run.cpuSeconds),
@@ -177,20 +188,20 @@ function checkChildNames(
 	const native = started.filter(isNativeProcess);
 	if (!isDeepStrictEqual(native, expected)) {
 		throw new Error(
-			`Expected to start [${expected.join(", ")}], but started [${native.join(", ")}].`,
+			`Expected to see [${expected.join(", ")}] start, but saw [${native.join(", ")}].`,
 		);
 	}
 }
 
 /**
- * Finds the reports that a run made.
+ * Gives what a run reported.
  * @throws If the run crashed, or didn't lint everything.
  */
 function checkRun(
 	{ exitCode, stderr, stdout }: CheckableRun,
 	parsed: ParsedReports | undefined,
 	{ files, ruleCount }: MeasureOptions,
-): Record<string, number> {
+): ParsedReports {
 	if (!parsed || exitCode !== (countReports(parsed.rules) ? 1 : 0)) {
 		throw new Error(
 			`Failed with exit code ${exitCode}:\n${(stderr || stdout).slice(-2000)}`,
@@ -209,7 +220,7 @@ function checkRun(
 		throw new Error(`Ran ${parsed.ruleCount} rules instead of ${ruleCount}.`);
 	}
 
-	return parsed.rules;
+	return parsed;
 }
 
 function isNativeProcess(name: string): boolean {
@@ -258,6 +269,7 @@ function summarizeMemory(
 				peaks.some((peak) => peak.every((process) => process.name !== name)),
 		),
 		peaks,
+		samples: observed.map(({ samples }) => samples),
 		seconds: observed.map(({ seconds }) => seconds),
 	};
 }

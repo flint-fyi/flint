@@ -91,8 +91,9 @@ Hyperfine's own peak memory only covers the single largest process, which leaves
 Resident memory counts pages that processes share once for each of them.
 
 A variant shows as `failed` instead of getting a time when any of its runs crashes, lints a different number of files, or changes what it reports.
-Flint also fails when it runs a different number of rules, and typescript-eslint when its backend starts the wrong native process.
-Changes are marked with `\*`, and the rules are listed, when two variants reported different problems.
+Flint also fails when it runs a different number of rules than the case has, and typescript-eslint when its backend starts the wrong native process.
+Changes are marked with `\*`, and the rules are listed, when a rule didn't report the same number of problems in both variants.
+The Astro, Svelte, and Vue scenarios run each checkout's own `logical` preset, so their changes are also marked when the numbers of rules differ.
 
 The warm and changed-file scenarios prepare the cache again before every run so runs do not share cache state.
 Linters only get the environment variables that programs need to start, so variables such as `NODE_OPTIONS` can't change what is measured.
@@ -101,6 +102,7 @@ Results include a warning when:
 
 - Other programs kept more than 1.5 cores busy on average during timing
 - Memory sampling missed a native process, or memory that Hyperfine saw a single process use
-- A checkout's source files are newer than its built or packed packages
+- Memory was sampled fewer than 8 times in a run
+- A checkout's source files were newer than its built or packed packages, or changed after `generate`
 
 Rules aren't timed individually, because Flint doesn't expose timings within a run and the first rule to ask for a type pays for every later rule that reuses it.

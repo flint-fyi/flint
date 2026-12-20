@@ -64,8 +64,8 @@ describe(parseGenerateOptions, () => {
 	it.each([
 		["a checkout has no label", ["--flint", "/repos/flint"], "label=path"],
 		[
-			"two checkouts share a label",
-			["--flint", "a=/b", "--flint", "a=/c"],
+			"two labels only differ by case",
+			["--flint", "a=/b", "--flint", "A=/c"],
 			"its own label",
 		],
 		["a rule is unknown", ["--rules", "missing"], "Unknown rules: missing"],

@@ -22,7 +22,8 @@ export const nativeCacheLocation = ".flint-benchmark-cache";
 const packageFile: FileToWrite = ['{"type":"module"}', "json"];
 
 function createWarmCacheScript(flint: string): string {
-	return `rm -rf ${nativeCacheLocation} && (${flint} || true)`;
+	// Flint exits with 1 when it has reports, and 2 when it crashes.
+	return `rm -rf ${nativeCacheLocation} && (${flint} || [ $? -eq 1 ])`;
 }
 
 export const nativeScenarios: NativeScenario[] = [
@@ -73,6 +74,13 @@ const items: string[] = ["one", "two", "three"];
 <template><ul><li v-for="item in items" :key="item">{{ item }}</li></ul></template>`,
 } as const;
 
+// Without any reports, rules that silently stopped working would look fast.
+const embeddedSourcesWithReports = {
+	astro: `<Widget client:only />`,
+	svelte: `<head></head>`,
+	vue: `<template><ul><li v-for="item in ['one', 'two']">{{ item }}</li></ul></template>`,
+} as const;
+
 export function countNativeScenarioFiles({ language }: NativeScenario): number {
 	return language === "typescript" ? 256 : 128;
 }
@@ -111,7 +119,10 @@ export function createNativeScenarioFiles(scenario: NativeScenario): Structure {
 		src: Object.fromEntries(
 			Array.from({ length: countNativeScenarioFiles(scenario) }, (_, index) => [
 				`component-${index}.${language}`,
-				[embeddedSources[language], "html"],
+				[
+					(index ? embeddedSources : embeddedSourcesWithReports)[language],
+					"html",
+				],
 			]),
 		),
 		"tsconfig.json": [createStandardTSConfigFile(), "json"],

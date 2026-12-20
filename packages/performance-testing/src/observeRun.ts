@@ -22,6 +22,9 @@ export interface ObservedRun {
 	 */
 	peak: ProcessMemory[] | undefined;
 
+	/** How many times the processes were listed. */
+	samples: number;
+
 	seconds: number;
 	stderr: string;
 	stdout: string;
@@ -67,6 +70,7 @@ export async function observeRun(
 
 	const childNames = new Set<string>();
 	let peak: ProcessMemory[] = [];
+	let samples = 0;
 
 	// Each listing takes long enough that any wait between them can leave a short
 	// run's peak, or its native process altogether, unseen.
@@ -80,6 +84,7 @@ export async function observeRun(
 				return;
 			}
 
+			samples += 1;
 			const tree = findProcessTree(
 				listed.stdout,
 				child.pid,
@@ -102,6 +107,7 @@ export async function observeRun(
 		...exit,
 		childNames: peak.length ? [...childNames].toSorted() : undefined,
 		peak: peak.length ? peak : undefined,
+		samples,
 		stderr: Buffer.concat(stderr).toString(),
 		stdout: Buffer.concat(stdout).toString(),
 	};

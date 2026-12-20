@@ -92,6 +92,8 @@ async function prepareCheckout(
 
 	return {
 		...(await describeCheckout(checkout, artifacts)),
+		artifacts: Object.fromEntries(artifacts),
+		path: checkout.path,
 		scenarios: scenarios.map(({ slug }) => slug),
 	};
 }

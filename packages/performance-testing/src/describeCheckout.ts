@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import { execa } from "execa";
 
@@ -10,11 +11,17 @@ export interface CheckoutDescription {
 	commit: string;
 	name: string;
 
-	/** Packages whose source changed after they were last built or packed. */
-	stalePackages: string[];
+	/** When the last artifact was packed, in milliseconds since the epoch. */
+	packed: number;
+
+	/** What changed after it was last built or packed. */
+	stale: string[];
 
 	uncommittedChanges: boolean;
 }
+
+/** Packing replaces each catalog: version with the one in this file. */
+const workspaceFile = "pnpm-workspace.yaml";
 
 /**
  * Describes the code in a checkout, and whether its packed artifacts match it.
@@ -24,29 +31,66 @@ export async function describeCheckout(
 	artifacts: ReadonlyMap<string, string>,
 ): Promise<CheckoutDescription> {
 	const git = execa({ cwd: checkout.path });
-	const [branch, commit, status, stale] = await Promise.all([
-		git("git", ["branch", "--show-current"]),
-		git("git", ["rev-parse", "HEAD"]),
-		git("git", ["status", "--porcelain", "--", "packages"]),
-		Promise.all(
-			Array.from(artifacts, async ([packageName, artifact]) =>
-				(await isStale(
-					path.join(checkout.path, "packages", path.basename(packageName)),
-					artifact,
-				))
-					? [packageName]
-					: [],
+	const [branch, commit, status, packed, workspaceModified, stalePackages] =
+		await Promise.all([
+			git("git", ["branch", "--show-current"]),
+			git("git", ["rev-parse", "HEAD"]),
+			git("git", ["status", "--porcelain", "--", "packages", workspaceFile]),
+			Promise.all(Array.from(artifacts.values(), getModifiedTime)),
+			getModifiedTime(path.join(checkout.path, workspaceFile)),
+			Promise.all(
+				Array.from(artifacts, async ([packageName, artifact]) =>
+					(await isStale(
+						path.join(checkout.path, "packages", path.basename(packageName)),
+						artifact,
+					))
+						? [packageName]
+						: [],
+				),
 			),
-		),
-	]);
+		]);
 
 	return {
 		branch: branch.stdout,
 		commit: commit.stdout,
 		name: checkout.name,
-		stalePackages: stale.flat(),
+		packed: Math.max(...packed),
+		stale: [
+			...stalePackages.flat(),
+			...(workspaceModified > Math.min(...packed) ? [workspaceFile] : []),
+		],
 		uncommittedChanges: status.stdout !== "",
 	};
+}
+
+/**
+ * Warns when what was installed for a checkout isn't its current code.
+ */
+export async function findStaleness(
+	generated: CheckoutDescription & {
+		artifacts: Record<string, string>;
+		path: string;
+	},
+): Promise<string[]> {
+	const { commit, name, packed, stale } = await describeCheckout(
+		generated,
+		new Map(Object.entries(generated.artifacts)),
+	);
+
+	return [
+		...(generated.stale.length
+			? [
+					`${name} was built or packed before the latest changes to ${generated.stale.join(", ")}, so its packages may not match the commit listed below.`,
+				]
+			: []),
+		...(commit === generated.commit &&
+		packed === generated.packed &&
+		isDeepStrictEqual(stale, generated.stale)
+			? []
+			: [
+					`${name} changed after its cases were generated, and those changes weren't measured.`,
+				]),
+	];
 }
 
 async function getModifiedTime(filePath: string): Promise<number> {
