@@ -19,6 +19,13 @@ export interface Results {
 
 	machine: string[];
 	scenarios: MeasuredCase[];
+
+	/**
+	 * Names of every variant to measure, in order, unless they were saved before
+	 * cases could leave some out.
+	 */
+	variants?: string[];
+
 	versions: Record<string, string[]>;
 	warnings: string[];
 }

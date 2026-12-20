@@ -41,6 +41,12 @@ describe(selectComparedRules, () => {
 		["only a different rule", "charAtComparisons", undefined],
 		["a rule just for JavaScript", "getterReturns", undefined],
 		["a rule that checks less", "arrayIncludesMethods", undefined],
+		["a rule that checks something else", "arrayLoops", undefined],
+		[
+			"a rule that checks another way to write it",
+			"arrayExistenceChecksConsistency",
+			undefined,
+		],
 	])(
 		"selects the matching Oxlint rule when it's from %s",
 		(_, flint, expected) => {

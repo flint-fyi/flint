@@ -6,7 +6,7 @@ export interface ComparedRule {
 	eslint: string;
 	flint: string;
 
-	/** The Oxlint rule that checks the same as the ESLint one, if there is one. */
+	/** The Oxlint rule that checks what the others do, if there is one. */
 	oxlint: string | undefined;
 
 	preset: string | undefined;
@@ -39,11 +39,17 @@ function selectESLintRule(references: LinterRuleReference[]) {
 		);
 }
 
-const unequalOxlintRules = new Set([
-	// Only runs on JavaScript files, while cases are in TypeScript.
-	"eslint/getter-return",
-	// Only checks indexOf(), and not the some() calls that Flint's rule is about.
-	"unicorn/prefer-includes",
+// Flint rules whose ESLint and Oxlint rules of the same name aren't comparable.
+const incomparableRules = new Set([
+	// Flint checks comparisons with an inline index search, and the others check
+	// comparisons with a variable that holds its result.
+	"arrayExistenceChecksConsistency",
+	// Flint and ESLint check some(), while Oxlint only checks indexOf().
+	"arrayIncludesMethods",
+	// Flint checks forEach() calls, and the others check for loops.
+	"arrayLoops",
+	// Oxlint only checks JavaScript files, while cases are in TypeScript.
+	"getterReturns",
 ]);
 
 // Oxlint names its rules after the ESLint rules that they're ported from.
@@ -62,10 +68,7 @@ function selectOxlintRule(
 					.replace(/^@typescript-eslint$/, "typescript");
 	const named = references
 		.map((reference) => reference.name)
-		.filter(
-			(reference) =>
-				reference.endsWith(`/${name}`) && !unequalOxlintRules.has(reference),
-		);
+		.filter((reference) => reference.endsWith(`/${name}`));
 
 	return named.find((rule) => rule === `${plugin}/${name}`) ?? named[0];
 }
@@ -88,7 +91,9 @@ const comparableRules: ComparedRule[] = ruleData
 			{
 				eslint,
 				flint: flint.name,
-				oxlint: selectOxlintRule(eslint, details.oxlint),
+				oxlint: incomparableRules.has(flint.name)
+					? undefined
+					: selectOxlintRule(eslint, details.oxlint),
 				preset: flint.preset,
 			},
 		];

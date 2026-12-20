@@ -42,7 +42,7 @@ const oxlintOutput = `
    \`----
 
 Found 0 warnings and 2 errors.
-Finished in 1.2s on 128 files with 181 rules using 10 threads.
+Finished in 1.2s on 128 files with 178 rules using 10 threads.
 `;
 
 describe(parseReports, () => {
@@ -62,11 +62,34 @@ describe(parseReports, () => {
 		});
 	});
 
-	it("counts each rule when Oxlint shows code under its reports", () => {
-		expect(parseReports("oxlint", oxlintOutput)).toEqual({
-			files: 128,
-			ruleCount: 181,
-			rules: { "eslint/no-empty": 1, "typescript/no-for-in-array": 1 },
+	it.each(["x", "×"])(
+		"counts each rule when Oxlint marks its reports with %s",
+		(mark) => {
+			expect(
+				parseReports("oxlint", oxlintOutput.replaceAll("  x ", `  ${mark} `)),
+			).toEqual({
+				files: 128,
+				ruleCount: 178,
+				rules: { "eslint/no-empty": 1, "typescript/no-for-in-array": 1 },
+			});
+		},
+	);
+
+	it("counts one report when Oxlint only has one", () => {
+		expect(
+			parseReports(
+				"oxlint",
+				`
+  x typescript(no-for-in-array): For-in loops over arrays skips holes
+
+Found 0 warnings and 1 error.
+Finished in 79ms on 2 files with 1 rules using 10 threads.
+`,
+			),
+		).toEqual({
+			files: 2,
+			ruleCount: 1,
+			rules: { "typescript/no-for-in-array": 1 },
 		});
 	});
 

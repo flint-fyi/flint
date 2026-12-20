@@ -95,13 +95,12 @@ const plannedVariants = new Set(
 	[...plannedCases, ...plannedScenarios].flatMap((planned) => planned.variants),
 );
 
-// Fails before measuring anything when a reference won't be measured.
-createComparison(
-	variants.flatMap((variant) =>
-		plannedVariants.has(variant) ? variant.name : [],
-	),
-	options.references,
+const plannedNames = variants.flatMap((variant) =>
+	plannedVariants.has(variant) ? variant.name : [],
 );
+
+// Fails before measuring anything when a reference won't be measured.
+createComparison(plannedNames, options.references);
 
 async function measure(
 	variant: Variant,
@@ -214,6 +213,7 @@ const results: Results = {
 	),
 	machine: await describeMachine(),
 	scenarios: [],
+	variants: plannedNames,
 	versions: Object.fromEntries(
 		Object.entries(manifest.versions).filter(([name]) =>
 			plannedVariants.values().some(({ workspace }) => workspace === name),

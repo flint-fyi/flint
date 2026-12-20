@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createVariants } from "./variants.ts";
+import { createVariants, nativeProcessNames } from "./variants.ts";
 
 describe(createVariants, () => {
 	it("expects each linter's own native process when created", () => {
@@ -18,6 +18,22 @@ describe(createVariants, () => {
 			["tsrs", ["tsrs"], "eslint"],
 			[undefined, ["tsgolint"], "oxlint"],
 		]);
+	});
+
+	it("only uses known native processes when variants expect some", () => {
+		const expected = createVariants([]).flatMap(
+			({ childNames = [] }) => childNames,
+		);
+
+		expect(nativeProcessNames).toEqual(expect.arrayContaining(expected));
+	});
+
+	it("only measures ESLint and Flint when nothing else is asked for", () => {
+		const actual = createVariants(["flint"])
+			.filter(({ optional }) => !optional)
+			.map(({ name }) => name);
+
+		expect(actual).toEqual(["tseslint", "flint"]);
 	});
 
 	it("uses each checkout's own workspace when there are several", () => {
