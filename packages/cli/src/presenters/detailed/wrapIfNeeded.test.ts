@@ -14,7 +14,7 @@ vi.hoisted(() => {
 
 expect.addSnapshotSerializer(ansiSerializer);
 
-describe("wrapIfNeeded", () => {
+describe(wrapIfNeeded, () => {
 	it("preserves inner colors on continuation lines", () => {
 		const output = wrapIfNeeded(
 			(text) => styleText("#bbeeff", text),
