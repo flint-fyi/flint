@@ -28,5 +28,5 @@ The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as 
 A panic unwinds to the session, which answers with a `panic: ` error.
 A stack overflow or running out of memory ends the whole process, where it would otherwise end only the child process.
 
-tsrs reserves a fixed range of addresses on Linux and macOS, so one process can only load one copy of the addon there.
-Several sessions and worker threads can share that copy.
+tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
+Several sessions and worker threads can share one copy.
