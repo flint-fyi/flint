@@ -45,6 +45,7 @@ describe(observeRun, () => {
 
 		expect(actual.seconds).toBeGreaterThan(0.3);
 		expect(actual.seconds).toBeLessThan(30);
+		expect(actual.samples).toBeLessThan(actual.seconds * 500);
 	});
 
 	it("has no exit code when a signal ends the command", async () => {

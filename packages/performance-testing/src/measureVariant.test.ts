@@ -120,6 +120,7 @@ describe(measureVariant, () => {
 		["crashes", { exitCode: 1, stderr: "Cannot find module", stdout: "" }],
 		["fails after linting", { exitCode: 2 }],
 		["is killed", { exitCode: undefined }],
+		["reports problems and then fails", { ...reporting, exitCode: 2 }],
 	])("throws without timing when the linter %s", async (_, overrides) => {
 		observeRun.mockResolvedValue({ ...observed, ...overrides });
 

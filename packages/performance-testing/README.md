@@ -54,16 +54,16 @@ pnpm --filter=performance-testing measure --variants tseslint,tseslint-tsgo,flin
 
 Lists are separated by commas, and `none` is an empty list.
 
-| Option                   | Scripts               | What it sets                                                                                  |
-| ------------------------ | --------------------- | --------------------------------------------------------------------------------------------- |
-| `--files`                | `generate`, `measure` | File counts                                                                                   |
-| `--rules`                | `generate`, `measure` | Rule sets: `1`, `common`, `many`, `extra` (`many` without `common`), or any single Flint rule |
-| `--flint <label>=<path>` | `generate`            | Another Flint checkout, as many times as needed                                               |
-| `--variants`             | `measure`             | Variants to measure                                                                           |
-| `--scenarios`            | `measure`             | Scenarios to measure                                                                          |
-| `--runs`                 | `measure`             | Timed runs, instead of 10, or 3 for commands that take at least 10 seconds                    |
-| `--memory-runs`          | `measure`             | Memory runs, instead of 3, or 2 for commands that take at least 10 seconds                    |
-| `--references`           | `measure`, `report`   | Variants to compare against, instead of every other measured one                              |
+| Option                   | Scripts               | What it sets                                                                                                           |
+| ------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--files`                | `generate`, `measure` | File counts, rounded to a power of two                                                                                 |
+| `--rules`                | `generate`, `measure` | Rule sets: `1`, `common`, `many`, `extra` (`many` without `common`), or any single `ts` rule with an ESLint equivalent |
+| `--flint <label>=<path>` | `generate`            | Another Flint checkout, as many times as needed                                                                        |
+| `--variants`             | `measure`             | Variants to measure                                                                                                    |
+| `--scenarios`            | `measure`             | Scenarios to measure                                                                                                   |
+| `--runs`                 | `measure`             | Timed runs, instead of 10, or 3 for commands that take at least 10 seconds                                             |
+| `--memory-runs`          | `measure`             | Memory runs, instead of 3, or 2 for commands that take at least 10 seconds                                             |
+| `--references`           | `measure`, `report`   | Variants to compare against, instead of every other measured one                                                       |
 
 `measure` can only select what `generate` was told to create.
 Changes are given for `flint`, or for the last measured variant when `flint` isn't measured.
@@ -99,6 +99,7 @@ Flint's number of files is how many it found, so reports in some of the nested f
 The Astro, Svelte, and Vue scenarios run each checkout's own `logical` preset, so their changes are also marked when the numbers of rules differ.
 
 The warm and changed-file scenarios prepare the cache again before every run so runs do not share cache state.
+The changed-file scenario adds a report to its file, so measure it beside another checkout to see whether a stale cache hid that report.
 Linters only get the environment variables that programs need to start, so variables such as `NODE_OPTIONS` can't change what is measured.
 
 Results include a warning when:

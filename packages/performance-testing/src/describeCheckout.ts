@@ -31,11 +31,20 @@ export async function describeCheckout(
 	artifacts: ReadonlyMap<string, string>,
 ): Promise<CheckoutDescription> {
 	const git = execa({ cwd: checkout.path });
+	const packagePaths = Array.from(artifacts.keys(), (packageName) =>
+		path.join("packages", path.basename(packageName)),
+	);
 	const [branch, commit, status, packed, workspaceModified, stalePackages] =
 		await Promise.all([
 			git("git", ["branch", "--show-current"]),
 			git("git", ["rev-parse", "HEAD"]),
-			git("git", ["status", "--porcelain", "--", "packages", workspaceFile]),
+			git("git", [
+				"status",
+				"--porcelain",
+				"--",
+				...packagePaths,
+				workspaceFile,
+			]),
 			Promise.all(Array.from(artifacts.values(), getModifiedTime)),
 			getModifiedTime(path.join(checkout.path, workspaceFile)),
 			Promise.all(
@@ -104,7 +113,7 @@ async function isStale(
 		withFileTypes: true,
 	});
 	const [built, packed, ...changed] = await Promise.all([
-		getModifiedTime(path.join(packagePath, "dist")),
+		getModifiedTime(path.join(packagePath, "dist/index.mjs")),
 		getModifiedTime(artifact),
 		getModifiedTime(path.join(packagePath, "package.json")),
 		...sources

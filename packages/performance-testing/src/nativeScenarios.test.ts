@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
 	createNativeScenarioFiles,
+	nativeCacheLocation,
 	nativeScenarios,
 } from "./nativeScenarios.ts";
 
@@ -37,11 +38,13 @@ describe("native timing scenarios", () => {
 		try {
 			await fs.mkdir(path.join(directory, "src"));
 			await fs.writeFile(path.join(directory, "benchmark-input.ts"), "input;");
+			await fs.writeFile(path.join(directory, nativeCacheLocation), "stale");
 			const linted = await execa({ cwd: directory, shell: true })(
 				changed?.prepare?.("cat src/index.ts") ?? "",
 			);
 
 			expect(linted.stdout).toBe("input;");
+			expect(await fs.readdir(directory)).not.toContain(nativeCacheLocation);
 			expect(
 				(await fs.readFile(path.join(directory, "src/index.ts"))).toString(),
 			).toBe('input;\nfor (const key in ["changed"]) {}\n');
@@ -75,6 +78,13 @@ describe("native timing scenarios", () => {
 			expect(
 				Object.keys(createNativeScenarioFiles(scenario).src ?? {}),
 			).toHaveLength(128);
+			expect(
+				new Set(
+					Object.values(createNativeScenarioFiles(scenario).src ?? {}).map(
+						(file) => JSON.stringify(file),
+					),
+				).size,
+			).toBe(2);
 			expect(
 				Object.values(createNativeScenarioFiles(scenario).src ?? {}).every(
 					(file) => Array.isArray(file) && file[1] === "html",

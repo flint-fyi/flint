@@ -26,6 +26,7 @@ describe(describeCheckout, () => {
 		await fs.writeFile(path.join(directory, "core.tgz"), "");
 		await fs.writeFile(path.join(directory, ".gitignore"), "dist\n*.tgz\n");
 		await fs.writeFile(path.join(directory, "pnpm-workspace.yaml"), "");
+		await fs.writeFile(path.join(core, "dist/index.mjs"), "");
 		await fs.writeFile(path.join(core, "package.json"), "{}");
 		await fs.writeFile(path.join(core, "src/nested/index.ts"), "");
 		await fs.writeFile(path.join(core, "src/nested/index.test.ts"), "");
@@ -51,7 +52,9 @@ describe(describeCheckout, () => {
 		await setModified(path.join(directory, "pnpm-workspace.yaml"), 1000);
 		await setModified(path.join(core, "src/nested/index.ts"), 1000);
 		await setModified(path.join(core, "src/nested/index.test.ts"), 5000);
-		await setModified(path.join(core, "dist"), 2000);
+		await setModified(path.join(core, "dist/index.mjs"), 2000);
+		// Building again overwrites files, which leaves the directory's time alone.
+		await setModified(path.join(core, "dist"), 500);
 		await setModified(path.join(directory, "core.tgz"), 3000);
 	});
 
@@ -106,6 +109,21 @@ describe(describeCheckout, () => {
 			expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
 		},
 	);
+
+	it("lists a package when its package file changed after packing", async () => {
+		await setModified(path.join(directory, "packages/core/package.json"), 4000);
+
+		expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
+	});
+
+	it("ignores uncommitted changes when they're in a package that isn't measured", async () => {
+		await fs.mkdir(path.join(directory, "packages/site"));
+		await fs.writeFile(path.join(directory, "packages/site/added.ts"), "");
+
+		expect(await describeExample()).toMatchObject({
+			uncommittedChanges: false,
+		});
+	});
 
 	it("lists the workspace file when its catalog changed after packing", async () => {
 		await setModified(path.join(directory, "pnpm-workspace.yaml"), 4000);

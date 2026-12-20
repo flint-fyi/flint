@@ -78,19 +78,22 @@ const variants = selectRequested(
 const plannedCases = files.flatMap((fileCount) =>
 	rules.map((ruleSet) => planCase(fileCount, ruleSet)),
 );
-const plannedScenarios = scenarios
-	.map(planScenario)
-	.filter((planned) => planned.variants.length);
+const plannedScenarios = scenarios.map(planScenario).filter((planned) => {
+	if (!planned.variants.length && options.scenarios) {
+		throw new Error(
+			`No selected variant has the packages for ${planned.directory}.`,
+		);
+	}
+
+	return planned.variants.length;
+});
+const plannedVariants = new Set(
+	[...plannedCases, ...plannedScenarios].flatMap((planned) => planned.variants),
+);
 
 // Fails before measuring anything when a reference won't be measured.
 createComparison(
-	[
-		...new Set(
-			[...plannedCases, ...plannedScenarios].flatMap((planned) =>
-				planned.variants.map(({ name }) => name),
-			),
-		),
-	],
+	Array.from(plannedVariants, ({ name }) => name),
 	options.references,
 );
 
@@ -194,7 +197,7 @@ function planScenario(scenario: NativeScenario): PlannedCase {
 }
 
 const measuredCheckouts = manifest.checkouts.filter((checkout) =>
-	variants.some(({ name }) => name === checkout.name),
+	plannedVariants.values().some(({ name }) => name === checkout.name),
 );
 
 const results: Results = {
@@ -207,7 +210,7 @@ const results: Results = {
 	scenarios: [],
 	versions: Object.fromEntries(
 		Object.entries(manifest.versions).filter(([name]) =>
-			variants.some(({ workspace }) => workspace === name),
+			plannedVariants.values().some(({ workspace }) => workspace === name),
 		),
 	),
 	warnings: (await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
