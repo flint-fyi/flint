@@ -61,8 +61,10 @@ Every session in the process shares tsrs's thread pool:
   A stack overflow prints no message.
 - Once a request panicked or a callback threw, closing the session doesn't clean it up, as tsrs could panic again and end the process.
   Its memory and content mapper processes stay until Flint exits.
-- tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
+- tsrs reserves a fixed range of addresses on macOS and Linux x64, so loading programs through a second copy of the addon aborts the process there.
   Several sessions and worker threads can share one copy.
+- On Linux arm64, the addon is built with tsrs's plain pointers, which take 8 bytes instead of 4.
+  The compressed pointers' fixed range there, at 68-100 GiB, is already taken inside Node.js, so tsrs aborted on its first allocation.
 - The addon doesn't build for Windows on Arm, which corosensei doesn't support.
   There, Flint can run in an x64 Node.js, which Windows emulates, once the package manager also installs x64 packages, such as with `x64` in pnpm's `supportedArchitectures.cpu`.
 - The glibc Linux builds need glibc 2.35 or later, as tsrs's do.
