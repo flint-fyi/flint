@@ -2057,6 +2057,42 @@ importers:
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4)
+    optionalDependencies:
+      '@flint.fyi/tsrs-binding-darwin-arm64':
+        specifier: workspace:*
+        version: link:npm/darwin-arm64
+      '@flint.fyi/tsrs-binding-darwin-x64':
+        specifier: workspace:*
+        version: link:npm/darwin-x64
+      '@flint.fyi/tsrs-binding-linux-arm64-gnu':
+        specifier: workspace:*
+        version: link:npm/linux-arm64-gnu
+      '@flint.fyi/tsrs-binding-linux-arm64-musl':
+        specifier: workspace:*
+        version: link:npm/linux-arm64-musl
+      '@flint.fyi/tsrs-binding-linux-x64-gnu':
+        specifier: workspace:*
+        version: link:npm/linux-x64-gnu
+      '@flint.fyi/tsrs-binding-linux-x64-musl':
+        specifier: workspace:*
+        version: link:npm/linux-x64-musl
+      '@flint.fyi/tsrs-binding-win32-x64':
+        specifier: workspace:*
+        version: link:npm/win32-x64
+
+  packages/typescript-language/npm/darwin-arm64: {}
+
+  packages/typescript-language/npm/darwin-x64: {}
+
+  packages/typescript-language/npm/linux-arm64-gnu: {}
+
+  packages/typescript-language/npm/linux-arm64-musl: {}
+
+  packages/typescript-language/npm/linux-x64-gnu: {}
+
+  packages/typescript-language/npm/linux-x64-musl: {}
+
+  packages/typescript-language/npm/win32-x64: {}
 
   packages/utils:
     dependencies:

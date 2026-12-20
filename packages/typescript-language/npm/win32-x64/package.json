@@ -1,0 +1,39 @@
+{
+	"name": "@flint.fyi/tsrs-binding-win32-x64",
+	"version": "0.22.0",
+	"description": "[Experimental] The win32-x64 build of the native addon that runs tsrs for Flint's TypeScript language.",
+	"homepage": "https://flint.fyi",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/flint-fyi/flint.git",
+		"directory": "packages/typescript-language/npm/win32-x64"
+	},
+	"license": "MIT",
+	"author": {
+		"name": "Flint Team",
+		"url": "https://flint.fyi/project/team/"
+	},
+	"sideEffects": true,
+	"type": "module",
+	"exports": {
+		".": "./tsrs.node",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"THIRD-PARTY-NOTICES.txt",
+		"tsrs.node"
+	],
+	"engines": {
+		"node": ">=26.1.0"
+	},
+	"os": [
+		"win32"
+	],
+	"cpu": [
+		"x64"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"preferUnplugged": true
+}

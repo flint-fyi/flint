@@ -3,6 +3,8 @@ node_modules
 packages/*/.astro
 packages/*/dist
 packages/*/lib
+packages/typescript-language/npm/*/THIRD-PARTY-NOTICES.txt
+packages/typescript-language/npm/*/tsrs.node
 packages/typescript-language/tsrs.node
 tsconfig.vitest-temp.json
 /*.tgz

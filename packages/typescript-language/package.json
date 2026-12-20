@@ -24,8 +24,7 @@
 		"./test-utils": "./src/test/createNativeSourceFile.testUtils.ts"
 	},
 	"files": [
-		"dist/",
-		"tsrs.node"
+		"dist/"
 	],
 	"scripts": {
 		"build:tsrs": "node scripts/build-tsrs-binding.ts",
@@ -46,6 +45,15 @@
 		"prettier": "catalog:dev",
 		"tsdown": "catalog:dev",
 		"vitest": "catalog:dev"
+	},
+	"optionalDependencies": {
+		"@flint.fyi/tsrs-binding-darwin-arm64": "workspace:*",
+		"@flint.fyi/tsrs-binding-darwin-x64": "workspace:*",
+		"@flint.fyi/tsrs-binding-linux-arm64-gnu": "workspace:*",
+		"@flint.fyi/tsrs-binding-linux-arm64-musl": "workspace:*",
+		"@flint.fyi/tsrs-binding-linux-x64-gnu": "workspace:*",
+		"@flint.fyi/tsrs-binding-linux-x64-musl": "workspace:*",
+		"@flint.fyi/tsrs-binding-win32-x64": "workspace:*"
 	},
 	"engines": {
 		"node": ">=26.1.0"

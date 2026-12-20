@@ -5,7 +5,7 @@
 		{ "repo": "flint-fyi/flint", "disableThanks": true }
 	],
 	"commit": false,
-	"fixed": [],
+	"fixed": [["@flint.fyi/typescript-language", "@flint.fyi/tsrs-binding-*"]],
 	"linked": [],
 	"access": "public",
 	"baseBranch": "main",
