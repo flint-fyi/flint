@@ -25,7 +25,11 @@ let fixtureDirectory: string;
 function runFixtureFlint(
 	env?: Record<string, string>,
 ): Promise<RunFlintResult> {
-	return runFlint(fixtureDirectory, ["--skip-formatting"], env);
+	return runFlint(fixtureDirectory, ["--skip-formatting"], {
+		// pnpm's `vitest` bin points this at the workspace's own dependencies.
+		NODE_PATH: "",
+		...env,
+	});
 }
 
 const requireFromTypeScriptLanguage = createRequire(
