@@ -1,6 +1,7 @@
 //! Runs tsrs's API session inside Node.js, so that a request is a function call.
 
 use std::cell::{Cell, OnceCell, RefCell};
+use std::mem;
 use std::ptr;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -8,6 +9,7 @@ use std::thread;
 
 use corosensei::stack::DefaultStack;
 use corosensei::{Coroutine, CoroutineResult, Yielder};
+use memchr::memmem;
 use napi::bindgen_prelude::*;
 use napi::{Env, JsString, JsValue, sys};
 use napi_derive::napi;
@@ -109,6 +111,9 @@ pub struct Session {
     /// Empty once closed.
     session: RefCell<Option<Arc<tsrs_api::Session>>>,
     busy: Cell<bool>,
+    /// Set once a request panicked, which may have poisoned locks that cleaning up takes: that would panic again, and
+    /// abort Node.js.
+    panicked: Cell<bool>,
 }
 
 #[napi]
@@ -136,7 +141,7 @@ impl Session {
         options.run_external_code = run_external_code;
         options.content_mapper_spawner = Some(Arc::new(tsrs_contentmapper::ProcessSpawner));
         let session = RefCell::new(Some(tsrs_api::Session::new(options)));
-        Ok(Session { bridge, session, busy: Cell::new(false) })
+        Ok(Session { bridge, session, busy: Cell::new(false), panicked: Cell::new(false) })
     }
 
     #[napi]
@@ -168,9 +173,13 @@ impl Session {
         })
     }
 
+    /// Closing from a callback waits for the request that made it, which may hold locks that closing takes.
     #[napi]
     pub fn close(&self) {
-        if let Some(session) = self.session.take() {
+        if let Some(session) = self.session.take()
+            && !self.busy.get()
+            && !self.panicked.get()
+        {
             session.close();
         }
     }
@@ -200,11 +209,19 @@ impl Session {
             })
         };
         let reply = if runs_on_one_thread(&method, &payload) {
-            run_here(session, method, payload, answer)
+            run_here(Arc::clone(&session), method, payload, answer)
         } else {
-            self.run_on_session_thread(session, method, payload, answer)
+            self.run_on_session_thread(Arc::clone(&session), method, payload, answer)
         };
         self.busy.set(false);
+        // tsrs panics when a callback throws.
+        if threw.get() || has_panicked(&reply) {
+            self.panicked.set(true);
+            // Whichever reference is dropped last would clean up, so this one never is.
+            mem::forget(session);
+        } else if self.session.borrow().is_none() && !self.panicked.get() {
+            session.close();
+        }
         if threw.get() {
             // JavaScript throws what the callback did once this returns.
             return Err(Error::new(Status::PendingException, "a callback threw"));
@@ -376,7 +393,17 @@ fn start_thread() -> std::io::Result<Sender<Job>> {
     Ok(jobs)
 }
 
-/// tsrs turns a panic into an error that starts with `panic: `.
+/// tsrs turns a panic into an error that starts with `panic: `, also for each request of a batch.
+fn has_panicked(reply: &Reply) -> bool {
+    match reply {
+        Err(error) => error.starts_with("panic: "),
+        Ok(Response::Json(reply)) => {
+            memmem::find(reply.as_bytes(), br#","error":"panic: "#).is_some()
+        }
+        Ok(Response::Binary(_)) => false,
+    }
+}
+
 fn handle(session: &tsrs_api::Session, method: &str, payload: &[u8]) -> Reply {
     session.handle_request(method, payload).map_err(|error| error.to_string())
 }

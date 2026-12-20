@@ -160,6 +160,7 @@ name = "flint_tsrs_binding"
 version = "0.0.0"
 dependencies = [
  "corosensei",
+ "memchr",
  "mimalloc-safe",
  "napi",
  "napi-build",

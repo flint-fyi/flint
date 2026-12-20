@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 # The tsrs crates have to come from the same release as the `tsrs` npm package, whose client decodes their replies.
 [dependencies]
 corosensei = "=0.3.4"
+memchr = "=2.8.4"
 # Without the `no_thp` feature tsrs uses, which would turn huge pages off for all of Node.js and its child processes.
 mimalloc-safe = { version = "=0.2.1", features = ["v3"] }
 napi = { version = "=3.17.0", default-features = false, features = ["napi9"] }

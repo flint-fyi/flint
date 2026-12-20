@@ -36,6 +36,8 @@ Every session in the process shares tsrs's thread pool:
 - A panic unwinds to the session, which answers with a `panic: ` error.
   A stack overflow or running out of memory ends the whole process, where it would otherwise end only the child process.
   A stack overflow prints no message.
+- Once a request panicked or a callback threw, closing the session doesn't clean it up, as tsrs could panic again and end the process.
+  Its memory and content mapper processes stay until Flint exits.
 - tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
   Several sessions and worker threads can share one copy.
 - The addon doesn't build for Windows on Arm, which corosensei doesn't support, and is untested on Linux with musl.

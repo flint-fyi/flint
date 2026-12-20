@@ -46,6 +46,15 @@ function createProgram(api: API): Program {
 	return api.createProgram([fileName], { noLib: true });
 }
 
+/** For what could hang or abort, as only a process can be stopped then. */
+function runProcess(url: string, ...parameters: string[]): string {
+	return execFileSync(process.execPath, [fileURLToPath(url), ...parameters], {
+		encoding: "utf8",
+		killSignal: "SIGKILL",
+		timeout: 20_000,
+	});
+}
+
 describe(createTsrsTransport, () => {
 	it("serves files from callbacks when the client has a file system", () => {
 		const api = createAPI();
@@ -172,16 +181,8 @@ describe(createTsrsTransport, () => {
 	});
 
 	it("rejects a request when a checker waits for its callback", () => {
-		// Without the rejection, this would never end, and only a process can be
-		// stopped then.
-		const output = execFileSync(
-			process.execPath,
-			[
-				fileURLToPath(
-					import.meta.resolve("./test/askInCallback.testProcess.ts"),
-				),
-			],
-			{ encoding: "utf8", killSignal: "SIGKILL", timeout: 20_000 },
+		const output = runProcess(
+			import.meta.resolve("./test/askInCallback.testProcess.ts"),
 		);
 
 		expect(output).toBe(
@@ -286,24 +287,20 @@ describe(createTsrsTransport, () => {
 		api.close();
 	});
 
-	it("finishes a request when its callback closes the session", () => {
-		const transport = createTsrsTransport({
-			caseSensitive: true,
-			cwd: "/repo",
-		});
-		const api = new API({
-			fs: createFileSystem({
-				readFile: () => {
-					transport.close();
-					return undefined;
-				},
-			}),
-			transport,
-		});
+	it.each([
+		["closes the session", "close", ""],
+		["throws", "throw", "The disk is on fire.\n"],
+	])(
+		"survives closing when a callback %s while tsrs holds a lock",
+		(_, action, error) => {
+			const output = runProcess(
+				import.meta.resolve("./test/closeInCallback.testProcess.ts"),
+				action,
+			);
 
-		expect(api.readConfigFile("/repo/tsconfig.json").error).toBeDefined();
-		expect(() => createProgram(api)).toThrow("this tsrs session is closed");
-	});
+			expect(output).toBe(`${error}this tsrs session is closed\n`);
+		},
+	);
 
 	it("rejects requests when its client closed it", () => {
 		const transport = createTsrsTransport({
