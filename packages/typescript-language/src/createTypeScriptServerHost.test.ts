@@ -8,10 +8,10 @@ import { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 
 const root = "/virtual";
 
-function createAccessError(path: string): Error {
+function createAccessError(syscall: string): Error {
 	return Object.assign(new Error("permission denied"), {
 		code: "EACCES",
-		path,
+		syscall,
 	});
 }
 
@@ -39,11 +39,11 @@ describe(createTypeScriptServerHost, () => {
 		host.vfsUpsertFile(`${root}/node_modules/ignored/index.ts`, "");
 	});
 
-	function failToReadNestedDirectory(errorPath: string): void {
+	function failToReadNestedDirectory(syscall: string): void {
 		const readDirectorySync = host.readDirectorySync.bind(host);
 		vi.spyOn(host, "readDirectorySync").mockImplementation((directoryPath) => {
 			if (directoryPath === `${root}/src/nested`) {
-				throw createAccessError(errorPath);
+				throw createAccessError(syscall);
 			}
 			return readDirectorySync(directoryPath);
 		});
@@ -92,7 +92,7 @@ describe(createTypeScriptServerHost, () => {
 	});
 
 	it("treats a directory as empty when the host cannot read it", () => {
-		failToReadNestedDirectory(`${root}/src/nested`);
+		failToReadNestedDirectory("scandir");
 		const serverHost = createTypeScriptServerHost(host);
 
 		expect(serverHost.getDirectories(`${root}/src/nested`)).toEqual([]);
@@ -102,7 +102,7 @@ describe(createTypeScriptServerHost, () => {
 	});
 
 	it("throws when the host cannot read one entry of a directory", () => {
-		failToReadNestedDirectory(`${root}/src/nested/link`);
+		failToReadNestedDirectory("stat");
 		const serverHost = createTypeScriptServerHost(host);
 
 		expect(() => serverHost.getDirectories(`${root}/src/nested`)).toThrow(
@@ -111,11 +111,12 @@ describe(createTypeScriptServerHost, () => {
 	});
 
 	it("treats paths as missing when the host cannot access them", () => {
-		const throwAccessError = () => {
-			throw createAccessError(`${root}/src`);
+		const throwAccessError = (): never => {
+			throw createAccessError("stat");
 		};
 		vi.spyOn(host, "fileTypeSync").mockImplementation(throwAccessError);
 		vi.spyOn(host, "getFileTouchTimeSync").mockImplementation(throwAccessError);
+		vi.spyOn(host, "readFileSync").mockImplementation(throwAccessError);
 		const serverHost = createTypeScriptServerHost(host);
 
 		expect(serverHost.directoryExists(`${root}/src`)).toBe(false);
@@ -125,6 +126,7 @@ describe(createTypeScriptServerHost, () => {
 			undefined,
 		);
 		expect(serverHost.readDirectory(`${root}/src`)).toEqual([]);
+		expect(serverHost.readFile(`${root}/src/index.ts`)).toBe(undefined);
 	});
 
 	it("serves a project service from the host alone", () => {

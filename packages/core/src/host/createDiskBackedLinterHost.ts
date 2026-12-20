@@ -198,11 +198,10 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			return cwd;
 		},
 		async getFileTouchTime(filePath) {
-			const stat = await fs.promises.stat(filePath, { throwIfNoEntry: false });
-			return stat?.mtimeMs;
+			return (await statResolved(filePath))?.mtimeMs;
 		},
 		getFileTouchTimeSync(filePath) {
-			return fs.statSync(filePath, { throwIfNoEntry: false })?.mtimeMs;
+			return statResolvedSync(filePath)?.mtimeMs;
 		},
 		getRepositoryRoot() {
 			return repositoryRoot;

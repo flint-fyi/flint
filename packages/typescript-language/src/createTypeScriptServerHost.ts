@@ -22,7 +22,7 @@ export function createTypeScriptServerHost(
 		return resolve(host.getCurrentDirectory(), filePath);
 	}
 
-	function getFileType(pathAbsolute: string) {
+	function getFileType(pathAbsolute: string): "directory" | "file" | undefined {
 		return ignoreErrors(() => host.fileTypeSync(pathAbsolute));
 	}
 
@@ -36,9 +36,9 @@ export function createTypeScriptServerHost(
 					(entry.type === "directory" ? directories : files).push(entry.name);
 				}
 			} catch (error) {
-				// Only the directory itself being unreadable means it has no entries.
+				// Only failing to list the directory itself means it has no entries.
 				// Any other failure would hide the entries that can be read.
-				if ((error as NodeJS.ErrnoException).path !== directoryPath) {
+				if ((error as NodeJS.ErrnoException).syscall !== "scandir") {
 					throw error;
 				}
 			}
@@ -109,7 +109,7 @@ export function createTypeScriptServerHost(
 			);
 		},
 		readFile(filePath) {
-			return host.readFileSync(resolvePath(filePath));
+			return ignoreErrors(() => host.readFileSync(resolvePath(filePath)));
 		},
 		realpath,
 		resolvePath,
