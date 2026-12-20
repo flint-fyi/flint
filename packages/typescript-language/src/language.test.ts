@@ -1,30 +1,28 @@
 import { SyntaxKind } from "typescript-native/ast";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost, type LanguageFileFactory } from "@flint.fyi/core";
 
+import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import {
 	throwUnknownLanguageExtension,
 	typescriptLanguage,
 } from "./language.ts";
 import { getFileServices } from "./test/getFileServices.testUtils.ts";
 
+vi.mock(import("./getTypeScriptBackend.ts"), { spy: true });
+
 describe("typescriptLanguage cache key", () => {
-	afterEach(() => {
-		vi.unstubAllEnvs();
-	});
+	it.each([undefined, "tsrs@7.1.0"])(
+		"is the backend's when the backend's is %s",
+		(cacheKey) => {
+			vi.mocked(getTypeScriptBackend).mockReturnValueOnce(
+				cacheKey === undefined ? {} : { cacheKey },
+			);
 
-	it("is undefined when the default backend is used", () => {
-		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", undefined);
-
-		expect(typescriptLanguage.getCacheKey?.()).toBeUndefined();
-	});
-
-	it("names the backend when tsrs is chosen", () => {
-		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
-
-		expect(typescriptLanguage.getCacheKey?.()).toMatch(/^tsrs@/);
-	});
+			expect(typescriptLanguage.getCacheKey?.()).toBe(cacheKey);
+		},
+	);
 });
 
 describe("typescriptLanguage file lifecycle", () => {

@@ -267,6 +267,40 @@ describe(runCliWatch, () => {
 		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
+	it("prints the error and keeps watching when a file can't be linted", async () => {
+		const project = createTestProject();
+		const error = new Error("Could not create a file.");
+		const consoleError = vi.spyOn(console, "error").mockImplementation(() => {
+			project.host.vfsUpsertFile(project.aPath, "a2");
+		});
+		project.createFile.mockImplementationOnce(() => {
+			throw error;
+		});
+		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
+		let quit: (() => void) | undefined;
+
+		await runCliWatch(
+			project.host,
+			"flint.config.ts",
+			() =>
+				({
+					announce: vi.fn(),
+					onQuit(callback) {
+						quit = callback;
+					},
+					render() {
+						quit?.();
+					},
+				}) satisfies Renderer,
+			values,
+			[],
+		);
+
+		expect(consoleError.mock.calls).toEqual([[error]]);
+		expect(project.createFileFactory).toHaveBeenCalledTimes(1);
+		expect(project.visitedSourceTexts).toContain("a2");
+	});
+
 	it("caches results under the languages' cache key when a language has one", async () => {
 		const project = createTestProject();
 		project.getCacheKey.mockReturnValue("key");
@@ -451,6 +485,18 @@ function createTestProject({
 	const visitedSourceTexts: string[] = [];
 	const watchedFileEvents: LinterHostFileWatcherEvent[] = [];
 	const getCacheKey = vi.fn<() => string | undefined>();
+	const createFile = vi.fn((data: FileAboutData) => {
+		return {
+			about: data,
+			runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
+				for (const subscription of getFileVisitorSubscriptions(enter, "file") ??
+					[]) {
+					subscription(data);
+				}
+			},
+			services: {},
+		};
+	});
 	const createFileFactory = vi.fn((factoryHost: LinterHost) => {
 		if (watchedFilePath) {
 			factoryHost.watchFileSync(
@@ -461,20 +507,7 @@ function createTestProject({
 		}
 
 		return {
-			createFile(data: FileAboutData) {
-				return {
-					about: data,
-					runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
-						for (const subscription of getFileVisitorSubscriptions(
-							enter,
-							"file",
-						) ?? []) {
-							subscription(data);
-						}
-					},
-					services: {},
-				};
-			},
+			createFile,
 		};
 	});
 	const language = createLanguage<TestNodes>({
@@ -550,6 +583,7 @@ function createTestProject({
 		aPath,
 		bPath,
 		configDefinition,
+		createFile,
 		createFileFactory,
 		getCacheKey,
 		host,

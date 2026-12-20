@@ -123,6 +123,4 @@ jobs:
       - name: Build
         run: pnpm run build # Content mapper tests spawn the built mapper entries.
       - name: Run TypeScript, Astro, Svelte, and Vue Tests
-        run: pnpm run test --project typescript-language --project 'astro*' --project 'svelte*' --project 'vue*'
-      - name: Run a Sample of TypeScript Rule Tests
-        run: pnpm run test --project ts --shard 1/4
+        run: pnpm run test --project ts --project typescript-language --project 'astro*' --project 'svelte*' --project 'vue*'

@@ -81,23 +81,24 @@ vi.mock("typescript-native/sync", () => ({
 	},
 }));
 
+vi.mock(import("./getTypeScriptBackend.ts"), { spy: true });
+
 describe(`${createTypeScriptProjectSession.name} backend`, () => {
 	afterEach(() => {
 		mocks.apis.length = 0;
-		vi.unstubAllEnvs();
 	});
 
-	it.each(["tsgo", "tsrs"])(
-		"starts the backend's executable when the backend is %s",
-		(backend) => {
-			vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", backend);
+	it.each([undefined, "/path/to/tsrs"])(
+		"starts the backend's executable when its path is %s",
+		(executablePath) => {
+			vi.mocked(getTypeScriptBackend).mockReturnValueOnce(
+				executablePath === undefined ? {} : { executablePath },
+			);
 
 			createTypeScriptProjectSession(
 				createVFSLinterHost({ caseSensitive: true, cwd: "/repo" }),
 			)[Symbol.dispose]();
 
-			const { executablePath } = getTypeScriptBackend();
-			expect(executablePath === undefined).toBe(backend === "tsgo");
 			expect(mocks.apis[0]?.tsserverPath).toBe(executablePath);
 		},
 	);

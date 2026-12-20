@@ -118,6 +118,7 @@
 		"triaging",
 		"triggerable",
 		"tsgolint",
+		"tsrs",
 		"tsslint",
 		"twoslash",
 		"typelang",

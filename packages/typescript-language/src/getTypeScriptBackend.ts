@@ -70,7 +70,10 @@ function getTsrsBackend(): TypeScriptBackend {
 
 	// Neither side of the API checks the other's protocol version, and it can
 	// change between any two TypeScript versions: it did from 7.1.1-rc to 7.1.2.
-	const { tsrs, version } = require(packageJsonPath) as TsrsPackageJson;
+	// The file is read each time, as tsrs may be updated during a watch session.
+	const { tsrs, version } = JSON.parse(
+		fs.readFileSync(packageJsonPath, "utf8"),
+	) as TsrsPackageJson;
 	if (tsrs?.typescriptVersion !== typescriptVersion) {
 		throw new Error(
 			`tsrs ${version} ports TypeScript ${tsrs?.typescriptVersion ?? "(unknown)"}, but this version of Flint needs a tsrs that ports TypeScript ${typescriptVersion}.`,
@@ -88,7 +91,7 @@ function getTsrsBackend(): TypeScriptBackend {
 }
 
 /**
- * tsrs reads its settings from the environment, and some change its results.
+ * Settings that tsrs reads from the environment, some of which change its results.
  */
 function getTsrsSettings(): string[] {
 	return Object.entries(env)

@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import fs from "node:fs";
+import { createRequire } from "node:module";
 import { env } from "node:process";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -27,15 +28,18 @@ vi.mock(import("node:module"), async (importOriginal) => {
 	};
 });
 
-vi.mock(import("typescript-native"), async (importOriginal) => {
-	const original = await importOriginal();
-	return {
-		...original,
-		get version() {
-			return mocks.typescriptVersion ?? original.version;
-		},
-	};
-});
+// The installed tsrs may port an older TypeScript version than the one Flint uses.
+vi.mock(import("typescript-native"), async (importOriginal) => ({
+	...(await importOriginal()),
+	get version() {
+		return mocks.typescriptVersion ?? installedTsrs.tsrs.typescriptVersion;
+	},
+}));
+
+const installedTsrs = createRequire(import.meta.url)("tsrs/package.json") as {
+	tsrs: { typescriptVersion: string };
+	version: string;
+};
 
 describe(getTypeScriptBackend, () => {
 	beforeEach(() => {
@@ -47,6 +51,7 @@ describe(getTypeScriptBackend, () => {
 	});
 
 	afterEach(() => {
+		vi.restoreAllMocks();
 		vi.unstubAllEnvs();
 		mocks.tsrsInstalled = true;
 		mocks.typescriptVersion = undefined;
@@ -67,7 +72,7 @@ describe(getTypeScriptBackend, () => {
 		const { cacheKey, executablePath } = getTypeScriptBackend();
 
 		expect(cacheKey).toMatch(/^tsrs@\d\S*$/);
-		expect(executablePath).toSatisfy(existsSync);
+		expect(executablePath).toSatisfy(fs.existsSync);
 		expect(executablePath).toMatch(/[/\\]tsrs(?:\.exe)?$/);
 	});
 
@@ -97,6 +102,19 @@ describe(getTypeScriptBackend, () => {
 		expect(getTypeScriptBackend).toThrow(
 			'FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND is "tsrs", but the tsrs package is not installed.',
 		);
+	});
+
+	it("throws when tsrs is replaced by one that ports a different TypeScript version", () => {
+		vi.stubEnv("FLINT_EXPERIMENTAL_TYPESCRIPT_BACKEND", "tsrs");
+		getTypeScriptBackend();
+		vi.spyOn(fs, "readFileSync").mockReturnValueOnce(
+			JSON.stringify({
+				tsrs: { typescriptVersion: "7.0.0" },
+				version: "7.0.1",
+			}),
+		);
+
+		expect(getTypeScriptBackend).toThrow("tsrs 7.0.1 ports TypeScript 7.0.0");
 	});
 
 	it("throws when tsrs ports a different TypeScript version", () => {

@@ -73,6 +73,10 @@
 			"groupName": "volar"
 		},
 		{
+			"matchDepNames": ["tsrs", "typescript-native"],
+			"groupName": "typescript-native"
+		},
+		{
 			"matchDepTypes": [
 				"pnpm.catalog.comparisons",
 				"pnpm.catalog.dev",
