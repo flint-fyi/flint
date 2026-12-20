@@ -19,7 +19,7 @@ Flint's releases publish it already built, in one `@flint.fyi/tsrs-binding-<plat
 pnpm --filter=typescript-language build:tsrs
 ```
 
-That writes `packages/typescript-language/tsrs.node`, which Flint loads in place of any platform package while it exists, and a copy into your platform's package in `packages/typescript-language/npm/`, which is what packing Flint's packages includes.
+That writes `packages/typescript-language/tsrs.node`, which Flint loads in place of any platform package while it exists, and, if Flint publishes a package for your platform, a copy into that package in `packages/typescript-language/npm/`, which is what packing Flint's packages includes.
 
 :::tip
 This repository includes a list of suggested VS Code extensions.
