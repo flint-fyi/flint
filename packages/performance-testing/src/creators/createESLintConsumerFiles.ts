@@ -3,9 +3,6 @@ import path from "node:path";
 
 import type { ConsumerFiles } from "./createConsumerFiles.ts";
 
-// Only the generated consumer depends on tsrs, so no catalog entry sets this.
-const tsrsVersion = "7.1.0";
-
 const packageDirectory = path.resolve(import.meta.dirname, "../..");
 
 /**
@@ -23,6 +20,7 @@ export async function createESLintConsumerFiles(
 		typescriptESLint,
 		typescript,
 		native,
+		tsrs,
 	] = await Promise.all([
 		describeInstalled(packageDirectory, "eslint"),
 		describeInstalled(packageDirectory, "eslint-plugin-import"),
@@ -31,6 +29,10 @@ export async function createESLintConsumerFiles(
 		describeInstalled(packageDirectory, "typescript-eslint"),
 		describeInstalled(rootPath, "typescript"),
 		describeInstalled(rootPath, "typescript-native"),
+		describeInstalled(
+			path.join(rootPath, "packages/typescript-language"),
+			"tsrs",
+		),
 	]);
 
 	return {
@@ -41,7 +43,7 @@ export async function createESLintConsumerFiles(
 				"eslint-plugin-import": importPlugin,
 				"eslint-plugin-regexp": regexpPlugin,
 				"eslint-plugin-unicorn": unicornPlugin,
-				tsrs: tsrsVersion,
+				tsrs,
 				typescript,
 				"typescript-eslint": typescriptESLint,
 			},
