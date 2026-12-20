@@ -10,7 +10,7 @@ export function watchBackground(): (ownSeconds: number) => number {
 	const startBusy = getBusySeconds();
 
 	return (ownSeconds) =>
-		Math.max(0, getBusySeconds() - startBusy - ownSeconds) /
+		(getBusySeconds() - startBusy - ownSeconds) /
 		((performance.now() - start) / 1000);
 }
 

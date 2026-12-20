@@ -1,5 +1,9 @@
 import { stripVTControlCharacters } from "node:util";
 
+import z from "zod/v4";
+
+import { jsonCodec } from "@flint.fyi/core";
+
 export type Linter = "eslint" | "flint";
 
 export interface ParsedReports {
@@ -13,6 +17,19 @@ export interface ParsedReports {
 	ruleCount: number | undefined;
 }
 
+const eslintResults = jsonCodec(
+	z.array(
+		z.object({
+			messages: z.array(
+				z.object({
+					fatal: z.boolean().optional(),
+					ruleId: z.string().nullable(),
+				}),
+			),
+		}),
+	),
+);
+
 const reportLine = /^ +\d+:\d+ .* (?<rule>\S+)$/gm;
 
 interface Summary {
@@ -20,6 +37,9 @@ interface Summary {
 	found: RegExp;
 	none: RegExp;
 }
+
+/** Stands in for the rule of reports that didn't come with a readable one. */
+const unrecognized = "(unrecognized)";
 
 const summaries: Record<Linter, Summary> = {
 	eslint: {
@@ -35,6 +55,24 @@ const summaries: Record<Linter, Summary> = {
 
 export function countReports(rules: Record<string, number>): number {
 	return Object.values(rules).reduce((sum, count) => sum + count, 0);
+}
+
+/**
+ * Reads ESLint's JSON format, which says how many files were linted.
+ */
+export function parseESLintJson(output: string): ParsedReports | undefined {
+	const { data: results } = eslintResults.safeDecode(output);
+	const messages = results?.flatMap((result) => result.messages);
+
+	if (!results || !messages || messages.some(({ fatal }) => fatal)) {
+		return undefined;
+	}
+
+	return {
+		files: results.length,
+		ruleCount: undefined,
+		rules: countBy(messages.map(({ ruleId }) => ruleId ?? unrecognized)),
+	};
 }
 
 /**
@@ -57,15 +95,12 @@ export function parseReports(
 		return undefined;
 	}
 
-	const rules: Record<string, number> = {};
-	for (const { groups } of text.matchAll(reportLine)) {
-		const rule = groups?.rule ?? "";
-		rules[rule] = (rules[rule] ?? 0) + 1;
-	}
-
+	const rules = countBy(
+		Array.from(text.matchAll(reportLine), ({ groups }) => groups?.rule ?? ""),
+	);
 	const named = countReports(rules);
 	if (named !== total) {
-		rules["(unrecognized)"] = total - named;
+		rules[unrecognized] = total - named;
 	}
 
 	return {
@@ -73,4 +108,12 @@ export function parseReports(
 		ruleCount: finish ? Number(finish[2]) : undefined,
 		rules,
 	};
+}
+
+function countBy(names: readonly string[]): Record<string, number> {
+	const counts: Record<string, number> = {};
+	for (const name of names) {
+		counts[name] = (counts[name] ?? 0) + 1;
+	}
+	return counts;
 }

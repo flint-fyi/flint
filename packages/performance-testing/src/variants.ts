@@ -1,7 +1,7 @@
 import type { Linter } from "./parseReports.ts";
 
 export interface Variant {
-	/** Names of processes the linter should start, if that's known. */
+	/** Names of native processes the linter should start, if that's known. */
 	childNames?: readonly string[];
 
 	environment?: Record<string, string>;
@@ -16,6 +16,9 @@ export interface Variant {
 }
 
 export const eslintWorkspace = "eslint";
+
+/** What ps calls the native type checkers that linters start. */
+export const nativeProcessNames: readonly string[] = ["tsc", "tsrs"];
 
 /**
  * Each thing that can be measured in one session: typescript-eslint's backends,

@@ -6,7 +6,8 @@
 </p>
 
 > Requires [Hyperfine 2](https://github.com/sharkdp/hyperfine/releases/tag/v2.0.0) to be installed globally.
-> Memory measurements require Linux or macOS; Windows reports memory as unavailable.
+> Memory measurements and typescript-eslint's `tsgo` and `tsrs` backends require a `ps` command that can list every process, as on Linux and macOS.
+> Elsewhere, such as on Windows, memory shows as unavailable and those backends as failed.
 
 ## Running Performance Testing
 
@@ -61,9 +62,10 @@ Lists are separated by commas, and `none` is an empty list.
 | `--scenarios`            | `measure`             | Scenarios to measure                                                                          |
 | `--runs`                 | `measure`             | Timed runs, instead of 10, or 3 for commands that take at least 10 seconds                    |
 | `--memory-runs`          | `measure`             | Memory runs, instead of 3, or 2 for commands that take at least 10 seconds                    |
-| `--references`           | `measure`, `report`   | Variants that `flint` is compared against, instead of every measured one                      |
+| `--references`           | `measure`, `report`   | Variants to compare against, instead of every other measured one                              |
 
 `measure` can only select what `generate` was told to create.
+Changes are given for `flint`, or for the last measured variant when `flint` isn't measured.
 
 To find which rules make a large rule set slow, measure parts of it on their own:
 
@@ -80,18 +82,25 @@ pnpm --filter=performance-testing report results/2026-01-01T00-00-00.000Z.json -
 
 ## How Measurements Work
 
-Each variant first runs while its memory is sampled and its output is checked.
+Each variant first runs once to fill caches, such as Node.js's compile cache.
+It then runs while its memory is sampled.
 Hyperfine then times separate runs with nothing sampling them, so sampling can't slow down the reported times.
 
 Memory is the highest total resident memory across every process the linter started, sampled with `ps`.
 Hyperfine's own peak memory only covers the single largest process, which leaves out TypeScript's native process.
 Resident memory counts pages that processes share once for each of them.
 
-A variant shows as `failed` instead of getting a time when a run crashes, lints a different number of files or rules, changes what it reports between runs, or doesn't start the native process its backend needs.
+A variant shows as `failed` instead of getting a time when any of its runs crashes, lints a different number of files, or changes what it reports.
+Flint also fails when it runs a different number of rules, and typescript-eslint when its backend starts the wrong native process.
 Changes are marked with `\*`, and the rules are listed, when two variants reported different problems.
 
 The warm and changed-file scenarios prepare the cache again before every run so runs do not share cache state.
+Linters only get the environment variables that programs need to start, so variables such as `NODE_OPTIONS` can't change what is measured.
 
-Results include a warning when other programs kept more than 1.5 cores busy on average during timing.
+Results include a warning when:
+
+- Other programs kept more than 1.5 cores busy on average during timing
+- Memory sampling missed a native process, or memory that Hyperfine saw a single process use
+- A checkout's source files are newer than its built or packed packages
 
 Rules aren't timed individually, because Flint doesn't expose timings within a run and the first rule to ask for a type pays for every later rule that reuses it.

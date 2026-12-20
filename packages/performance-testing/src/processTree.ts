@@ -5,30 +5,29 @@ export interface ProcessMemory {
 	name: string;
 }
 
-export interface TreeProcess {
+interface ListedProcess extends ProcessMemory {
 	id: number;
-	name: string;
-}
-
-interface ListedProcess extends TreeProcess {
 	parentId: number;
 }
 
 /**
  * Arguments for ps that print the same columns on Linux and macOS.
+ * On macOS, ucomm takes half as long as comm, which finds each process's path.
  */
-export const listTreeArguments: readonly string[] = [
+export const listProcessesArguments: readonly string[] = [
 	"-A",
 	"-o",
 	"pid=",
 	"-o",
 	"ppid=",
 	"-o",
-	"comm=",
+	"rss=",
+	"-o",
+	"ucomm=",
 ];
 
 /**
- * Finds a process and everything it started.
+ * Finds a process and everything it started, from what ps listed.
  * The process itself comes first, as rootName: Linux lists a process under its
  * main thread's name, which Node.js changes.
  */
@@ -36,7 +35,7 @@ export function findProcessTree(
 	listed: string,
 	rootId: number,
 	rootName: string,
-): TreeProcess[] {
+): ProcessMemory[] {
 	const children = Map.groupBy(
 		listed.split("\n").flatMap(parseListedProcess),
 		(listedProcess) =>
@@ -48,35 +47,14 @@ export function findProcessTree(
 		tree.push(...(children.get(id) ?? []));
 	}
 
-	return tree.map(({ id, name }) => ({
-		id,
+	return tree.map(({ bytes, id, name }) => ({
+		bytes,
 		name: id === rootId ? rootName : name,
 	}));
 }
 
-/**
- * Pairs each process's resident memory, from ps printing `pid= rss=`, with its
- * name. Processes that exited aren't listed.
- */
-export function readProcessMemory(
-	listed: string,
-	tree: readonly TreeProcess[],
-): ProcessMemory[] {
-	const bytes = new Map(
-		Array.from(
-			listed.matchAll(/^\s*(\d+)\s+(\d+)\s*$/gm),
-			([, id, kibibytes]) => [Number(id), Number(kibibytes) * 1024],
-		),
-	);
-
-	return tree.flatMap(({ id, name }) => {
-		const processBytes = bytes.get(id);
-		return processBytes ? [{ bytes: processBytes, name }] : [];
-	});
-}
-
 function parseListedProcess(line: string): ListedProcess[] {
-	const [id, parentId, ...words] = line.trim().split(/\s+/);
+	const [id, parentId, kibibytes, ...words] = line.trim().split(/\s+/);
 	const command = words.join(" ");
 
 	// Linux marks processes that are exiting with <defunct>, while macOS puts the
@@ -85,5 +63,14 @@ function parseListedProcess(line: string): ListedProcess[] {
 		.basename(command.replace(/\s*<defunct>$/, ""))
 		.replace(/^\((.+)\)$/, "$1");
 
-	return name ? [{ id: Number(id), name, parentId: Number(parentId) }] : [];
+	return name
+		? [
+				{
+					bytes: Number(kibibytes) * 1024,
+					id: Number(id),
+					name,
+					parentId: Number(parentId),
+				},
+			]
+		: [];
 }

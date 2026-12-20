@@ -28,9 +28,9 @@ const manifestSchema: z.ZodType<Manifest> = z.object({
 		z.object({
 			branch: z.string(),
 			commit: z.string(),
-			movedSincePacking: z.boolean(),
 			name: z.string(),
 			scenarios: z.array(z.string()),
+			stalePackages: z.array(z.string()),
 			uncommittedChanges: z.boolean(),
 		}),
 	),

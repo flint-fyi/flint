@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
+import { createEnvironment } from "./createEnvironment.ts";
 import {
 	busyCoresThreshold,
 	createReport,
@@ -21,7 +22,7 @@ import {
 	nativeScenarios,
 } from "./nativeScenarios.ts";
 import {
-	currentCheckout,
+	createComparison,
 	parseMeasureOptions,
 	selectRequested,
 } from "./options.ts";
@@ -37,21 +38,6 @@ interface Scenario {
 	prepare?: ((flint: string) => string) | undefined;
 	ruleCount: number | undefined;
 }
-
-// These change what a linter does or prints, so a shell that happens to set
-// them would change what is measured.
-const clearedEnvironment = new Set([
-	"CI",
-	"DEBUG",
-	"FORCE_COLOR",
-	"GITHUB_ACTIONS",
-	"NODE_COMPILE_CACHE",
-	"NODE_DISABLE_COMPILE_CACHE",
-	"NODE_OPTIONS",
-	"TIMING",
-	"TSESTREE_SINGLE_RUN",
-	"TYPESCRIPT_ESLINT_PROJECT_SERVICE",
-]);
 
 const resultsPath = "results";
 
@@ -85,12 +71,12 @@ const variants = selectRequested(
 	"--variants",
 	({ name }) => name,
 );
-const references = selectRequested(
-	variants.filter(({ name }) => name !== currentCheckout.name),
+
+// Fails before measuring anything when a reference won't be measured.
+createComparison(
+	variants.map(({ name }) => name),
 	options.references,
-	"--references",
-	({ name }) => name,
-).map(({ name }) => name);
+);
 
 async function createCommand(
 	{ linter, workspace }: Variant,
@@ -130,14 +116,7 @@ async function measure(
 		const measurement = await measureVariant(command, {
 			childNames: variant.childNames,
 			cwd: path.join(testCasesPath, variant.workspace, directory),
-			environment: {
-				...Object.fromEntries(
-					Object.entries(process.env).filter(
-						([name]) => !clearedEnvironment.has(name),
-					),
-				),
-				...variant.environment,
-			},
+			environment: createEnvironment(variant, process.env),
 			files,
 			linter: variant.linter,
 			memoryRuns: options.memoryRuns,
@@ -157,20 +136,28 @@ async function measure(
 	}
 }
 
+const measuredCheckouts = manifest.checkouts.filter((checkout) =>
+	variants.some(({ name }) => name === checkout.name),
+);
+
 const results: Results = {
 	cases: [],
-	checkouts: manifest.checkouts.map(
+	checkouts: measuredCheckouts.map(
 		({ branch, commit, name, uncommittedChanges }) =>
 			`${name}: ${commit.slice(0, 9)}${branch && ` on ${branch}`}${uncommittedChanges ? ", with uncommitted changes" : ""}`,
 	),
 	machine: await describeMachine(),
 	scenarios: [],
-	versions: manifest.versions,
-	warnings: manifest.checkouts
-		.filter(({ movedSincePacking }) => movedSincePacking)
+	versions: Object.fromEntries(
+		Object.entries(manifest.versions).filter(([name]) =>
+			variants.some(({ workspace }) => workspace === name),
+		),
+	),
+	warnings: measuredCheckouts
+		.filter(({ stalePackages }) => stalePackages.length)
 		.map(
-			({ name }) =>
-				`${name} moved to another commit after it was last packed, so its packages may be older than the commit listed below.`,
+			({ name, stalePackages }) =>
+				`${name} has source files newer than its built or packed ${stalePackages.join(", ")}, so its packages may not match the commit listed below.`,
 		),
 };
 
@@ -267,10 +254,7 @@ for (const scenario of scenarios) {
 	);
 }
 
-const report = createReport(results, {
-	candidate: currentCheckout.name,
-	references,
-});
+const report = createReport(results, options.references);
 
 await fs.writeFile(outputPath.replace(/json$/, "md"), `${report}\n`);
 console.log(`\n${report}\n\nSaved to ${outputPath}`);

@@ -14,23 +14,13 @@ function createExport(...measurements: unknown[]) {
 }
 
 describe(parseHyperfine, () => {
-	it("keeps every run unrounded when given a schema 2 export", () => {
-		expect(parseHyperfine(createExport(run, { ...run, exit_code: 0 }))).toEqual(
-			[
-				{
-					cpuSeconds: 2.5,
-					exitCode: 1,
-					largestProcessBytes: 131_072_000,
-					seconds: 1_234_567e-6,
-				},
-				{
-					cpuSeconds: 2.5,
-					exitCode: 0,
-					largestProcessBytes: 131_072_000,
-					seconds: 1_234_567e-6,
-				},
-			],
-		);
+	it("keeps the run unrounded when given a schema 2 export", () => {
+		expect(parseHyperfine(createExport(run))).toEqual({
+			cpuSeconds: 2.5,
+			exitCode: 1,
+			largestProcessBytes: 131_072_000,
+			seconds: 1_234_567e-6,
+		});
 	});
 
 	it("leaves memory and the exit code undefined when the platform has neither", () => {
@@ -42,14 +32,12 @@ describe(parseHyperfine, () => {
 					time_wall_clock: run.time_wall_clock,
 				}),
 			),
-		).toEqual([
-			{
-				cpuSeconds: 2.5,
-				exitCode: undefined,
-				largestProcessBytes: undefined,
-				seconds: 1_234_567e-6,
-			},
-		]);
+		).toEqual({
+			cpuSeconds: 2.5,
+			exitCode: undefined,
+			largestProcessBytes: undefined,
+			seconds: 1_234_567e-6,
+		});
 	});
 
 	it("throws when given a schema 1 export", () => {
@@ -58,8 +46,11 @@ describe(parseHyperfine, () => {
 		);
 	});
 
-	it("throws when there are no runs", () => {
+	it("throws when there isn't exactly one run", () => {
 		expect(() => parseHyperfine(createExport())).toThrow("measurements");
+		expect(() => parseHyperfine(createExport(run, run))).toThrow(
+			"measurements",
+		);
 	});
 
 	it("throws when a time is in an unexpected unit", () => {

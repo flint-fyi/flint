@@ -1,41 +1,52 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
 import { execa } from "execa";
 
 import type { RunContext } from "./observeRun.ts";
 import { parseHyperfine, type TimedRun } from "./parseHyperfine.ts";
 import { quoteCommand, type Command } from "./quoteCommand.ts";
 
-export interface HyperfineOptions extends RunContext {
-	/** The only exit code that counts as the linter having worked. */
-	exitCode: number;
-
-	/** A shell command run before each measured run. */
-	prepare: string | undefined;
-
-	runs: number;
-}
-
+/**
+ * Times a command once, keeping what it printed so that can be checked too.
+ * Only the given exit code counts as the linter having worked.
+ */
 export async function runInHyperfine(
 	command: Command,
-	{ cwd, environment, exitCode, prepare, runs }: HyperfineOptions,
-): Promise<TimedRun[]> {
-	const { stdout } = await execa(
-		"hyperfine",
-		[
-			quoteCommand(command),
-			"--shell=none",
-			"--metrics",
-			"time_wall_clock:ms,memory_peak_resident:MiB",
-			"--export-json",
-			"-",
-			"--style=none",
-			"--runs",
-			runs.toString(),
-			...(exitCode ? [`--ignore-failure=${exitCode}`] : []),
-			// Hyperfine runs preparation commands in a shell even with --shell=none.
-			...(prepare ? ["--prepare", prepare] : []),
-		],
-		{ cwd, env: environment, extendEnv: false },
+	{ cwd, environment }: RunContext,
+	exitCode: number,
+): Promise<TimedRun & { stdout: string }> {
+	const directory = await fs.mkdtemp(
+		path.join(os.tmpdir(), "flint-performance-"),
 	);
+	const outputPath = path.join(directory, "output.txt");
 
-	return parseHyperfine(stdout);
+	try {
+		const { stdout } = await execa(
+			"hyperfine",
+			[
+				quoteCommand(command),
+				"--shell=none",
+				"--metrics",
+				"time_wall_clock:ms,memory_peak_resident:MiB",
+				"--export-json",
+				"-",
+				"--style=none",
+				"--output",
+				outputPath,
+				"--runs",
+				"1",
+				...(exitCode ? [`--ignore-failure=${exitCode}`] : []),
+			],
+			{ cwd, env: environment, extendEnv: false },
+		);
+
+		return {
+			...parseHyperfine(stdout),
+			stdout: (await fs.readFile(outputPath)).toString(),
+		};
+	} finally {
+		await fs.rm(directory, { force: true, recursive: true });
+	}
 }

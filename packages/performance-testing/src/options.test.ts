@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+	createComparison,
 	currentCheckout,
 	parseGenerateOptions,
 	parseMeasureOptions,
@@ -10,6 +11,26 @@ import {
 	selectRequested,
 } from "./options.ts";
 import { defaultTestCases } from "./testCases.ts";
+
+describe(createComparison, () => {
+	it("compares this checkout when it was measured", () => {
+		expect(
+			createComparison(["tseslint", "flint", "flint@main"], undefined),
+		).toEqual({ candidate: "flint", references: ["tseslint", "flint@main"] });
+	});
+
+	it("compares the last variant when this checkout wasn't measured", () => {
+		expect(
+			createComparison(["tseslint", "tseslint-tsgo"], ["tseslint"]),
+		).toEqual({ candidate: "tseslint-tsgo", references: ["tseslint"] });
+	});
+
+	it("throws when a reference wasn't measured", () => {
+		expect(() =>
+			createComparison(["tseslint", "flint"], ["flint@mian"]),
+		).toThrow("Unknown --references: flint@mian. Available: tseslint.");
+	});
+});
 
 describe(parseGenerateOptions, () => {
 	it("uses the default cases and this checkout when given nothing", () => {

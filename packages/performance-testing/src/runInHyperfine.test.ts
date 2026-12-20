@@ -1,46 +1,61 @@
+import fs from "node:fs/promises";
+
 import { execa } from "execa";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { runInHyperfine } from "./runInHyperfine.ts";
 
 vi.mock("execa", () => ({ execa: vi.fn() }));
-vi.mock("./parseHyperfine.ts", () => ({
-	parseHyperfine: (stdout: string) => stdout,
-}));
+vi.mock("./parseHyperfine.ts", () => ({ parseHyperfine: () => ({}) }));
 
-const options = {
-	cwd: "/cases",
-	environment: {},
-	exitCode: 0,
-	prepare: undefined,
-	runs: 3,
-};
+const context = { cwd: "/cases", environment: { GIVEN: "given" } };
 
 describe(runInHyperfine, () => {
 	beforeEach(() => {
-		vi.mocked(execa).mockResolvedValue({ stdout: "" } as never);
+		vi.mocked(execa).mockImplementation((async (
+			_: string,
+			commandArguments: string[],
+		) => {
+			await fs.writeFile(
+				commandArguments[commandArguments.indexOf("--output") + 1] ?? "",
+				"No linting issues found.",
+			);
+			return { stdout: "" };
+		}) as never);
 	});
 
-	function getArguments() {
+	function getArguments(): string[] {
 		return vi.mocked(execa).mock.lastCall?.[1] as unknown as string[];
 	}
 
-	it("quotes paths with spaces and ignores no failures when the linter is clean", async () => {
-		await runInHyperfine(["/with space/node", "cli.mjs"], options);
+	it("times one run without a shell when a path has spaces", async () => {
+		await runInHyperfine(["/with space/node", "cli.mjs"], context, 0);
 
 		expect(getArguments()[0]).toBe('"/with space/node" "cli.mjs"');
+		expect(getArguments()).toContain("--shell=none");
+		expect(getArguments().join(" ")).toContain("--runs 1");
 		expect(getArguments().join(" ")).not.toContain("--ignore-failure");
 	});
 
 	it("only ignores the expected exit code when the linter has reports", async () => {
-		await runInHyperfine(["node"], { ...options, exitCode: 1 });
+		await runInHyperfine(["node"], context, 1);
 
 		expect(getArguments()).toContain("--ignore-failure=1");
 	});
 
-	it("runs the preparation command when there is one", async () => {
-		await runInHyperfine(["node"], { ...options, prepare: "rm -rf cache" });
+	it("only uses the given environment and directory when running", async () => {
+		await runInHyperfine(["node"], context, 0);
 
-		expect(getArguments().slice(-2)).toEqual(["--prepare", "rm -rf cache"]);
+		expect(execa).toHaveBeenLastCalledWith("hyperfine", expect.anything(), {
+			cwd: "/cases",
+			env: { GIVEN: "given" },
+			extendEnv: false,
+		});
+	});
+
+	it("gives what the command printed when it finishes", async () => {
+		const actual = await runInHyperfine(["node"], context, 0);
+
+		expect(actual.stdout).toBe("No linting issues found.");
 	});
 });

@@ -6,6 +6,9 @@ import type { ObservedRun } from "./observeRun.ts";
 const observeRun = vi.hoisted(() => vi.fn());
 const runInHyperfine = vi.hoisted(() => vi.fn());
 
+const execa = vi.hoisted(() => vi.fn());
+
+vi.mock("execa", () => ({ execa }));
 vi.mock("./observeRun.ts", async (importOriginal) => ({
 	...(await importOriginal<object>()),
 	observeRun,
@@ -42,6 +45,13 @@ const timed = {
 	exitCode: 0,
 	largestProcessBytes: 110,
 	seconds: 0.9,
+	stdout: observed.stdout,
+};
+
+const reporting = {
+	exitCode: 1,
+	stdout:
+		"  1:1  Bad.  ts/a\n\n\u2716 Found 1 report across 1 file.\n\nFinished in 1s on 2 files with 1 rule.\n",
 };
 
 async function measure(overrides?: Partial<MeasureOptions>) {
@@ -51,20 +61,20 @@ async function measure(overrides?: Partial<MeasureOptions>) {
 describe(measureVariant, () => {
 	beforeEach(() => {
 		observeRun.mockReset().mockResolvedValue(observed);
-		runInHyperfine
-			.mockReset()
-			.mockImplementation((_command, { runs }) =>
-				Promise.resolve(Array.from({ length: runs }, () => timed)),
-			);
+		runInHyperfine.mockReset().mockResolvedValue(timed);
+		execa.mockReset();
 	});
 
-	it("samples 3 runs and times 10 when the command is fast", async () => {
+	it("samples 3 runs and times 10 after a warmup when the command is fast", async () => {
+		observeRun.mockResolvedValueOnce({ ...observed, peak: [], seconds: 9 });
+
 		const actual = await measure();
 
 		expect(actual.time.seconds).toHaveLength(10);
 		expect(actual.memory).toEqual({
 			largestProcessBytes: 110,
 			mean: 150,
+			missedProcesses: [],
 			peaks: [observed.peak, observed.peak, observed.peak],
 			seconds: [1, 1, 1],
 			standardDeviation: 0,
@@ -96,7 +106,7 @@ describe(measureVariant, () => {
 			peak: undefined,
 		});
 
-		expect((await measure()).memory).toBeUndefined();
+		expect((await measure({ childNames: undefined })).memory).toBeUndefined();
 	});
 
 	it.each([
@@ -127,22 +137,107 @@ describe(measureVariant, () => {
 		);
 	});
 
-	it("throws when runs report different problems", async () => {
-		observeRun.mockResolvedValueOnce(observed).mockResolvedValueOnce({
+	it("throws when a native process wasn't expected", async () => {
+		await expect(measure({ childNames: [] })).rejects.toThrow(
+			"Expected to start [], but started [tsc].",
+		);
+	});
+
+	it("ignores other processes when checking for native ones", async () => {
+		observeRun.mockResolvedValue({
 			...observed,
-			exitCode: 1,
-			stdout:
-				"  1:1  Bad.  ts/a\n\n\u2716 Found 1 report across 1 file.\n\nFinished in 1s on 2 files with 1 rule.\n",
+			childNames: ["node-MainThread", "tsc"],
 		});
+
+		await expect(measure()).resolves.toBeDefined();
+	});
+
+	it("throws when a native process is expected but can't be checked", async () => {
+		observeRun.mockResolvedValue({
+			...observed,
+			childNames: undefined,
+			peak: undefined,
+		});
+
+		await expect(measure()).rejects.toThrow("without listing processes");
+	});
+
+	it("lists a native process when one run's peak leaves it out", async () => {
+		observeRun
+			.mockResolvedValueOnce(observed)
+			.mockResolvedValueOnce(observed)
+			.mockResolvedValueOnce({
+				...observed,
+				childNames: [],
+				peak: [{ bytes: 100, name: "node" }],
+			});
+
+		const actual = await measure({ childNames: undefined });
+
+		expect(actual.memory?.missedProcesses).toEqual(["tsc"]);
+	});
+
+	it("throws when runs report different problems", async () => {
+		observeRun
+			.mockResolvedValueOnce(observed)
+			.mockResolvedValueOnce({ ...observed, ...reporting });
 
 		await expect(measure()).rejects.toThrow("Runs made different reports");
 	});
 
-	it("throws when a timed run exits differently", async () => {
-		runInHyperfine.mockResolvedValue([timed, { ...timed, exitCode: 1 }]);
+	it("throws when only a timed run crashes", async () => {
+		observeRun.mockResolvedValue({ ...observed, ...reporting });
+		runInHyperfine
+			.mockResolvedValueOnce({ ...timed, ...reporting })
+			.mockResolvedValueOnce({ ...timed, exitCode: 1, stdout: "" });
 
-		await expect(measure()).rejects.toThrow(
-			"Expected each timed run to exit with 0, not 0, 1.",
+		await expect(measure()).rejects.toThrow("Failed with exit code 1");
+		expect(runInHyperfine.mock.lastCall?.[2]).toBe(1);
+	});
+
+	it("prepares before each run when there is a preparation command", async () => {
+		const events: string[] = [];
+		execa.mockImplementation((command: string) => {
+			events.push(command);
+		});
+		observeRun.mockImplementation(() => {
+			events.push("observe");
+			return Promise.resolve(observed);
+		});
+		runInHyperfine.mockImplementation(() => {
+			events.push("time");
+			return Promise.resolve(timed);
+		});
+
+		await measure({ memoryRuns: 1, prepare: "prepare", runs: 1 });
+
+		expect(events).toEqual([
+			"prepare",
+			"observe",
+			"prepare",
+			"observe",
+			"prepare",
+			"time",
+		]);
+		expect(execa.mock.lastCall?.[1]).toMatchObject({
+			env: options.environment,
+			extendEnv: false,
+		});
+	});
+
+	it("throws when ESLint's JSON format lists fewer files than expected", async () => {
+		observeRun.mockResolvedValueOnce({
+			...observed,
+			stdout: '[{"messages":[]}]',
+		});
+
+		await expect(measure({ linter: "eslint" })).rejects.toThrow(
+			"Linted 1 files instead of 2.",
 		);
+		expect(observeRun.mock.lastCall?.[0]).toEqual([
+			"flint",
+			"--format",
+			"json",
+		]);
 	});
 });

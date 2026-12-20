@@ -1,18 +1,12 @@
 import { calculateDelta } from "./calculateDelta.ts";
 import { selectComparedRules } from "./creators/files/rules.ts";
 import type { Measurement, MemoryMeasurement } from "./measureVariant.ts";
+import { createComparison, type Comparison } from "./options.ts";
 import type { MeasuredCase, Results } from "./results.ts";
 import type { Summary } from "./summarize.ts";
 
 /** How many cores unrelated work can keep busy before there's a warning. */
 export const busyCoresThreshold = 1.5;
-
-export interface ReportOptions {
-	/** The variant whose change against each reference is shown. */
-	candidate: string;
-
-	references: readonly string[];
-}
 
 interface Metric {
 	format: (measurement: Measurement, mostRuns: number) => string;
@@ -40,9 +34,17 @@ const metrics: Metric[] = [
 
 /**
  * Creates Markdown that can be pasted into a pull request description.
+ * @throws If a requested reference wasn't measured.
  */
-export function createReport(results: Results, options: ReportOptions): string {
+export function createReport(
+	results: Results,
+	requestedReferences: readonly string[] | undefined,
+): string {
 	const measured = [...results.cases, ...results.scenarios];
+	const comparison = createComparison(
+		getVariantNames(measured),
+		requestedReferences,
+	);
 	const measurements = measured.flatMap(({ variants }) =>
 		Object.values(variants).filter((variant) => typeof variant === "object"),
 	);
@@ -59,8 +61,8 @@ export function createReport(results: Results, options: ReportOptions): string {
 	return [
 		`Each time is the mean of ${mostRuns} runs${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
 		`Peak memory is summed across every process of the linter, with the mean for each in parentheses, from ${memoryRuns.join(" or ") || "no"} separate runs.`,
-		...createSection(["files", "rules"], results.cases, mostRuns, options),
-		...createSection(["scenario"], results.scenarios, mostRuns, options),
+		...createSection(["files", "rules"], results.cases, mostRuns, comparison),
+		...createSection(["scenario"], results.scenarios, mostRuns, comparison),
 		...createReportDifferences(measured),
 		...createList("Warnings", [
 			...results.warnings,
@@ -170,11 +172,11 @@ function createSection(
 	headings: string[],
 	measured: readonly MeasuredCase[],
 	mostRuns: number,
-	{ candidate, references }: ReportOptions,
+	{ candidate = "", references }: Comparison,
 ): string[] {
 	const names = getVariantNames(measured);
 	const compared = names.includes(candidate)
-		? references.filter((name) => names.includes(name) && name !== candidate)
+		? references.filter((name) => names.includes(name))
 		: [];
 	const differing = measured.some((row) =>
 		compared.some((name) => hasDifferentReports(row, candidate, name)),
@@ -227,7 +229,7 @@ function findWarnings({ labels, variants }: MeasuredCase): string[] {
 			];
 		}
 
-		const { backgroundCores = 0, memory } = variant;
+		const { backgroundCores, memory } = variant;
 		const warnings: string[] = [];
 
 		if (backgroundCores > busyCoresThreshold) {
@@ -242,6 +244,12 @@ function findWarnings({ labels, variants }: MeasuredCase): string[] {
 		) {
 			warnings.push(
 				`${prefix} used at least ${formatMebibytes(memory.largestProcessBytes)} MiB, which sampling missed.`,
+			);
+		}
+
+		if (memory?.missedProcesses.length) {
+			warnings.push(
+				`${prefix} used more memory than listed, because sampling missed ${memory.missedProcesses.join(", ")} in at least one run.`,
 			);
 		}
 

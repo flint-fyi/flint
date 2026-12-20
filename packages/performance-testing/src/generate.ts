@@ -91,7 +91,7 @@ async function prepareCheckout(
 	}
 
 	return {
-		...(await describeCheckout(checkout, artifacts.values())),
+		...(await describeCheckout(checkout, artifacts)),
 		scenarios: scenarios.map(({ slug }) => slug),
 	};
 }

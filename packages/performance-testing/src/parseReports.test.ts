@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countReports, parseReports } from "./parseReports.ts";
+import { countReports, parseESLintJson, parseReports } from "./parseReports.ts";
 
 const eslintOutput = `
 /repo/src/index.ts
@@ -90,5 +90,33 @@ describe(parseReports, () => {
 		expect(
 			parseReports("flint", flintOutput.replace(/Finished.*/, "")),
 		).toBeUndefined();
+	});
+});
+
+describe(parseESLintJson, () => {
+	it("counts files and rules when some files have no reports", () => {
+		expect(
+			parseESLintJson(
+				JSON.stringify([
+					{ messages: [{ ruleId: "one-var" }, { ruleId: "one-var" }] },
+					{ messages: [{ ruleId: null }] },
+					{ messages: [] },
+				]),
+			),
+		).toEqual({
+			files: 3,
+			ruleCount: undefined,
+			rules: { "(unrecognized)": 1, "one-var": 2 },
+		});
+	});
+
+	it.each([
+		["crashes", "Error: Cannot find module 'typescript'"],
+		[
+			"couldn't parse a file",
+			JSON.stringify([{ messages: [{ fatal: true, ruleId: null }] }]),
+		],
+	])("returns undefined when ESLint %s", (_, output) => {
+		expect(parseESLintJson(output)).toBeUndefined();
 	});
 });

@@ -1,15 +1,12 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
-import { setTimeout } from "node:timers/promises";
 
 import { execa } from "execa";
 
 import {
 	findProcessTree,
-	listTreeArguments,
-	readProcessMemory,
+	listProcessesArguments,
 	type ProcessMemory,
-	type TreeProcess,
 } from "./processTree.ts";
 import type { Command } from "./quoteCommand.ts";
 
@@ -34,8 +31,6 @@ export interface RunContext {
 	cwd: string;
 	environment: NodeJS.ProcessEnv;
 }
-
-const treeIntervalMilliseconds = 20;
 
 /**
  * Runs a command while sampling the memory of its whole process tree.
@@ -72,12 +67,21 @@ export async function observeRun(
 
 	const childNames = new Set<string>();
 	let peak: ProcessMemory[] = [];
-	let tree: TreeProcess[] = [];
 
+	// Each listing takes long enough that any wait between them can leave a short
+	// run's peak, or its native process altogether, unseen.
 	async function watchTree(): Promise<void> {
 		while (running && child.pid !== undefined) {
-			tree = findProcessTree(
-				await listProcesses(listTreeArguments),
+			const listed = await execa("ps", listProcessesArguments, {
+				reject: false,
+			});
+			if (listed.failed) {
+				peak = [];
+				return;
+			}
+
+			const tree = findProcessTree(
+				listed.stdout,
 				child.pid,
 				path.basename(file),
 			);
@@ -86,36 +90,13 @@ export async function observeRun(
 				childNames.add(name);
 			}
 
-			await setTimeout(treeIntervalMilliseconds);
-		}
-	}
-
-	// Listing only known processes is many times faster than listing every one,
-	// which leaves less time for memory to peak unseen between samples.
-	async function watchMemory(): Promise<void> {
-		while (running) {
-			if (tree.length) {
-				const sample = readProcessMemory(
-					await listProcesses([
-						"-o",
-						"pid=",
-						"-o",
-						"rss=",
-						"-p",
-						tree.map(({ id }) => id).join(","),
-					]),
-					tree,
-				);
-				if (sumBytes(sample) > sumBytes(peak)) {
-					peak = sample;
-				}
+			if (sumBytes(tree) > sumBytes(peak)) {
+				peak = tree;
 			}
-
-			await setTimeout(1);
 		}
 	}
 
-	const [exit] = await Promise.all([promise, watchTree(), watchMemory()]);
+	const [exit] = await Promise.all([promise, watchTree()]);
 
 	return {
 		...exit,
@@ -128,9 +109,4 @@ export async function observeRun(
 
 export function sumBytes(processes: readonly ProcessMemory[]): number {
 	return processes.reduce((sum, { bytes }) => sum + bytes, 0);
-}
-
-async function listProcesses(psArguments: readonly string[]): Promise<string> {
-	const result = await execa("ps", psArguments, { reject: false });
-	return result.failed ? "" : result.stdout;
 }

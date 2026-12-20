@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createReport } from "./createReport.ts";
+import { createReport, formatMemory } from "./createReport.ts";
 import type { Measurement } from "./measureVariant.ts";
 import type { MeasuredCase, Results } from "./results.ts";
 
@@ -15,6 +15,7 @@ function createMeasurement(
 		memory: {
 			largestProcessBytes: 100 * mebibyte,
 			mean: 150 * mebibyte,
+			missedProcesses: [],
 			peaks: [
 				[
 					{ bytes: 90 * mebibyte, name: "node" },
@@ -50,7 +51,7 @@ function report(cases: MeasuredCase[], overrides?: Partial<Results>): string {
 			warnings: [],
 			...overrides,
 		},
-		{ candidate: "flint", references: ["tseslint", "flint@main"] },
+		undefined,
 	);
 }
 
@@ -75,11 +76,11 @@ describe(createReport, () => {
 
 			Peak memory is summed across every process of the linter, with the mean for each in parentheses, from 2 separate runs.
 
-			| files | rules | flint time | flint@main time | tseslint time | Δ vs tseslint | Δ vs flint@main |
+			| files | rules | flint time | flint@main time | tseslint time | Δ vs flint@main | Δ vs tseslint |
 			| --- | --- | --- | --- | --- | --- | --- |
-			| 2 | 1 | 228 ms ± 4 ms | 463 ms ± 4 ms | 1.57 s ± 0.00 s | -85.5% | -50.7% |
+			| 2 | 1 | 228 ms ± 4 ms | 463 ms ± 4 ms | 1.57 s ± 0.00 s | -50.7% | -85.5% |
 
-			| files | rules | flint peak memory | flint@main peak memory | tseslint peak memory | Δ vs tseslint | Δ vs flint@main |
+			| files | rules | flint peak memory | flint@main peak memory | tseslint peak memory | Δ vs flint@main | Δ vs tseslint |
 			| --- | --- | --- | --- | --- | --- | --- |
 			| 2 | 1 | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 150 MiB ± 10 MiB (node 100 + tsc 50) | 0.0% | 0.0% |"
 		`);
@@ -163,6 +164,69 @@ describe(createReport, () => {
 		expect(actual).toContain(
 			"- flint in 2 / 1 used at least 200 MiB, which sampling missed.",
 		);
+	});
+
+	it("warns when sampling missed a native process", () => {
+		const measurement = createMeasurement(1);
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: {
+						...measurement,
+						memory: measurement.memory && {
+							...measurement.memory,
+							missedProcesses: ["tsc"],
+						},
+					},
+				},
+			},
+		]);
+
+		expect(actual).toContain(
+			"- flint in 2 / 1 used more memory than listed, because sampling missed tsc in at least one run.",
+		);
+	});
+
+	it("includes scenarios, warnings, and the environment when there are some", () => {
+		const actual = report([], {
+			checkouts: ["flint: abc on example"],
+			machine: ["Apple M1"],
+			scenarios: [
+				{
+					labels: ["Vue"],
+					rules: undefined,
+					variants: { flint: createMeasurement(1, { backgroundCores: 1.6 }) },
+				},
+			],
+			versions: { eslint: ["eslint@1.2.3"] },
+			warnings: ["Example warning."],
+		});
+
+		expect(actual).toContain("| Vue | 1.00 s ± 0.00 s |");
+		expect(actual).toContain("- Example warning.\n- flint in Vue was timed");
+		expect(actual).toContain(
+			"- Apple M1\n- flint: abc on example\n- eslint: eslint@1.2.3",
+		);
+	});
+
+	it("averages a process over every run when some runs didn't have it", () => {
+		const { memory } = createMeasurement(1);
+
+		expect(
+			memory &&
+				formatMemory({
+					...memory,
+					peaks: [
+						[{ bytes: 90 * mebibyte, name: "node" }],
+						[
+							{ bytes: 110 * mebibyte, name: "node" },
+							{ bytes: 50 * mebibyte, name: "tsc" },
+						],
+					],
+				}),
+		).toBe("150 MiB ± 10 MiB (node 100 + tsc 25)");
 	});
 
 	it("shows memory as unavailable when the platform can't list processes", () => {

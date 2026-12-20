@@ -1,3 +1,5 @@
+import os from "node:os";
+
 import { describe, expect, it } from "vitest";
 
 import { observeRun, sumBytes } from "./observeRun.ts";
@@ -25,6 +27,26 @@ describe(observeRun, () => {
 		});
 	});
 
+	it("only uses the given environment and directory when running", async () => {
+		const actual = await observeRun(
+			[
+				process.execPath,
+				"-p",
+				"[process.env.GIVEN, process.env.PATH, process.cwd()].join()",
+			],
+			{ cwd: os.homedir(), environment: { GIVEN: "given" } },
+		);
+
+		expect(actual.stdout).toBe(`given,,${os.homedir()}\n`);
+	});
+
+	it("gives the duration in seconds when the command waits", async () => {
+		const actual = await observeScript("setTimeout(() => {}, 300);");
+
+		expect(actual.seconds).toBeGreaterThan(0.3);
+		expect(actual.seconds).toBeLessThan(30);
+	});
+
 	it("has no exit code when a signal ends the command", async () => {
 		const actual = await observeScript('process.kill(process.pid, "SIGKILL")');
 
@@ -39,6 +61,18 @@ describe(observeRun, () => {
 			}),
 		).rejects.toThrow("ENOENT");
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"keeps the highest sample when memory is freed before exiting",
+		async () => {
+			const child = `${allocate(150)} setTimeout(() => held, 300);`;
+			const actual = await observeScript(
+				`require("node:child_process").spawnSync(process.execPath, ["-e", ${JSON.stringify(child)}]); setTimeout(() => {}, 300);`,
+			);
+
+			expect(actual.peak).toHaveLength(2);
+		},
+	);
 
 	it.skipIf(process.platform === "win32")(
 		"sums memory across processes when the command starts one",

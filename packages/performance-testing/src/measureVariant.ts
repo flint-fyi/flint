@@ -2,18 +2,30 @@ import { isDeepStrictEqual } from "node:util";
 
 import { execa } from "execa";
 
-import { observeRun, sumBytes, type RunContext } from "./observeRun.ts";
+import {
+	observeRun,
+	sumBytes,
+	type ObservedRun,
+	type RunContext,
+} from "./observeRun.ts";
 import type { TimedRun } from "./parseHyperfine.ts";
-import { countReports, parseReports, type Linter } from "./parseReports.ts";
+import {
+	countReports,
+	parseESLintJson,
+	parseReports,
+	type Linter,
+	type ParsedReports,
+} from "./parseReports.ts";
 import type { ProcessMemory } from "./processTree.ts";
 import type { Command } from "./quoteCommand.ts";
 import { runInHyperfine } from "./runInHyperfine.ts";
 import { summarize, type Summary } from "./summarize.ts";
+import { nativeProcessNames } from "./variants.ts";
 import { watchBackground } from "./watchBackground.ts";
 
 export interface Measurement {
 	/** Average number of cores that unrelated work kept busy during timing. */
-	backgroundCores: number | undefined;
+	backgroundCores: number;
 
 	memory: MemoryMeasurement | undefined;
 
@@ -24,7 +36,7 @@ export interface Measurement {
 }
 
 export interface MeasureOptions extends RunContext {
-	/** Names of processes the linter should start, if that's known. */
+	/** Names of native processes the linter should start, if that's known. */
 	childNames: readonly string[] | undefined;
 
 	/** How many files the linter should say it linted, if it says. */
@@ -52,6 +64,9 @@ export interface MemoryMeasurement extends Summary {
 	 */
 	largestProcessBytes: number | undefined;
 
+	/** Native processes that the peak of at least one run leaves out. */
+	missedProcesses: string[];
+
 	/** Each run's processes, at the moment their memory summed highest. */
 	peaks: ProcessMemory[][];
 
@@ -59,91 +74,126 @@ export interface MemoryMeasurement extends Summary {
 	seconds: number[];
 }
 
-interface CheckedRun {
-	exitCode: number;
-	peak: ProcessMemory[] | undefined;
-	reports: Record<string, number>;
-	seconds: number;
+interface CheckableRun {
+	exitCode: number | undefined;
+	stderr?: string;
+	stdout: string;
 }
 
 /** Commands at least this slow get fewer runs. */
 const slowSeconds = 10;
 
 /**
- * Measures one linter in one case: first sampling its memory and checking what
- * it reports, then timing it without anything else attached.
+ * Measures one linter in one case: first checking that it lints everything,
+ * then sampling its memory, then timing it without anything else attached.
  * @throws If any run didn't lint everything it should have.
  */
 export async function measureVariant(
 	command: Command,
 	options: MeasureOptions,
 ): Promise<Measurement> {
-	const first = await observeOnce(command, options);
-	const slow = first.seconds >= slowSeconds;
-	const observed = [first];
+	const { childNames, linter } = options;
 
-	while (observed.length < (options.memoryRuns ?? (slow ? 2 : 3))) {
-		observed.push(await observeOnce(command, options));
-	}
-
-	const reported = observed.map(({ reports }) => reports);
-	if (reported.some((reports) => !isDeepStrictEqual(reports, first.reports))) {
-		throw new Error(`Runs made different reports: ${JSON.stringify(reported)}`);
-	}
-
-	const getBackgroundCores = watchBackground();
-
-	// The observed runs double as warmups.
-	const timed = await runInHyperfine(command, {
-		...options,
-		exitCode: first.exitCode,
-		runs: options.runs ?? (slow ? 3 : 10),
-	});
-	const cpuSeconds = timed.map((run) => run.cpuSeconds);
-	const backgroundCores = getBackgroundCores(
-		cpuSeconds.reduce((sum, value) => sum + value, 0),
+	// The first run fills caches, such as Node.js's compile cache, so it's only
+	// checked. ESLint only says how many files it linted in its JSON format.
+	await prepareRun(options);
+	const warmup = await observeRun(
+		linter === "eslint" ? [...command, "--format", "json"] : command,
+		options,
+	);
+	const reports = checkRun(
+		warmup,
+		linter === "eslint"
+			? parseESLintJson(warmup.stdout)
+			: parseReports(linter, warmup.stdout),
+		options,
 	);
 
-	const exitCodes = timed.map(({ exitCode }) => exitCode);
-	if (exitCodes.some((exitCode) => exitCode !== first.exitCode)) {
-		throw new Error(
-			`Expected each timed run to exit with ${first.exitCode}, not ${exitCodes.join(", ")}.`,
+	const slow = warmup.seconds >= slowSeconds;
+	const memoryRuns = options.memoryRuns ?? (slow ? 2 : 3);
+	const runs = options.runs ?? (slow ? 3 : 10);
+
+	function checkRepeated(run: CheckableRun): void {
+		const repeated = checkRun(run, parseReports(linter, run.stdout), options);
+		if (!isDeepStrictEqual(repeated, reports)) {
+			throw new Error(
+				`Runs made different reports: ${JSON.stringify([reports, repeated])}`,
+			);
+		}
+	}
+
+	const observed: ObservedRun[] = [];
+	while (observed.length < memoryRuns) {
+		await prepareRun(options);
+		const run = await observeRun(command, options);
+		checkRepeated(run);
+		checkChildNames(run, childNames);
+		observed.push(run);
+	}
+
+	const backgroundCores: number[] = [];
+	const timed: TimedRun[] = [];
+	while (timed.length < runs) {
+		await prepareRun(options);
+		const getBackgroundCores = watchBackground();
+		const { stdout, ...run } = await runInHyperfine(
+			command,
+			options,
+			warmup.exitCode ?? 0,
 		);
+		backgroundCores.push(getBackgroundCores(run.cpuSeconds));
+		checkRepeated({ ...run, stdout });
+		timed.push(run);
 	}
 
 	const seconds = timed.map((run) => run.seconds);
 
 	return {
-		// Preparing also keeps cores busy, without being in Hyperfine's CPU times.
-		backgroundCores: options.prepare ? undefined : backgroundCores,
-		memory: summarizeMemory(observed, timed),
-		reports: first.reports,
-		time: { ...summarize(seconds), cpuSeconds, seconds },
+		backgroundCores: summarize(backgroundCores).mean,
+		memory: summarizeMemory(observed, timed, childNames),
+		reports,
+		time: {
+			...summarize(seconds),
+			cpuSeconds: timed.map((run) => run.cpuSeconds),
+			seconds,
+		},
 	};
 }
 
-async function observeOnce(
-	command: Command,
-	options: MeasureOptions,
-): Promise<CheckedRun> {
-	const { childNames, cwd, environment, files, linter, prepare, ruleCount } =
-		options;
-
-	if (prepare) {
-		await execa(prepare, {
-			cwd,
-			env: environment,
-			extendEnv: false,
-			shell: true,
-		});
+function checkChildNames(
+	{ childNames: started }: ObservedRun,
+	expected: readonly string[] | undefined,
+): void {
+	if (!expected || (!started && !expected.length)) {
+		return;
 	}
 
-	const run = await observeRun(command, options);
-	const parsed = parseReports(linter, run.stdout);
-
-	if (!parsed || run.exitCode !== (countReports(parsed.rules) ? 1 : 0)) {
+	if (!started) {
 		throw new Error(
-			`Failed with exit code ${run.exitCode}:\n${(run.stderr || run.stdout).slice(-2000)}`,
+			`Can't check that ${expected.join(", ")} started without listing processes.`,
+		);
+	}
+
+	const native = started.filter(isNativeProcess);
+	if (!isDeepStrictEqual(native, expected)) {
+		throw new Error(
+			`Expected to start [${expected.join(", ")}], but started [${native.join(", ")}].`,
+		);
+	}
+}
+
+/**
+ * Finds the reports that a run made.
+ * @throws If the run crashed, or didn't lint everything.
+ */
+function checkRun(
+	{ exitCode, stderr, stdout }: CheckableRun,
+	parsed: ParsedReports | undefined,
+	{ files, ruleCount }: MeasureOptions,
+): Record<string, number> {
+	if (!parsed || exitCode !== (countReports(parsed.rules) ? 1 : 0)) {
+		throw new Error(
+			`Failed with exit code ${exitCode}:\n${(stderr || stdout).slice(-2000)}`,
 		);
 	}
 
@@ -159,27 +209,32 @@ async function observeOnce(
 		throw new Error(`Ran ${parsed.ruleCount} rules instead of ${ruleCount}.`);
 	}
 
-	if (
-		childNames &&
-		run.childNames &&
-		!isDeepStrictEqual(run.childNames, childNames)
-	) {
-		throw new Error(
-			`Expected to start [${childNames.join(", ")}], but started [${run.childNames.join(", ")}].`,
-		);
-	}
+	return parsed.rules;
+}
 
-	return {
-		exitCode: run.exitCode,
-		peak: run.peak,
-		reports: parsed.rules,
-		seconds: run.seconds,
-	};
+function isNativeProcess(name: string): boolean {
+	return nativeProcessNames.includes(name);
+}
+
+async function prepareRun({
+	cwd,
+	environment,
+	prepare,
+}: MeasureOptions): Promise<void> {
+	if (prepare) {
+		await execa(prepare, {
+			cwd,
+			env: environment,
+			extendEnv: false,
+			shell: true,
+		});
+	}
 }
 
 function summarizeMemory(
-	observed: readonly CheckedRun[],
+	observed: readonly ObservedRun[],
 	timed: readonly TimedRun[],
+	expected: readonly string[] = [],
 ): MemoryMeasurement | undefined {
 	const peaks = observed.flatMap(({ peak }) => (peak ? [peak] : []));
 	if (!peaks.length) {
@@ -189,10 +244,19 @@ function summarizeMemory(
 	const largest = timed.flatMap(({ largestProcessBytes }) =>
 		largestProcessBytes === undefined ? [] : [largestProcessBytes],
 	);
+	const started = new Set([
+		...expected,
+		...observed.flatMap(({ childNames = [] }) => childNames),
+	]);
 
 	return {
 		...summarize(peaks.map(sumBytes)),
 		largestProcessBytes: largest.length ? summarize(largest).mean : undefined,
+		missedProcesses: [...started].filter(
+			(name) =>
+				isNativeProcess(name) &&
+				peaks.some((peak) => peak.every((process) => process.name !== name)),
+		),
 		peaks,
 		seconds: observed.map(({ seconds }) => seconds),
 	};

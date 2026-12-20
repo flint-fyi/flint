@@ -4,6 +4,13 @@ import { parseArgs } from "node:util";
 import { selectComparedRules } from "./creators/files/rules.ts";
 import { defaultTestCases } from "./testCases.ts";
 
+export interface Comparison {
+	/** The variant whose change against each reference is shown. */
+	candidate: string | undefined;
+
+	references: string[];
+}
+
 export interface FlintCheckout {
 	name: string;
 	path: string;
@@ -35,6 +42,29 @@ export const currentCheckout: FlintCheckout = {
 	name: "flint",
 	path: path.resolve(import.meta.dirname, "../../.."),
 };
+
+/**
+ * Compares this checkout, or failing that the last variant, against the others.
+ * @throws If a requested reference wasn't measured.
+ */
+export function createComparison(
+	variantNames: readonly string[],
+	requested: readonly string[] | undefined,
+): Comparison {
+	const candidate = variantNames.includes(currentCheckout.name)
+		? currentCheckout.name
+		: variantNames.at(-1);
+
+	return {
+		candidate,
+		references: selectRequested(
+			variantNames.filter((name) => name !== candidate),
+			requested,
+			"--references",
+			(name) => name,
+		),
+	};
+}
 
 export function parseGenerateOptions(
 	commandArguments: readonly string[],
