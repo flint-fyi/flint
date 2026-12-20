@@ -319,20 +319,27 @@ describe(createTypeScriptProjectSession, () => {
 
 	it.each([
 		// TS18068: Content mappers require the '--runExternalCode' command line flag to be enabled.
-		[18_068, "does not run", false],
+		[18_068, "does not run", false, "resolved-mapper"],
 		// TS18075: The content mapper package could not be resolved.
-		[18_075, "runs", true],
+		[18_075, "runs", true, "unresolved-mapper"],
 	])(
 		"reports TS%s when the session %s external code and a config names a content mapper",
-		(code, _, runExternalCode) => {
+		(code, _, runExternalCode, mapperPackage) => {
 			const host = createHost();
+			host.vfsUpsertFile("/repo/src/file.mapped", "");
+			host.vfsUpsertFile(
+				"/repo/node_modules/resolved-mapper/package.json",
+				JSON.stringify({
+					name: "resolved-mapper",
+					typescript: { contentMapper: { exec: ["node", "./index.js"] } },
+					version: "1.0.0",
+				}),
+			);
 			host.vfsUpsertFile(
 				configFilePath,
 				JSON.stringify({
 					compilerOptions: { noLib: true },
-					contentMappers: [
-						{ extensions: [".mapped"], package: "unresolved-mapper" },
-					],
+					contentMappers: [{ extensions: [".mapped"], package: mapperPackage }],
 					include: ["src"],
 				}),
 			);

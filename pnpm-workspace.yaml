@@ -24,7 +24,6 @@ catalogs:
     "@types/mdast": 4.0.4
     "@types/node": 26.6.12
     "@types/picomatch": 4.0.3
-    "@typescript/native": npm:typescript@7.1.1-rc
     "@vitest/coverage-v8": 5.1.2
     "@vitest/eslint-plugin": 1.6.28
     console-fail-test: 0.10.0
@@ -137,7 +136,7 @@ catalogs:
     text-table-fast: ^0.2.0
     tinyglobby: ^0.2.17
     typescript: npm:@typescript/typescript6@6.0.2
-    typescript-native: npm:typescript@7.1.1-rc
+    typescript-native: npm:typescript@7.1.2
     unist-util-visit: ^5.2.0
     vize: 0.458.0
     wrap-ansi: ^11.0.0
@@ -188,6 +187,12 @@ nodeVersion: 26.7.0
 
 overrides:
   satteri: 0.11.7
+  vize>@typescript/typescript-darwin-arm64: "-"
+  vize>@typescript/typescript-darwin-x64: "-"
+  vize>@typescript/typescript-linux-arm64: "-"
+  vize>@typescript/typescript-linux-x64: "-"
+  vize>@typescript/typescript-win32-arm64: "-"
+  vize>@typescript/typescript-win32-x64: "-"
 
 peerDependencyRules:
   allowedVersions:
@@ -198,8 +203,6 @@ peerDependencyRules:
     eslint-plugin-react>eslint: "10"
     expressive-code-twoslash>@expressive-code/core: "0.44"
     expressive-code-twoslash>expressive-code: "0.44"
-    expressive-code-twoslash>typescript: "6"
-    typescript: "6 || 7.1.1-rc"
 
 permissions:
   simple-git-hooks@2.14.0:

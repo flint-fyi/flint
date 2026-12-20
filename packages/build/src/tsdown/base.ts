@@ -8,7 +8,7 @@ export const base: UserConfig = {
 	clean: ["./node_modules/.cache/tsbuild/"],
 	dts: {
 		generator: "tsgo",
-		tsgo: { moduleUrl: import.meta.resolve("@typescript/native") },
+		tsgo: { moduleUrl: import.meta.resolve("typescript-native") },
 	},
 	entry: ["src/index.ts"],
 	exports: {

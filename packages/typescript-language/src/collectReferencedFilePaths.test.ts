@@ -75,7 +75,7 @@ describe(collectReferencedFilePaths, () => {
 		const program = api.createProgram(["/repo/src/index.ts"], {
 			allowJs: true,
 			jsx: JsxEmit.Preserve,
-			moduleResolution: ModuleResolutionKind.Node10,
+			moduleResolution: ModuleResolutionKind.Bundler,
 			paths: { "@alias/*": ["src/aliased.ts"] },
 			resolveJsonModule: true,
 		});
