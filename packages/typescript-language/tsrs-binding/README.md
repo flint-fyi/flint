@@ -29,10 +29,13 @@ Each platform's build writes `THIRD-PARTY-NOTICES.txt`, with the licenses of the
 node packages/typescript-language/scripts/build-tsrs-binding.ts --platform linux-x64-musl --zig
 ```
 
+Crates published without their license text, such as napi's, get it from `licenses/<repository name>.txt`, and the build fails for any other crate without one.
 The release and package preview workflows run it, then `scripts/place-tsrs-bindings.ts` copies every platform's files into its package, and fails if any is missing, before packing.
 Package previews reuse a platform's build until the binding's sources or that workflow change.
 The release workflow publishes through npm's trusted publishing, which only works for packages that already exist on npm.
 A new platform package therefore has to be published once by hand, with `release.yaml` set as its trusted publisher, before a release includes it.
+A placeholder version without the addon is enough, as `@flint.fyi/typescript-language` depends on exact versions of its platform packages.
+Publish them only through the release workflow otherwise, as packing a platform package doesn't check that its addon is there.
 
 The `tsrs_*` crates have to be updated together with the `tsrs` npm package, as its client decodes their replies.
 

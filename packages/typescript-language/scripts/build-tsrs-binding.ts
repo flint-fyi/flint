@@ -195,7 +195,7 @@ function createNotices(name: string, target: string): string {
 		const crateName = `${cratePackage.name}@${cratePackage.version}`;
 		const texts = readLicenseTexts(cratePackage);
 		lines.push(
-			`- ${crateName}: ${cratePackage.license ?? "see its license text"}${cratePackage.repository ? ` (${cratePackage.repository})` : ""}${texts.length ? "" : ", whose crate has no license text"}`,
+			`- ${crateName}: ${cratePackage.license ?? "see its license text"}${cratePackage.repository ? ` (${cratePackage.repository})` : ""}`,
 		);
 		for (const text of texts) {
 			const hash = createHash("sha256").update(text).digest("hex");
@@ -238,8 +238,25 @@ function readLicenseTexts(cratePackage: CargoPackage): string[] {
 		files.add(path.resolve(directory, cratePackage.license_file));
 	}
 
-	return Array.from(files)
+	const texts = Array.from(files)
 		.filter((file) => existsSync(file))
 		.toSorted()
 		.map((file) => readFileSync(file, "utf8"));
+	if (texts.length) {
+		return texts;
+	}
+
+	// Some crates are published without their repository's license text.
+	const copy = path.join(
+		crate,
+		"licenses",
+		`${path.basename(cratePackage.repository ?? cratePackage.name)}.txt`,
+	);
+	if (!existsSync(copy)) {
+		throw new Error(
+			`${cratePackage.name}@${cratePackage.version} has no license text. Add its license from its repository as ${copy}.`,
+		);
+	}
+
+	return [readFileSync(copy, "utf8")];
 }
