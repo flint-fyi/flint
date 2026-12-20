@@ -63,7 +63,7 @@ export function getSpellCheckRanges(
 
 function isDeclaredName(node: ts.Identifier | ts.PrivateIdentifier): boolean {
 	const { parent } = node;
-	if (!("name" in parent) || parent.name !== node) {
+	if (ts.getNameOfDeclaration(parent as ts.Declaration) !== node) {
 		return false;
 	}
 
