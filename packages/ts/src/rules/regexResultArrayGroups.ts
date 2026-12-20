@@ -393,8 +393,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
-					const object = skipParentheses(node.expression);
-					const objectType = typeChecker.getTypeAtLocation(object);
+					const objectType = typeChecker.getTypeAtLocation(node.expression);
 
 					if (isAnyType(objectType)) {
 						return;
@@ -404,6 +403,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						return;
 					}
 
+					const object = skipParentheses(node.expression);
 					const namedGroups = getNamedGroupsFromExpression(
 						object,
 						typeChecker,
