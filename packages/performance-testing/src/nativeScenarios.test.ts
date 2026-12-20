@@ -12,7 +12,8 @@ import {
 } from "./nativeScenarios.ts";
 
 describe("native timing scenarios", () => {
-	it.each([
+	// These scenarios' scripts are written for POSIX shells.
+	it.skipIf(process.platform === "win32").each([
 		[0, 0],
 		[1, 0],
 		[2, 1],
@@ -29,29 +30,35 @@ describe("native timing scenarios", () => {
 		},
 	);
 
-	it("only changes one file after linting when preparing the changed scenario", async () => {
-		const changed = nativeScenarios.find(({ slug }) => slug === "changed");
-		const directory = await fs.mkdtemp(
-			path.join(os.tmpdir(), "flint-changed-"),
-		);
-
-		try {
-			await fs.mkdir(path.join(directory, "src"));
-			await fs.writeFile(path.join(directory, "benchmark-input.ts"), "input;");
-			await fs.writeFile(path.join(directory, nativeCacheLocation), "stale");
-			const linted = await execa({ cwd: directory, shell: true })(
-				changed?.prepare?.("cat src/index.ts") ?? "",
+	it.skipIf(process.platform === "win32")(
+		"only changes one file after linting when preparing the changed scenario",
+		async () => {
+			const changed = nativeScenarios.find(({ slug }) => slug === "changed");
+			const directory = await fs.mkdtemp(
+				path.join(os.tmpdir(), "flint-changed-"),
 			);
 
-			expect(linted.stdout).toBe("input;");
-			expect(await fs.readdir(directory)).not.toContain(nativeCacheLocation);
-			expect(
-				(await fs.readFile(path.join(directory, "src/index.ts"))).toString(),
-			).toBe('input;\nfor (const key in ["changed"]) {}\n');
-		} finally {
-			await fs.rm(directory, { force: true, recursive: true });
-		}
-	});
+			try {
+				await fs.mkdir(path.join(directory, "src"));
+				await fs.writeFile(
+					path.join(directory, "benchmark-input.ts"),
+					"input;",
+				);
+				await fs.writeFile(path.join(directory, nativeCacheLocation), "stale");
+				const linted = await execa({ cwd: directory, shell: true })(
+					changed?.prepare?.("cat src/index.ts") ?? "",
+				);
+
+				expect(linted.stdout).toBe("input;");
+				expect(await fs.readdir(directory)).not.toContain(nativeCacheLocation);
+				expect(
+					(await fs.readFile(path.join(directory, "src/index.ts"))).toString(),
+				).toBe('input;\nfor (const key in ["changed"]) {}\n');
+			} finally {
+				await fs.rm(directory, { force: true, recursive: true });
+			}
+		},
+	);
 
 	it.each(nativeScenarios)("creates a package file for $label", (scenario) => {
 		expect(createNativeScenarioFiles(scenario)["package.json"]).toEqual([

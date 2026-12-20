@@ -21,9 +21,23 @@ describe(findProcessTree, () => {
 		]);
 	});
 
-	it("uses the given root name when ps lists a thread name instead", () => {
-		expect(findProcessTree("7 1 8 node-MainThread", 7, "node")).toEqual([
+	it("uses the given root name when ps lists another one", () => {
+		expect(findProcessTree("7 1 8 MainThread", 7, "node")).toEqual([
 			{ bytes: 8 * 1024, name: "node" },
+		]);
+	});
+
+	it("keeps the same name when Node.js has renamed its main thread", () => {
+		expect(
+			findProcessTree(
+				"7 1 8 node\n8 7 4 node\n9 7 4 node-MainThread",
+				7,
+				"node",
+			),
+		).toEqual([
+			{ bytes: 8 * 1024, name: "node" },
+			{ bytes: 4 * 1024, name: "node" },
+			{ bytes: 4 * 1024, name: "node" },
 		]);
 	});
 
