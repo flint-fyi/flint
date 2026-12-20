@@ -26,10 +26,14 @@ export function createTypeScriptServerHost(
 		const directories: string[] = [];
 		const files: string[] = [];
 
-		if (host.fileTypeSync(directoryPath) === "directory") {
-			for (const entry of host.readDirectorySync(directoryPath)) {
-				(entry.type === "directory" ? directories : files).push(entry.name);
+		try {
+			if (host.fileTypeSync(directoryPath) === "directory") {
+				for (const entry of host.readDirectorySync(directoryPath)) {
+					(entry.type === "directory" ? directories : files).push(entry.name);
+				}
 			}
+		} catch {
+			// TypeScript expects unreadable directories to be empty, as in ts.sys.
 		}
 
 		return { directories: directories.toSorted(), files: files.toSorted() };

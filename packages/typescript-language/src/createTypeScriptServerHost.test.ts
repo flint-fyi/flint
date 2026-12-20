@@ -1,5 +1,5 @@
 import { createProjectService } from "@typescript-eslint/project-service";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost, type VFSLinterHost } from "@flint.fyi/core";
 
@@ -72,6 +72,32 @@ describe(createTypeScriptServerHost, () => {
 				undefined,
 			),
 		).toEqual([]);
+	});
+
+	it("treats a directory as empty when the host cannot read it", () => {
+		const { readDirectorySync } = host;
+		vi.spyOn(host, "readDirectorySync").mockImplementation((directoryPath) => {
+			if (directoryPath === `${root}/src/nested`) {
+				throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+			}
+			return readDirectorySync(directoryPath);
+		});
+		const serverHost = createTypeScriptServerHost(host);
+
+		expect(serverHost.getDirectories(`${root}/src/nested`)).toEqual([]);
+		expect(serverHost.readDirectory(`${root}/src`, [".ts"])).toEqual([
+			`${root}/src/index.ts`,
+		]);
+	});
+
+	it("treats a directory as empty when the host cannot check its type", () => {
+		vi.spyOn(host, "fileTypeSync").mockImplementation(() => {
+			throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+		});
+		const serverHost = createTypeScriptServerHost(host);
+
+		expect(serverHost.getDirectories(`${root}/src`)).toEqual([]);
+		expect(serverHost.readDirectory(`${root}/src`)).toEqual([]);
 	});
 
 	it("serves a project service from the host alone", () => {

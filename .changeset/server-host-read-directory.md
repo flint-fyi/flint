@@ -2,4 +2,4 @@
 "@flint.fyi/typescript-language": patch
 ---
 
-Simplified how the TypeScript server host reads directories from the linter host.
+Treat directories that can't be read as empty when loading TypeScript projects, instead of crashing the run.
