@@ -1,0 +1,96 @@
+---
+description: "Enforces that package names use a specific scope or set of scopes."
+title: "scopedNames"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="package-json" rule="scopedNames" />
+
+Using a consistent npm scope clarifies package ownership and prevents naming collisions across registries and workspaces.
+
+This rule enforces that the `name` field in `package.json` uses a configured `preferred` scope or one of the configured `allowed` scopes.
+No policy is applied unless at least one of `preferred` or `allowed` is configured.
+
+When `preferred` is configured, this rule automatically fixes packages with `"private": true` and provides a suggestion for other packages.
+
+## Examples
+
+With `preferred` set to `"@team"`:
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"name": "pkg"
+}
+```
+
+```json
+{
+	"name": "@other/pkg"
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"name": "@team/pkg"
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `allowed`
+
+- Type: `string[]`
+- Default: `[]`
+
+Additional permitted scopes, each starting with `@`.
+When only `allowed` is configured without `preferred`, unscoped package names are allowed.
+
+```ts
+packageJson.rules({
+	scopedNames: {
+		allowed: ["@team", "@partner"],
+	},
+});
+```
+
+### `preferred`
+
+- Type: `string | undefined`
+- Default: `undefined`
+
+The scope to suggest, or automatically fix for packages marked `"private": true`.
+
+```ts
+packageJson.rules({
+	scopedNames: {
+		allowed: ["@partner"],
+		preferred: "@team",
+	},
+});
+```
+
+## When Not To Use It
+
+If your repository publishes standalone unscoped packages or maintains legacy unscoped npm package names where renaming would break consumers, disable this rule for those packages.
+
+## Further Reading
+
+- [npm: `package.json` > `name`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#name)
+- [npm: About scopes](https://docs.npmjs.com/about-scopes)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="package-json" ruleId="scopedNames" />
