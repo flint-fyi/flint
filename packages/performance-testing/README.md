@@ -29,7 +29,7 @@ pnpm --filter=performance-testing measure
 
 `measure` runs each size-and-rule comparison, then Flint's scenarios: cold project startup, a warm unchanged lint, one changed file after a cached lint, type-aware rules, Astro, Svelte, and Vue.
 Run one `measure` at a time, as sessions would share each scenario's cache as well as the machine.
-It prints Markdown tables, and saves them along with every raw measurement under `packages/performance-testing/results`.
+It prints Markdown tables, and saves them along with the raw time and memory of every run under `packages/performance-testing/results`.
 
 ## Variants
 
@@ -49,6 +49,8 @@ Build and pack each other checkout the same way as this one, then name as many a
 pnpm --filter=performance-testing generate --flint main=$(realpath ../flint-main)
 pnpm --filter=performance-testing measure --variants tseslint,tseslint-tsgo,flint@main,flint
 ```
+
+Every checkout runs the rules that this one implements, so cases with a rule that another checkout doesn't have yet show as `failed` for it.
 
 ## Options
 
@@ -93,7 +95,7 @@ Resident memory counts pages that processes share once for each of them.
 
 A variant shows as `failed` instead of getting a time when any of its runs crashes, lints a different number of files, or changes what it reports.
 Flint also fails when it runs a different number of rules than the case has, and typescript-eslint when its backend starts the wrong native process.
-Changes are marked with `\*`, and the rules are listed, when a rule didn't report the same number of problems in both variants.
+Changes are marked with an asterisk, and the rules are listed, when a rule didn't report the same number of problems in both variants.
 Rules that report nothing in the fixtures aren't checked, which is most of `many`: they count as run even if they stopped working.
 Flint's number of files is how many it found, so reports in some of the nested files check that those were linted.
 The Astro, Svelte, and Vue scenarios run each checkout's own `logical` preset, so their changes are also marked when the numbers of rules differ.

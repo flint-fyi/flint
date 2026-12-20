@@ -63,7 +63,7 @@ export function createReport(
 
 	return [
 		`Each time is the mean of ${mostRuns} run${mostRuns === 1 ? "" : "s"}${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
-		`Peak memory is summed across every process of the linter, with the mean for each in parentheses, from separate runs (${memoryRuns.join(" or ") || "none"}).`,
+		`Peak memory is summed across every process of the linter, with the mean for each name in parentheses, from separate runs (${memoryRuns.join(" or ") || "none"}).`,
 		...createSection(["files", "rules"], results.cases, mostRuns, comparison),
 		...createSection(["scenario"], results.scenarios, mostRuns, comparison),
 		...createReportDifferences(measured),

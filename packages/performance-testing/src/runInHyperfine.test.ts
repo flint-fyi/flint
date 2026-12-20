@@ -29,23 +29,17 @@ describe(runInHyperfine, () => {
 	}
 
 	it("times one run without a shell when a path has spaces", async () => {
-		await runInHyperfine(["/with space/node", "cli.mjs"], context, 0);
+		await runInHyperfine(["/with space/node", "cli.mjs"], context);
 
 		expect(getArguments()[0]).toBe('"/with space/node" "cli.mjs"');
 		expect(getArguments()).toContain("--shell=none");
 		expect(getArguments().join(" ")).toContain("memory_peak_resident:MiB");
 		expect(getArguments().join(" ")).toContain("--runs 1");
-		expect(getArguments().join(" ")).not.toContain("--ignore-failure");
-	});
-
-	it("only ignores the expected exit code when the linter has reports", async () => {
-		await runInHyperfine(["node"], context, 1);
-
-		expect(getArguments()).toContain("--ignore-failure=1");
+		expect(getArguments()).toContain("--ignore-failure");
 	});
 
 	it("only uses the given environment and directory when running", async () => {
-		await runInHyperfine(["node"], context, 0);
+		await runInHyperfine(["node"], context);
 
 		expect(execa).toHaveBeenLastCalledWith("hyperfine", expect.anything(), {
 			cwd: "/cases",
@@ -55,7 +49,7 @@ describe(runInHyperfine, () => {
 	});
 
 	it("gives what the command printed when it finishes", async () => {
-		const actual = await runInHyperfine(["node"], context, 0);
+		const actual = await runInHyperfine(["node"], context);
 
 		expect(actual.stdout).toBe("No linting issues found.");
 	});

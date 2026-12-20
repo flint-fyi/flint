@@ -110,6 +110,14 @@ describe(describeCheckout, () => {
 		},
 	);
 
+	it("lists a package when it was built again but not packed again", async () => {
+		const core = path.join(directory, "packages/core");
+		await setModified(path.join(core, "src/nested/index.ts"), 4000);
+		await setModified(path.join(core, "dist/index.mjs"), 5000);
+
+		expect((await describeExample()).stale).toEqual(["@flint.fyi/core"]);
+	});
+
 	it("lists a package when its package file changed after packing", async () => {
 		await setModified(path.join(directory, "packages/core/package.json"), 4000);
 

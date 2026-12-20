@@ -146,11 +146,7 @@ export async function measureVariant(
 	while (timed.length < runs) {
 		await prepareRun(options);
 		const getBackgroundCores = watchBackground();
-		const { stdout, ...run } = await runInHyperfine(
-			command,
-			options,
-			warmup.exitCode ?? 0,
-		);
+		const { stdout, ...run } = await runInHyperfine(command, options);
 		backgroundCores.push(getBackgroundCores(run.cpuSeconds));
 		checkRepeated({ ...run, stdout });
 		timed.push(run);
@@ -160,7 +156,7 @@ export async function measureVariant(
 
 	return {
 		backgroundCores: summarize(backgroundCores).mean,
-		memory: summarizeMemory(observed, timed, childNames),
+		memory: summarizeMemory(observed, timed),
 		reports,
 		ruleCount,
 		time: {
@@ -203,8 +199,10 @@ function checkRun(
 	{ files, ruleCount }: MeasureOptions,
 ): ParsedReports {
 	if (!parsed || exitCode !== (countReports(parsed.rules) ? 1 : 0)) {
+		const output = stderr || stdout;
+		const errorStart = Math.max(0, output.search(/^.*Error/m));
 		throw new Error(
-			`Failed with exit code ${exitCode}:\n${(stderr || stdout).slice(-2000)}`,
+			`Failed with exit code ${exitCode}:\n${output.slice(errorStart, errorStart + 2000)}`,
 		);
 	}
 
@@ -245,7 +243,6 @@ async function prepareRun({
 function summarizeMemory(
 	observed: readonly ObservedRun[],
 	timed: readonly TimedRun[],
-	expected: readonly string[] = [],
 ): MemoryMeasurement | undefined {
 	const peaks = observed.flatMap(({ peak }) => (peak ? [peak] : []));
 	if (!peaks.length) {
@@ -255,10 +252,9 @@ function summarizeMemory(
 	const largest = timed.flatMap(({ largestProcessBytes }) =>
 		largestProcessBytes === undefined ? [] : [largestProcessBytes],
 	);
-	const started = new Set([
-		...expected,
-		...observed.flatMap(({ childNames = [] }) => childNames),
-	]);
+	const started = new Set(
+		observed.flatMap(({ childNames = [] }) => childNames),
+	);
 
 	return {
 		...summarize(peaks.map(sumBytes)),

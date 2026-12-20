@@ -10,12 +10,11 @@ import { quoteCommand, type Command } from "./quoteCommand.ts";
 
 /**
  * Times a command once, keeping what it printed so that can be checked too.
- * Only the given exit code counts as the linter having worked.
+ * Failures aren't thrown, as linters also exit with 1 when they have reports.
  */
 export async function runInHyperfine(
 	command: Command,
 	{ cwd, environment }: RunContext,
-	exitCode: number,
 ): Promise<TimedRun & { stdout: string }> {
 	const directory = await fs.mkdtemp(
 		path.join(os.tmpdir(), "flint-performance-"),
@@ -37,7 +36,7 @@ export async function runInHyperfine(
 				outputPath,
 				"--runs",
 				"1",
-				...(exitCode ? [`--ignore-failure=${exitCode}`] : []),
+				"--ignore-failure",
 			],
 			{ cwd, env: environment, extendEnv: false },
 		);

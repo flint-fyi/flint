@@ -76,7 +76,7 @@ describe(createReport, () => {
 		).toMatchInlineSnapshot(`
 			"Each time is the mean of 10 runs.
 
-			Peak memory is summed across every process of the linter, with the mean for each in parentheses, from separate runs (2).
+			Peak memory is summed across every process of the linter, with the mean for each name in parentheses, from separate runs (2).
 
 			| files | rules | flint time | flint@main time | tseslint time | Δ flint vs flint@main | Δ flint vs tseslint |
 			| --- | --- | --- | --- | --- | --- | --- |

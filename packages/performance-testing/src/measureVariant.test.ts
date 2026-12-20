@@ -128,6 +128,19 @@ describe(measureVariant, () => {
 		expect(runInHyperfine).not.toHaveBeenCalled();
 	});
 
+	it("starts with the error when a crash printed a long stack trace", async () => {
+		observeRun.mockResolvedValue({
+			...observed,
+			exitCode: 1,
+			stderr: `file:///cli.js:1\nthrow error;\n\nTypeError: Oops\n${"    at run (file:///cli.js:1:1)\n".repeat(200)}`,
+			stdout: "",
+		});
+
+		await expect(measure()).rejects.toThrow(
+			"Failed with exit code 1:\nTypeError: Oops\n",
+		);
+	});
+
 	it("throws when fewer files or rules than expected were linted", async () => {
 		await expect(measure({ files: 3 })).rejects.toThrow(
 			"Linted 2 files instead of 3.",
@@ -200,7 +213,6 @@ describe(measureVariant, () => {
 			.mockResolvedValueOnce({ ...timed, exitCode: 1, stdout: "" });
 
 		await expect(measure()).rejects.toThrow("Failed with exit code 1");
-		expect(runInHyperfine.mock.lastCall?.[2]).toBe(1);
 	});
 
 	it("prepares before each run when there is a preparation command", async () => {
