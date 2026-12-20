@@ -361,10 +361,8 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 	};
 }
 
-function ignoreSymbolicLinkLoop(error: unknown): undefined {
-	if ((error as NodeJS.ErrnoException).code !== "ELOOP") {
-		throw error;
-	}
+function isSymbolicLinkLoopError(error: unknown): boolean {
+	return (error as NodeJS.ErrnoException).code === "ELOOP";
 }
 
 async function statResolved(
@@ -373,7 +371,10 @@ async function statResolved(
 	try {
 		return await fs.promises.stat(pathAbsolute, { throwIfNoEntry: false });
 	} catch (error) {
-		return ignoreSymbolicLinkLoop(error);
+		if (isSymbolicLinkLoopError(error)) {
+			return undefined;
+		}
+		throw error;
 	}
 }
 
@@ -381,7 +382,10 @@ function statResolvedSync(pathAbsolute: string): fs.Stats | undefined {
 	try {
 		return fs.statSync(pathAbsolute, { throwIfNoEntry: false });
 	} catch (error) {
-		return ignoreSymbolicLinkLoop(error);
+		if (isSymbolicLinkLoopError(error)) {
+			return undefined;
+		}
+		throw error;
 	}
 }
 

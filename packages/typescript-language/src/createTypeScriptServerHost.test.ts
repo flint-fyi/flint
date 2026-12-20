@@ -8,6 +8,13 @@ import { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 
 const root = "/virtual";
 
+function createAccessError(path: string): Error {
+	return Object.assign(new Error("permission denied"), {
+		code: "EACCES",
+		path,
+	});
+}
+
 describe(createTypeScriptServerHost, () => {
 	let host: VFSLinterHost;
 
@@ -31,6 +38,16 @@ describe(createTypeScriptServerHost, () => {
 		host.vfsUpsertFile(`${root}/src/styles.css`, "");
 		host.vfsUpsertFile(`${root}/node_modules/ignored/index.ts`, "");
 	});
+
+	function failToReadNestedDirectory(errorPath: string): void {
+		const readDirectorySync = host.readDirectorySync.bind(host);
+		vi.spyOn(host, "readDirectorySync").mockImplementation((directoryPath) => {
+			if (directoryPath === `${root}/src/nested`) {
+				throw createAccessError(errorPath);
+			}
+			return readDirectorySync(directoryPath);
+		});
+	}
 
 	it("answers file system queries from the host", () => {
 		const serverHost = createTypeScriptServerHost(host);
@@ -75,13 +92,7 @@ describe(createTypeScriptServerHost, () => {
 	});
 
 	it("treats a directory as empty when the host cannot read it", () => {
-		const readDirectorySync = host.readDirectorySync.bind(host);
-		vi.spyOn(host, "readDirectorySync").mockImplementation((directoryPath) => {
-			if (directoryPath === `${root}/src/nested`) {
-				throw Object.assign(new Error("permission denied"), { code: "EACCES" });
-			}
-			return readDirectorySync(directoryPath);
-		});
+		failToReadNestedDirectory(`${root}/src/nested`);
 		const serverHost = createTypeScriptServerHost(host);
 
 		expect(serverHost.getDirectories(`${root}/src/nested`)).toEqual([]);
@@ -90,13 +101,29 @@ describe(createTypeScriptServerHost, () => {
 		]);
 	});
 
-	it("treats a directory as empty when the host cannot check its type", () => {
-		vi.spyOn(host, "fileTypeSync").mockImplementation(() => {
-			throw Object.assign(new Error("permission denied"), { code: "EACCES" });
-		});
+	it("throws when the host cannot read one entry of a directory", () => {
+		failToReadNestedDirectory(`${root}/src/nested/link`);
 		const serverHost = createTypeScriptServerHost(host);
 
+		expect(() => serverHost.getDirectories(`${root}/src/nested`)).toThrow(
+			"permission denied",
+		);
+	});
+
+	it("treats paths as missing when the host cannot access them", () => {
+		const throwAccessError = () => {
+			throw createAccessError(`${root}/src`);
+		};
+		vi.spyOn(host, "fileTypeSync").mockImplementation(throwAccessError);
+		vi.spyOn(host, "getFileTouchTimeSync").mockImplementation(throwAccessError);
+		const serverHost = createTypeScriptServerHost(host);
+
+		expect(serverHost.directoryExists(`${root}/src`)).toBe(false);
+		expect(serverHost.fileExists(`${root}/src/index.ts`)).toBe(false);
 		expect(serverHost.getDirectories(`${root}/src`)).toEqual([]);
+		expect(serverHost.getModifiedTime?.(`${root}/src/index.ts`)).toBe(
+			undefined,
+		);
 		expect(serverHost.readDirectory(`${root}/src`)).toEqual([]);
 	});
 
