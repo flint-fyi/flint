@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync } from "node:fs";
+import { copyFileSync, renameSync } from "node:fs";
 import path from "node:path";
 
 const root = path.join(import.meta.dirname, "..");
@@ -27,7 +27,9 @@ const library =
 		win32: "flint_tsrs_binding.dll",
 	}[process.platform as string] ?? "libflint_tsrs_binding.so";
 
-copyFileSync(
-	path.join(target, "release", library),
-	path.join(root, "tsrs.node"),
-);
+// Writing to a loaded addon makes macOS kill the processes that use it, so the
+// old one is replaced instead.
+const binding = path.join(root, "tsrs.node");
+const copy = `${binding}.${process.pid}`;
+copyFileSync(path.join(target, "release", library), copy);
+renameSync(copy, binding);
