@@ -11,6 +11,13 @@ cd flint
 pnpm install
 ```
 
+Flint asks [tsrs](https://github.com/oxc-project/tsrs) about types through a native addon.
+[Install Rust](https://rustup.rs), then build the addon once, and again whenever files in `packages/typescript-language/tsrs-binding` change:
+
+```shell
+pnpm --filter=typescript-language build:tsrs
+```
+
 :::tip
 This repository includes a list of suggested VS Code extensions.
 It's a good idea to use [VS Code](https://code.visualstudio.com), [Cursor](https://cursor.com), or another VS Code-compatible IDE and accept its prompt to install them.
