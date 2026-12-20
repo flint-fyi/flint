@@ -123,13 +123,13 @@ describe("tsrs binding packages", () => {
 	const typescriptLanguage = readJson("package.json");
 	const platformNames = Object.keys(tsrsBindingPlatforms);
 
-	it("has a package directory for each platform and no others", () => {
+	it("has one package directory per platform when the platforms are listed", () => {
 		expect(readdirSync(path.join(packageRoot, "npm")).toSorted()).toEqual(
 			platformNames.toSorted(),
 		);
 	});
 
-	it("lists each platform's package as an exact optional dependency", () => {
+	it("pins each platform's package when it lists the optional dependencies", () => {
 		expect(typescriptLanguage.optionalDependencies).toEqual(
 			Object.fromEntries(
 				platformNames.map((name) => [
@@ -141,7 +141,7 @@ describe("tsrs binding packages", () => {
 	});
 
 	it.each(Object.entries(tsrsBindingPlatforms))(
-		"describes %s with its platform's fields and the language's version",
+		"matches %s's platform and the language's version when it describes its package",
 		(name, { cpu, libc, os }) => {
 			const packageJson = readJson(`npm/${name}/package.json`);
 
@@ -159,7 +159,7 @@ describe("tsrs binding packages", () => {
 	);
 
 	it.each(Object.entries(tsrsBindingPlatforms))(
-		"builds %s for the Rust target of the same platform",
+		"names %s's Rust target after the same platform when it builds",
 		(name, { cpu, libc, os, target }) => {
 			const libcSuffix = libc && { glibc: "gnu", musl: "musl" }[libc];
 
@@ -180,7 +180,7 @@ describe("tsrs binding packages", () => {
 		},
 	);
 
-	it("releases every package at the language's version", () => {
+	it("releases every package at the language's version when changesets bumps it", () => {
 		const changesets = readJson("../../.changeset/config.json");
 
 		expect(changesets.fixed).toContainEqual([

@@ -94,10 +94,25 @@ describe("loadTsrsBinding", () => {
 		expect(error).toMatchObject({ cause });
 		expect((error as Error).message).toMatchInlineSnapshot(`
 			"Could not find @flint.fyi/tsrs-binding-darwin-arm64, which has Flint's native tsrs binding for darwin-arm64.
-			@flint.fyi/typescript-language lists it in its optionalDependencies, so it was skipped while installing. Common causes are installing with --no-optional or --omit=optional, a lockfile or node_modules from another platform, and pnpm's supportedArchitectures leaving this platform out.
-			Reinstall your dependencies on this platform to add it.
-			In Flint's repository, build it instead: pnpm --filter=typescript-language build:tsrs"
+			Installing @flint.fyi/typescript-language adds it as an optional dependency, which package managers skip when they're told to omit optional dependencies, or when the lockfile or node_modules came from another platform.
+			Reinstall your dependencies on this platform to add it."
 		`);
+	});
+
+	it("says how to build the addon when the package is linked without it", async () => {
+		const cause = new Error("Cannot find module");
+		mocks.require.resolve.mockImplementation((id) => {
+			if (id.endsWith("/package.json")) {
+				return "/flint/packages/typescript-language/npm/darwin-arm64/package.json";
+			}
+			throw cause;
+		});
+
+		await expect(loadTsrsBinding()).rejects.toMatchObject({
+			cause,
+			message:
+				"@flint.fyi/tsrs-binding-darwin-arm64 has no built tsrs binding. In Flint's repository, build it: pnpm --filter=typescript-language build:tsrs",
+		});
 	});
 
 	it("names the package when its addon can't be loaded", async () => {

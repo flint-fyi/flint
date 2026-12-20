@@ -47,6 +47,20 @@ export function loadTsrsBinding(): TsrsBinding {
 	return binding;
 }
 
+function describeMissingPackage(packageName: string, platform: string): string {
+	try {
+		require.resolve(`${packageName}/package.json`);
+	} catch {
+		return [
+			`Could not find ${packageName}, which has Flint's native tsrs binding for ${platform}.`,
+			"Installing @flint.fyi/typescript-language adds it as an optional dependency, which package managers skip when they're told to omit optional dependencies, or when the lockfile or node_modules came from another platform.",
+			"Reinstall your dependencies on this platform to add it.",
+		].join("\n");
+	}
+
+	return `${packageName} has no built tsrs binding. In Flint's repository, build it: ${buildCommand}`;
+}
+
 function loadTsrsBindingUncached(): TsrsBinding {
 	// Published packages never include this file: only building the addon in
 	// Flint's repository writes it.
@@ -73,15 +87,9 @@ function loadTsrsBindingUncached(): TsrsBinding {
 	try {
 		packagePath = require.resolve(packageName);
 	} catch (error) {
-		throw new Error(
-			[
-				`Could not find ${packageName}, which has Flint's native tsrs binding for ${platform}.`,
-				"@flint.fyi/typescript-language lists it in its optionalDependencies, so it was skipped while installing. Common causes are installing with --no-optional or --omit=optional, a lockfile or node_modules from another platform, and pnpm's supportedArchitectures leaving this platform out.",
-				"Reinstall your dependencies on this platform to add it.",
-				`In Flint's repository, build it instead: ${buildCommand}`,
-			].join("\n"),
-			{ cause: error },
-		);
+		throw new Error(describeMissingPackage(packageName, platform), {
+			cause: error,
+		});
 	}
 
 	return requireBinding(

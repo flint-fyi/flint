@@ -66,7 +66,6 @@ export function getTsrsBindingPlatformName(
 	return `${name}-${isMusl() ? "musl" : "gnu"}`;
 }
 
-/** Whether this Node.js runs on musl rather than glibc. */
 function getProcessReport(): ProcessReport | undefined {
 	// Node.js has this setting, which its types are missing.
 	const settings = process.report as typeof process.report & {
@@ -85,6 +84,7 @@ function getProcessReport(): ProcessReport | undefined {
 	}
 }
 
+/** Whether this Node.js runs on musl rather than glibc. */
 function isMusl(): boolean {
 	const report = getProcessReport();
 	if (report?.header?.glibcVersionRuntime) {
