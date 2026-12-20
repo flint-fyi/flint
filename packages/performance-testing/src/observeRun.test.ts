@@ -1,6 +1,6 @@
 import os from "node:os";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { observeRun, sumBytes } from "./observeRun.ts";
 
@@ -28,11 +28,13 @@ describe(observeRun, () => {
 	});
 
 	it("only uses the given environment and directory when running", async () => {
+		vi.stubEnv("NOT_GIVEN", "inherited");
+
 		const actual = await observeRun(
 			[
 				process.execPath,
 				"-p",
-				"[process.env.GIVEN, process.env.PATH, process.cwd()].join()",
+				"[process.env.GIVEN, process.env.NOT_GIVEN, process.cwd()].join()",
 			],
 			{ cwd: os.homedir(), environment: { GIVEN: "given" } },
 		);
@@ -48,11 +50,16 @@ describe(observeRun, () => {
 		expect(actual.samples).toBeLessThan(actual.seconds * 500);
 	});
 
-	it("has no exit code when a signal ends the command", async () => {
-		const actual = await observeScript('process.kill(process.pid, "SIGKILL")');
+	it.skipIf(process.platform === "win32")(
+		"has no exit code when a signal ends the command",
+		async () => {
+			const actual = await observeScript(
+				'process.kill(process.pid, "SIGKILL")',
+			);
 
-		expect(actual.exitCode).toBeUndefined();
-	});
+			expect(actual.exitCode).toBeUndefined();
+		},
+	);
 
 	it("rejects when the command doesn't exist", async () => {
 		await expect(

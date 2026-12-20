@@ -28,8 +28,7 @@ export const listProcessesArguments: readonly string[] = [
 
 /**
  * Finds a process and everything it started, from what ps listed.
- * The process itself comes first, as rootName: Linux lists a process under its
- * main thread's name, which Node.js changes.
+ * The process itself comes first, as rootName.
  */
 export function findProcessTree(
 	listed: string,
@@ -58,10 +57,12 @@ function parseListedProcess(line: string): ListedProcess[] {
 	const command = words.join(" ");
 
 	// Linux marks processes that are exiting with <defunct>, while macOS puts the
-	// name in parentheses, or leaves it out.
+	// name in parentheses, or leaves it out. Linux also lists a process under its
+	// main thread's name, which Node.js changes shortly after starting.
 	const name = path.posix
 		.basename(command.replace(/\s*<defunct>$/, ""))
-		.replace(/^\((.+)\)$/, "$1");
+		.replace(/^\((.+)\)$/, "$1")
+		.replace(/^node-MainThread$/, "node");
 
 	return name
 		? [

@@ -7,7 +7,7 @@
 
 > Requires [Hyperfine 2](https://github.com/sharkdp/hyperfine/releases/tag/v2.0.0) to be installed globally.
 > Memory measurements and typescript-eslint's `tsgo` and `tsrs` backends require a `ps` command that can list every process, as on Linux and macOS.
-> Elsewhere, such as on Windows, memory shows as unavailable and those backends as failed.
+> Elsewhere, such as on Windows, memory shows as unavailable, and those backends and the scenarios that start from a cache show as failed.
 
 ## Running Performance Testing
 
