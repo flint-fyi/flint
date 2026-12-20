@@ -64,5 +64,5 @@ Every session in the process shares tsrs's thread pool:
 - tsrs reserves a fixed range of addresses on Linux and macOS, so loading programs through a second copy of the addon aborts the process there.
   Several sessions and worker threads can share one copy.
 - The addon doesn't build for Windows on Arm, which corosensei doesn't support.
-  There, Flint can run in an x64 Node.js, which Windows emulates.
+  There, Flint can run in an x64 Node.js, which Windows emulates, once the package manager also installs x64 packages, such as with `x64` in pnpm's `supportedArchitectures.cpu`.
 - The glibc Linux builds need glibc 2.35 or later, as tsrs's do.
