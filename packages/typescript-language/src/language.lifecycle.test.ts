@@ -213,6 +213,26 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledTimes(3);
 	});
 
+	it("opens the next file in a new session when the native process answers an update with a panic", () => {
+		mockSnapshot({ "/repo/second.ts": { fileName: "/repo/second.ts" } });
+		mocks.session.update.mockImplementationOnce(() => {
+			throw new Error("panic: first failed");
+		});
+		const factory = createFactory();
+
+		expect(() => factory.createFile(fileData("/repo/first.ts"))).toThrow(
+			"panic: first failed",
+		);
+
+		const second = factory.createFile(fileData("/repo/second.ts"));
+
+		expect(getFileServices(second).sourceFile).toHaveProperty(
+			"fileName",
+			"/repo/second.ts",
+		);
+		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledTimes(2);
+	});
+
 	it("reports the native process exiting, without retrying, while files it opened earlier are still active", () => {
 		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
 		const factory = createFactory();

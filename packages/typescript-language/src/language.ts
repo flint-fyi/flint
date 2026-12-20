@@ -26,6 +26,7 @@ import { getMappedSourceFiles } from "./getMappedSourceFiles.ts";
 import { getTypeScriptBackend } from "./getTypeScriptBackend.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
+import { isNativePanic } from "./isNativePanic.ts";
 import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
 import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
@@ -115,12 +116,13 @@ export const typescriptLanguage: Language<
 		};
 		// TypeScript's native process exiting takes every project it held with
 		// it, but nothing about the next process: unlike a session that failed
-		// while its process kept running, it can be replaced.
+		// while its process kept running, it can be replaced. So can one that
+		// answered with a panic, as tsrs does where TypeScript's would exit.
 		const failSession = (
 			currentSessionState: NonNullable<typeof sessionState>,
 			error: unknown,
 		): never => {
-			if (!isNativeProcessFailure(error)) {
+			if (!isNativeProcessFailure(error) && !isNativePanic(error)) {
 				failed = true;
 			}
 			abandonSession(currentSessionState);
