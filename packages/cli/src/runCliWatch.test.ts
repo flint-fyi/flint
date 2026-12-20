@@ -299,7 +299,7 @@ describe(runCliWatch, () => {
 		);
 
 		expect(consoleError.mock.calls).toEqual([[error]]);
-		expect(dispose).toHaveBeenCalledTimes(2);
+		expect(dispose).toHaveBeenCalledBefore(consoleError);
 		expect(project.visitedSourceTexts).toEqual(["a2", "b1"]);
 	});
 
