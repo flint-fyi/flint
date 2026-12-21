@@ -185,7 +185,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 
 	return {
 		fileTypeSync(pathAbsolute) {
-			const stat = fs.statSync(pathAbsolute, { throwIfNoEntry: false });
+			const stat = statResolvedSync(pathAbsolute);
 			if (stat?.isDirectory()) {
 				return "directory";
 			}
@@ -198,11 +198,10 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			return cwd;
 		},
 		async getFileTouchTime(filePath) {
-			const stat = await fs.promises.stat(filePath, { throwIfNoEntry: false });
-			return stat?.mtimeMs;
+			return (await statResolved(filePath))?.mtimeMs;
 		},
 		getFileTouchTimeSync(filePath) {
-			return fs.statSync(filePath, { throwIfNoEntry: false })?.mtimeMs;
+			return statResolvedSync(filePath)?.mtimeMs;
 		},
 		getRepositoryRoot() {
 			return repositoryRoot;
@@ -226,9 +225,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			const result = await Promise.all(
 				dirents.map(async (entry): Promise<[] | LinterHostDirectoryEntry> => {
 					const stat = entry.isSymbolicLink()
-						? await fs.promises.stat(join(directoryPathAbsolute, entry.name), {
-								throwIfNoEntry: false,
-							})
+						? await statResolved(join(directoryPathAbsolute, entry.name))
 						: entry;
 					if (stat?.isDirectory()) {
 						return { name: entry.name, type: "directory" };
@@ -250,9 +247,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 
 			for (const entry of dirents) {
 				const stat = entry.isSymbolicLink()
-					? fs.statSync(join(directoryPathAbsolute, entry.name), {
-							throwIfNoEntry: false,
-						})
+					? statResolvedSync(join(directoryPathAbsolute, entry.name))
 					: entry;
 				if (stat?.isDirectory()) {
 					result.push({ name: entry.name, type: "directory" });
@@ -363,6 +358,34 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			fs.writeFileSync(filePathAbsolute, content, "utf8");
 		},
 	};
+}
+
+function isSymbolicLinkLoopError(error: unknown): boolean {
+	return (error as NodeJS.ErrnoException).code === "ELOOP";
+}
+
+async function statResolved(
+	pathAbsolute: string,
+): Promise<fs.Stats | undefined> {
+	try {
+		return await fs.promises.stat(pathAbsolute, { throwIfNoEntry: false });
+	} catch (error) {
+		if (isSymbolicLinkLoopError(error)) {
+			return undefined;
+		}
+		throw error;
+	}
+}
+
+function statResolvedSync(pathAbsolute: string): fs.Stats | undefined {
+	try {
+		return fs.statSync(pathAbsolute, { throwIfNoEntry: false });
+	} catch (error) {
+		if (isSymbolicLinkLoopError(error)) {
+			return undefined;
+		}
+		throw error;
+	}
 }
 
 function watchShared<Args extends unknown[]>(
