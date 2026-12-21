@@ -4,6 +4,7 @@ import { textTable } from "text-table-fast";
 
 import { formatReport, hasFix } from "@flint.fyi/core";
 
+import { formatUrl } from "../formatUrl.ts";
 import { presentHeader } from "./shared/header.ts";
 import { presentLanguageReports } from "./shared/presentLanguageReports.ts";
 import { presentSummary } from "./shared/summary.ts";
@@ -40,7 +41,12 @@ export const briefPresenterFactory: PresenterFactory = {
 								`  ${report.range.begin.line + 1}:${report.range.begin.column + 1}`,
 							),
 							formatReport(report.data, report.message.primary),
-							styleText("yellow", report.about.id),
+							styleText(
+								"yellow",
+								report.about.url
+									? formatUrl(report.about.url, report.about.id)
+									: report.about.id,
+							),
 							"\n",
 						]),
 				);

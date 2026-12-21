@@ -11,7 +11,7 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project utils"
+		"test": "vitest --config ../../vitest.config.ts --project utils"
 	},
 	"dependencies": {
 		"pathe": "catalog:prod"

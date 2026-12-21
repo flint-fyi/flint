@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/json-language",
-	"version": "0.20.5",
+	"version": "0.21.0",
 	"description": "[Experimental] JSON language for Flint.",
 	"homepage": "https://flint.fyi",
 	"repository": {
@@ -11,7 +11,7 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project json-language"
+		"test": "vitest --config ../../vitest.config.ts --project json-language"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

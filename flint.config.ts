@@ -1,6 +1,5 @@
 import { changesets } from "@flint.fyi/changesets";
 import { node } from "@flint.fyi/node";
-import { performance } from "@flint.fyi/performance";
 import { flint } from "@flint.fyi/plugin-flint";
 import { spelling } from "@flint.fyi/spelling";
 import { vitest } from "@flint.fyi/vitest";
@@ -52,13 +51,24 @@ const config: Config = defineConfig({
 				flint.presets.stylisticStrict,
 				node.presets.logicalStrict,
 				node.presets.stylisticStrict,
-				performance.presets.logical,
-				performance.rules({ loopFunctions: false }),
 				ts.presets.logicalStrict,
+				ts.presets.performanceStrict,
 				ts.presets.stylisticStrict,
 				ts.rules({
+					loopAwaits: false,
+					loopFunctions: false,
 					// Pending https://github.com/flint-fyi/flint/issues/2165
 					objectShorthand: false,
+					// This repository does not yet avoid reassigning parameters.
+					parameterReassignments: false,
+					// Only reports regexes run on short strings such as comments and regex sources.
+					regexSuperLinearMoves: false,
+					// These report false positives on this repository's own code.
+					regexUnnecessaryAssertions: false,
+					regexUnusedCapturingGroups: false,
+					tripleSlashReferenceValidity: false,
+					unnecessaryBooleanCasts: false,
+					unnecessaryEscapes: false,
 				}),
 			],
 		},

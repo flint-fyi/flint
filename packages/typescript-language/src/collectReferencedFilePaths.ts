@@ -1,4 +1,3 @@
-import { relative } from "pathe";
 import ts, { SyntaxKind } from "typescript";
 
 import type * as AST from "./types/ast.ts";
@@ -19,13 +18,12 @@ export function collectReferencedFilePaths(
 			moduleResolutionHost,
 		);
 
-		if (resolved.resolvedModule?.isExternalLibraryImport === false) {
-			return relative(
-				program.getCurrentDirectory(),
-				resolved.resolvedModule.resolvedFileName,
-			);
-		}
-		return undefined;
+		const resolvedFileName = resolved.resolvedModule?.resolvedFileName;
+
+		// Workspace packages are linked through node_modules, so check where the link points.
+		return resolvedFileName && !resolvedFileName.includes("/node_modules/")
+			? resolvedFileName
+			: undefined;
 	}
 
 	function visit(node: AST.AnyNode) {

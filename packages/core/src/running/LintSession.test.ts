@@ -8,6 +8,10 @@ import { normalizePath } from "@flint.fyi/utils";
 
 import { createDiskBackedLinterHost } from "../host/createDiskBackedLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
+import {
+	getFileVisitorSubscriptions,
+	type GroupedFileVisitors,
+} from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
@@ -57,10 +61,10 @@ describe(LintSession, () => {
 
 		expect(Array.from(results.keys())).toEqual([aPath]);
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 		expect(session.storedResults.get(bPath)?.languageReports).toEqual([
-			{ text: "b1" },
+			{ kind: "semantic", text: "b1" },
 		]);
 	});
 
@@ -76,7 +80,7 @@ describe(LintSession, () => {
 
 		expect(lintedFileNames(results)).toEqual(new Set(["a.txt"]));
 		expect(session.storedResults.get(aPath)?.languageReports).toEqual([
-			{ text: "a2" },
+			{ kind: "semantic", text: "a2" },
 		]);
 	});
 
@@ -175,6 +179,30 @@ describe(LintSession, () => {
 		).toEqual(["c.txt", "a.txt", "b.txt"]);
 	});
 
+	it("reports changed file results before dependent results", async () => {
+		const { configDefinition, dependenciesByFilePath, host, root } =
+			await createTestProject();
+		const aPath = path.posix.join(root, "a.txt");
+		const bPath = path.posix.join(root, "b.txt");
+		const cPath = path.posix.join(root, "c.txt");
+		dependenciesByFilePath.set(aPath, [bPath]);
+		dependenciesByFilePath.set(bPath, [cPath]);
+		using session = await LintSession.create(configDefinition, host);
+		const reportedPasses: Set<string>[] = [];
+
+		await session.lintFiles(session.allFilePaths);
+		await session.lintChangedFiles([cPath], {
+			onResults(results) {
+				reportedPasses.push(lintedFileNames(results));
+			},
+		});
+
+		expect(reportedPasses).toEqual([
+			new Set(["c.txt"]),
+			new Set(["a.txt", "b.txt"]),
+		]);
+	});
+
 	it("lints dependents of files outside the session", async () => {
 		const { configDefinition, dependenciesByFilePath, host, root } =
 			await createTestProject();
@@ -231,6 +259,21 @@ describe(LintSession, () => {
 		);
 		expect(lintedFileNames(await session.lintChangedFiles([aPath]))).toEqual(
 			new Set(["a.txt", "b.txt", "c.txt"]),
+		);
+	});
+
+	it("relints only previously linted files when a cache-invalidating file changes", async () => {
+		const { configDefinition, host, root } = await createTestProject({
+			invalidatingFileNames: new Set(["a.txt"]),
+		});
+		using session = await LintSession.create(configDefinition, host);
+		const aPath = path.posix.join(root, "a.txt");
+		const bPath = path.posix.join(root, "b.txt");
+
+		await session.lintFiles([aPath, bPath]);
+
+		expect(lintedFileNames(await session.lintChangedFiles([aPath]))).toEqual(
+			new Set(["a.txt", "b.txt"]),
 		);
 	});
 
@@ -355,6 +398,22 @@ async function createTestProject({
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
+				getFileCacheImpacts: () => ({
+					dependencies: dependenciesByFilePath.get(data.filePath) ?? [],
+					isGlobalDependency:
+						invalidatingFileNames?.has(path.basename(data.filePath)) ?? false,
+				}),
+				getLanguageReports: () => [
+					{ kind: "semantic" as const, text: data.sourceText },
+				],
+				runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
+					for (const subscription of getFileVisitorSubscriptions(
+						enter,
+						"Root",
+					) ?? []) {
+						subscription({ filePath: data.filePath });
+					}
+				},
 				services: {
 					sourceText: data.sourceText,
 				},
@@ -365,23 +424,7 @@ async function createTestProject({
 	const language = createLanguage<TestNodes, TestServices>({
 		about: { name: "Test" },
 		createFileFactory,
-		getFileCacheImpacts(file) {
-			return {
-				dependencies: dependenciesByFilePath.get(file.about.filePath) ?? [],
-				isGlobalDependency:
-					invalidatingFileNames?.has(path.basename(file.about.filePath)) ??
-					false,
-			};
-		},
-		getLanguageReports(file) {
-			return [{ text: file.services.sourceText }];
-		},
 		...(orderFilePaths && { orderFilePaths }),
-		runFileVisitors(file, fileVisitors) {
-			for (const { services, visitors } of fileVisitors) {
-				visitors.Root?.({ filePath: file.about.filePath }, services);
-			}
-		},
 	});
 
 	const ruleCreator = new RuleCreator({

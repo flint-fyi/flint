@@ -5,11 +5,14 @@ import { debugForFile } from "debug-for-file";
 
 import {
 	applyChangesToFiles,
+	createRelayFileSystemWatcher,
+	isIgnoredRelativePath,
 	LintSession,
 	lintSessionWithCache,
 	maximumFixIterations,
 	nodeModulesCache,
 	vcsDirectories,
+	withFileSystemWatcher,
 	writeToCache,
 	type LinterHost,
 	type LintResults,
@@ -37,6 +40,13 @@ export async function runCliWatch(
 	const lintOptions = {
 		skipLanguageReports: values["skip-language-reports"] ?? false,
 	};
+
+	const ignoredPaths = [nodeModulesCache, ...vcsDirectories];
+	const sessionWatcher = createRelayFileSystemWatcher(host, {
+		directoryPath: cwd,
+		ignoredPaths,
+	});
+	const sessionHost = withFileSystemWatcher(host, sessionWatcher);
 
 	return new Promise<void>((resolve) => {
 		let configDefinition: ProcessedConfigDefinition | undefined;
@@ -97,7 +107,7 @@ export async function runCliWatch(
 				return;
 			}
 
-			lintSession = await LintSession.create(configDefinition, host);
+			lintSession = await LintSession.create(configDefinition, sessionHost);
 		}
 
 		function createLintResults(
@@ -247,7 +257,8 @@ export async function runCliWatch(
 				} else if (
 					!knownUnrelatedFilePaths.has(
 						pathKey(changedFilePath, isCaseSensitiveFS),
-					)
+					) &&
+					!containsOnlyIgnoredPaths(host, changedFilePath, cwd, ignoredPaths)
 				) {
 					filesetChanged = true;
 					break;
@@ -293,14 +304,12 @@ export async function runCliWatch(
 		const watcher = host.watchDirectorySync(
 			cwd,
 			(filePath) => {
+				sessionWatcher.notifyChange(filePath);
 				const normalizedPath = pathKey(filePath, isCaseSensitiveFS);
 				pendingChanges.set(normalizedPath, filePath);
 				processPendingChanges();
 			},
-			{
-				ignoredPaths: [nodeModulesCache, ...vcsDirectories],
-				recursive: true,
-			},
+			{ ignoredPaths, recursive: true },
 		);
 
 		log("Running initial watch lint.");
@@ -321,5 +330,26 @@ function isStructuralFile(
 		filePath === path.resolve(cwd, configFileName) ||
 		baseName === "package.json" ||
 		/^tsconfig(?:\..+)?\.json$/u.test(baseName)
+	);
+}
+
+// A directory such as node_modules created by the cache write holds nothing the session can see.
+// Changes to files placed inside it later are reported on their own.
+function containsOnlyIgnoredPaths(
+	host: LinterHost,
+	filePath: string,
+	cwd: string,
+	ignoredPaths: string[],
+): boolean {
+	return (
+		host.fileTypeSync(filePath) === "directory" &&
+		host
+			.readDirectorySync(filePath)
+			.every((entry) =>
+				isIgnoredRelativePath(
+					`${filePath}/${entry.name}`.slice(cwd.length),
+					ignoredPaths,
+				),
+			)
 	);
 }

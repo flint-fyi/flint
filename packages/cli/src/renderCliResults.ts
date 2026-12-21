@@ -24,8 +24,8 @@ export async function renderCliResults(
 
 	let formattingResults: FormattingResults | undefined;
 	if (!skipFormatting) {
-		const { runPrettier } = await import("./formatting/runPrettier.ts");
-		formattingResults = await runPrettier(
+		const { runFormatter } = await import("./formatting/runFormatter.ts");
+		formattingResults = await runFormatter(
 			host,
 			lintResults,
 			values.fix,
@@ -42,7 +42,10 @@ export async function renderCliResults(
 		lintResults,
 	});
 
-	if (formattingResults?.dirty.size && !formattingResults.written) {
+	if (
+		formattingResults?.failed.size ||
+		(formattingResults?.dirty.size && !formattingResults.written)
+	) {
 		return 1;
 	}
 

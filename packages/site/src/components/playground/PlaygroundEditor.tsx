@@ -18,8 +18,8 @@ export interface PlaygroundEditorProps {
 	editorSupport: () => LanguageSupport;
 	fileName: string;
 	initialCode: string;
-	parserName: string;
 	onChange: (code: string) => void;
+	parserName: string;
 	reports: PlaygroundReport[] | undefined;
 	selection: PlaygroundRange | undefined;
 }
@@ -49,6 +49,15 @@ const editorTheme = EditorView.theme({
 	".cm-cursor": {
 		borderLeftColor: "var(--sl-color-accent-high)",
 	},
+	".cm-diagnostic": {
+		padding: "0.375rem 0.625rem",
+	},
+	".cm-diagnostic-error": {
+		borderInlineStartColor: "var(--playground-color-error)",
+	},
+	".cm-diagnostic-warning": {
+		borderInlineStartColor: "var(--playground-color-warning)",
+	},
 	".cm-foldGutter .cm-gutterElement > span": {
 		display: "inline-block",
 		fontSize: 0,
@@ -66,15 +75,6 @@ const editorTheme = EditorView.theme({
 		backgroundColor: "var(--sl-color-gray-6)",
 		borderInlineEnd: "1px solid var(--sl-color-hairline)",
 		color: "var(--sl-color-gray-3)",
-	},
-	".cm-scroller": {
-		fontFamily: "var(--__sl-font-mono)",
-	},
-	".cm-diagnostic-error": {
-		borderInlineStartColor: "var(--playground-color-error)",
-	},
-	".cm-diagnostic-warning": {
-		borderInlineStartColor: "var(--playground-color-warning)",
 	},
 	".cm-lint-marker-error": {
 		background: "var(--playground-error-marker) center / contain no-repeat",
@@ -106,6 +106,9 @@ const editorTheme = EditorView.theme({
 		fontFamily: "var(--__sl-font)",
 		fontWeight: "600",
 	},
+	".cm-scroller": {
+		fontFamily: "var(--__sl-font-mono)",
+	},
 	".cm-tooltip": {
 		backgroundColor: "var(--sl-color-gray-6)",
 		border: "1px solid var(--sl-color-gray-5)",
@@ -120,9 +123,6 @@ const editorTheme = EditorView.theme({
 		fontFamily: "var(--__sl-font-mono)",
 		fontSize: "var(--sl-text-code-sm)",
 		padding: "0.0625rem 0.25rem",
-	},
-	".cm-diagnostic": {
-		padding: "0.375rem 0.625rem",
 	},
 });
 
@@ -160,8 +160,8 @@ export function PlaygroundEditor({
 	editorSupport,
 	fileName,
 	initialCode,
-	parserName,
 	onChange,
+	parserName,
 	reports,
 	selection,
 }: PlaygroundEditorProps): JSX.Element {

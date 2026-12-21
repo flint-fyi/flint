@@ -56,7 +56,7 @@ export function* presentSummary(
 				[
 					"✳ Cleaned ",
 					styleText("bold", pluralize(formattingResults.dirty.size, "file")),
-					"'s formatting with Prettier (--fix):\n",
+					"'s formatting (--fix):\n",
 				].join(""),
 			);
 		} else {
@@ -65,7 +65,7 @@ export function* presentSummary(
 				[
 					"✳ Found ",
 					styleText("bold", pluralize(formattingResults.dirty.size, "file")),
-					" with Prettier formatting differences (add ",
+					" with formatting differences (add ",
 					styleText("bold", "--fix"),
 					" to rewrite):\n",
 				].join(""),
@@ -74,6 +74,22 @@ export function* presentSummary(
 
 		for (const dirtyFile of formattingResults.dirty) {
 			yield `  ${styleText("gray", dirtyFile)}\n`;
+		}
+	}
+
+	if (formattingResults?.failed.size) {
+		yield "\n";
+		yield styleText(
+			"red",
+			[
+				"✖ Could not format ",
+				styleText("bold", pluralize(formattingResults.failed.size, "file")),
+				":\n",
+			].join(""),
+		);
+
+		for (const [failedFile, message] of formattingResults.failed) {
+			yield `  ${styleText("gray", failedFile)}: ${message}\n`;
 		}
 	}
 

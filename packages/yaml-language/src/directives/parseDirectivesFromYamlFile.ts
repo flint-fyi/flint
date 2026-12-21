@@ -13,7 +13,7 @@ export function parseDirectivesFromYamlFile(
 	for (const comment of root.comments) {
 		const match = /^\s*flint-(\S+)(?:\s+(.+))?/.exec(comment.value);
 		if (!match) {
-			break;
+			continue;
 		}
 
 		const [type, selection] = match.slice(1);

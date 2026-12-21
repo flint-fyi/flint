@@ -12,14 +12,14 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"scripts": {
 		"generate": "node src/generate.ts",
 		"measure": "DEBUG=\"*runInHyperfine\" node src/measure.ts",
-		"test": "vitest --project performance-testing"
+		"test": "vitest --config ../../vitest.config.ts --project performance-testing"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

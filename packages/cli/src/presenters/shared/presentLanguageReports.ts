@@ -17,7 +17,7 @@ export function* presentLanguageReports(
 	yield "\n";
 	yield styleText(
 		"yellow",
-		`⚠️  Additionally found ${pluralize(languageReports.length, "language reports")}:`,
+		`⚠️  Additionally found ${pluralize(languageReports.length, "language report")}:`,
 	);
 	yield "\n\n";
 

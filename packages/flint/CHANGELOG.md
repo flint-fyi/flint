@@ -1,5 +1,32 @@
 # flint
 
+## 0.20.1
+
+### Patch Changes
+
+- Updated dependencies [[`0331c80`](https://github.com/flint-fyi/flint/commit/0331c80d3d1636404e228344707b65e82fce3dd9), [`aeb5002`](https://github.com/flint-fyi/flint/commit/aeb5002b254f265db21156fc875b2e38984909e7), [`7b5bf5e`](https://github.com/flint-fyi/flint/commit/7b5bf5e34968ede52cda0a70b9b2128ad8304284), [`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`8d28f7a`](https://github.com/flint-fyi/flint/commit/8d28f7a661f2041801ddf46eee47c13339eccbc4), [`32c80ab`](https://github.com/flint-fyi/flint/commit/32c80ab02ef2043a1e1f2fedcee373bbaefb1863), [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`429caf4`](https://github.com/flint-fyi/flint/commit/429caf46b60ff1763534edcdb6e966d392ec0b26), [`4208058`](https://github.com/flint-fyi/flint/commit/4208058a0e02ea6c542f0da0f8ff9d6d4371193a), [`8761c23`](https://github.com/flint-fyi/flint/commit/8761c23920c71f336fd576db5fa11fe2710c1907), [`b93894e`](https://github.com/flint-fyi/flint/commit/b93894e05e185503c4e6607f7b81eeb1051336f1), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded), [`bc22568`](https://github.com/flint-fyi/flint/commit/bc22568fa50ead5a5e85fc796bf3d9b388b7c51f), [`03b134e`](https://github.com/flint-fyi/flint/commit/03b134eb2e234905e270d4748e8d94d32a8f2a54), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/cli@0.25.0
+  - @flint.fyi/ts@0.25.0
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/md@0.17.7
+  - @flint.fyi/json@0.18.7
+  - @flint.fyi/yaml@0.17.7
+  - @flint.fyi/package-json@0.21.7
+
+## 0.20.0
+
+### Minor Changes
+
+- [#3519](https://github.com/flint-fyi/flint/pull/3519) [`d48d77c`](https://github.com/flint-fyi/flint/commit/d48d77c525852734b3d828f065ea5dfbf253823d) - Use Formatly to detect the project's formatter instead of requiring Prettier as a peer dependency.
+  Formatting is skipped when no formatter is detected.
+
+### Patch Changes
+
+- [#4087](https://github.com/flint-fyi/flint/pull/4087) [`9a5714a`](https://github.com/flint-fyi/flint/commit/9a5714a9d87004a0814076a77bc9d101ce00ee25) - Release `flint` whenever one of its internal `@flint.fyi/*` dependencies is released, so it no longer stays pinned to older versions such as `@flint.fyi/core@0.28.0`.
+- Updated dependencies [[`08a6ce8`](https://github.com/flint-fyi/flint/commit/08a6ce87c9281a87bbc3e064afc6c9f7b82ee13f), [`d48d77c`](https://github.com/flint-fyi/flint/commit/d48d77c525852734b3d828f065ea5dfbf253823d), [`c7a13ba`](https://github.com/flint-fyi/flint/commit/c7a13ba460eaec21eee1f1d5f3c0484a572fc798)]:
+  - @flint.fyi/core@0.30.4
+  - @flint.fyi/cli@0.24.0
+
 ## 0.19.2
 
 ### Patch Changes

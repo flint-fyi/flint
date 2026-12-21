@@ -1,5 +1,41 @@
 # @flint/cli
 
+## 0.25.0
+
+### Minor Changes
+
+- [#4193](https://github.com/flint-fyi/flint/pull/4193) [`aeb5002`](https://github.com/flint-fyi/flint/commit/aeb5002b254f265db21156fc875b2e38984909e7) - Add an `lsp` command that starts the Flint language server over stdin and stdout, so editors can run the language server from the `flint` package a project installs.
+
+### Patch Changes
+
+- [#4204](https://github.com/flint-fyi/flint/pull/4204) [`0331c80`](https://github.com/flint-fyi/flint/commit/0331c80d3d1636404e228344707b65e82fce3dd9) - Add OSC 8 terminal hyperlinks for rule IDs with documentation URLs in the `brief` presenter.
+
+- [#4222](https://github.com/flint-fyi/flint/pull/4222) [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822) - Report files the formatter cannot parse instead of crashing during the formatting step.
+
+- [#4325](https://github.com/flint-fyi/flint/pull/4325) [`32c80ab`](https://github.com/flint-fyi/flint/commit/32c80ab02ef2043a1e1f2fedcee373bbaefb1863) - Fix the "language reportss" pluralization in the language reports summary.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`318efe1`](https://github.com/flint-fyi/flint/commit/318efe1071cee9b7dbf280741803fa60264f36b8), [`42ff7e3`](https://github.com/flint-fyi/flint/commit/42ff7e394ddb348af6c1e27868ba8c76f990d771), [`8761c23`](https://github.com/flint-fyi/flint/commit/8761c23920c71f336fd576db5fa11fe2710c1907), [`b93894e`](https://github.com/flint-fyi/flint/commit/b93894e05e185503c4e6607f7b81eeb1051336f1), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/lsp@0.1.0
+
+## 0.24.0
+
+### Minor Changes
+
+- [#3519](https://github.com/flint-fyi/flint/pull/3519) [`d48d77c`](https://github.com/flint-fyi/flint/commit/d48d77c525852734b3d828f065ea5dfbf253823d) - Use Formatly to detect the project's formatter instead of requiring Prettier as a peer dependency.
+  Formatting is skipped when no formatter is detected.
+
+## 0.23.6
+
+### Patch Changes
+
+- [#3806](https://github.com/flint-fyi/flint/pull/3806) [`5b8f63a`](https://github.com/flint-fyi/flint/commit/5b8f63ae865be2cd1bf3276bab6f96d709403cbc) - Re-lint and redraw results in `--interactive --watch` mode as soon as files change.
+
+- [#3926](https://github.com/flint-fyi/flint/pull/3926) [`b5ee5f8`](https://github.com/flint-fyi/flint/commit/b5ee5f8afa3d6b2cc0e2759e58a1f4d28fecea6d) - Adds `createRelayFileSystemWatcher` and uses it in `--watch` mode so TypeScript's file watchers share Flint's one recursive watcher instead of each opening a native one.
+
+- [#3988](https://github.com/flint-fyi/flint/pull/3988) [`89c7250`](https://github.com/flint-fyi/flint/commit/89c7250a72aafbe71642eb4927a539b0bf751463) - Render detailed CLI reports with zero, missing, or narrow terminal widths without crashing, and measure indentation by its visible width.
+
+- [#3987](https://github.com/flint-fyi/flint/pull/3987) [`d3a61e5`](https://github.com/flint-fyi/flint/commit/d3a61e5e5dcb01b7009271e4b569b0bd2c9a26e8) - Display file paths relative to the repository root, or the current directory outside a repository, across CLI presenters.
+
 ## 0.23.5
 
 ### Patch Changes

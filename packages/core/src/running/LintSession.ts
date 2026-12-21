@@ -1,16 +1,13 @@
 import { CachedFactory } from "cached-factory";
 import { isAbsolute, resolve } from "pathe";
 
-import { pathKey } from "@flint.fyi/utils";
+import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type {
-	AnyLanguage,
-	AnyLanguageFileFactory,
-} from "../types/languages.ts";
+import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 import { collectRulesOptionsByFile } from "./collectRulesOptionsByFile.ts";
@@ -20,6 +17,12 @@ import {
 	type FinalizedFileResults,
 } from "./finalizeFileResults.ts";
 import { runRules } from "./runRules.ts";
+
+export interface LintSessionChangedLintOptions extends LintSessionLintOptions {
+	onResults?: (
+		results: Map<string, FinalizedFileResults>,
+	) => PromiseOrSync<void>;
+}
 
 export interface LintSessionLintOptions {
 	skipLanguageReports?: boolean;
@@ -47,8 +50,8 @@ export class LintSession implements Disposable {
 	readonly #filePathByKey = new Map<string, string>();
 	readonly #host: LinterHost;
 	readonly #languageFileFactories: CachedFactory<
-		AnyLanguage,
-		AnyLanguageFileFactory
+		LanguageBase,
+		LanguageFileFactory
 	>;
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
@@ -61,7 +64,7 @@ export class LintSession implements Disposable {
 		this.#caseSensitiveFS = host.isCaseSensitiveFS();
 		this.#host = host;
 		this.#rulesOptionsByFile = rulesOptionsByFile;
-		this.#languageFileFactories = new CachedFactory((language: AnyLanguage) =>
+		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(host),
 		);
 
@@ -96,7 +99,7 @@ export class LintSession implements Disposable {
 
 	async lintChangedFiles(
 		filePaths: Iterable<string>,
-		options?: LintSessionLintOptions,
+		options?: LintSessionChangedLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
 		const changedPaths = Array.from(filePaths);
 		const changedKeys = new Set(
@@ -109,15 +112,15 @@ export class LintSession implements Disposable {
 		);
 
 		const lintPass = async (passFilePaths: Set<string>) => {
-			for (const [filePath, fileResults] of await this.lintFiles(
-				passFilePaths,
-				options,
-			)) {
+			const results = await this.lintFiles(passFilePaths, options);
+			for (const [filePath, fileResults] of results) {
 				allResults.set(filePath, fileResults);
 				if (fileResults.isGlobalDependency) {
 					changedGlobalDependency = true;
 				}
 			}
+
+			await options?.onResults?.(results);
 		};
 
 		await lintPass(changedFilePaths);
@@ -133,7 +136,7 @@ export class LintSession implements Disposable {
 		}
 
 		if (changedGlobalDependency) {
-			await lintPass(this.allFilePaths.difference(allResults));
+			await lintPass(new Set(this.storedResults.keys()).difference(allResults));
 		}
 
 		return allResults;
@@ -193,6 +196,7 @@ export class LintSession implements Disposable {
 				isGlobalDependency: cachedStorage.isGlobalDependency ?? false,
 				languageReports: cachedStorage.languageReports ?? [],
 				reports: cachedStorage.reports ?? [],
+				timestamp: cachedStorage.timestamp,
 			});
 		}
 	}

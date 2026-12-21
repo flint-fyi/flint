@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/plugin-flint",
-	"version": "0.8.5",
+	"version": "0.8.8",
 	"description": "[Experimental] A Flint plugin for linting Flint plugins.",
-	"homepage": "https://flint.fyi/rules/flint",
+	"homepage": "https://flint.fyi/rules/flint/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,7 +11,7 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
@@ -23,12 +23,13 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project plugin-flint"
+		"test": "vitest --config ../../vitest.config.ts --project plugin-flint"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/typescript-language": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
+		"ts-api-utils": "catalog:prod",
 		"typescript": "catalog:prod"
 	},
 	"devDependencies": {

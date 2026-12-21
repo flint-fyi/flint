@@ -12,6 +12,7 @@ describe("errorToLanguageReport", () => {
 		};
 
 		expect(errorToLanguageReport("App.svelte", error)).toEqual({
+			kind: "syntax",
 			range: { begin: 10, end: 20 },
 			source: "svelte",
 			text: "App.svelte:1:5 - parse error",
@@ -43,6 +44,7 @@ describe("errorToLanguageReport", () => {
 
 	it("returns fallback text for non-object errors", () => {
 		expect(errorToLanguageReport("App.svelte", "oops")).toEqual({
+			kind: "syntax",
 			source: "svelte",
 			text: "App.svelte - Unknown error",
 		});

@@ -17,6 +17,17 @@ export interface FinalizedFileResults {
 	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
 	reports: FileReport[];
+
+	/**
+	 * Text the reports' ranges and changes were computed against.
+	 * Absent for results restored from the cache.
+	 */
+	sourceText?: string | undefined;
+
+	/**
+	 * Unix milliseconds the results were cached at, for results restored from the cache.
+	 */
+	timestamp?: number;
 }
 
 /**
@@ -43,7 +54,7 @@ export function finalizeFileResults(
 			directivesFilterer.add(file.directives);
 		}
 
-		const cacheImpacts = language.getFileCacheImpacts?.(file, host);
+		const cacheImpacts = file.getFileCacheImpacts?.(host);
 
 		if (cacheImpacts?.isGlobalDependency) {
 			isGlobalDependency = true;
@@ -66,13 +77,13 @@ export function finalizeFileResults(
 			}
 		}
 
-		if (!skipLanguageReports && language.getLanguageReports) {
+		if (!skipLanguageReports && file.getLanguageReports) {
 			log(
 				"Retrieving %s language reports for file %s",
 				language.about.name,
 				filePath,
 			);
-			languageReports.push(...language.getLanguageReports(file, host));
+			languageReports.push(...file.getLanguageReports(host));
 			log(
 				"Retrieved %s language reports for file %s",
 				language.about.name,
@@ -103,5 +114,6 @@ export function finalizeFileResults(
 			...directiveReportsFromCollector,
 			...unusedDirectiveReports,
 		],
+		sourceText: languageAndFiles[0]?.file.about.sourceText,
 	};
 }

@@ -71,7 +71,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports problematic TypeScript comment directives or requires descriptions after directives.",
 		id: "tsComments",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		descriptionNotMatchPattern: {
@@ -132,20 +132,18 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						messageIgnore = messageDefault,
 					) {
 						const range = { begin: comment.pos, end: comment.end };
-						const [fix, message] =
-							directive === "ts-ignore"
-								? ([
-										{
-											range,
-											text: createFixedComment(
-												comment.text,
-												"ignore",
-												"expect-error",
-											),
-										},
-										messageIgnore,
-									] as const)
-								: [undefined, messageDefault];
+						const isIgnore = directive === "ts-ignore";
+						const fix = isIgnore
+							? {
+									range,
+									text: createFixedComment(
+										comment.text,
+										"ignore",
+										"expect-error",
+									),
+								}
+							: undefined;
+						const message = isIgnore ? messageIgnore : messageDefault;
 
 						context.report({
 							data,

@@ -20,6 +20,21 @@ export interface PlaygroundFilesProps {
 	onSelect: (fileName: string) => void;
 }
 
+interface FileBadgeProps {
+	fileName: string;
+	icons: PlaygroundIcons;
+}
+
+interface FileNameInputProps {
+	hintContainer: HTMLElement | null;
+	icons: PlaygroundIcons;
+	initialValue: string;
+	label: string;
+	onCancel: () => void;
+	onSubmit: (fileName: string) => void;
+	otherFileNames: string[];
+}
+
 export function PlaygroundFiles({
 	activeFileName,
 	files,
@@ -136,11 +151,6 @@ export function PlaygroundFiles({
 	);
 }
 
-interface FileBadgeProps {
-	fileName: string;
-	icons: PlaygroundIcons;
-}
-
 function FileBadge({ fileName, icons }: FileBadgeProps): JSX.Element {
 	const icon = getPlaygroundFileType(fileName)?.icon;
 
@@ -149,16 +159,6 @@ function FileBadge({ fileName, icons }: FileBadgeProps): JSX.Element {
 			{icon ? icons[icon] : "?"}
 		</span>
 	);
-}
-
-interface FileNameInputProps {
-	hintContainer: HTMLElement | null;
-	icons: PlaygroundIcons;
-	initialValue: string;
-	label: string;
-	onCancel: () => void;
-	onSubmit: (fileName: string) => void;
-	otherFileNames: string[];
 }
 
 function FileNameInput({
@@ -234,10 +234,12 @@ function FileNameInput({
 							setValue(event.target.value);
 						}}
 						onKeyDown={(event) => {
-							if (event.key === "Escape") {
-								isFinished.current = true;
-								onCancel();
+							if (event.key !== "Escape") {
+								return;
 							}
+
+							isFinished.current = true;
+							onCancel();
 						}}
 						placeholder="example.ts"
 						spellCheck={false}

@@ -11,10 +11,10 @@
 	"references": [
 		{ "path": "../browser" },
 		{ "path": "../core" },
+		{ "path": "../expressive-code-ansi-links" },
 		{ "path": "../json" },
 		{ "path": "../jsx" },
 		{ "path": "../node" },
-		{ "path": "../performance" },
 		{ "path": "../plugin-flint" },
 		{ "path": "../rule-data" },
 		{ "path": "../spelling" },

@@ -100,7 +100,7 @@
       "login": "lishaduck",
       "name": "Eli",
       "avatar_url": "https://avatars.githubusercontent.com/u/88557639?v=4",
-      "profile": "http://lishaduck.github.io",
+      "profile": "https://lishaduck.dev",
       "contributions": [
         "ideas",
         "code",
@@ -134,7 +134,8 @@
         "infra",
         "maintenance",
         "code",
-        "review"
+        "review",
+        "doc"
       ]
     },
     {
@@ -330,6 +331,125 @@
       "contributions": [
         "doc",
         "ideas"
+      ]
+    },
+    {
+      "login": "marst313",
+      "name": "I Nyoman Karma Dharma Nalendra Wardana",
+      "avatar_url": "https://avatars.githubusercontent.com/u/50996212?v=4",
+      "profile": "https://inyomandharma.vercel.app/",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "Vamsi-2581",
+      "name": "Vamsi-2581",
+      "avatar_url": "https://avatars.githubusercontent.com/u/245859299?v=4",
+      "profile": "https://github.com/Vamsi-2581",
+      "contributions": [
+        "ideas"
+      ]
+    },
+    {
+      "login": "daocuong11",
+      "name": "daocuong11",
+      "avatar_url": "https://avatars.githubusercontent.com/u/29220969?v=4",
+      "profile": "https://github.com/daocuong11",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "codewithrj006",
+      "name": "codewithrj006",
+      "avatar_url": "https://avatars.githubusercontent.com/u/207972657?v=4",
+      "profile": "https://github.com/CodeWithRJ006",
+      "contributions": [
+        "doc",
+        "code"
+      ]
+    },
+    {
+      "login": "sebas5417",
+      "name": "sebas5417",
+      "avatar_url": "https://avatars.githubusercontent.com/u/211922686?v=4",
+      "profile": "https://github.com/Sebas5417",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "aurafamercode",
+      "name": "aurafamercode",
+      "avatar_url": "https://avatars.githubusercontent.com/u/241599244?v=4",
+      "profile": "https://github.com/AuraFamerCode",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "grvd5678",
+      "name": "GOURAV DAS",
+      "avatar_url": "https://avatars.githubusercontent.com/u/177600273?v=4",
+      "profile": "https://my-portfolio-lfou.vercel.app/",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "ziadtaham",
+      "name": "Ziad Taha",
+      "avatar_url": "https://avatars.githubusercontent.com/u/138917054?v=4",
+      "profile": "https://ziadtaham.github.io/ziad-taha-portfolio",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "hieuvu0611",
+      "name": "watermelon",
+      "avatar_url": "https://avatars.githubusercontent.com/u/162115380?v=4",
+      "profile": "https://github.com/hieuvu0611",
+      "contributions": [
+        "code",
+        "doc"
+      ]
+    },
+    {
+      "login": "roshithapendela",
+      "name": "Pendela Roshitha ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/179907377?v=4",
+      "profile": "https://github.com/Roshithapendela",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "hayatexe",
+      "name": "hayat",
+      "avatar_url": "https://avatars.githubusercontent.com/u/145812188?v=4",
+      "profile": "https://github.com/hayatexe",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "francescomaturo",
+      "name": "Francesco Maturo",
+      "avatar_url": "https://avatars.githubusercontent.com/u/241842474?v=4",
+      "profile": "https://www.linkedin.com/in/francesco-paolo-maturo-1ba4a2449/",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "lyminh85",
+      "name": "lyminh85",
+      "avatar_url": "https://avatars.githubusercontent.com/u/78840924?v=4",
+      "profile": "https://github.com/LyMinh85",
+      "contributions": [
+        "code"
       ]
     }
   ],

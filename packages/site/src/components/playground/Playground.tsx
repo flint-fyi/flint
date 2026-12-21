@@ -1,6 +1,9 @@
 import { getPlaygroundParser } from "~/playground/getPlaygroundParser.ts";
 import { initialFiles } from "~/playground/initialFiles.ts";
-import type { PlaygroundRange } from "~/playground/types.ts";
+import type {
+	PlaygroundFileResult,
+	PlaygroundRange,
+} from "~/playground/types.ts";
 import { useEffect, useRef, useState, type JSX } from "react";
 
 import { getPlaygroundFileType, playgroundParserNames } from "./fileTypes.ts";
@@ -63,7 +66,8 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 	const activeFile = files.find((file) => file.name === activeFileName);
 	const activeParser = activeFile && getPlaygroundParser(activeFile.name);
 	const activeFileType = activeFile && getPlaygroundFileType(activeFile.name);
-	const fileResults = response?.kind === "success" ? response.files : {};
+	const fileResults: Partial<Record<string, PlaygroundFileResult>> =
+		response?.kind === "success" ? response.files : {};
 	const activeResult = fileResults[activeFileName];
 	const reports = activeResult?.reports;
 
@@ -93,8 +97,8 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 		if (view === "reports") {
 			return (
 				<PlaygroundReports
-					parserName={playgroundParserNames[activeParser]}
 					onSelect={setSelection}
+					parserName={playgroundParserNames[activeParser]}
 					reports={activeResult.reports}
 				/>
 			);
@@ -212,7 +216,6 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 							editorSupport={activeFileType.editorSupport}
 							fileName={activeFile.name}
 							initialCode={activeFile.code}
-							parserName={playgroundParserNames[activeParser]}
 							onChange={(code) => {
 								setFiles((previous) =>
 									previous.map((file) =>
@@ -220,6 +223,7 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 									),
 								);
 							}}
+							parserName={playgroundParserNames[activeParser]}
 							reports={reports}
 							selection={selection}
 						/>

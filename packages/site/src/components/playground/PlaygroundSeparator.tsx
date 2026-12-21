@@ -55,6 +55,9 @@ export function PlaygroundSeparator({
 				onResizeStart();
 				onResize(direction * keyboardStep);
 			}}
+			onLostPointerCapture={() => {
+				dragStart.current = undefined;
+			}}
 			onPointerDown={(event) => {
 				event.preventDefault();
 				event.currentTarget.setPointerCapture(event.pointerId);
@@ -65,9 +68,6 @@ export function PlaygroundSeparator({
 				if (dragStart.current !== undefined) {
 					onResize(getPosition(event) - dragStart.current);
 				}
-			}}
-			onLostPointerCapture={() => {
-				dragStart.current = undefined;
 			}}
 			role="separator"
 			tabIndex={0}

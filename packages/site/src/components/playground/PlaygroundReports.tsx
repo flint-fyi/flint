@@ -5,14 +5,14 @@ import { PlaygroundMessage } from "./PlaygroundMessage.tsx";
 import styles from "./PlaygroundReports.module.css";
 
 export interface PlaygroundReportsProps {
-	parserName: string;
 	onSelect: (range: PlaygroundRange) => void;
+	parserName: string;
 	reports: PlaygroundReport[];
 }
 
 export function PlaygroundReports({
-	parserName,
 	onSelect,
+	parserName,
 	reports,
 }: PlaygroundReportsProps): JSX.Element {
 	if (!reports.length) {

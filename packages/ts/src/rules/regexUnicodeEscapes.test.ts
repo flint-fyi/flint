@@ -33,9 +33,14 @@ ruleTester.describe(rule, {
 			code: String.raw`
 /[\u0041\u0042]/u;
 `,
-			output: String.raw`
+			output: [
+				String.raw`
+/[\u{0041}\u0042]/u;
+`,
+				String.raw`
 /[\u{0041}\u{0042}]/u;
 `,
+			],
 			snapshot: String.raw`
 /[\u0041\u0042]/u;
   ~~~~~~

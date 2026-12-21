@@ -1,5 +1,28 @@
 # @flint.fyi/plugin-flint
 
+## 0.8.8
+
+### Patch Changes
+
+- [#4118](https://github.com/flint-fyi/flint/pull/4118) [`0146b79`](https://github.com/flint-fyi/flint/commit/0146b79d1ddb1b274bf34cf991f81f0dc2793cc4) - Add `strictPresetSupersets` rule.
+
+- [#4117](https://github.com/flint-fyi/flint/pull/4117) [`09705a7`](https://github.com/flint-fyi/flint/commit/09705a747c261809f78f0bc8eeaf1c65826faded) - Include every `logical` and `stylistic` rule in its `logicalStrict` and `stylisticStrict` preset.
+- Updated dependencies [[`51470d5`](https://github.com/flint-fyi/flint/commit/51470d59f103fd2c16dcd82674a7a03e0806ab6c), [`190bf4d`](https://github.com/flint-fyi/flint/commit/190bf4de2919977bc8b35521ff5163ee358b17ed), [`549da5c`](https://github.com/flint-fyi/flint/commit/549da5cd4e91b22508e81e5ff8a027cd0a547822), [`8761c23`](https://github.com/flint-fyi/flint/commit/8761c23920c71f336fd576db5fa11fe2710c1907), [`b93894e`](https://github.com/flint-fyi/flint/commit/b93894e05e185503c4e6607f7b81eeb1051336f1), [`26a1ad8`](https://github.com/flint-fyi/flint/commit/26a1ad87cf99fa0f1620c8b6d370199199a9cae4), [`dcc0412`](https://github.com/flint-fyi/flint/commit/dcc041275f233317d3b37cc98f2b77f4eda102e5), [`d68aa29`](https://github.com/flint-fyi/flint/commit/d68aa29753d211c8ebcb7f15eab38d0f5b58c097), [`2f885e7`](https://github.com/flint-fyi/flint/commit/2f885e7aa7fc8575638fd89a46afd7540eb7bbc2), [`2313ceb`](https://github.com/flint-fyi/flint/commit/2313cebc50f2732d3a7c5b3bb2d6959410ce2221)]:
+  - @flint.fyi/core@0.31.0
+  - @flint.fyi/typescript-language@0.22.0
+
+## 0.8.7
+
+### Patch Changes
+
+- [#3767](https://github.com/flint-fyi/flint/pull/3767) [`e948a07`](https://github.com/flint-fyi/flint/commit/e948a07a3140b9aec4a781b0f774d024ef384682) - Fixed invalidCodeLines reporting invalid test cases whose code is empty.
+
+## 0.8.6
+
+### Patch Changes
+
+- [#3975](https://github.com/flint-fyi/flint/pull/3975) [`9e29332`](https://github.com/flint-fyi/flint/commit/9e29332f846227b662bca0964310ee25fa5aa726) - Links rule docs URLs to their canonical trailing-slash form so they no longer redirect.
+
 ## 0.8.5
 
 ### Patch Changes

@@ -1,7 +1,7 @@
 import { preProcessFile } from "typescript";
 
 const libFileLoaders = import.meta.glob<string>(
-	"/node_modules/typescript/lib/lib.*.d.ts",
+	"/node_modules/@typescript/old/lib/lib.*.d.ts",
 	{ import: "default", query: "?raw" },
 );
 
@@ -22,7 +22,7 @@ export async function loadLibFiles(
 		loading.add(fileName);
 
 		const text =
-			await libFileLoaders[`/node_modules/typescript/lib/${fileName}`]();
+			await libFileLoaders[`/node_modules/@typescript/old/lib/${fileName}`]();
 		libFiles.set(fileName, text);
 
 		await Promise.all(

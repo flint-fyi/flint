@@ -48,7 +48,7 @@ describe(lintPlaygroundFiles, () => {
 				line: 1,
 				message: "Debugger statements should not be used in production code.",
 				source: "flint",
-				url: "https://flint.fyi/rules/ts/debuggerstatements",
+				url: "https://flint.fyi/rules/ts/debuggerstatements/",
 			},
 		]);
 	});

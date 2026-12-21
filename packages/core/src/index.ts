@@ -17,12 +17,17 @@ export { directiveReports } from "./directives/reports/directiveReports.ts";
 export { globs } from "./globs/index.ts";
 export { createEphemeralLinterHost } from "./host/createEphemeralLinterHost.ts";
 export {
+	createRelayFileSystemWatcher,
+	type RelayFileSystemWatcher,
+} from "./host/createRelayFileSystemWatcher.ts";
+export {
 	createVFSLinterHost,
 	type CreateVFSLinterHostOpts,
 } from "./host/createVFSLinterHost.ts";
 export {
 	commonlyIgnoredPaths,
 	gitVcs,
+	isIgnoredRelativePath,
 	jjVcs,
 	nodeModulesCache,
 	nodeModulesDir,
@@ -33,15 +38,19 @@ export { withRepositoryRoot } from "./host/withRepositoryRoot.ts";
 export { createLanguage } from "./languages/createLanguage.ts";
 export {
 	type FileVisitorSubscription,
+	getFileVisitorSubscriptions,
 	type GroupedFileVisitors,
 	groupFileVisitors,
+	type NodesKeyedByType,
 	runFileVisitorSubscriptions,
+	type SubscriptionsByName,
 } from "./languages/groupFileVisitors.ts";
 export { createPlugin } from "./plugins/createPlugin.ts";
 export { formatReport } from "./reporting/formatReport.ts";
 export { RuleCreator, type RuleCreatorOptions } from "./rules/RuleCreator.ts";
 export {
 	LintSession,
+	type LintSessionChangedLintOptions,
 	type LintSessionLintOptions,
 } from "./running/LintSession.ts";
 export {
@@ -103,15 +112,11 @@ export type {
 	WatchOptions,
 } from "./types/host.ts";
 export type {
-	AnyLanguage,
-	AnyLanguageFile,
-	AnyLanguageFileFactory,
 	FileAboutData,
 	FileVisitors,
-	GetLanguageAstNodesByName,
-	GetLanguageFileServices,
 	Language,
 	LanguageAbout,
+	LanguageBase,
 	LanguageCreateRule,
 	LanguageDefinition,
 	LanguageFile,
@@ -120,7 +125,9 @@ export type {
 	LanguageFileDefinition,
 	LanguageFileFactory,
 	LanguageFileFactoryDefinition,
+	LanguageFileMembers,
 	LanguageReport,
+	LanguageReportKind,
 	LanguageReports,
 } from "./types/languages.ts";
 export type {
@@ -151,8 +158,10 @@ export type {
 	RuleReport,
 } from "./types/reports.ts";
 export type {
+	AddFileVisitors,
 	AnyRule,
 	AnyRuleDefinition,
+	BoundRuleRuntime,
 	PluginRuleAbout,
 	Rule,
 	RuleAbout,

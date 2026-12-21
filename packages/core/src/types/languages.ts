@@ -1,25 +1,10 @@
+import type { GroupedFileVisitors } from "../languages/groupFileVisitors.ts";
 import type { CommentDirective } from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
 import type { FileReport } from "./reports.ts";
-import type { Rule, RuleAbout, RuleDefinition, RuleVisitors } from "./rules.ts";
+import type { Rule, RuleAbout, RuleDefinition } from "./rules.ts";
 import type { AnyOptionalSchema } from "./shapes.ts";
-
-export type AnyLanguage = Language<object, object>;
-export type AnyLanguageFile = LanguageFile<object>;
-export type AnyLanguageFileFactory = LanguageFileFactory<object>;
-
-export type GetLanguageAstNodesByName<InputLanguage extends AnyLanguage> =
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Fixes TS inference.
-	InputLanguage extends Language<infer AstNodesByName, infer _>
-		? AstNodesByName
-		: never;
-
-export type GetLanguageFileServices<InputLanguage extends AnyLanguage> =
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Fixes TS inference.
-	InputLanguage extends Language<infer _, infer FileServices>
-		? FileServices
-		: never;
 
 export type LanguageCreateRule<AstNodesByName, FileServices extends object> = <
 	const About extends RuleAbout,
@@ -45,43 +30,62 @@ export interface FileAboutData {
 }
 
 /**
- * One rule's visitors for a file, along with the services they'll be given.
+ * One rule's visitors for a file, already bound to the services they'll be given.
  */
-export interface FileVisitors<AstNodesByName, VisitorServices extends object> {
-	services: VisitorServices;
-	visitors: RuleVisitors<AstNodesByName, VisitorServices>;
-}
+export type FileVisitors<AstNodesByName> = {
+	[Kind in keyof AstNodesByName]?: (node: AstNodesByName[Kind]) => void;
+};
 
+/**
+ * A language, as used by the linter and its rules.
+ */
 export interface Language<
 	AstNodesByName,
 	FileServices extends object,
-> extends LanguageDefinition<AstNodesByName, FileServices> {
-	createFileFactory(host: LinterHost): LanguageFileFactory<FileServices>;
+> extends LanguageBase {
 	createRule: LanguageCreateRule<AstNodesByName, FileServices>;
-	getFileCacheImpacts?(
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	): LanguageFileCacheImpacts;
-	getLanguageReports?(
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	): LanguageReports;
-	runFileVisitors(
-		file: LanguageFile<FileServices>,
-		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
-	): void;
+
+	/**
+	 * Creates a view of this language for rules that use services only some of its files provide.
+	 * Rules created by the view run on this language's files.
+	 */
+	extendServices<Extra extends object>(): Language<
+		AstNodesByName,
+		FileServices & Partial<Extra>
+	>;
 }
 
 export interface LanguageAbout {
 	name: string;
 }
 
+/**
+ * A language's members that don't depend on its AST nodes or file services.
+ * Members that operate on one file are on that file, as {@link LanguageFileMembers}.
+ */
+export interface LanguageBase extends Pick<
+	LanguageDefinition<unknown, object>,
+	"about" | "orderFilePaths"
+> {
+	createFileFactory(host: LinterHost): LanguageFileFactory;
+}
+
 export interface LanguageReport {
 	code?: string;
+	kind: LanguageReportKind;
+
 	range?: CharacterReportRange;
 	source?: string;
 	text: string;
 }
+
+/**
+ * Whether a language report comes from parsing the source text (`"syntax"`)
+ * or from later analysis such as type checking (`"semantic"`).
+ * TypeScript reports some grammar errors from its checker rather than its parser,
+ * such as `const a;` (TS1155) or a top-level `return` (TS1108), so those are `"semantic"`.
+ */
+export type LanguageReportKind = "semantic" | "syntax";
 
 export type LanguageReports = LanguageReport[];
 
@@ -95,20 +99,8 @@ export interface LanguageDefinition<
 	about: LanguageAbout;
 	createFileFactory(
 		host: LinterHost,
-	): LanguageFileFactoryDefinition<FileServices>;
-	getFileCacheImpacts?(
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	): LanguageFileCacheImpacts;
-	getLanguageReports?(
-		file: LanguageFile<FileServices>,
-		host: LinterHost,
-	): LanguageReports;
-	orderFilePaths?(filePaths: readonly string[], host: LinterHost): string[];
-	runFileVisitors(
-		file: LanguageFile<FileServices>,
-		fileVisitors: readonly FileVisitors<AstNodesByName, FileServices>[],
-	): void;
+	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
+	orderFilePaths?: (filePaths: readonly string[], host: LinterHost) => string[];
 }
 
 export interface LanguageFileCacheImpacts {
@@ -119,22 +111,44 @@ export interface LanguageFileCacheImpacts {
 /**
  * Creates prepared information around files to be linted.
  */
-export interface LanguageFileFactory<
-	FileServices extends object,
-> extends Partial<Disposable> {
-	createFile(data: FileAboutData): LanguageFile<FileServices>;
+export interface LanguageFileFactory extends Partial<Disposable> {
+	createFile(data: FileAboutData): LanguageFile;
 }
 
 /**
  * Prepared information about a file to be linted.
+ * Its services are only available to its language and that language's rules.
  */
-export type LanguageFile<FileServices extends object> = Disposable &
-	LanguageFileBase<FileServices>;
+export interface LanguageFile
+	extends Disposable, LanguageFileBase, LanguageFileMembers {}
+
+/**
+ * A file's members for linting it, bound by the language that created the file.
+ */
+export interface LanguageFileMembers {
+	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
+	getLanguageReports?: (host: LinterHost) => LanguageReports;
+
+	/**
+	 * Runs the visitors that rules have added for this file, then clears them.
+	 */
+	runFileVisitors: () => void;
+}
+
+/**
+ * A file's members for linting it, as provided by its language's file factory.
+ */
+export interface LanguageFileMembersDefinition<AstNodesByName> extends Omit<
+	LanguageFileMembers,
+	"runFileVisitors"
+> {
+	runFileVisitors: (visitors: GroupedFileVisitors<AstNodesByName>) => void;
+}
 
 /**
  * Common information about a file to be linted.
  */
-export interface LanguageFileBase<FileServices extends object> {
+export interface LanguageFileBase {
 	about: FileAboutData;
 
 	/**
@@ -151,14 +165,21 @@ export interface LanguageFileBase<FileServices extends object> {
 	) => CharacterReportRange | null;
 	directives?: CommentDirective[];
 	reports?: FileReport[];
-	services: FileServices;
 }
 
 /**
  * Internal definition of prepared information about a file to be linted.
  */
-export type LanguageFileDefinition<FileServices extends object> =
-	LanguageFileBase<FileServices> & Partial<Disposable>;
+export interface LanguageFileDefinition<
+	AstNodesByName,
+	FileServices extends object,
+>
+	extends
+		LanguageFileBase,
+		LanguageFileMembersDefinition<AstNodesByName>,
+		Partial<Disposable> {
+	services: FileServices;
+}
 
 /**
  * Internal definition of how to create prepared information about files to be linted.
@@ -168,7 +189,10 @@ export type LanguageFileDefinition<FileServices extends object> =
  * than {@link LanguageFile}s (which are always disposable).
  */
 export interface LanguageFileFactoryDefinition<
+	AstNodesByName,
 	FileServices extends object,
 > extends Partial<Disposable> {
-	createFile(data: FileAboutData): LanguageFileDefinition<FileServices>;
+	createFile(
+		data: FileAboutData,
+	): LanguageFileDefinition<AstNodesByName, FileServices>;
 }

@@ -7,13 +7,14 @@ import { resolve } from "pathe";
 import {
 	createEphemeralLinterHost,
 	createVFSLinterHost,
-	parseOptions,
+	maximumFixIterations,
 	withRepositoryRoot,
-	type AnyLanguage,
-	type AnyLanguageFileFactory,
 	type AnyOptionalSchema,
 	type AnyRule,
+	type FileReport,
 	type InferredInputObject,
+	type LanguageBase,
+	type LanguageFileFactory,
 	type LanguageReports,
 	type RuleAbout,
 	type VFSLinterHost,
@@ -30,7 +31,10 @@ import {
 	type TestCaseNormalized,
 } from "./normalizeTestCase.ts";
 import { resolveReportedSuggestions } from "./resolveReportedSuggestions.ts";
-import { runTestCaseRule } from "./runTestCaseRule.ts";
+import {
+	runTestCaseRule,
+	type TestCaseRuleConfiguration,
+} from "./runTestCaseRule.ts";
 import type { InvalidTestCase, ValidTestCase } from "./types.ts";
 
 export interface RuleTesterDefaults {
@@ -39,7 +43,6 @@ export interface RuleTesterDefaults {
 }
 
 export interface RuleTesterOptions {
-	assertNoLanguageReports?: boolean;
 	defaults?: RuleTesterDefaults;
 	describe?: TesterSetupDescribe;
 	diskBackedFSRoot?: string;
@@ -70,12 +73,11 @@ type TestCaseUniqueProperties = Pick<
 >;
 
 export class RuleTester {
-	#fileFactories: CachedFactory<AnyLanguage, AnyLanguageFileFactory>;
+	#fileFactories: CachedFactory<LanguageBase, LanguageFileFactory>;
 	#linterHost: VFSLinterHost;
 	#testerOptions: Required<Omit<RuleTesterOptions, "diskBackedFSRoot">>;
 
 	constructor({
-		assertNoLanguageReports = true,
 		defaults = {},
 		describe,
 		diskBackedFSRoot,
@@ -113,7 +115,7 @@ export class RuleTester {
 			host = createVFSLinterHost({ baseHost: host });
 		}
 		this.#linterHost = host;
-		this.#fileFactories = new CachedFactory((language: AnyLanguage) =>
+		this.#fileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(this.#linterHost),
 		);
 
@@ -133,7 +135,6 @@ export class RuleTester {
 		}
 
 		this.#testerOptions = {
-			assertNoLanguageReports,
 			defaults,
 			describe: defaultTo(describe, scope, "describe"),
 			it,
@@ -147,53 +148,96 @@ export class RuleTester {
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		{ invalid, valid }: TestCases<InferredInputObject<OptionsSchema>>,
 	): void {
+		const callSite = new Error("RuleTester call site").stack?.split("\n", 3)[2];
+
 		this.#testerOptions.describe(rule.about.id, () => {
 			this.#testerOptions.describe("invalid", () => {
 				const seenTestCases: TestCaseUniqueProperties[] = [];
 				for (const testCase of invalid) {
-					this.#itInvalidCase(rule, testCase, seenTestCases);
+					this.#itInvalidCase(rule, testCase, seenTestCases, callSite);
 				}
 			});
 
 			this.#testerOptions.describe("valid", () => {
 				const seenTestCases: TestCaseUniqueProperties[] = [];
 				for (const testCase of valid) {
-					this.#itValidCase(rule, testCase, seenTestCases);
+					this.#itValidCase(rule, testCase, seenTestCases, callSite);
 				}
 			});
 		});
+	}
+
+	async #createOutputs<OptionsSchema extends AnyOptionalSchema | undefined>(
+		configuration: TestCaseRuleConfiguration<OptionsSchema>,
+		testCaseNormalized: InvalidTestCase & TestCaseNormalized,
+		reports: FileReport[],
+	): Promise<string[]> {
+		const outputs: string[] = [];
+		let code = testCaseNormalized.code;
+		let output = createOutput(reports, testCaseNormalized);
+
+		while (output !== undefined) {
+			outputs.push(output);
+
+			if (output === code || outputs.length >= maximumFixIterations) {
+				break;
+			}
+
+			code = output;
+			const testCasePass = { ...testCaseNormalized, code };
+			const pass = await runTestCaseRule(
+				this.#fileFactories,
+				this.#linterHost,
+				configuration,
+				testCasePass,
+			);
+			output = createOutput(pass.reports, testCasePass);
+		}
+
+		return outputs;
 	}
 
 	#itInvalidCase<OptionsSchema extends AnyOptionalSchema | undefined>(
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCase: InvalidTestCase<InferredInputObject<OptionsSchema>>,
 		seenTestCases: TestCaseUniqueProperties[],
+		callSite: string | undefined,
 	) {
 		const testCaseNormalized = normalizeTestCase(
 			testCase,
 			this.#testerOptions.defaults.fileName,
 		);
 
-		this.#itTestCase(testCaseNormalized, seenTestCases, async () => {
+		this.#itTestCase(testCaseNormalized, seenTestCases, callSite, async () => {
+			const { options } = testCase;
 			const { languageReports, reports } = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
-				{ options: parseOptions(rule.options, testCase.options), rule },
+				{ options, rule },
 				testCaseNormalized,
-				{
-					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,
-				},
 			);
 			assertNoLanguageReports(languageReports);
 			const actualSnapshot = createReportSnapshot(testCase.code, reports);
 
 			assert.equal(actualSnapshot, testCase.snapshot);
 
-			const actualOutput = createOutput(reports, testCaseNormalized);
+			const actualOutputs = await this.#createOutputs(
+				{ options, rule },
+				testCaseNormalized,
+				reports,
+			);
 
-			assert.equal(
-				testCase.output,
-				actualOutput,
+			if (typeof testCase.output === "string" && actualOutputs.length > 1) {
+				assert.fail(
+					`Expected one fix pass, but fixing took ${actualOutputs.length.toString()}. List the output of each pass in an \`output\` array:\n${JSON.stringify(actualOutputs, null, 2)}`,
+				);
+			}
+
+			assert.deepStrictEqual(
+				actualOutputs,
+				typeof testCase.output === "string"
+					? [testCase.output]
+					: (testCase.output ?? []),
 				"Expected `output` property to equal:",
 			);
 
@@ -209,6 +253,7 @@ export class RuleTester {
 	#itTestCase(
 		testCase: TestCaseNormalized,
 		seenTestCases: TestCaseUniqueProperties[],
+		callSite: string | undefined,
 		setup: () => Promise<void>,
 	) {
 		let test = testCase.only
@@ -232,15 +277,22 @@ export class RuleTester {
 						)
 					: testCase.code),
 			() => {
-				assertNoDuplicateTestCase(testCase, seenTestCases);
-				if (testCase.files != null) {
-					assert.notEqual(
-						Object.keys(testCase.files).length,
-						0,
-						`'files' must have at least one file`,
-					);
+				try {
+					assertNoDuplicateTestCase(testCase, seenTestCases);
+					if (testCase.files != null) {
+						assert.notEqual(
+							Object.keys(testCase.files).length,
+							0,
+							`'files' must have at least one file`,
+						);
+					}
+				} catch (error) {
+					throw prependCallSite(error, callSite);
 				}
-				return setup();
+
+				return setup().catch((error: unknown) => {
+					throw prependCallSite(error, callSite);
+				});
 			},
 		);
 	}
@@ -249,6 +301,7 @@ export class RuleTester {
 		rule: AnyRule<RuleAbout, OptionsSchema>,
 		testCaseRaw: ValidTestCase<InferredInputObject<OptionsSchema>>,
 		seenTestCases: TestCaseUniqueProperties[],
+		callSite: string | undefined,
 	) {
 		const testCase =
 			typeof testCaseRaw === "string" ? { code: testCaseRaw } : testCaseRaw;
@@ -257,15 +310,12 @@ export class RuleTester {
 			this.#testerOptions.defaults.fileName,
 		);
 
-		this.#itTestCase(testCaseNormalized, seenTestCases, async () => {
+		this.#itTestCase(testCaseNormalized, seenTestCases, callSite, async () => {
 			const { languageReports, reports } = await runTestCaseRule(
 				this.#fileFactories,
 				this.#linterHost,
-				{ options: parseOptions(rule.options, testCase.options), rule },
+				{ options: testCase.options, rule },
 				testCaseNormalized,
-				{
-					collectLanguageReports: this.#testerOptions.assertNoLanguageReports,
-				},
 			);
 			assertNoLanguageReports(languageReports);
 
@@ -329,4 +379,21 @@ function defaultTo<TesterSetup extends TesterSetupDescribe | TesterSetupIt>(
 	}
 
 	throw new Error(`No ${scopeKey} function found`);
+}
+
+function prependCallSite(
+	error: unknown,
+	callSite: string | undefined,
+): unknown {
+	if (!(error instanceof Error) || !error.stack || !callSite) {
+		return error;
+	}
+
+	const framesStart = error.stack.search(/\n {4}at /);
+	error.stack =
+		framesStart === -1
+			? `${error.stack}\n${callSite}`
+			: `${error.stack.slice(0, framesStart)}\n${callSite}${error.stack.slice(framesStart)}`;
+
+	return error;
 }

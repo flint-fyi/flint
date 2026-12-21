@@ -10,6 +10,20 @@ export interface PlaygroundAstProps {
 
 const initiallyOpenDepth = 3;
 
+interface AstBranchProps {
+	childCount: number;
+	children: ReactNode;
+	depth: number;
+	summary: ReactNode;
+}
+
+interface AstNodeProps {
+	depth: number;
+	label?: string;
+	node: PlaygroundAstNode;
+	onSelect: (range: PlaygroundRange) => void;
+}
+
 export function PlaygroundAst({
 	ast,
 	onSelect,
@@ -21,11 +35,31 @@ export function PlaygroundAst({
 	);
 }
 
-interface AstNodeProps {
-	depth: number;
-	label?: string;
-	node: PlaygroundAstNode;
-	onSelect: (range: PlaygroundRange) => void;
+function AstBranch({
+	childCount,
+	children,
+	depth,
+	summary,
+}: AstBranchProps): JSX.Element {
+	const [isOpen, setIsOpen] = useState(depth < initiallyOpenDepth);
+
+	if (!childCount) {
+		return <li className={styles.leaf}>{summary}</li>;
+	}
+
+	return (
+		<li className={styles.branch}>
+			<details
+				onToggle={(event) => {
+					setIsOpen(event.currentTarget.open);
+				}}
+				open={isOpen}
+			>
+				<summary className={styles.summary}>{summary}</summary>
+				{isOpen && <ul className={styles.children}>{children}</ul>}
+			</details>
+		</li>
+	);
 }
 
 function AstNode({ depth, label, node, onSelect }: AstNodeProps): JSX.Element {
@@ -33,8 +67,8 @@ function AstNode({ depth, label, node, onSelect }: AstNodeProps): JSX.Element {
 
 	return (
 		<AstBranch
-			depth={depth}
 			childCount={properties.length}
+			depth={depth}
 			summary={
 				<>
 					{label && <span className={styles.label}>{label}: </span>}
@@ -62,8 +96,8 @@ function AstNode({ depth, label, node, onSelect }: AstNodeProps): JSX.Element {
 			{properties.map(([key, value]) =>
 				Array.isArray(value) ? (
 					<AstBranch
-						depth={depth + 1}
 						childCount={value.length}
+						depth={depth + 1}
 						key={key}
 						summary={
 							<>
@@ -93,39 +127,5 @@ function AstNode({ depth, label, node, onSelect }: AstNodeProps): JSX.Element {
 				),
 			)}
 		</AstBranch>
-	);
-}
-
-interface AstBranchProps {
-	childCount: number;
-	children: ReactNode;
-	depth: number;
-	summary: ReactNode;
-}
-
-function AstBranch({
-	childCount,
-	children,
-	depth,
-	summary,
-}: AstBranchProps): JSX.Element {
-	const [isOpen, setIsOpen] = useState(depth < initiallyOpenDepth);
-
-	if (!childCount) {
-		return <li className={styles.leaf}>{summary}</li>;
-	}
-
-	return (
-		<li className={styles.branch}>
-			<details
-				onToggle={(event) => {
-					setIsOpen(event.currentTarget.open);
-				}}
-				open={isOpen}
-			>
-				<summary className={styles.summary}>{summary}</summary>
-				{isOpen && <ul className={styles.children}>{children}</ul>}
-			</details>
-		</li>
 	);
 }

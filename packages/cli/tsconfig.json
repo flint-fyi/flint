@@ -9,7 +9,7 @@
 	"include": ["src", "package.json"],
 	"references": [
 		{ "path": "../core" },
-		{ "path": "../ts-patch" },
+		{ "path": "../lsp" },
 		{ "path": "../utils" }
 	]
 }

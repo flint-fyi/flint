@@ -34,11 +34,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					if (
 						node.tagName.kind === SyntaxKind.Identifier &&
 						node.tagName.text === "html" &&
-						!node.attributes.properties.some(
+						node.attributes.properties.every(
 							(property) =>
-								property.kind === SyntaxKind.JsxAttribute &&
-								property.name.kind === SyntaxKind.Identifier &&
-								property.name.text.toLowerCase() === "lang",
+								property.kind !== SyntaxKind.JsxAttribute ||
+								property.name.kind !== SyntaxKind.Identifier ||
+								property.name.text.toLowerCase() !== "lang",
 						)
 					) {
 						context.report({

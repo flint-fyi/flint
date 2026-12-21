@@ -3,14 +3,13 @@ import z from "zod/v4";
 
 import { createLanguage } from "../languages/createLanguage.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
-import type { AnyLanguage } from "../types/languages.ts";
+import type { LanguageBase } from "../types/languages.ts";
 import type { RuleCreatorAbout } from "../types/rules.ts";
 import { createPlugin } from "./createPlugin.ts";
 
 const stubLanguage = createLanguage({
 	about: { name: "Stub" },
 	createFileFactory: vi.fn(),
-	runFileVisitors: vi.fn(),
 });
 
 const stubMessages = { "": { primary: "", secondary: [], suggestions: [] } };
@@ -44,10 +43,20 @@ const ruleWithOptionalOption = ruleCreator.createRule(stubLanguage, {
 	setup: vi.fn(),
 });
 
+const ruleWithoutPresets = ruleCreator.createRule(stubLanguage, {
+	about: {
+		description: "",
+		id: "withoutPresets",
+		presets: [],
+	},
+	messages: stubMessages,
+	setup: vi.fn(),
+});
+
 describe(createPlugin, () => {
 	const plugin = createPlugin({
 		name: "test",
-		rules: [ruleStandalone, ruleWithOptionalOption],
+		rules: [ruleStandalone, ruleWithOptionalOption, ruleWithoutPresets],
 	});
 
 	describe("presets", () => {
@@ -114,7 +123,7 @@ describe(createPlugin, () => {
 		});
 
 		it("erases language internals from public rules", () => {
-			expectTypeOf(ruleStandalone.language).toEqualTypeOf<AnyLanguage>();
+			expectTypeOf(ruleStandalone.language).toEqualTypeOf<LanguageBase>();
 		});
 	});
 });

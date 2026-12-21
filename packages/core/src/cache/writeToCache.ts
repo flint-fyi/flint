@@ -3,7 +3,7 @@ import { debugForFile } from "debug-for-file";
 import type { CacheStorage } from "../types/cache.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LintResults } from "../types/linting.ts";
-import { cacheStorageSchema } from "./cacheSchema.ts";
+import { cacheStorageSchema } from "./cacheFormat.ts";
 import { getCacheFilePath } from "./getCacheFilePath.ts";
 
 const log = debugForFile(import.meta.url);
@@ -14,6 +14,14 @@ export async function writeToCache(
 	lintResults: LintResults,
 	cacheLocation: string | undefined,
 ): Promise<void> {
+	if (
+		lintResults.cached?.size === lintResults.allFilePaths.size &&
+		lintResults.allFilePaths.isSubsetOf(lintResults.cached)
+	) {
+		log("Skipping cache write because every cached file is still current.");
+		return;
+	}
+
 	const timestamp = Date.now();
 
 	const storage: CacheStorage = {

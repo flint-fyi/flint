@@ -104,7 +104,12 @@ describe(writeToCache, () => {
 			},
 		];
 		const languageReports = [
-			{ code: "", source: "parser", text: "Diagnostic" },
+			{
+				code: "",
+				kind: "syntax" as const,
+				source: "parser",
+				text: "Diagnostic",
+			},
 		];
 
 		expect(await roundTrip(reports, languageReports)).toEqual({

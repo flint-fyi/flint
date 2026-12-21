@@ -40,9 +40,6 @@ const config: KnipConfig = {
 		"packages/package-json": {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],
 		},
-		"packages/performance": {
-			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
-		},
 		"packages/performance-testing": {
 			entry: ["src/{generate,measure}.ts!"],
 			ignoreDependencies: [
@@ -67,7 +64,32 @@ const config: KnipConfig = {
 		},
 		"packages/rule-data": {
 			entry: ["scripts/*.ts"],
-			ignoreDependencies: ["@emnapi/core", "@emnapi/runtime"],
+			ignoreDependencies: [
+				"@emnapi/core",
+				"@emnapi/runtime",
+
+				// Only imported by the getRuleAbouts macro, which runs at build time.
+				"@flint.fyi/astro!",
+				"@flint.fyi/browser!",
+				"@flint.fyi/changesets!",
+				"@flint.fyi/css!",
+				"@flint.fyi/json!",
+				"@flint.fyi/jsx!",
+				"@flint.fyi/md!",
+				"@flint.fyi/next!",
+				"@flint.fyi/node!",
+				"@flint.fyi/nuxt!",
+				"@flint.fyi/package-json!",
+				"@flint.fyi/plugin-flint!",
+				"@flint.fyi/react!",
+				"@flint.fyi/solid!",
+				"@flint.fyi/spelling!",
+				"@flint.fyi/svelte!",
+				"@flint.fyi/ts!",
+				"@flint.fyi/vitest!",
+				"@flint.fyi/vue!",
+				"@flint.fyi/yaml!",
+			],
 			project: ["src/**/*.ts!", "!src/test-utils/*.ts!"],
 		},
 		"packages/site": {
@@ -75,6 +97,12 @@ const config: KnipConfig = {
 				// Needed for Twoslash
 				"@flint.fyi/typescript-language",
 				"zod",
+
+				// The playground loads TypeScript's lib files from it with import.meta.glob
+				"@typescript/old",
+
+				// Knip --strict incorrectly reports it as unused; under investigation.
+				"canvaskit-wasm!",
 
 				// https://github.com/JoshuaKGoldberg/emoji-blast/issues/969
 				"konami-emoji-blast!",
