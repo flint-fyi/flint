@@ -8,6 +8,7 @@
 		".all-contributorsrc",
 		".github",
 		"CHANGELOG.md",
+		"eslint.config.ts",
 		"lib",
 		"node_modules",
 		"packages/rule-data/src/data.json",

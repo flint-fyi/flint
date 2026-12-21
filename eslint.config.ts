@@ -321,6 +321,7 @@ const config: ConfigObject[] = defineConfig(
 		ignores: ["packages/e2e/tests/**/package.json"],
 		plugins: { json: eslintJson },
 		rules: {
+			"package-json/no-nonportable-scripts": "error",
 			"package-json/require-homepage": "error",
 		},
 	},

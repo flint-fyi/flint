@@ -18,7 +18,7 @@
 	"type": "module",
 	"scripts": {
 		"generate": "node src/generate.ts",
-		"measure": "DEBUG=\"*runInHyperfine\" node src/measure.ts",
+		"measure": "cross-env DEBUG=\"*runInHyperfine\" node src/measure.ts",
 		"test": "vitest --config ../../vitest.config.ts --project performance-testing"
 	},
 	"dependencies": {
@@ -33,6 +33,7 @@
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
+		"cross-env": "catalog:dev",
 		"eslint-plugin-import": "catalog:comparisons",
 		"eslint-plugin-regexp": "catalog:comparisons",
 		"eslint-plugin-unicorn": "catalog:comparisons",
