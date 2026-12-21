@@ -11,15 +11,15 @@ jobs:
   close-suspected-ai-slop:
     if: github.event.repository.fork != true
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions:
+      id-token: write
     steps:
       - # The "ai slop" label comes from the app token so that it triggers OctoGuide, which comments, closes the PR, and unlinks its issues.
         id: create_token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
           permission-pull-requests: write
-          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
 
       - # PRs that have kept "suspected ai slop" for 7 days without a maintainer removing it become "ai slop".
         env:

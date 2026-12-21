@@ -12,16 +12,16 @@ jobs:
     runs-on: ubuntu-slim
     permissions:
       contents: write
+      id-token: write
       pull-requests: write
     steps:
       - name: Create Token
         id: create_token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
           permission-contents: write
           permission-pull-requests: write
-          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
 
       - name: Merge Changesets PR if old enough
         env:
