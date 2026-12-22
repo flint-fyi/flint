@@ -52,7 +52,7 @@ export async function loadTypeScriptFiles(
 			compilerOptions: {
 				allowJs: true,
 				jsx: "preserve",
-				module: "esnext",
+				module: "preserve",
 				moduleResolution: "bundler",
 				noEmit: true,
 				strict: true,

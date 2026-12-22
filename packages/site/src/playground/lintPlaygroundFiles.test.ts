@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { lintPlaygroundFiles } from "./lintPlaygroundFiles.ts";
 
@@ -93,6 +93,33 @@ describe(lintPlaygroundFiles, () => {
 			"index.ts": expect.objectContaining({ reports: [] }),
 			"other.js": expect.objectContaining({ reports: [] }),
 		});
+	});
+
+	it("allows CommonJS imports in .cts files", async () => {
+		const results = await lintPlaygroundFiles([
+			{
+				code: 'import other = require("./other.cjs");\n\nexport = other.value;\n',
+				name: "index.cts",
+			},
+			{ code: "export const value = 1;\n", name: "other.cts" },
+		]);
+
+		expect(
+			results["index.cts"].reports.filter(
+				(report) => report.source === "language",
+			),
+		).toEqual([]);
+	});
+
+	it("calls onReady once before returning results", async () => {
+		const onReady = vi.fn();
+
+		await lintPlaygroundFiles(
+			[{ code: "export const value = 1;\n", name: "index.ts" }],
+			onReady,
+		);
+
+		expect(onReady).toHaveBeenCalledOnce();
 	});
 
 	it("returns Flint reports for JSON files", async () => {

@@ -1,5 +1,5 @@
 import { lintPlaygroundFiles } from "./lintPlaygroundFiles.ts";
-import type { PlaygroundRequest, PlaygroundResponse } from "./types.ts";
+import type { PlaygroundRequest, PlaygroundWorkerMessage } from "./types.ts";
 
 // @typescript-eslint/project-service reads these Node.js globals when creating
 // a project service, even though Flint's TypeScript server host replaces them.
@@ -34,13 +34,15 @@ function lintNextRequest(): void {
 	isLinting = true;
 	nextRequest = undefined;
 
-	lintPlaygroundFiles(request.files).then(
+	lintPlaygroundFiles(request.files, () => {
+		postWorkerMessage({ kind: "ready" });
+	}).then(
 		(files) => {
-			postResponse({ files, id: request.id, kind: "success" });
+			postWorkerMessage({ files, id: request.id, kind: "success" });
 			lintNextRequest();
 		},
 		(error: unknown) => {
-			postResponse({
+			postWorkerMessage({
 				error: error instanceof Error ? error.message : String(error),
 				id: request.id,
 				kind: "failure",
@@ -50,6 +52,6 @@ function lintNextRequest(): void {
 	);
 }
 
-function postResponse(response: PlaygroundResponse): void {
-	globalThis.postMessage(response);
+function postWorkerMessage(message: PlaygroundWorkerMessage): void {
+	globalThis.postMessage(message);
 }

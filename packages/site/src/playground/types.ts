@@ -23,6 +23,13 @@ export interface PlaygroundRange {
 	end: number;
 }
 
+/**
+ * Sent when the worker has loaded everything it needs, just before it starts linting.
+ */
+export interface PlaygroundReady {
+	kind: "ready";
+}
+
 export interface PlaygroundReport {
 	begin: number;
 	column: number;
@@ -55,3 +62,5 @@ export interface PlaygroundResponseSuccess {
 	id: number;
 	kind: "success";
 }
+
+export type PlaygroundWorkerMessage = PlaygroundReady | PlaygroundResponse;

@@ -31,9 +31,11 @@ const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
 
 /**
  * Lints files together in a virtual file system, so they can import each other.
+ * Calls `onReady` once any lib files have loaded, just before linting starts.
  */
 export async function lintPlaygroundFiles(
 	files: readonly PlaygroundFile[],
+	onReady?: () => void,
 ): Promise<Record<string, PlaygroundFileResult>> {
 	const host = createVFSLinterHost({
 		caseSensitive: true,
@@ -69,6 +71,8 @@ export async function lintPlaygroundFiles(
 			host.vfsUpsertFile(filePath, text);
 		}
 	}
+
+	onReady?.();
 
 	const results = fileNamesByParser.size
 		? await runConfig(

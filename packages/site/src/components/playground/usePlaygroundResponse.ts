@@ -2,6 +2,7 @@ import type {
 	PlaygroundFile,
 	PlaygroundRequest,
 	PlaygroundResponse,
+	PlaygroundWorkerMessage,
 } from "~/playground/types.ts";
 import { useEffect, useRef, useState } from "react";
 
@@ -16,6 +17,7 @@ export interface PlaygroundResponseState {
 /**
  * Lints files in a web worker, ignoring responses for outdated files.
  * The worker is replaced if it fails to load or takes too long to lint.
+ * Time spent loading doesn't count towards that limit, since connections can be slow.
  */
 export function usePlaygroundResponse(
 	files: PlaygroundFile[],
@@ -44,13 +46,14 @@ export function usePlaygroundResponse(
 
 		worker.addEventListener(
 			"message",
-			(event: MessageEvent<PlaygroundResponse>) => {
-				if (event.data.id !== latestRequestId.current) {
-					return;
-				}
-
+			(event: MessageEvent<PlaygroundWorkerMessage>) => {
 				cancelTimeout.current?.();
-				setResponse(event.data);
+
+				if (event.data.kind === "ready") {
+					startTimeout();
+				} else if (event.data.id === latestRequestId.current) {
+					setResponse(event.data);
+				}
 			},
 		);
 
@@ -62,6 +65,15 @@ export function usePlaygroundResponse(
 		workerRef.current = worker;
 
 		return worker;
+	}
+
+	function startTimeout(): void {
+		const timeout = setTimeout(() => {
+			fail("Linting took too long, so it was stopped.");
+		}, lintTimeout);
+		cancelTimeout.current = (): void => {
+			clearTimeout(timeout);
+		};
 	}
 
 	useEffect(() => {
@@ -80,14 +92,6 @@ export function usePlaygroundResponse(
 
 		const delay = setTimeout(() => {
 			getWorker().postMessage({ files, id } satisfies PlaygroundRequest);
-
-			cancelTimeout.current?.();
-			const timeout = setTimeout(() => {
-				fail("Linting took too long, so it was stopped.");
-			}, lintTimeout);
-			cancelTimeout.current = (): void => {
-				clearTimeout(timeout);
-			};
 		}, lintDelay);
 
 		return (): void => {
