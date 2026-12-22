@@ -44,30 +44,13 @@ Property \`keywords\` is expected to be present.
 }
 `,
 		},
-		{
-			code: `
-{
-  "private": true
-}
-`,
-			snapshot: `
-{
-~
-Property \`keywords\` is expected to be present.
-  "private": true
-}
-`,
-		},
 	],
 	valid: [
 		`{
   "keywords": {}
 }`,
-		{
-			code: `{
+		`{
   "private": true
 }`,
-			options: { ignorePrivate: true },
-		},
 	],
 });
