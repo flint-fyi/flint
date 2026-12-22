@@ -1,0 +1,82 @@
+---
+description: "Reports string `describe` titles that match an in-scope function or class name."
+title: "describeTitleReferences"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="vitest" rule="describeTitleReferences" />
+
+Vitest accepts a function or class as a `describe` title and uses its name.
+Passing the reference itself keeps the title correct when the function or class is renamed, because the reference has to be renamed too.
+A hardcoded string with the same name silently stays out of date.
+
+This rule reports a string `describe` or `suite` title when a function or class with that name is in scope, including imported bindings and variables initialized with a function or class expression.
+Titles that don't match an in-scope function or class are not reported.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+import { myFunction } from "./myFunction";
+
+describe("myFunction", () => {
+	// ...
+});
+```
+
+```ts
+class MyClass {}
+
+describe("MyClass", () => {
+	// ...
+});
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+import { myFunction } from "./myFunction";
+
+describe(myFunction, () => {
+	// ...
+});
+```
+
+```ts
+describe("myFunction does things", () => {
+	// ...
+});
+```
+
+```ts
+describe("utilities", () => {
+	// ...
+});
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+This rule is not configurable.
+
+## When Not to Use It
+
+If you prefer string titles everywhere for consistency, even when a suite is about a single function or class, this rule might not be for you.
+
+## Further Reading
+
+- [Vitest API: describe](https://vitest.dev/api/#describe)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="vitest" ruleId="describeTitleReferences" />

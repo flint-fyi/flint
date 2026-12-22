@@ -9,6 +9,7 @@ import beforeAllPaddingLines from "./rules/beforeAllPaddingLines.ts";
 import beforeEachPaddingLines from "./rules/beforeEachPaddingLines.ts";
 import conditionalExpects from "./rules/conditionalExpects.ts";
 import describePaddingLines from "./rules/describePaddingLines.ts";
+import describeTitleReferences from "./rules/describeTitleReferences.ts";
 import expectGroupPaddingLines from "./rules/expectGroupPaddingLines.ts";
 import hookDuplicates from "./rules/hookDuplicates.ts";
 import hooksBeforeTestCases from "./rules/hooksBeforeTestCases.ts";
@@ -30,6 +31,7 @@ export const vitest = createPlugin({
 		beforeEachPaddingLines,
 		conditionalExpects,
 		describePaddingLines,
+		describeTitleReferences,
 		expectGroupPaddingLines,
 		hookDuplicates,
 		hooksBeforeTestCases,
