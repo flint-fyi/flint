@@ -24,7 +24,7 @@ export function extractTemplateDirectives(ast: RootNode): ExtractedDirective[] {
 		if (match == null) {
 			return;
 		}
-		const [, type, selection] = match;
+		const [, type, selection = ""] = match;
 		directives.push({
 			range: {
 				begin: {
@@ -38,10 +38,7 @@ export function extractTemplateDirectives(ast: RootNode): ExtractedDirective[] {
 					raw: elem.loc.end.offset,
 				},
 			},
-			selection: nullThrows(
-				selection,
-				"Expected RegExp to provide second capturing group",
-			),
+			selection,
 			type: nullThrows(
 				type,
 				"Expected RegExp to provide first capturing group",

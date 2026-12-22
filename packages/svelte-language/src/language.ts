@@ -72,7 +72,9 @@ export const svelteLanguage: VolarLanguage<SvelteServices> =
 					firstStatementPosition: Math.min(
 						...[
 							ast.fragment.nodes.find(
-								(node) => node.type !== "Text" || !!node.data.trim().length,
+								(node) =>
+									node.type !== "Comment" &&
+									(node.type !== "Text" || !!node.data.trim().length),
 							)?.start,
 							ast.module?.start,
 							ast.instance?.start,
