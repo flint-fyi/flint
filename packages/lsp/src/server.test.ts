@@ -690,6 +690,61 @@ describe(startServer, () => {
 		).resolves.toMatchObject([{ kind: "source.fixAll.flint" }]);
 	});
 
+	it("returns no fix-all action when linting the latest edit fails", async () => {
+		const filePath = normalizePath(path.join(workspaceRoot, "src/index.ts"));
+		const fileUri = pathToFileURL(filePath).href;
+
+		mocks.lintPasses.push([
+			new Map([
+				[filePath, { ...createFileResults("opened"), reports: [renameReport] }],
+			]),
+		]);
+
+		await startInitializedServer();
+		openDocument(filePath, "const value = 1;\n");
+		await flushQueuedWork();
+		mocks.lintChangedFiles.mockRejectedValueOnce(new Error("Rule crashed."));
+		callback("didChange")({
+			contentChanges: [{ text: "const value = 2;\n" }],
+			textDocument: { uri: fileUri, version: 2 },
+		});
+
+		await expect(
+			callback("codeAction")({
+				context: { diagnostics: [], only: ["source.fixAll.flint"] },
+				textDocument: { uri: fileUri },
+			}),
+		).resolves.toEqual([]);
+	});
+
+	it("returns no fix-all action when the document changes while it is linted", async () => {
+		const filePath = normalizePath(path.join(workspaceRoot, "src/index.ts"));
+		const fileUri = pathToFileURL(filePath).href;
+
+		mocks.lintPasses.push([
+			new Map([
+				[filePath, { ...createFileResults("opened"), reports: [renameReport] }],
+			]),
+		]);
+
+		await startInitializedServer();
+		mocks.connection.sendDiagnostics.mockImplementationOnce(() => {
+			callback("didChange")({
+				contentChanges: [{ text: "const value = 2;\n" }],
+				textDocument: { uri: fileUri, version: 2 },
+			});
+			return Promise.resolve();
+		});
+		openDocument(filePath, "const value = 1;\n");
+
+		await expect(
+			callback("codeAction")({
+				context: { diagnostics: [], only: ["source.fixAll.flint"] },
+				textDocument: { uri: fileUri },
+			}),
+		).resolves.toEqual([]);
+	});
+
 	it("publishes changed diagnostics before dependent diagnostics", async () => {
 		const changedFilePath = normalizePath(path.join(workspaceRoot, "src/b.ts"));
 		const dependentFilePath = normalizePath(

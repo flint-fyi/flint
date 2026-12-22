@@ -380,7 +380,10 @@ export function startServer(): void {
 		};
 		const { reports } = fileResults;
 		const fixAllAction =
-			requestsFixAll(context) && createFixAllAction(filePath, reports, options);
+			requestsFixAll(context) &&
+			documentVersions.get(filePath) ===
+				getOpenDocumentVersions().get(filePath) &&
+			createFixAllAction(filePath, reports, options);
 
 		return [
 			...(requestsQuickFixes(context)
