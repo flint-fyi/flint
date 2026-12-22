@@ -28,8 +28,13 @@
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",
 		"@flint.fyi/utils": "workspace:^",
+		"satteri": "catalog:prod",
+		"ts-api-utils": "catalog:prod",
+		"typescript": "catalog:prod",
+		"unist-util-visit": "catalog:prod",
 		"vscode-languageserver": "^11.0.0",
-		"vscode-languageserver-textdocument": "^1.0.12"
+		"vscode-languageserver-textdocument": "^1.0.12",
+		"yaml-unist-parser": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",

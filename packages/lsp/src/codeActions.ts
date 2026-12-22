@@ -21,6 +21,7 @@ import {
 import { normalizePath } from "@flint.fyi/utils";
 
 import { createReportRange, FLINT_DIAGNOSTIC_SOURCE } from "./diagnostics.ts";
+import { createDisableDirectiveChanges } from "./disableDirectives.ts";
 import { filePathToUri } from "./filePathToUri.ts";
 
 export const fixAllCodeActionKind = "source.fixAll.flint";
@@ -44,7 +45,9 @@ export function createCodeActions(
 		]),
 	);
 
-	return context.diagnostics.flatMap((diagnostic) => {
+	const disableActions = new Map<string, CodeAction>();
+
+	const actions = context.diagnostics.flatMap((diagnostic) => {
 		if (diagnostic.source !== FLINT_DIAGNOSTIC_SOURCE) {
 			return [];
 		}
@@ -55,6 +58,8 @@ export function createCodeActions(
 		if (!report) {
 			return [];
 		}
+
+		addDisableActions(disableActions, diagnostic, filePath, report, options);
 
 		return [
 			report.fix &&
@@ -88,6 +93,8 @@ export function createCodeActions(
 			),
 		].filter((action) => action !== undefined);
 	});
+
+	return [...actions, ...disableActions.values()];
 }
 
 export function createFixAllAction(
@@ -112,6 +119,46 @@ export function createFixAllAction(
 			title: "Fix all auto-fixable Flint problems",
 		}
 	);
+}
+
+function addDisableActions(
+	disableActions: Map<string, CodeAction>,
+	diagnostic: Diagnostic,
+	filePath: string,
+	report: FileReport,
+	options: CodeActionOptions,
+): void {
+	const ruleId = report.about.id;
+	const document = options.getDocument(filePath);
+	if (ruleId.startsWith("commentDirective") || !document) {
+		return;
+	}
+
+	const line = diagnostic.range.start.line;
+	const changes = createDisableDirectiveChanges(
+		filePath,
+		ruleId,
+		line,
+		document,
+	);
+	if (!changes) {
+		return;
+	}
+
+	const candidates: [string, string, FileChange | undefined][] = [
+		[`${ruleId}|${line}`, `Disable ${ruleId} for this line`, changes.line],
+		[ruleId, `Disable ${ruleId} for the entire file`, changes.file],
+	];
+
+	for (const [key, title, change] of candidates) {
+		const action =
+			change &&
+			!disableActions.has(key) &&
+			createAction(diagnostic, title, [[filePath, [change]]], options);
+		if (action) {
+			disableActions.set(key, action);
+		}
+	}
 }
 
 function createAction(
