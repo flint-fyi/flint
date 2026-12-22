@@ -166,6 +166,18 @@ describe(createCommentDirectiveChanges, () => {
 		);
 	});
 
+	it("does not add to a comment that never ends", () => {
+		expect(
+			applyDirectives(
+				"<!-- flint-disable-file other/rule\ncontent\n",
+				1,
+				blockSyntax,
+			).file,
+		).toBe(
+			"<!-- flint-disable-file plugin/rule -->\n<!-- flint-disable-file other/rule\ncontent\n",
+		);
+	});
+
 	it("leaves out the next-line directive when the line is out of range", () => {
 		expect(applyDirectives("first\nsecond\n", -1, hashSyntax).nextLine).toBe(
 			undefined,

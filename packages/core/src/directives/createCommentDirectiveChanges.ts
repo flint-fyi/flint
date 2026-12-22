@@ -105,12 +105,12 @@ function createFileDirectiveChange(
 	let cursor = offset;
 
 	while (cursor < sourceText.length) {
-		const commentBegin = cursor + sourceText.slice(cursor).search(/\S|$/);
-		if (commentBegin >= sourceText.length) {
-			break;
-		}
-
-		const comment = readComment(commentBegin, sourceText, syntax, isCommentAt);
+		const comment = readComment(
+			cursor + sourceText.slice(cursor).search(/\S|$/),
+			sourceText,
+			syntax,
+			isCommentAt,
+		);
 		if (!comment) {
 			break;
 		}
