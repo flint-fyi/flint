@@ -8,7 +8,11 @@ import type { CodeActionContext } from "vscode-languageserver/node";
 import type { FileReport } from "@flint.fyi/core";
 import { normalizePath } from "@flint.fyi/utils";
 
-import { createCodeActions } from "./codeActions.ts";
+import {
+	createCodeActions,
+	createFixAllAction,
+	fixAllCodeActionKind,
+} from "./codeActions.ts";
 
 describe(createCodeActions, () => {
 	it("sends edits for the document versions that were linted", () => {
@@ -251,5 +255,115 @@ describe(createCodeActions, () => {
 				workspaceRoot,
 			}),
 		).toHaveLength(2);
+	});
+});
+
+describe(createFixAllAction, () => {
+	const filePath = normalizePath(path.resolve("workspace/src/file.ts"));
+	const document = TextDocument.create(
+		"file:///file",
+		"typescript",
+		0,
+		"const first = second;",
+	);
+
+	function createReport(fix?: FileReport["fix"]): FileReport {
+		return {
+			about: { id: "example" },
+			fix,
+			message: { primary: "Example.", secondary: [], suggestions: [] },
+			range: {
+				begin: { column: 0, line: 0, raw: 0 },
+				end: { column: 5, line: 0, raw: 5 },
+			},
+			suggestions: [{ id: "suggested", range: { begin: 0, end: 5 }, text: "" }],
+		};
+	}
+
+	it("combines every report's fixes without overlapping edits", () => {
+		const action = createFixAllAction(
+			filePath,
+			[
+				createReport([{ range: { begin: 0, end: 5 }, text: "let" }]),
+				createReport([{ range: { begin: 3, end: 11 }, text: "overlap" }]),
+				createReport(),
+				createReport([{ range: { begin: 14, end: 20 }, text: "third" }]),
+			],
+			{
+				documentVersions: new Map([[filePath, 4]]),
+				getDocument: () => document,
+				workspaceRoot: path.resolve("workspace"),
+			},
+		);
+
+		expect(action).toEqual({
+			edit: {
+				documentChanges: [
+					{
+						edits: [
+							{
+								newText: "let",
+								range: {
+									end: { character: 5, line: 0 },
+									start: { character: 0, line: 0 },
+								},
+							},
+							{
+								newText: "third",
+								range: {
+									end: { character: 20, line: 0 },
+									start: { character: 14, line: 0 },
+								},
+							},
+						],
+						textDocument: {
+							uri: pathToFileURL(filePath).href,
+							version: 4,
+						},
+					},
+				],
+			},
+			kind: fixAllCodeActionKind,
+			title: "Fix all auto-fixable Flint problems",
+		});
+	});
+
+	function applyFixAll(reports: FileReport[]): string {
+		const action = createFixAllAction(filePath, reports, {
+			getDocument: () => document,
+			workspaceRoot: path.resolve("workspace"),
+		});
+
+		return TextDocument.applyEdits(
+			document,
+			Object.values(action?.edit?.changes ?? {}).flat(),
+		);
+	}
+
+	it("keeps only the first insert at the same position", () => {
+		expect(
+			applyFixAll([
+				createReport([{ range: { begin: 0, end: 0 }, text: "/* first */" }]),
+				createReport([{ range: { begin: 0, end: 0 }, text: "/* second */" }]),
+			]),
+		).toBe("/* first */const first = second;");
+	});
+
+	it("prefers an insert over a replacement that starts at the same position", () => {
+		expect(
+			applyFixAll([
+				createReport([{ range: { begin: 6, end: 11 }, text: "renamed" }]),
+				createReport([{ range: { begin: 6, end: 6 }, text: "/* note */" }]),
+			]),
+		).toBe("const /* note */first = second;");
+	});
+
+	it("returns undefined when no report has a fix", () => {
+		expect(
+			createFixAllAction(filePath, [createReport()], {
+				getDocument: () => document,
+				workspaceRoot: path.resolve("workspace"),
+			}),
+		).toBeUndefined();
 	});
 });
