@@ -2,8 +2,6 @@ import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import { konamiEmojiBlast } from "@konami-emoji-blast/astro";
-import babel from "@rolldown/plugin-babel";
-import { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "astro/config";
 import { fontless } from "fontless";
 import { remarkAddTwoslash } from "remark-add-twoslash";
@@ -194,7 +192,7 @@ export default defineConfig({
 			},
 			title: "Flint",
 		}),
-		react(),
+		react({ compiler: true }),
 	],
 	markdown: {
 		processor: unified({
@@ -226,7 +224,6 @@ export default defineConfig({
 			__filename: "import.meta.filename",
 		},
 		plugins: [
-			babel({ presets: [reactCompilerPreset()] }),
 			Macros(),
 			fontless({
 				defaults: { styles: ["normal"] },

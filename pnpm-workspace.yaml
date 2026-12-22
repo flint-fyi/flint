@@ -156,7 +156,6 @@ catalogs:
     "@astrojs/markdown-remark": 7.4.0
     "@astrojs/react": 7.1.10
     "@astrojs/starlight": 0.43.3
-    "@babel/core": 7.29.13
     "@codemirror/lang-javascript": 6.2.5
     "@codemirror/lang-json": 6.0.2
     "@codemirror/language": 6.13.1
@@ -166,14 +165,11 @@ catalogs:
     "@shikijs/colorized-brackets": 4.6.1
     "@konami-emoji-blast/astro": 0.3.0
     "@lezer/highlight": 1.2.5
-    "@rolldown/plugin-babel": 0.2.4
     "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
     "@typescript/old": npm:typescript@6.0.3
-    "@vitejs/plugin-react": 6.1.2
     astro: 7.5.2
     astro-og-canvas: 0.13.3
-    babel-plugin-react-compiler: 1.0.0
     canvaskit-wasm: 0.42.0
     clsx: 2.1.1
     codemirror: 6.0.2
@@ -183,6 +179,7 @@ catalogs:
     happy-dom: 21.0.1
     konami-emoji-blast: 0.7.0
     markdown-it: 15.1.0
+    oxc-transform-react: 0.156.0
     react: 19.3.1
     react-dom: 19.3.1
     remark-add-twoslash: 0.0.1
