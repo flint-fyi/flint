@@ -6,6 +6,10 @@ import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
+import type {
+	DisableDirectiveChanges,
+	DisableDirectiveRequest,
+} from "../types/directives.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
 import type { AnyRule } from "../types/rules.ts";
@@ -87,6 +91,28 @@ export class LintSession implements Disposable {
 			collectRulesOptionsByFile(useDefinitions),
 			host,
 		);
+	}
+
+	createDisableDirectiveChanges(
+		request: DisableDirectiveRequest,
+	): DisableDirectiveChanges | undefined {
+		const filePath = this.#filePathByKey.get(this.#toPathKey(request.filePath));
+		if (filePath === undefined) {
+			return undefined;
+		}
+
+		// Directives from all of a file's languages apply to all of its reports,
+		// so changes from any one of those languages are enough.
+		for (const [{ language }, optionsByFile] of this.#rulesOptionsByFile) {
+			if (
+				language.createDisableDirectiveChanges &&
+				optionsByFile.has(filePath)
+			) {
+				return language.createDisableDirectiveChanges(request);
+			}
+		}
+
+		return undefined;
 	}
 
 	hasDependents(filePath: string): boolean {
