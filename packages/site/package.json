@@ -50,6 +50,8 @@
 		"@flint.fyi/typescript-language": "workspace:^",
 		"@konami-emoji-blast/astro": "catalog:site",
 		"@shikijs/colorized-brackets": "catalog:site",
+		"@testing-library/dom": "catalog:site",
+		"@testing-library/react": "catalog:site",
 		"@types/node": "catalog:dev",
 		"@types/react-dom": "catalog:site",
 		"@typescript/old": "catalog:site",

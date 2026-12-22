@@ -165,6 +165,8 @@ catalogs:
     "@shikijs/colorized-brackets": 4.6.1
     "@konami-emoji-blast/astro": 0.3.0
     "@lezer/highlight": 1.2.5
+    "@testing-library/dom": 10.4.2
+    "@testing-library/react": 16.3.3
     "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
     "@typescript/old": npm:typescript@6.0.3

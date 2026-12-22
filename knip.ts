@@ -107,6 +107,10 @@ const config: KnipConfig = {
 				// https://github.com/JoshuaKGoldberg/emoji-blast/issues/969
 				"konami-emoji-blast!",
 			],
+			project: [
+				"src/**/*.{astro,mdx,ts,tsx}!",
+				"!src/components/playground/test-utils/*.ts!",
+			],
 		},
 		"packages/spelling": {
 			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
