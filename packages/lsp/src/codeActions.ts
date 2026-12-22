@@ -32,6 +32,11 @@ export interface CodeActionOptions {
 	workspaceRoot: string;
 }
 
+interface ReportedDiagnostic {
+	diagnostic: Diagnostic;
+	report: FileReport;
+}
+
 export function createCodeActions(
 	filePath: string,
 	context: CodeActionContext,
@@ -45,56 +50,20 @@ export function createCodeActions(
 		]),
 	);
 
-	const disableActions = new Map<string, CodeAction>();
+	const reportedDiagnostics = context.diagnostics.flatMap((diagnostic) => {
+		const report =
+			diagnostic.source === FLINT_DIAGNOSTIC_SOURCE &&
+			reportsByKey.get(diagnosticKey(diagnostic.code, diagnostic.range));
 
-	const actions = context.diagnostics.flatMap((diagnostic) => {
-		if (diagnostic.source !== FLINT_DIAGNOSTIC_SOURCE) {
-			return [];
-		}
-
-		const report = reportsByKey.get(
-			diagnosticKey(diagnostic.code, diagnostic.range),
-		);
-		if (!report) {
-			return [];
-		}
-
-		addDisableActions(disableActions, diagnostic, filePath, report, options);
-
-		return [
-			report.fix &&
-				createAction(
-					diagnostic,
-					`Fix: ${
-						typeof diagnostic.message === "string"
-							? diagnostic.message
-							: diagnostic.message.value
-					}`,
-					[[filePath, report.fix]],
-					options,
-					true,
-				),
-			...(report.suggestions ?? []).map((suggestion) =>
-				createAction(
-					diagnostic,
-					`Suggestion: ${suggestion.id}`,
-					isSuggestionForFiles(suggestion)
-						? Object.entries(suggestion.files).map(
-								([suggestionFilePath, fileChanges]) => [
-									normalizePath(
-										path.resolve(options.workspaceRoot, suggestionFilePath),
-									),
-									fileChanges,
-								],
-							)
-						: [[filePath, [suggestion]]],
-					options,
-				),
-			),
-		].filter((action) => action !== undefined);
+		return report ? [{ diagnostic, report }] : [];
 	});
 
-	return [...actions, ...disableActions.values()];
+	return [
+		...reportedDiagnostics.flatMap((reportedDiagnostic) =>
+			createReportActions(reportedDiagnostic, filePath, options),
+		),
+		...createDisableActions(reportedDiagnostics, filePath, options),
+	];
 }
 
 export function createFixAllAction(
@@ -121,46 +90,6 @@ export function createFixAllAction(
 	);
 }
 
-function addDisableActions(
-	disableActions: Map<string, CodeAction>,
-	diagnostic: Diagnostic,
-	filePath: string,
-	report: FileReport,
-	options: CodeActionOptions,
-): void {
-	const ruleId = report.about.id;
-	const document = options.getDocument(filePath);
-	if (ruleId.startsWith("commentDirective") || !document) {
-		return;
-	}
-
-	const line = diagnostic.range.start.line;
-	const changes = createDisableDirectiveChanges(
-		filePath,
-		ruleId,
-		line,
-		document,
-	);
-	if (!changes) {
-		return;
-	}
-
-	const candidates: [string, string, FileChange | undefined][] = [
-		[`${ruleId}|${line}`, `Disable ${ruleId} for this line`, changes.line],
-		[ruleId, `Disable ${ruleId} for the entire file`, changes.file],
-	];
-
-	for (const [key, title, change] of candidates) {
-		const action =
-			change &&
-			!disableActions.has(key) &&
-			createAction(diagnostic, title, [[filePath, [change]]], options);
-		if (action) {
-			disableActions.set(key, action);
-		}
-	}
-}
-
 function createAction(
 	diagnostic: Diagnostic,
 	title: string,
@@ -179,6 +108,92 @@ function createAction(
 			title,
 		}
 	);
+}
+
+function createDisableActions(
+	reportedDiagnostics: ReportedDiagnostic[],
+	filePath: string,
+	options: CodeActionOptions,
+): CodeAction[] {
+	const document = options.getDocument(filePath);
+	if (!document) {
+		return [];
+	}
+
+	const disableActions = new Map<string, CodeAction>();
+
+	for (const { diagnostic, report } of reportedDiagnostics) {
+		const ruleId = report.about.id;
+		if (ruleId.startsWith("commentDirective")) {
+			continue;
+		}
+
+		const line = diagnostic.range.start.line;
+		const changes = createDisableDirectiveChanges(
+			filePath,
+			ruleId,
+			line,
+			document,
+		);
+		if (!changes) {
+			continue;
+		}
+
+		const candidates: [string, string, FileChange | undefined][] = [
+			[`${ruleId}|${line}`, `Disable ${ruleId} for this line`, changes.line],
+			[ruleId, `Disable ${ruleId} for the entire file`, changes.file],
+		];
+
+		for (const [key, title, change] of candidates) {
+			const action =
+				change &&
+				!disableActions.has(key) &&
+				createAction(diagnostic, title, [[filePath, [change]]], options);
+			if (action) {
+				disableActions.set(key, action);
+			}
+		}
+	}
+
+	return [...disableActions.values()];
+}
+
+function createReportActions(
+	{ diagnostic, report }: ReportedDiagnostic,
+	filePath: string,
+	options: CodeActionOptions,
+): CodeAction[] {
+	return [
+		report.fix &&
+			createAction(
+				diagnostic,
+				`Fix: ${
+					typeof diagnostic.message === "string"
+						? diagnostic.message
+						: diagnostic.message.value
+				}`,
+				[[filePath, report.fix]],
+				options,
+				true,
+			),
+		...(report.suggestions ?? []).map((suggestion) =>
+			createAction(
+				diagnostic,
+				`Suggestion: ${suggestion.id}`,
+				isSuggestionForFiles(suggestion)
+					? Object.entries(suggestion.files).map(
+							([suggestionFilePath, fileChanges]) => [
+								normalizePath(
+									path.resolve(options.workspaceRoot, suggestionFilePath),
+								),
+								fileChanges,
+							],
+						)
+					: [[filePath, [suggestion]]],
+				options,
+			),
+		),
+	].filter((action) => action !== undefined);
 }
 
 function createWorkspaceEdit(
