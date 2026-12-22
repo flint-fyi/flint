@@ -43,6 +43,7 @@ import { uriToFilePath } from "./uriToFilePath.ts";
 
 const LINT_DEBOUNCE_MS = 250;
 const CONFIG_RELOAD_QUERY_PARAMETER = "flintLspCacheBust";
+const STATUS_NOTIFICATION = "flint/status";
 
 export function startServer(): void {
 	// The protocol writes through the original stdout writer
@@ -63,12 +64,15 @@ export function startServer(): void {
 	const lintedDocumentVersions = new Map<string, ReadonlyMap<string, number>>();
 	const pendingFilePaths = new Set<string>();
 
+	let configError: string | undefined;
 	let currentTask: Promise<void> = Promise.resolve();
 	let debounceTimer: NodeJS.Timeout | undefined;
 	let documentChangesSupported = false;
 	let lastFileScanTime = 0;
 	let lintSession: LintSession | undefined;
 	let rebuildPending = false;
+	let reportedError: string | undefined;
+	let statusNotificationSupported = false;
 	let watchedFilesRegistrationSupported = false;
 	let watchedFilesSubscription: Disposable | undefined;
 	let workspace: undefined | { root: string; vfsHost: VFSLinterHost };
@@ -82,6 +86,7 @@ export function startServer(): void {
 		watchedFilesRegistrationSupported =
 			initializeParams.capabilities.workspace?.didChangeWatchedFiles
 				?.dynamicRegistration === true;
+		statusNotificationSupported = requestsStatusNotification(initializeParams);
 
 		return {
 			capabilities: {
@@ -165,11 +170,23 @@ export function startServer(): void {
 	}
 
 	function queueLint(): void {
-		currentTask = currentTask.then(lintPending).catch((error: unknown) => {
-			connection.console.error(
-				`Lint error: ${error instanceof Error ? error.message : String(error)}`,
-			);
-		});
+		currentTask = currentTask
+			.then(lintPending)
+			.then(() => reportStatus(configError))
+			.catch(async (error: unknown) => {
+				const message = getErrorMessage(error);
+				connection.console.error(`Lint error: ${message}`);
+				await reportStatus(message);
+			});
+	}
+
+	async function reportStatus(error: string | undefined): Promise<void> {
+		if (!statusNotificationSupported || error === reportedError) {
+			return;
+		}
+
+		reportedError = error;
+		await connection.sendNotification(STATUS_NOTIFICATION, { error });
 	}
 
 	async function lintPendingNow(): Promise<void> {
@@ -186,7 +203,13 @@ export function startServer(): void {
 			rebuildPending && new Set(lintSession?.storedResults.keys());
 		if (previousFilePaths) {
 			rebuildPending = false;
-			await rebuildSession(previousFilePaths);
+			configError = undefined;
+			try {
+				await rebuildSession(previousFilePaths);
+			} catch (error) {
+				configError = getErrorMessage(error);
+				throw error;
+			}
 		}
 
 		const filePaths = new Set(pendingFilePaths);
@@ -224,7 +247,8 @@ export function startServer(): void {
 		lintSession = nextLintSession;
 
 		if (!configFileName) {
-			connection.console.error(`No flint.config.* found in ${workspace.root}`);
+			configError = `No flint.config.* found in ${workspace.root}`;
+			connection.console.error(configError);
 			return;
 		}
 
@@ -384,6 +408,10 @@ function coversKind(requestedKind: string, kind: string): boolean {
 	);
 }
 
+function getErrorMessage(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
 function getWorkspaceRoot(initializeParams: InitializeParams) {
 	const legacyInitializeParams = initializeParams as unknown as {
 		rootPath?: null | string;
@@ -447,4 +475,12 @@ function requestsQuickFixes({ only }: CodeActionContext): boolean {
 			coversKind(requestedKind, CodeActionKind.QuickFix),
 		)
 	);
+}
+
+function requestsStatusNotification({
+	initializationOptions,
+}: InitializeParams): boolean {
+	const options = initializationOptions as
+		undefined | { statusNotification?: boolean };
+	return options?.statusNotification === true;
 }

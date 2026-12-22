@@ -107,6 +107,8 @@ const mocks = vi.hoisted(() => {
 				vi.fn<
 					(params: { diagnostics: unknown[]; uri: string }) => Promise<void>
 				>(),
+			sendNotification:
+				vi.fn<(method: string, params: unknown) => Promise<void>>(),
 		},
 		disposeSession,
 		fileTypeSync: vi.fn((): "file" | undefined => "file"),
@@ -284,6 +286,54 @@ describe(startServer, () => {
 			"Lint error: Invalid config.",
 		);
 		expect(mocks.lintSessionCreate).not.toHaveBeenCalled();
+	});
+
+	it("sends a status notification when the config starts and stops failing", async () => {
+		mocks.validateConfigDefinition.mockReturnValueOnce("Invalid config.");
+		await startInitializedServer({
+			...createWorkspaceInitializeParams(),
+			initializationOptions: { statusNotification: true },
+		});
+
+		expect(mocks.connection.sendNotification.mock.calls).toEqual([
+			["flint/status", { error: "Invalid config." }],
+		]);
+
+		const configPath = path.join(workspaceRoot, "flint.config.mjs");
+		changeWatchedFile(configPath);
+		await flushQueuedWork();
+		changeWatchedFile(configPath);
+		await flushQueuedWork();
+
+		expect(mocks.connection.sendNotification.mock.calls.slice(1)).toEqual([
+			["flint/status", { error: undefined }],
+		]);
+	});
+
+	it("keeps reporting a failing config while other files lint", async () => {
+		await startInitializedServer({
+			...createWorkspaceInitializeParams(),
+			initializationOptions: { statusNotification: true },
+		});
+		mocks.validateConfigDefinition.mockReturnValueOnce("Invalid config.");
+		changeWatchedFile(path.join(workspaceRoot, "flint.config.mjs"));
+		await flushQueuedWork();
+
+		openDocument(path.join(workspaceRoot, "index.ts"));
+		await flushQueuedWork();
+
+		expect(mocks.lintChangedFiles).toHaveBeenCalled();
+		expect(mocks.connection.sendNotification.mock.calls).toEqual([
+			["flint/status", { error: "Invalid config." }],
+		]);
+	});
+
+	it("sends no status notification to a client that does not ask for it", async () => {
+		mocks.validateConfigDefinition.mockReturnValueOnce("Invalid config.");
+
+		await startInitializedServer();
+
+		expect(mocks.connection.sendNotification).not.toHaveBeenCalled();
 	});
 
 	it.each(["rootPath", "rootUri"] as const)(
