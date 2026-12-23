@@ -7,8 +7,8 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
 
+import path from "pathe";
 import { serverFS } from "tsrs/fs";
 import { API, JsxEmit, ModuleKind, ModuleResolutionKind } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
