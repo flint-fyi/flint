@@ -144,7 +144,7 @@ describe(runFormatter, () => {
 		},
 	);
 
-	it("uses real formatter configuration and ignore files from the repository root", async () => {
+	it("uses real formatter configuration and ignore files from the repository root and skips unsupported files", async () => {
 		const root = await mkdtemp(path.join(tmpdir(), "flint-formatly-"));
 		onTestFinished(async () => {
 			await rm(root, { force: true, recursive: true });
@@ -173,11 +173,13 @@ describe(runFormatter, () => {
 		host.vfsUpsertFile(included, "const value=1;");
 		host.vfsUpsertFile(ignored, "const invalid =");
 		host.vfsUpsertFile(generated, "const invalid =");
+		const svelte = path.join(root, "Component.svelte");
+		host.vfsUpsertFile(svelte, "<p>{value}</p>");
 
 		expect(
 			await runFormatter(
 				host,
-				createLintResults(included, ignored, generated),
+				createLintResults(included, ignored, generated, svelte),
 				true,
 			),
 		).toEqual({
@@ -187,6 +189,7 @@ describe(runFormatter, () => {
 			written: true,
 		});
 		expect(await host.readFile(included)).toBe("const value = 1\n");
+		expect(await host.readFile(svelte)).toBe("<p>{value}</p>");
 		expect(await host.readFile(ignored)).toBe("const invalid =");
 		expect(await host.readFile(generated)).toBe("const invalid =");
 	});
