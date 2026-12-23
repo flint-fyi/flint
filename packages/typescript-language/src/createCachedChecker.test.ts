@@ -1,5 +1,5 @@
 import { SyntaxKind } from "tsrs/ast";
-import type { Checker } from "tsrs/sync";
+import type { Checker, TypeReference } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "@flint.fyi/core";
@@ -43,7 +43,20 @@ function collectReferences(sourceFile: AST.SourceFile): AST.AnyNode[] {
 	);
 }
 
-function createFixture() {
+const defaultIndexSourceText = `import { other } from "./other.ts";
+export const index = other.value;
+export const sum = index + other.value;
+export const doubled = () => sum * 2;
+export const call = doubled();
+export const greet = (name: string, count: number) => name.repeat(count);
+export const greeting = greet("hi", 2);
+export const values = [index, sum];
+/** @deprecated Use something else. */
+export const legacy = 1;
+export const usesLegacy = legacy;
+`;
+
+function createFixture(indexSourceText = defaultIndexSourceText) {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
 	host.vfsUpsertFile(
 		configFilePath,
@@ -67,21 +80,7 @@ interface RegExp {}
 interface String {}
 `,
 	);
-	host.vfsUpsertFile(
-		indexFilePath,
-		`import { other } from "./other.ts";
-export const index = other.value;
-export const sum = index + other.value;
-export const doubled = () => sum * 2;
-export const call = doubled();
-export const greet = (name: string, count: number) => name.repeat(count);
-export const greeting = greet("hi", 2);
-export const values = [index, sum];
-/** @deprecated Use something else. */
-export const legacy = 1;
-export const usesLegacy = legacy;
-`,
-	);
+	host.vfsUpsertFile(indexFilePath, indexSourceText);
 	const session = createTypeScriptProjectSession(host);
 	session.update({ openFiles: [indexFilePath, otherFilePath] });
 	const project = session.getProjectForFile(indexFilePath);
@@ -113,7 +112,9 @@ export const usesLegacy = legacy;
 		getImmediateAliasedSymbol: observe("getImmediateAliasedSymbol"),
 		getJsDocTagsOfSymbol: observe("getJsDocTagsOfSymbol"),
 		getNonMissingTypeOfSymbol: observe("getNonMissingTypeOfSymbol"),
+		getTypeArguments: observe("getTypeArguments"),
 		getTypeOfSymbol: observe("getTypeOfSymbol"),
+		getTypeOfSymbolAtLocation: observe("getTypeOfSymbolAtLocation"),
 		isArrayType: observe("isArrayType"),
 	};
 	const checker = Object.create(project.checker, {
@@ -135,6 +136,7 @@ export const usesLegacy = legacy;
 		checker,
 		indexFile: getSourceFile(indexFilePath),
 		otherFile: getSourceFile(otherFilePath),
+		session,
 		signatureSpy,
 		spies,
 		spy,
@@ -535,5 +537,279 @@ describe(createCachedChecker, () => {
 			),
 		);
 		expect(spies.getNonMissingTypeOfSymbol).toHaveBeenCalledOnce();
+	});
+
+	it("resolves an import one query at a time when the alias batch fails", () => {
+		using fixture = createFixture();
+		const { checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, () => {
+			throw new Error("Batch failed.");
+		});
+		const alias = nullThrows(
+			cached.getSymbolAtLocation(
+				nullThrows(
+					collectNodes(indexFile, [SyntaxKind.Identifier])[0],
+					"Expected the imported name.",
+				),
+			),
+			"Expected an alias symbol.",
+		);
+
+		const aliased = cached.getAliasedSymbol(alias);
+		const immediate = cached.getImmediateAliasedSymbol(alias);
+
+		expect(spies.getAliasedSymbol).toHaveBeenCalledOnce();
+		expect(spies.getImmediateAliasedSymbol).toHaveBeenCalledOnce();
+		expect(aliased).toBe(checker.getAliasedSymbol(alias));
+		expect(immediate).toBe(checker.getImmediateAliasedSymbol(alias));
+	});
+
+	it("resolves a file's imports from one batch when a rule first asks for an immediate alias", () => {
+		using fixture = createFixture();
+		const { batch, batchSpy, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const alias = nullThrows(
+			cached.getSymbolAtLocation(
+				nullThrows(
+					collectNodes(indexFile, [SyntaxKind.Identifier])[0],
+					"Expected the imported name.",
+				),
+			),
+			"Expected an alias symbol.",
+		);
+
+		const immediate = cached.getImmediateAliasedSymbol(alias);
+		const aliased = cached.getAliasedSymbol(alias);
+
+		expect(spies.getImmediateAliasedSymbol).not.toHaveBeenCalled();
+		expect(spies.getAliasedSymbol).not.toHaveBeenCalled();
+		expect(batchSpy).toHaveBeenCalledOnce();
+		expect(immediate).toBe(checker.getImmediateAliasedSymbol(alias));
+		expect(aliased).toBe(checker.getAliasedSymbol(alias));
+	});
+
+	it("does not batch parameter types when a file's resolved signatures have no parameters", () => {
+		using fixture = createFixture(
+			"export const doubled = () => 2;\nexport const call = doubled();\n",
+		);
+		const { batch, batchSpy, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const call = nullThrows(
+			collectNodes(indexFile, [SyntaxKind.CallExpression])[0],
+			"Expected a call.",
+		);
+		const callee = nullThrows(
+			cached.getSymbolAtLocation(
+				nullThrows(
+					collectReferences(indexFile)[0],
+					"Expected a reference to the callee.",
+				),
+			),
+			"Expected the callee's symbol.",
+		);
+
+		cached.getResolvedSignature(call);
+		const type = cached.getTypeOfSymbol(callee);
+
+		expect(checker.typeToString(type)).toBe("() => number");
+		// One batch for the file's signatures, and one for their parameter lists.
+		expect(batchSpy).toHaveBeenCalledTimes(2);
+		expect(spies.getTypeOfSymbol).toHaveBeenCalledOnce();
+	});
+
+	it("looks up parameter types one at a time when their batch fails", () => {
+		using fixture = createFixture();
+		const { batchSpy, checker, indexFile, session, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, (generators) => {
+			batchSpy();
+			// After the batches for the signatures and their parameter lists.
+			if (batchSpy.mock.calls.length === 3) {
+				throw new Error("Batch failed.");
+			}
+			return session.batch(generators);
+		});
+		const parameters = collectNodes(indexFile, [SyntaxKind.CallExpression])
+			.map((call) => cached.getResolvedSignature(call))
+			.flatMap((signature) => signature.getParameters());
+
+		expect(
+			parameters.map((parameter) =>
+				checker.typeToString(cached.getTypeOfSymbol(parameter)),
+			),
+		).toEqual(["string", "number"]);
+		expect(batchSpy).toHaveBeenCalledTimes(3);
+		expect(spies.getTypeOfSymbol).toHaveBeenCalledTimes(parameters.length);
+	});
+
+	it("does not request types again when every expression in the file is already known", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, typeSpy } = fixture;
+		const first = createCachedChecker(checker, indexFile, batch);
+		for (const reference of collectReferences(indexFile)) {
+			first.getTypeAtLocation(reference);
+		}
+		const declarationNames = collectNodes(indexFile, [
+			SyntaxKind.Identifier,
+		]).filter(
+			(node) =>
+				node.parent.kind === SyntaxKind.VariableDeclaration &&
+				node.parent.name === node,
+		);
+		typeSpy.mockClear();
+		const second = createCachedChecker(checker, indexFile, batch);
+
+		for (const declarationName of declarationNames) {
+			second.getTypeAtLocation(declarationName);
+		}
+
+		expect(typeSpy).toHaveBeenCalledTimes(declarationNames.length);
+		expect(
+			typeSpy.mock.calls.filter(([nodes]) => Array.isArray(nodes)),
+		).toEqual([]);
+	});
+
+	it("never prefetches types when a file has too many expressions", () => {
+		using fixture = createFixture(
+			`export const values = [${"0, ".repeat(4001)}];\n`,
+		);
+		const { batch, checker, indexFile, typeSpy } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const literals = collectNodes(indexFile, [SyntaxKind.NumericLiteral]).slice(
+			0,
+			10,
+		);
+
+		for (const literal of literals) {
+			cached.getTypeAtLocation(literal);
+		}
+
+		expect(typeSpy).toHaveBeenCalledTimes(literals.length);
+		expect(
+			typeSpy.mock.calls.filter(([nodes]) => Array.isArray(nodes)),
+		).toEqual([]);
+	});
+
+	it("passes type lookups for several nodes through to the checker", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, typeSpy } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const references = collectReferences(indexFile);
+
+		const types = cached.getTypeAtLocation(references);
+
+		expect(typeSpy).toHaveBeenCalledExactlyOnceWith(references);
+		expect(types.map((type) => checker.typeToString(type))).toEqual(
+			references.map((node) =>
+				checker.typeToString(checker.getTypeAtLocation(node)),
+			),
+		);
+	});
+
+	it("answers repeated property lookups on a type with the checker's property", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, otherFile } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const objectType = checker.getTypeAtLocation(
+			nullThrows(
+				collectNodes(otherFile, [SyntaxKind.ObjectLiteralExpression])[0],
+				"Expected an object literal.",
+			),
+		);
+
+		const property = cached.getPropertyOfType(objectType, "value");
+
+		expect(property?.name).toBe("value");
+		expect(cached.getPropertyOfType(objectType, "value")).toBe(property);
+		expect(cached.getPropertyOfType(objectType, "missing")).toBeUndefined();
+	});
+
+	it("answers repeated type argument lookups from one request", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const arrayType = checker.getTypeAtLocation(
+			nullThrows(
+				collectNodes(indexFile, [SyntaxKind.ArrayLiteralExpression])[0],
+				"Expected an array literal.",
+			),
+		) as TypeReference;
+
+		const typeArguments = cached.getTypeArguments(arrayType);
+
+		expect(typeArguments.map((type) => checker.typeToString(type))).toEqual([
+			"number",
+		]);
+		expect(cached.getTypeArguments(arrayType)).toBe(typeArguments);
+		expect(spies.getTypeArguments).toHaveBeenCalledOnce();
+	});
+
+	it("asks the checker for a symbol's type at a reference that names it", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const reference = nullThrows(
+			collectReferences(indexFile).find(
+				(node) =>
+					node.kind === SyntaxKind.Identifier &&
+					node.text === "index" &&
+					node.parent.kind === SyntaxKind.BinaryExpression,
+			),
+			"Expected a reference to index.",
+		);
+		const symbol = nullThrows(
+			cached.getSymbolAtLocation(reference),
+			"Expected a symbol.",
+		);
+
+		cached.getTypeOfSymbolAtLocation(symbol, reference);
+
+		expect(spies.getTypeOfSymbolAtLocation).toHaveBeenCalledExactlyOnceWith(
+			symbol,
+			reference,
+		);
+		expect(spies.getNonMissingTypeOfSymbol).not.toHaveBeenCalled();
+	});
+
+	it("asks the checker for a symbol's type at a private name", () => {
+		using fixture = createFixture(
+			"export class Counter {\n\t#count = 0;\n\tincrement(): void {\n\t\tthis.#count += 1;\n\t}\n}\n",
+		);
+		const { batch, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const privateName = nullThrows(
+			collectNodes(indexFile, [SyntaxKind.PrivateIdentifier]).at(-1),
+			"Expected a private name.",
+		);
+		const symbol = nullThrows(
+			cached.getSymbolAtLocation(privateName),
+			"Expected a symbol.",
+		);
+
+		cached.getTypeOfSymbolAtLocation(symbol, privateName);
+
+		expect(spies.getTypeOfSymbolAtLocation).toHaveBeenCalledExactlyOnceWith(
+			symbol,
+			privateName,
+		);
+		expect(spies.getNonMissingTypeOfSymbol).not.toHaveBeenCalled();
+	});
+
+	it("answers a symbol's type at a source file without asking about the location", () => {
+		using fixture = createFixture();
+		const { batch, checker, indexFile, spies } = fixture;
+		const cached = createCachedChecker(checker, indexFile, batch);
+		const symbol = nullThrows(
+			cached.getSymbolAtLocation(
+				nullThrows(collectReferences(indexFile)[0], "Expected a reference."),
+			),
+			"Expected a symbol.",
+		);
+
+		const type = cached.getTypeOfSymbolAtLocation(symbol, indexFile);
+
+		expect(checker.typeToString(type)).toBe(
+			checker.typeToString(checker.getNonMissingTypeOfSymbol(symbol)),
+		);
+		expect(spies.getTypeOfSymbolAtLocation).not.toHaveBeenCalled();
 	});
 });

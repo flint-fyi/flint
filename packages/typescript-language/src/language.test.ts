@@ -1,7 +1,11 @@
 import { SyntaxKind } from "tsrs/ast";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { createVFSLinterHost, type LanguageFileFactory } from "@flint.fyi/core";
+import {
+	createVFSLinterHost,
+	RuleCreator,
+	type LanguageFileFactory,
+} from "@flint.fyi/core";
 
 import {
 	throwUnknownLanguageExtension,
@@ -150,6 +154,68 @@ describe("typescriptLanguage file lifecycle", () => {
 		).toBeUndefined();
 		fourth[Symbol.dispose]();
 		factory[Symbol.dispose]?.();
+	});
+
+	it("reports the tsconfig and imported files as cache dependencies when a file imports another", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const sourceText =
+			'import { other } from "./other";\nexport const value = other;';
+		host.vfsUpsertFile(
+			"/repo/tsconfig.json",
+			JSON.stringify({
+				compilerOptions: { noLib: true },
+				files: ["index.ts", "other.ts"],
+			}),
+		);
+		host.vfsUpsertFile("/repo/index.ts", sourceText);
+		host.vfsUpsertFile("/repo/other.ts", "export const other = 1;");
+		using factory = typescriptLanguage.createFileFactory(host) as Disposable &
+			LanguageFileFactory;
+		using file = factory.createFile({
+			filePath: "/repo/index.ts",
+			filePathAbsolute: "/repo/index.ts",
+			sourceText,
+		});
+
+		expect(file.getFileCacheImpacts?.(host)).toEqual({
+			dependencies: ["tsconfig.json", "other.ts"],
+			isGlobalDependency: false,
+		});
+	});
+
+	it("visits the file's nodes when a rule has visitors", async () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const sourceText = "const first = 1;\nexport const second = first;";
+		host.vfsUpsertFile("/repo/index.ts", sourceText);
+		using factory = typescriptLanguage.createFileFactory(host) as Disposable &
+			LanguageFileFactory;
+		using file = factory.createFile({
+			filePath: "/repo/index.ts",
+			filePathAbsolute: "/repo/index.ts",
+			sourceText,
+		});
+		const identifiers: string[] = [];
+		const rule = new RuleCreator({
+			docs: () => "https://example.com",
+			pluginId: "test",
+			presets: [],
+		}).createRule(typescriptLanguage, {
+			about: { description: "", id: "identifiers" },
+			messages: {},
+			setup: () => ({
+				visitors: {
+					Identifier: (node) => {
+						identifiers.push(node.text);
+					},
+				},
+			}),
+		});
+		const runtime = await rule.setup({ host, report: vi.fn() });
+
+		runtime?.addFileVisitors?.(file, {});
+		file.runFileVisitors();
+
+		expect(identifiers).toEqual(["first", "second", "first"]);
 	});
 
 	it("marks reports as syntax when they come from parsing and semantic otherwise", () => {

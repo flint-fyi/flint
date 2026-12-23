@@ -286,28 +286,139 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		},
 	);
 
+	it("rethrows the update's error when disposing the failed session also fails", () => {
+		mocks.session.update.mockImplementationOnce(() => {
+			throw new Error("update failed");
+		});
+		mocks.session[Symbol.dispose].mockImplementationOnce(() => {
+			throw new Error("dispose failed");
+		});
+		const factory = createFactory();
+
+		expect(() => factory.createFile(fileData("/repo/first.ts"))).toThrow(
+			"update failed",
+		);
+		expect(mocks.session[Symbol.dispose]).toHaveBeenCalledOnce();
+		expect(() => factory.createFile(fileData("/repo/second.ts"))).toThrow(
+			/session has been disposed/i,
+		);
+	});
+
+	it("fails the session when closing an earlier pass's files fails", () => {
+		mockSnapshot({
+			"/repo/first.ts": { fileName: "/repo/first.ts" },
+			"/repo/second.ts": { fileName: "/repo/second.ts" },
+		});
+		const factory = createFactory();
+		factory.createFile(fileData("/repo/first.ts"))[Symbol.dispose]();
+		mocks.session.update.mockImplementationOnce(() => {
+			throw new Error("close failed");
+		});
+
+		expect(() => factory.createFile(fileData("/repo/second.ts"))).toThrow(
+			"close failed",
+		);
+		expect(mocks.session.update.mock.calls.at(-1)).toEqual([
+			{ closeFiles: ["/repo/first.ts"] },
+		]);
+		expect(mocks.session[Symbol.dispose]).toHaveBeenCalledOnce();
+		expect(() => factory.createFile(fileData("/repo/third.ts"))).toThrow(
+			/session has been disposed/i,
+		);
+	});
+
+	it("rethrows the retry's own error when the native process exits and the retry fails for another reason", () => {
+		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
+		mocks.session.update
+			.mockImplementationOnce(() => {
+				throw new Error("Unexpected EOF while reading from child process");
+			})
+			.mockImplementationOnce(() => {
+				throw new Error("retry failed");
+			});
+		const factory = createFactory();
+
+		expect(() => factory.createFile(fileData("/repo/first.ts"))).toThrow(
+			/^retry failed$/,
+		);
+		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledTimes(2);
+	});
+
+	it("opens the file in a new session when the native process exits while looking up its project", () => {
+		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
+		mocks.session.getProjectForFile.mockImplementationOnce(() => {
+			throw new Error("EPIPE: broken pipe, write");
+		});
+		const factory = createFactory();
+
+		const first = factory.createFile(fileData("/repo/first.ts"));
+
+		expect(getFileServices(first).sourceFile).toHaveProperty(
+			"fileName",
+			"/repo/first.ts",
+		);
+		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledTimes(2);
+		expect(mocks.session[Symbol.dispose]).toHaveBeenCalledOnce();
+	});
+
+	it("does not start a session when preparing no files", () => {
+		const factory = createFactory();
+
+		factory.prepareFiles?.([]);
+
+		expect(mocks.createTypeScriptProjectSession).not.toHaveBeenCalled();
+		expect(mocks.session.update).not.toHaveBeenCalled();
+	});
+
+	it("does not prepare files when the factory has been disposed", () => {
+		const factory = createFactory();
+		factory[Symbol.dispose]?.();
+
+		factory.prepareFiles?.(["/repo/first.ts"]);
+
+		expect(mocks.createTypeScriptProjectSession).not.toHaveBeenCalled();
+		expect(mocks.session.update).not.toHaveBeenCalled();
+	});
+
 	it("opens files one at a time in the same session when preparation fails for another reason", () => {
 		mockSnapshot({
 			"/repo/first.ts": { fileName: "/repo/first.ts" },
 			"/repo/second.ts": { fileName: "/repo/second.ts" },
 		});
 		mocks.session.update.mockImplementationOnce(() => {
-			throw new Error("Invalid tsconfig.json");
+			throw new Error("Could not parse TypeScript config");
 		});
 		const factory = createFactory();
 
 		factory.prepareFiles?.(["/repo/first.ts", "/repo/second.ts"]);
 		const first = factory.createFile(fileData("/repo/first.ts"));
 
-		expect(mocks.session.update.mock.calls.at(-1)).toEqual([
-			{ changed: ["/repo/first.ts"], openFiles: ["/repo/first.ts"] },
-		]);
 		expect(getFileServices(first).sourceFile).toHaveProperty(
 			"fileName",
 			"/repo/first.ts",
 		);
+		expect(mocks.session.update.mock.calls).toEqual([
+			[
+				{
+					changed: ["/repo/first.ts", "/repo/second.ts"],
+					openFiles: ["/repo/first.ts", "/repo/second.ts"],
+				},
+			],
+			[{ changed: ["/repo/first.ts"], openFiles: ["/repo/first.ts"] }],
+		]);
 		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledOnce();
 		expect(mocks.session[Symbol.dispose]).not.toHaveBeenCalled();
+	});
+
+	it("disposes the session once when the factory is disposed twice", () => {
+		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
+		const factory = createFactory();
+		factory.createFile(fileData("/repo/first.ts"))[Symbol.dispose]();
+
+		factory[Symbol.dispose]?.();
+		factory[Symbol.dispose]?.();
+
+		expect(mocks.session[Symbol.dispose]).toHaveBeenCalledOnce();
 	});
 
 	it("fails one file without closing the session when directives fail", () => {
