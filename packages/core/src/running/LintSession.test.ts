@@ -406,14 +406,12 @@ async function createTestProject({
 				getLanguageReports: () => [
 					{ kind: "semantic" as const, text: data.sourceText },
 				],
-				runFileVisitors: ({
-					enter,
-				}: GroupedFileVisitors<TestNodes, TestServices>) => {
-					for (const { services, visitor } of getFileVisitorSubscriptions(
+				runFileVisitors: ({ enter }: GroupedFileVisitors<TestNodes>) => {
+					for (const subscription of getFileVisitorSubscriptions(
 						enter,
 						"Root",
 					) ?? []) {
-						visitor({ filePath: data.filePath }, services);
+						subscription({ filePath: data.filePath });
 					}
 				},
 				services: {

@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project svelte"
+		"test": "vitest --config ../../vitest.config.ts --project svelte"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

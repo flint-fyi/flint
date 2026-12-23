@@ -25,11 +25,11 @@ describe(runConfig, () => {
 				createFile: (about) => ({
 					about,
 					runFileVisitors({ enter }): void {
-						for (const { services, visitor } of getFileVisitorSubscriptions(
+						for (const subscription of getFileVisitorSubscriptions(
 							enter,
 							"text",
 						) ?? []) {
-							visitor(about.sourceText, services);
+							subscription(about.sourceText);
 						}
 					},
 					services: {},
@@ -120,11 +120,11 @@ describe(runConfig, () => {
 						}),
 						runFileVisitors({ enter }): void {
 							visited.push(about.filePath);
-							for (const { services, visitor } of getFileVisitorSubscriptions(
+							for (const subscription of getFileVisitorSubscriptions(
 								enter,
 								"text",
 							) ?? []) {
-								visitor(about.sourceText, services);
+								subscription(about.sourceText);
 							}
 						},
 						services: {},

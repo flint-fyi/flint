@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project spelling"
+		"test": "vitest --config ../../vitest.config.ts --project spelling"
 	},
 	"dependencies": {
 		"@cspell/url": "catalog:prod",

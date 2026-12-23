@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project vue-language"
+		"test": "vitest --config ../../vitest.config.ts --project vue-language"
 	},
 	"dependencies": {
 		"@flint.fyi/ts-patch": "workspace:^",

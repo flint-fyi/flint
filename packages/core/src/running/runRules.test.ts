@@ -35,7 +35,7 @@ function createFile(
 	filePath: string,
 	marker: string,
 	adjustReportRange?: () => null,
-): LanguageFile<{ marker: string }> {
+): LanguageFile {
 	const file = language.createFileFactory(host).createFile({
 		filePath,
 		filePathAbsolute: filePath,
@@ -63,15 +63,13 @@ function createMarkerFileFactory(onRunFileVisitors?: () => void) {
 
 			return {
 				about,
-				runFileVisitors: ({
-					enter,
-				}: GroupedFileVisitors<{ Node: string }, { marker: string }>) => {
+				runFileVisitors: ({ enter }: GroupedFileVisitors<{ Node: string }>) => {
 					onRunFileVisitors?.();
-					for (const { services, visitor } of getFileVisitorSubscriptions(
+					for (const subscription of getFileVisitorSubscriptions(
 						enter,
 						"Node",
 					) ?? []) {
-						visitor(about.sourceText, services);
+						subscription(about.sourceText);
 					}
 				},
 				services: { marker: sourceText },

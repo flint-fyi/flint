@@ -112,13 +112,11 @@ export type {
 	WatchOptions,
 } from "./types/host.ts";
 export type {
-	AnyLanguage,
-	AnyLanguageFile,
-	AnyLanguageFileFactory,
 	FileAboutData,
 	FileVisitors,
 	Language,
 	LanguageAbout,
+	LanguageBase,
 	LanguageCreateRule,
 	LanguageDefinition,
 	LanguageFile,
@@ -160,8 +158,10 @@ export type {
 	RuleReport,
 } from "./types/reports.ts";
 export type {
+	AddFileVisitors,
 	AnyRule,
 	AnyRuleDefinition,
+	BoundRuleRuntime,
 	PluginRuleAbout,
 	Rule,
 	RuleAbout,

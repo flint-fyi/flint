@@ -8,13 +8,9 @@ import {
 	type NodeVisitorsForFile,
 } from "./createNodeVisitorsForFile.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
-import type { TypeScriptFileServices } from "./types/services.ts";
 
 function createGroupedNodeVisitors(
-	fileVisitors: readonly FileVisitors<
-		TypeScriptNodeVisitors,
-		TypeScriptFileServices
-	>[],
+	fileVisitors: readonly FileVisitors<TypeScriptNodeVisitors>[],
 ): NodeVisitorsForFile | undefined {
 	return createNodeVisitorsForFile(groupFileVisitors(fileVisitors));
 }
@@ -27,26 +23,19 @@ function createSourceFile(): ts.SourceFile {
 	);
 }
 
-const services = {} as TypeScriptFileServices;
-
 describe(createNodeVisitorsForFile, () => {
 	it("returns undefined when no visitors are provided", () => {
-		expect(
-			createGroupedNodeVisitors([{ services, visitors: {} }]),
-		).toBeUndefined();
+		expect(createGroupedNodeVisitors([{}])).toBeUndefined();
 	});
 
 	it("runs visitors before their children when only enter visitors are provided", () => {
 		const visited: string[] = [];
 		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					Identifier: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					SourceFile: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-				},
+				Identifier: (node: Node) =>
+					visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
+				SourceFile: (node: Node) =>
+					visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
 			},
 		]);
 
@@ -59,13 +48,10 @@ describe(createNodeVisitorsForFile, () => {
 		const visited: string[] = [];
 		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					"Identifier:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-					"SourceFile:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-				},
+				"Identifier:exit": (node: Node) =>
+					visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
+				"SourceFile:exit": (node: Node) =>
+					visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
 			},
 		]);
 
@@ -78,17 +64,14 @@ describe(createNodeVisitorsForFile, () => {
 		const visited: string[] = [];
 		const visitors = createGroupedNodeVisitors([
 			{
-				services,
-				visitors: {
-					Identifier: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					"Identifier:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-					SourceFile: (node: Node) =>
-						visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
-					"SourceFile:exit": (node: Node) =>
-						visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
-				},
+				Identifier: (node: Node) =>
+					visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
+				"Identifier:exit": (node: Node) =>
+					visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
+				SourceFile: (node: Node) =>
+					visited.push(`enter ${ts.SyntaxKind[node.kind]}`),
+				"SourceFile:exit": (node: Node) =>
+					visited.push(`exit ${ts.SyntaxKind[node.kind]}`),
 			},
 		]);
 

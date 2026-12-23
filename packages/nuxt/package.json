@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project nuxt"
+		"test": "vitest --config ../../vitest.config.ts --project nuxt --passWithNoTests"
 	},
 	"dependencies": {
 		"@flint.fyi/core": "workspace:^",

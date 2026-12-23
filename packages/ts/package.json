@@ -23,7 +23,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project ts"
+		"test": "vitest --config ../../vitest.config.ts --project ts"
 	},
 	"dependencies": {
 		"@eslint-community/regexpp": "catalog:prod",

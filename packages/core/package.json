@@ -24,7 +24,7 @@
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project core"
+		"test": "vitest --config ../../vitest.config.ts --project core"
 	},
 	"dependencies": {
 		"@altano/repository-tools": "catalog:prod",
