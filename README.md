@@ -37,7 +37,7 @@ For deep dives into Flint, see:
 
 Coming soon.
 
-![Terminal screenshot of a colored linter output. Light mode view of the Flint terminal in --interactive --watch mode, showing 1 file's ts/forInArrays violation with details out of 4 files.](./packages/site/public/screenshots/flint-interactive-light.webp)
+![Flint in --interactive --watch mode reporting a ts/forInArrays violation and suggesting a for-of loop.](./packages/site/src/assets/blog/what-flint-does-differently/flint-interactive-light.webp)
 
 ## Development
 
