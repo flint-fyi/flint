@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
 	createNativeScenarioFiles,
+	getScenarioDirectory,
 	nativeCacheLocation,
 	nativeScenarios,
 } from "./nativeScenarios.ts";
@@ -99,4 +100,17 @@ describe("native timing scenarios", () => {
 			).toBe(true);
 		},
 	);
+});
+
+describe(getScenarioDirectory, () => {
+	it("prefixes the slug when given a scenario", () => {
+		expect(
+			getScenarioDirectory({
+				label: "Cold project startup",
+				language: "typescript",
+				rules: 1,
+				slug: "cold",
+			}),
+		).toBe("native-cold");
+	});
 });
