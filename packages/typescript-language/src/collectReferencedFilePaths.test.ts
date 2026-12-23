@@ -7,8 +7,8 @@ import {
 	writeFile,
 } from "node:fs/promises";
 import os from "node:os";
-import path from "node:path";
 
+import path from "pathe";
 import { serverFS } from "typescript-native/fs";
 import {
 	API,
