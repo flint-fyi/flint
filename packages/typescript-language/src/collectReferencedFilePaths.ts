@@ -1,5 +1,4 @@
-import path from "node:path";
-
+import path from "pathe";
 import { SyntaxKind } from "typescript-native/ast";
 import type { Checker, Program } from "typescript-native/sync";
 
