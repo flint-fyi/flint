@@ -56,6 +56,7 @@ function formatReport(
 		diagnostic.endPosition &&
 		diagnostic.sourceLines
 	) {
+		output += "\n";
 		output += formatCodeSpan(
 			diagnostic.startPosition,
 			diagnostic.endPosition,

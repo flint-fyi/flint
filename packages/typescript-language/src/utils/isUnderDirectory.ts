@@ -1,4 +1,4 @@
-import path from "node:path";
+import path from "pathe";
 
 const BACKSLASH = 92;
 const SLASH = 47;

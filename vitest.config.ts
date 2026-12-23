@@ -11,7 +11,7 @@ import {
 const config: ViteUserConfigExport = defineConfig({
 	test: {
 		coverage: {
-			exclude: [...defaultExclude, "e2e/tests/**"],
+			exclude: [...defaultExclude, "**/*.test-d.ts", "e2e/tests/**"],
 			// Relative to each project's root when --project is passed, else the repo root.
 			include: ["**/src/**/*.{ts,tsx}"],
 			reporter: ["html", "lcov", "text"],
@@ -19,9 +19,13 @@ const config: ViteUserConfigExport = defineConfig({
 		fsModuleCache: env.CI !== "true",
 		projects: readdirSync(path.join(import.meta.dirname, "packages")).map(
 			(name) => ({
+				resolve: {
+					// The site imports its own files with a "~/*" path alias.
+					tsconfigPaths: name === "site",
+				},
 				test: {
 					clearMocks: true,
-					include: ["**/src/**/*.test.ts", "**/tests/**/*.test.ts"],
+					include: ["**/src/**/*.test.{ts,tsx}", "**/tests/**/*.test.ts"],
 					// Module mocks with vi.mock can leak between files that share a worker.
 					isolate: [
 						"cli",

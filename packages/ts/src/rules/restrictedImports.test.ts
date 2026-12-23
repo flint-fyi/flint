@@ -527,6 +527,104 @@ import { restricted } from "test-pkg";
 'restricted' import from 'test-pkg' is restricted.
 `,
 		},
+		{
+			code: `
+import { restricted } from "test-pkg";
+`,
+			files: {
+				"node_modules/test-pkg/index.d.ts": `export declare const restricted: number;`,
+				"node_modules/test-pkg/package.json": `{ "name": "test-pkg", "types": "index.d.ts" }`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
+							package: "test-pkg",
+						},
+					},
+				],
+			},
+			snapshot: `
+import { restricted } from "test-pkg";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'restricted' import from 'test-pkg' is restricted.
+`,
+		},
+		{
+			code: `
+import { restricted } from "@test-scope/pkg";
+`,
+			files: {
+				"node_modules/@types/test-scope__pkg/index.d.ts": `export declare const restricted: number;`,
+				"node_modules/@types/test-scope__pkg/package.json": `{ "name": "@types/test-scope__pkg", "types": "index.d.ts" }`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
+							package: "@test-scope/pkg",
+						},
+					},
+				],
+			},
+			snapshot: `
+import { restricted } from "@test-scope/pkg";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'restricted' import from '@test-scope/pkg' is restricted.
+`,
+		},
+		{
+			code: `
+import { first, second } from "aliased-pkg";
+`,
+			files: {
+				"node_modules/aliased-pkg/index.d.ts": `export declare const first: number; export declare const second: number;`,
+				"node_modules/aliased-pkg/package.json": `{ "name": "test-pkg", "types": "index.d.ts" }`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
+							package: "test-pkg",
+						},
+					},
+				],
+			},
+			snapshot: `
+import { first, second } from "aliased-pkg";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'first' import from 'aliased-pkg' is restricted.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'second' import from 'aliased-pkg' is restricted.
+`,
+		},
+		{
+			code: `
+import { restricted } from "@aliased-scope/pkg";
+`,
+			files: {
+				"node_modules/@aliased-scope/pkg/index.d.ts": `export declare const restricted: number;`,
+				"node_modules/@aliased-scope/pkg/package.json": `{ "name": "@test-scope/pkg", "types": "index.d.ts" }`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
+							package: "@test-scope/pkg",
+						},
+					},
+				],
+			},
+			snapshot: `
+import { restricted } from "@aliased-scope/pkg";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'restricted' import from '@aliased-scope/pkg' is restricted.
+`,
+		},
 	],
 	valid: [
 		{
@@ -711,6 +809,40 @@ import { restricted } from "test-pkg";
 						specifier: {
 							from: "package",
 							name: "restricted",
+							package: "test-pkg",
+						},
+					},
+				],
+			},
+		},
+		{
+			code: `import { something } from "unrelated-pkg";`,
+			files: {
+				"node_modules/unrelated-pkg/index.d.ts": `export declare const something: number;`,
+				"node_modules/unrelated-pkg/package.json": `{ "name": "unrelated-pkg", "types": "index.d.ts" }`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
+							package: "test-pkg",
+						},
+					},
+				],
+			},
+		},
+		{
+			code: `import { something } from "malformed-pkg";`,
+			files: {
+				"node_modules/malformed-pkg/index.d.ts": `export declare const something: number;`,
+				"node_modules/malformed-pkg/package.json": `{ "name": "test-pkg",`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "package",
 							package: "test-pkg",
 						},
 					},

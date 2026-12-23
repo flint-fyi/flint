@@ -1,5 +1,4 @@
-import path from "node:path";
-
+import path from "pathe";
 import { serverFS, type FileSystemCallbacks } from "typescript-native/fs";
 
 import type { LinterHost } from "@flint.fyi/core";
@@ -72,6 +71,9 @@ export function createTypeScriptFileSystem(
 	// and nothing TypeScript writes should land there either.
 	return {
 		directoryExists: (directoryName) => {
+			if (isBundledPath(directoryName)) {
+				return serverFS.useOS;
+			}
 			if (host.fileTypeSync(directoryName) === "directory") {
 				return true;
 			}
@@ -85,12 +87,18 @@ export function createTypeScriptFileSystem(
 			return false;
 		},
 		fileExists: (fileName) => {
+			if (isBundledPath(fileName)) {
+				return serverFS.useOS;
+			}
 			onFileAccess?.(fileName);
 			return (
 				virtualFiles.has(fileName) || host.fileTypeSync(fileName) === "file"
 			);
 		},
 		getAccessibleEntries(directoryName) {
+			if (isBundledPath(directoryName)) {
+				return serverFS.useOS;
+			}
 			const virtualEntries = getVirtualAccessibleEntries(directoryName);
 			const entries =
 				host.fileTypeSync(directoryName) === "directory"
@@ -119,6 +127,9 @@ export function createTypeScriptFileSystem(
 			};
 		},
 		readFile: (fileName) => {
+			if (isBundledPath(fileName)) {
+				return serverFS.useOS;
+			}
 			onFileAccess?.(fileName);
 			return virtualFiles.get(fileName) ?? host.readFileSync(fileName);
 		},
@@ -127,4 +138,10 @@ export function createTypeScriptFileSystem(
 		stat: serverFS.fakeStat,
 		writeFile: serverFS.noop,
 	};
+}
+
+// TypeScript's lib files are bundled with TypeScript rather than being in the
+// host, so TypeScript reads them itself.
+function isBundledPath(fileName: string): boolean {
+	return fileName.startsWith("bundled:///");
 }

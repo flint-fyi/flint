@@ -34,6 +34,11 @@ export {
 export type * as AST from "./types/ast.ts";
 export type { Checker } from "./types/checker.ts";
 export type { TypeScriptFileServices } from "./types/services.ts";
+export {
+	registerTypeScriptTransport,
+	type TypeScriptTransportContext,
+	type TypeScriptTransportFactory,
+} from "./typeScriptTransport.ts";
 export { collectComments, type Comment } from "./utils/collectComments.ts";
 export { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 export { createScanner } from "./utils/createScanner.ts";

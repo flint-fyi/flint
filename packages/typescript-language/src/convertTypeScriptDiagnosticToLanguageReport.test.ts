@@ -100,7 +100,7 @@ describe("convertTypeScriptDiagnosticToLanguageReport", () => {
 			kind: "semantic",
 			range: { begin: 2, end: 44 },
 			source: "typescript",
-			text: "\u001B[96msource.ts\u001B[0m:\u001B[93m1\u001B[0m:\u001B[93m3\u001B[0m - \u001B[90mTS1234\u001B[0m: Top message\n  Nested detail\n    Deep detail\n\u001B[7m  1\u001B[0m   first\n\u001B[7m   \u001B[0m \u001B[91m  ~~~~~\u001B[0m\n\u001B[7m  2\u001B[0m second\n\u001B[7m   \u001B[0m \u001B[91m~~~~~~\u001B[0m\n\u001B[7m...\u001B[0m \n\u001B[7m  5\u001B[0m fifth\n\u001B[7m   \u001B[0m \u001B[91m~~~~~\u001B[0m\n\u001B[7m  6\u001B[0m last\n\u001B[7m   \u001B[0m \u001B[91m~~~~\u001B[0m\n\n \u001B[96mrelated.ts\u001B[0m:\u001B[93m1\u001B[0m:\u001B[93m1\u001B[0m\n  \u001B[7m1\u001B[0m value\n  \u001B[7m \u001B[0m \u001B[96m~~~~~\u001B[0m\n  Related detail",
+			text: "\u001B[96msource.ts\u001B[0m:\u001B[93m1\u001B[0m:\u001B[93m3\u001B[0m - \u001B[90mTS1234\u001B[0m: Top message\n  Nested detail\n    Deep detail\n\n\u001B[7m  1\u001B[0m   first\n\u001B[7m   \u001B[0m \u001B[91m  ~~~~~\u001B[0m\n\u001B[7m  2\u001B[0m second\n\u001B[7m   \u001B[0m \u001B[91m~~~~~~\u001B[0m\n\u001B[7m...\u001B[0m \n\u001B[7m  5\u001B[0m fifth\n\u001B[7m   \u001B[0m \u001B[91m~~~~~\u001B[0m\n\u001B[7m  6\u001B[0m last\n\u001B[7m   \u001B[0m \u001B[91m~~~~\u001B[0m\n\n \u001B[96mrelated.ts\u001B[0m:\u001B[93m1\u001B[0m:\u001B[93m1\u001B[0m\n  \u001B[7m1\u001B[0m value\n  \u001B[7m \u001B[0m \u001B[96m~~~~~\u001B[0m\n  Related detail",
 		});
 	});
 

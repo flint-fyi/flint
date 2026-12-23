@@ -100,7 +100,6 @@ const config: KnipConfig = {
 		"packages/site": {
 			ignoreDependencies: [
 				// Needed for Twoslash
-				"@flint.fyi/typescript-language",
 				"zod",
 
 				// Knip --strict incorrectly reports it as unused; under investigation.
@@ -108,6 +107,10 @@ const config: KnipConfig = {
 
 				// https://github.com/JoshuaKGoldberg/emoji-blast/issues/969
 				"konami-emoji-blast!",
+			],
+			project: [
+				"src/**/*.{astro,mdx,ts,tsx}!",
+				"!src/components/playground/test-utils/*.ts!",
 			],
 		},
 		"packages/spelling": {

@@ -19,7 +19,7 @@ import type * as AST from "./types/ast.ts";
 import { forEachChild } from "./utils/forEachChild.ts";
 import { getTypeProperty } from "./utils/getTypeProperty.ts";
 
-const log = debugForFile(import.meta.filename);
+const log = debugForFile(import.meta.url);
 
 /**
  * Single-node `getTypeAtLocation` misses in one file before the rest of the
