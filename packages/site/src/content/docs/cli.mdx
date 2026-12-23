@@ -58,7 +58,12 @@ The `--no` flag stops `npx` from downloading a different copy of `flint` when th
 ## `--cache-ignore`
 
 Whether to ignore any existing cache data on disk.
-This will cause a full re-lint of all linted files.
+This will cause a full re-lint and re-format of all linted files.
+
+Flint skips formatting cached files that the formatter needed no changes to on the last run.
+It formats them again when the formatter's config files, `.editorconfig`, ignore files, `package.json` files, or lockfiles change in the directories from those files up to the repository root.
+Flint doesn't see changes to other files those configs import, such as a shared config package in the same workspace.
+Run with `--cache-ignore` after changing one of those.
 
 <PackageManagers args="--cache-ignore" pkg="flint" type="dlx" />
 

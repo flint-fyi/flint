@@ -1,5 +1,10 @@
+export { areFormatterCachesEqual } from "./cache/areFormatterCachesEqual.ts";
 export { getCacheFilePath } from "./cache/getCacheFilePath.ts";
-export { writeToCache } from "./cache/writeToCache.ts";
+export {
+	type CacheFormatting,
+	writeToCache,
+	type WriteToCacheOptions,
+} from "./cache/writeToCache.ts";
 export { applyChangesToFiles } from "./changing/applyChangesToFiles.ts";
 export { applyChangesToText } from "./changing/applyChangesToText.ts";
 export { defineConfig } from "./configs/defineConfig.ts";
@@ -69,6 +74,7 @@ export type {
 	CacheStorage,
 	FileCacheImpacts,
 	FileCacheStorage,
+	FormatterCacheStorage,
 } from "./types/cache.ts";
 export type {
 	Change,

@@ -1,5 +1,5 @@
 import type { FinalizedFileResults } from "../running/finalizeFileResults.ts";
-import type { FileCacheStorage } from "./cache.ts";
+import type { FileCacheStorage, FormatterCacheStorage } from "./cache.ts";
 import type { LanguageReport } from "./languages.ts";
 import type { FileReport } from "./reports.ts";
 
@@ -13,6 +13,12 @@ export interface LintResults {
 	allFilePaths: Set<string>;
 	allFileResults: Map<string, FinalizedFileResults>;
 	cached: Map<string, FileCacheStorage> | undefined;
+
+	/**
+	 * The formatter recorded in the cache, if the cache was read.
+	 */
+	cachedFormatter?: FormatterCacheStorage | undefined;
+
 	ruleCount: number;
 }
 

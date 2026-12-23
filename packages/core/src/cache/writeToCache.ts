@@ -1,28 +1,72 @@
 import { debugForFile } from "debug-for-file";
 
-import type { CacheStorage } from "../types/cache.ts";
+import type {
+	CacheStorage,
+	FileCacheStorage,
+	FormatterCacheStorage,
+} from "../types/cache.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LintResults } from "../types/linting.ts";
+import { areFormatterCachesEqual } from "./areFormatterCachesEqual.ts";
 import { cacheStorageSchema } from "./cacheFormat.ts";
 import { getCacheFilePath } from "./getCacheFilePath.ts";
 
 const log = debugForFile(import.meta.url);
+
+export interface CacheFormatting {
+	/**
+	 * Files the formatter needed no changes to.
+	 */
+	formatted: Set<string>;
+
+	formatter: FormatterCacheStorage;
+}
+
+export interface WriteToCacheOptions {
+	/**
+	 * Results of running the formatter, to record which files it needed no changes to.
+	 */
+	formatting?: CacheFormatting | undefined;
+
+	/**
+	 * Unix milliseconds to record for newly linted files, from before anything else wrote to them.
+	 * Defaults to the current time.
+	 */
+	timestamp?: number | undefined;
+}
 
 export async function writeToCache(
 	host: LinterHost,
 	configFileName: string,
 	lintResults: LintResults,
 	cacheLocation: string | undefined,
+	{ formatting, timestamp = Date.now() }: WriteToCacheOptions = {},
 ): Promise<void> {
 	if (
 		lintResults.cached?.size === lintResults.allFilePaths.size &&
-		lintResults.allFilePaths.isSubsetOf(lintResults.cached)
+		lintResults.allFilePaths.isSubsetOf(lintResults.cached) &&
+		(!formatting || isFormattingCached(lintResults, formatting))
 	) {
 		log("Skipping cache write because every cached file is still current.");
 		return;
 	}
 
-	const timestamp = Date.now();
+	const withFormatting = (
+		filePath: string,
+		fileCached: FileCacheStorage,
+	): FileCacheStorage => {
+		if (!formatting) {
+			return fileCached;
+		}
+
+		if (formatting.formatted.has(filePath)) {
+			return { ...fileCached, formatted: true };
+		}
+
+		const unformatted = { ...fileCached };
+		delete unformatted.formatted;
+		return unformatted;
+	};
 
 	const storage: CacheStorage = {
 		configs: {
@@ -36,7 +80,7 @@ export async function writeToCache(
 			...Object.fromEntries(
 				Array.from(lintResults.allFileResults, ([filePath, fileResults]) => [
 					filePath,
-					{
+					withFormatting(filePath, {
 						...(fileResults.dependencies.size && {
 							dependencies: Array.from(fileResults.dependencies).toSorted(
 								(a, b) => a.localeCompare(b, "en-US"),
@@ -50,17 +94,25 @@ export async function writeToCache(
 							reports: fileResults.reports,
 						}),
 						timestamp,
-					},
+					}),
 				]),
 			),
 			...(lintResults.cached &&
 				Object.fromEntries(
-					Array.from(lintResults.cached).filter(([filePath]) =>
-						lintResults.allFilePaths.has(filePath),
-					),
+					Array.from(lintResults.cached)
+						.filter(([filePath]) => lintResults.allFilePaths.has(filePath))
+						.map(([filePath, fileCached]) => [
+							filePath,
+							withFormatting(filePath, fileCached),
+						]),
 				)),
 		},
 	};
+
+	const formatter = formatting?.formatter ?? lintResults.cachedFormatter;
+	if (formatter) {
+		storage.formatter = formatter;
+	}
 
 	const encoded = cacheStorageSchema.safeEncode(storage);
 	if (!encoded.success) {
@@ -70,4 +122,26 @@ export async function writeToCache(
 
 	const cacheFilePath = getCacheFilePath(cacheLocation);
 	await host.writeFile(cacheFilePath, encoded.data);
+}
+
+function isFormattingCached(
+	lintResults: LintResults,
+	formatting: CacheFormatting,
+): boolean {
+	if (
+		!areFormatterCachesEqual(lintResults.cachedFormatter, formatting.formatter)
+	) {
+		return false;
+	}
+
+	for (const filePath of lintResults.allFilePaths) {
+		if (
+			!!lintResults.cached?.get(filePath)?.formatted !==
+			formatting.formatted.has(filePath)
+		) {
+			return false;
+		}
+	}
+
+	return true;
 }

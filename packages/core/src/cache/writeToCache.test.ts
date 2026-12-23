@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
+import type { VFSLinterHost } from "../types/host.ts";
 import type { LanguageReport } from "../types/languages.ts";
+import type { LintResults } from "../types/linting.ts";
 import type { FileReport, ReportMessageData } from "../types/reports.ts";
 import { readFromCache } from "./readFromCache.ts";
 import { writeToCache } from "./writeToCache.ts";
@@ -11,6 +13,8 @@ const cacheLocation = "/root/cache.json";
 const configFilePath = "/root/flint.config.ts";
 const filePath = "/root/index.ts";
 const dependencyPath = "/root/dep.ts";
+// After the files are written, so that reading the cache keeps them.
+const laterTimestamp = Date.now() + 60_000;
 const about = { id: "test/report", url: "https://example.com/report" };
 const range = {
 	begin: { column: 1, line: 0, raw: 1 },
@@ -64,7 +68,7 @@ async function roundTrip(
 		cacheLocation,
 	);
 
-	return cached?.get(filePath);
+	return cached?.files.get(filePath);
 }
 
 describe(writeToCache, () => {
@@ -144,4 +148,123 @@ describe(writeToCache, () => {
 			timestamp: expect.any(Number),
 		});
 	});
+
+	it("records formatted files, the formatter, and the given timestamp when given formatting", async () => {
+		const host = createHost();
+		const formatter = { configs: { "/root/biome.json": 1 }, name: "biome" };
+
+		await writeToCache(
+			host,
+			configFilePath,
+			createLintResults(
+				new Map([[dependencyPath, { timestamp: laterTimestamp }]]),
+			),
+			cacheLocation,
+			{
+				formatting: { formatted: new Set([filePath]), formatter },
+				timestamp: laterTimestamp,
+			},
+		);
+
+		expect(
+			await readFromCache(
+				host,
+				new Set([dependencyPath, filePath]),
+				configFilePath,
+				cacheLocation,
+			),
+		).toEqual({
+			files: new Map([
+				[dependencyPath, { timestamp: laterTimestamp }],
+				[filePath, { formatted: true, timestamp: laterTimestamp }],
+			]),
+			formatter,
+		});
+	});
+
+	it("keeps cached formatted flags and formatter when not given formatting", async () => {
+		const host = createHost();
+		const formatter = { configs: {}, name: "biome" };
+
+		await writeToCache(
+			host,
+			configFilePath,
+			{
+				...createLintResults(
+					new Map([
+						[dependencyPath, { formatted: true, timestamp: laterTimestamp }],
+					]),
+				),
+				cachedFormatter: formatter,
+			},
+			cacheLocation,
+		);
+
+		expect(
+			await readFromCache(
+				host,
+				new Set([dependencyPath, filePath]),
+				configFilePath,
+				cacheLocation,
+			),
+		).toEqual({
+			files: new Map([
+				[dependencyPath, { formatted: true, timestamp: laterTimestamp }],
+				[filePath, { timestamp: expect.any(Number) }],
+			]),
+			formatter,
+		});
+	});
+
+	it.each([
+		["skips writing", new Set([filePath]), "biome", false],
+		["writes", new Set<string>(), "biome", true],
+		["writes", new Set([filePath]), "prettier", true],
+	])(
+		"%s when every file is cached and formatted files are %o with formatter %s",
+		async (_, formatted, name, written) => {
+			const host = createHost();
+			const lintResults: LintResults = {
+				allFilePaths: new Set([filePath]),
+				allFileResults: new Map(),
+				cached: new Map([
+					[filePath, { formatted: true, timestamp: laterTimestamp }],
+				]),
+				cachedFormatter: { configs: {}, name: "biome" },
+				ruleCount: 1,
+			};
+
+			await writeToCache(host, configFilePath, lintResults, cacheLocation, {
+				formatting: { formatted, formatter: { configs: {}, name } },
+			});
+
+			expect(typeof (await host.readFile(cacheLocation))).toBe(
+				written ? "string" : "undefined",
+			);
+		},
+	);
 });
+
+function createHost(): VFSLinterHost {
+	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+	for (const path of [
+		configFilePath,
+		filePath,
+		"package.json",
+		dependencyPath,
+	]) {
+		host.vfsUpsertFile(path, "content");
+	}
+	return host;
+}
+
+function createLintResults(cached: Map<string, FileCacheStorage>): LintResults {
+	return {
+		allFilePaths: new Set([dependencyPath, filePath]),
+		allFileResults: new Map([
+			[filePath, { dependencies: new Set(), languageReports: [], reports: [] }],
+		]),
+		cached,
+		ruleCount: 1,
+	};
+}

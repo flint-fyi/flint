@@ -2,7 +2,11 @@
 import z from "zod/v4";
 
 import type { BaseAbout } from "../types/about.ts";
-import type { CacheStorage, FileCacheStorage } from "../types/cache.ts";
+import type {
+	CacheStorage,
+	FileCacheStorage,
+	FormatterCacheStorage,
+} from "../types/cache.ts";
 import type {
 	Fix,
 	Suggestion,
@@ -96,13 +100,20 @@ const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 
 const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	dependencies: z.array(z.string()).exactOptional(),
+	formatted: z.literal(true).exactOptional(),
 	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),
 	timestamp: z.number(),
 });
 
+const formatterCacheStorageSchema: z.ZodType<FormatterCacheStorage> = z.object({
+	configs: z.record(z.string(), z.number()),
+	name: z.string(),
+});
+
 export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
 	configs: z.record(z.string(), z.number()),
 	files: z.record(z.string(), fileCacheStorageSchema),
+	formatter: formatterCacheStorageSchema.exactOptional(),
 });

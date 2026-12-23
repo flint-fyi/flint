@@ -69,7 +69,7 @@ describe(readFromCache, () => {
 
 		const cached = await read(host, [filePath]);
 
-		expect(cached && Array.from(cached.keys())).toEqual([filePath]);
+		expect(cached && Array.from(cached.files.keys())).toEqual([filePath]);
 	});
 
 	it("keeps a file cached when a dependency outside the lint set was not touched after the cache was written", async () => {
@@ -90,7 +90,7 @@ describe(readFromCache, () => {
 
 		const cached = await read(host, [filePath]);
 
-		expect(cached && Array.from(cached.keys())).toEqual([filePath]);
+		expect(cached && Array.from(cached.files.keys())).toEqual([filePath]);
 	});
 
 	it("invalidates a file when a dependency outside the lint set was touched after the cache was written", async () => {
@@ -111,7 +111,7 @@ describe(readFromCache, () => {
 
 		const cached = await read(host, [filePath]);
 
-		expect(cached && Array.from(cached.keys())).toEqual([]);
+		expect(cached && Array.from(cached.files.keys())).toEqual([]);
 	});
 
 	it("invalidates a file when a dependency outside the lint set no longer exists", async () => {
@@ -131,7 +131,7 @@ describe(readFromCache, () => {
 
 		const cached = await read(host, [filePath]);
 
-		expect(cached && Array.from(cached.keys())).toEqual([]);
+		expect(cached && Array.from(cached.files.keys())).toEqual([]);
 	});
 
 	it("keeps dependents cached when a dependency inside the lint set was touched after the cache was written", async () => {
@@ -158,6 +158,6 @@ describe(readFromCache, () => {
 
 		const cached = await read(host, [dependentPath, filePath]);
 
-		expect(cached && Array.from(cached.keys())).toEqual([dependentPath]);
+		expect(cached && Array.from(cached.files.keys())).toEqual([dependentPath]);
 	});
 });
