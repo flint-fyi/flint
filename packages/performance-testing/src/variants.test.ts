@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { createVariants } from "./variants.ts";
+import { createVariants, nativeProcessNames } from "./variants.ts";
 
 describe(createVariants, () => {
-	it("selects and expects each typescript-eslint backend when created", () => {
+	it("expects each linter's own native process when created", () => {
 		const actual = createVariants([]).map(
 			({ childNames, environment, workspace }) => [
 				environment?.TYPESCRIPT_ESLINT_EXPERIMENTAL_BACKEND,
@@ -16,11 +16,28 @@ describe(createVariants, () => {
 			["", [], "eslint"],
 			["tsgo", ["tsc"], "eslint"],
 			["tsrs", ["tsrs"], "eslint"],
+			[undefined, ["tsgolint"], "oxlint"],
 		]);
 	});
 
+	it("only uses known native processes when variants expect some", () => {
+		const expected = createVariants([]).flatMap(
+			({ childNames = [] }) => childNames,
+		);
+
+		expect(nativeProcessNames).toEqual(expect.arrayContaining(expected));
+	});
+
+	it("only measures ESLint and Flint when nothing else is asked for", () => {
+		const actual = createVariants(["flint"])
+			.filter(({ optional }) => !optional)
+			.map(({ name }) => name);
+
+		expect(actual).toEqual(["tseslint", "flint"]);
+	});
+
 	it("uses each checkout's own workspace when there are several", () => {
-		const actual = createVariants(["flint", "flint@main"]).slice(3);
+		const actual = createVariants(["flint", "flint@main"]).slice(4);
 
 		expect(actual).toEqual([
 			{ linter: "flint", name: "flint", workspace: "flint" },

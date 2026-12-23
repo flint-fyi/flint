@@ -4,7 +4,7 @@ import z from "zod/v4";
 
 import { jsonCodec } from "@flint.fyi/core";
 
-export type Linter = "eslint" | "flint";
+export type Linter = "eslint" | "flint" | "oxlint";
 
 export interface ParsedReports {
 	/** How many files were linted, when the linter says. */
@@ -33,9 +33,16 @@ const eslintResults = jsonCodec(
 const reportLine = /^ +\d+:\d+ .* (?<rule>\S+)$/gm;
 
 interface Summary {
+	/** Matches when something went wrong other than rules having reports. */
+	failed?: RegExp;
+
 	finished?: RegExp;
 	found: RegExp;
-	none: RegExp;
+
+	/** Matches when there are no reports, if found doesn't match then. */
+	none?: RegExp;
+
+	report: RegExp;
 }
 
 /** Stands in for the rule of reports that didn't come with a readable one. */
@@ -43,13 +50,25 @@ const unrecognized = "(unrecognized)";
 
 const summaries: Record<Linter, Summary> = {
 	eslint: {
+		failed: /^ +\d+:\d+ +error +Parsing error: /m,
 		found: /^✖ (\d+) problems? \(/m,
 		none: /^\s*$/,
+		report: reportLine,
 	},
 	flint: {
 		finished: /^Finished in \S+ on (\d+) files? with (\d+) rules?\.$/m,
 		found: /^✖ Found (\d+) reports? across /m,
 		none: /^No linting issues found\.$/m,
+		report: reportLine,
+	},
+	oxlint: {
+		// Syntax errors don't have a code in front of them, as rules' reports do.
+		failed:
+			/^ {2}[x×] (?:typescript\(tsconfig-error\)|(?![\w-]+\([\w/-]+\): ))/m,
+		finished:
+			/^Finished in \S+ on (\d+) files? with (\d+) rules? using \d+ threads?\.$/m,
+		found: /^Found 0 warnings and (\d+) errors?\.$/m,
+		report: /^ {2}[x×] (?<plugin>[\w-]+)\((?<rule>[\w/-]+)\): /gm,
 	},
 };
 
@@ -83,20 +102,18 @@ export function parseReports(
 	output: string,
 ): ParsedReports | undefined {
 	const text = stripVTControlCharacters(output);
-	const { finished, found, none } = summaries[linter];
-	const total = none.test(text) ? 0 : Number(found.exec(text)?.[1]);
+	const { failed, finished, found, none, report } = summaries[linter];
+	const total = none?.test(text) ? 0 : Number(found.exec(text)?.[1]);
 	const finish = finished?.exec(text);
 
-	if (
-		Number.isNaN(total) ||
-		(finished && !finish) ||
-		/^ +\d+:\d+ +error +Parsing error: /m.test(text)
-	) {
+	if (Number.isNaN(total) || (finished && !finish) || failed?.test(text)) {
 		return undefined;
 	}
 
 	const rules = countBy(
-		Array.from(text.matchAll(reportLine), ({ groups }) => groups?.rule ?? ""),
+		Array.from(text.matchAll(report), ({ groups }) =>
+			[groups?.plugin, groups?.rule].filter(Boolean).join("/"),
+		),
 	);
 	const named = countReports(rules);
 	if (named !== total) {

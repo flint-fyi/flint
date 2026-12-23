@@ -30,6 +30,10 @@ import {
 } from "./options.ts";
 import { quoteCommand } from "./quoteCommand.ts";
 import type { MeasuredCase, Results } from "./results.ts";
+import {
+	describeLeftOutVariants,
+	selectAbleVariants,
+} from "./selectAbleVariants.ts";
 import { testCasesPath } from "./testCases.ts";
 import { createVariants, type Variant } from "./variants.ts";
 
@@ -91,11 +95,12 @@ const plannedVariants = new Set(
 	[...plannedCases, ...plannedScenarios].flatMap((planned) => planned.variants),
 );
 
-// Fails before measuring anything when a reference won't be measured.
-createComparison(
-	Array.from(plannedVariants, ({ name }) => name),
-	options.references,
+const plannedNames = variants.flatMap((variant) =>
+	plannedVariants.has(variant) ? variant.name : [],
 );
+
+// Fails before measuring anything when a reference won't be measured.
+createComparison(plannedNames, options.references);
 
 async function measure(
 	variant: Variant,
@@ -172,7 +177,7 @@ function planCase(fileCount: number, ruleSet: string): PlannedCase {
 			rules: ruleSet,
 		},
 		ruleCount,
-		variants,
+		variants: selectAbleVariants(variants, ruleSet),
 	};
 }
 
@@ -208,12 +213,16 @@ const results: Results = {
 	),
 	machine: await describeMachine(),
 	scenarios: [],
+	variants: plannedNames,
 	versions: Object.fromEntries(
 		Object.entries(manifest.versions).filter(([name]) =>
 			plannedVariants.values().some(({ workspace }) => workspace === name),
 		),
 	),
-	warnings: (await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
+	warnings: [
+		...(await Promise.all(measuredCheckouts.map(findStaleness))).flat(),
+		...(files.length ? describeLeftOutVariants(variants, rules) : []),
+	],
 };
 
 const busyCores = await countBusyCores();

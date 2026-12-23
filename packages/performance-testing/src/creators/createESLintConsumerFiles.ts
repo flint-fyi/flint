@@ -1,12 +1,8 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-
 import type { ConsumerFiles } from "./createConsumerFiles.ts";
+import { describeInstalled, packageDirectory } from "./describeInstalled.ts";
 
 // Only the generated consumer depends on tsrs, so no catalog entry sets this.
 const tsrsVersion = "7.1.0";
-
-const packageDirectory = path.resolve(import.meta.dirname, "../..");
 
 /**
  * ESLint gets a consumer of its own because typescript-eslint's tsgo backend
@@ -51,19 +47,4 @@ export async function createESLintConsumerFiles(
 		},
 		workspaceFile: {},
 	};
-}
-
-async function describeInstalled(
-	fromDirectory: string,
-	dependency: string,
-): Promise<string> {
-	const { name, version } = JSON.parse(
-		(
-			await fs.readFile(
-				path.join(fromDirectory, "node_modules", dependency, "package.json"),
-			)
-		).toString(),
-	) as { name: string; version: string };
-
-	return name === dependency ? version : `npm:${name}@${version}`;
 }

@@ -20,9 +20,13 @@ import {
 	parseGenerateOptions,
 	type FlintCheckout,
 } from "./options.ts";
-import { prepareConsumer, prepareESLintConsumer } from "./prepareConsumer.ts";
+import {
+	prepareConsumer,
+	prepareESLintConsumer,
+	prepareOxlintConsumer,
+} from "./prepareConsumer.ts";
 import { testCasesPath, type TestCase } from "./testCases.ts";
-import { eslintWorkspace } from "./variants.ts";
+import { eslintWorkspace, oxlintWorkspace } from "./variants.ts";
 import { writeFile } from "./writing/writeFile.ts";
 import { writeStructure } from "./writing/writeStructure.ts";
 
@@ -105,11 +109,15 @@ await fs.rm(testCasesPath, { force: true, recursive: true });
 const eslintPath = path.join(testCasesPath, eslintWorkspace);
 await prepareESLintConsumer(currentCheckout.path, path.resolve(eslintPath));
 
+const oxlintPath = path.join(testCasesPath, oxlintWorkspace);
+await prepareOxlintConsumer(path.resolve(oxlintPath));
+
 const versions: Manifest["versions"] = {
 	[eslintWorkspace]: await readVersions(eslintPath),
+	[oxlintWorkspace]: await readVersions(oxlintPath),
 };
 const described: Manifest["checkouts"] = [];
-const workspaces = [eslintPath];
+const workspaces = [eslintPath, oxlintPath];
 
 for (const checkout of checkouts) {
 	const workspace = path.join(testCasesPath, checkout.name);

@@ -7,6 +7,7 @@ import {
 	type ModuleCreator,
 	type ModuleDependency,
 } from "./files/createModuleFile.ts";
+import { createOxlintConfigFile } from "./files/createOxlintConfigFile.ts";
 import { createStandardTSConfigFile } from "./files/createStandardTSConfigFile.ts";
 import { range } from "./range.ts";
 
@@ -21,7 +22,10 @@ export function countCaseFiles(testCase: TestCase): number {
 }
 
 export function createCaseFiles(testCase: TestCase): Structure {
+	const oxlintConfig = createOxlintConfigFile(testCase.rules);
+
 	return {
+		...(oxlintConfig && { ".oxlintrc.json": [oxlintConfig, "json"] }),
 		"eslint.config.js": [createESLintConfigFile(testCase.rules), "typescript"],
 		"flint.config.ts": [createFlintConfigFile(testCase.rules), "typescript"],
 		src: createSourceFiles(testCase),

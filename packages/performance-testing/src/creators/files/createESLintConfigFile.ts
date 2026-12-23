@@ -1,4 +1,5 @@
 import type { TestCaseRules } from "../../testCases.ts";
+import { createRuleEntry } from "./createRuleEntry.ts";
 import { selectComparedRules } from "./rules.ts";
 
 interface PluginPackage {
@@ -13,10 +14,6 @@ const pluginPackages = new Map<string, PluginPackage>([
 	["regexp", { alias: "regexp", specifier: "eslint-plugin-regexp" }],
 	["unicorn", { alias: "unicorn", specifier: "eslint-plugin-unicorn" }],
 ]);
-
-// Options for ESLint rules whose defaults check something other than what their
-// Flint equivalents do.
-const ruleOptions = new Map([["one-var", "never"]]);
 
 export function createESLintConfigFile(rules: TestCaseRules): string {
 	const enabled = selectComparedRules(rules);
@@ -62,17 +59,11 @@ export default defineConfig(
 			${plugins.map(({ alias, name }) => `"${name}": ${alias}`).join(",\n")}
 		},
 		rules: {
-			${enabled.map(({ eslint }) => `"${eslint}": ${createRuleEntry(eslint)}`).join(",\n")}
+			${enabled.map(({ eslint }) => `"${eslint}": ${JSON.stringify(createRuleEntry(eslint))}`).join(",\n")}
 		},
 	},
 );
 `;
-}
-
-function createRuleEntry(ruleName: string): string {
-	const option = ruleOptions.get(ruleName);
-
-	return JSON.stringify(option === undefined ? "error" : ["error", option]);
 }
 
 function getPluginName(ruleName: string) {

@@ -80,7 +80,7 @@ export async function readVersions(workspacePath: string): Promise<string[]> {
 		...new Set(
 			installed.flatMap(
 				(directory) =>
-					/^(?:@typescript\+typescript6|eslint|tsrs|typescript|typescript-eslint)@[^_(]+/.exec(
+					/^(?:@typescript\+typescript6|eslint|oxlint|oxlint-tsgolint|tsrs|typescript|typescript-eslint)@[^_(]+/.exec(
 						directory,
 					)?.[0] ?? [],
 			),

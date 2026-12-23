@@ -36,6 +36,8 @@
 		"eslint-plugin-import": "catalog:comparisons",
 		"eslint-plugin-regexp": "catalog:comparisons",
 		"eslint-plugin-unicorn": "catalog:comparisons",
+		"oxlint": "catalog:comparisons",
+		"oxlint-tsgolint": "catalog:comparisons",
 		"typescript-eslint": "catalog:comparisons",
 		"vitest": "catalog:dev"
 	},

@@ -31,6 +31,8 @@ describe(readVersions, () => {
 				"@typescript+typescript6@6.0.2",
 				"eslint@10.17.0_jiti@2.0.0",
 				"eslint-scope@9.0.0",
+				"oxlint-tsgolint@7.0.2009",
+				"oxlint@1.98.0_oxlint-tsgolint@7.0.2009",
 				"tsrs@7.1.0",
 				"typescript-eslint@8.76.0_eslint@10.17.0",
 				"typescript@6.0.3",
@@ -44,6 +46,8 @@ describe(readVersions, () => {
 			expect(await readVersions(workspace)).toEqual([
 				"@typescript/typescript6@6.0.2",
 				"eslint@10.17.0",
+				"oxlint-tsgolint@7.0.2009",
+				"oxlint@1.98.0",
 				"tsrs@7.1.0",
 				"typescript-eslint@8.76.0",
 				"typescript@6.0.3",

@@ -91,7 +91,8 @@ catalogs:
     eslint-plugin-vue: 10.13.0
     eslint-plugin-yml: 3.10.1
     markdownlint: 0.42.2
-    oxlint: 1.98.0
+    oxlint: 1.99.0
+    oxlint-tsgolint: 7.1.2000
     typescript-eslint: 8.76.0
     vue-eslint-parser: 10.5.1
 

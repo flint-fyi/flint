@@ -14,7 +14,7 @@ describe(createLinterCommand, () => {
 			await fs.mkdtemp(path.join(os.tmpdir(), "flint-workspace-")),
 		);
 
-		for (const linter of ["eslint", "flint"]) {
+		for (const linter of ["eslint", "flint", "oxlint"]) {
 			const packagePath = path.join(workspace, "node_modules", linter);
 			await fs.mkdir(packagePath, { recursive: true });
 			await fs.writeFile(
@@ -30,6 +30,7 @@ describe(createLinterCommand, () => {
 
 	it.each([
 		["eslint", undefined, []],
+		["oxlint", undefined, ["--no-ignore=vcs"]],
 		[
 			"flint",
 			undefined,

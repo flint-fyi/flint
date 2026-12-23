@@ -88,6 +88,57 @@ describe(createReport, () => {
 		`);
 	});
 
+	it("matches up rules when linters name them differently", () => {
+		const actual = report([
+			{
+				labels: ["2", "1"],
+				rules: "1",
+				variants: {
+					flint: createMeasurement(1),
+					oxlint: createMeasurement(1, {
+						reports: { "typescript/no-for-in-array": 1 },
+					}),
+					tseslint: createMeasurement(1, { reports: eslintReports }),
+				},
+			},
+		]);
+
+		expect(actual).not.toContain("Differing reports");
+	});
+
+	it("compares the last planned variant when an earlier one was only measured later", () => {
+		const actual = report(
+			[
+				{
+					labels: ["2", "common (128)"],
+					rules: "common",
+					variants: {
+						"flint@main": createMeasurement(1, { reports: {} }),
+						tseslint: createMeasurement(2, { reports: eslintReports }),
+					},
+				},
+				{
+					labels: ["2", "1"],
+					rules: "1",
+					variants: {
+						oxlint: createMeasurement(0.5, {
+							reports: { "typescript/no-for-in-array": 1 },
+						}),
+						tseslint: createMeasurement(2, { reports: eslintReports }),
+					},
+				},
+			],
+			{ variants: ["tseslint", "tseslint-tsgo", "oxlint", "flint@main"] },
+		);
+
+		expect(actual).toContain(
+			"| files | rules | tseslint time | oxlint time | flint@main time | Δ flint@main vs tseslint | Δ flint@main vs oxlint |",
+		);
+		expect(actual).toContain(
+			"| case | rule | tseslint | oxlint | flint@main |",
+		);
+	});
+
 	it("marks run counts when some variants had fewer runs", () => {
 		const actual = report([
 			{

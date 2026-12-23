@@ -22,9 +22,12 @@ export async function createLinterCommand(
 		),
 	);
 
-	return linter === "eslint"
-		? command
-		: [
+	switch (linter) {
+		case "eslint":
+			return command;
+
+		case "flint":
+			return [
 				...command,
 				...(cacheLocation === undefined
 					? ["--cache-ignore"]
@@ -32,4 +35,8 @@ export async function createLinterCommand(
 				"--skip-formatting",
 				"--skip-language-reports",
 			];
+
+		case "oxlint":
+			return [...command, "--no-ignore=vcs"];
+	}
 }

@@ -45,7 +45,7 @@ export function createReport(
 ): string {
 	const measured = [...results.cases, ...results.scenarios];
 	const comparison = createComparison(
-		getVariantNames(measured),
+		getVariantNames(measured, results.variants),
 		requestedReferences,
 	);
 	const measurements = measured.flatMap(({ variants }) =>
@@ -64,9 +64,21 @@ export function createReport(
 	return [
 		`Each time is the mean of ${mostRuns} run${mostRuns === 1 ? "" : "s"}${runCounts.size > 1 ? ", or of the number in parentheses" : ""}.`,
 		`Peak memory is summed across every process of the linter, with the mean for each name in parentheses, from separate runs (${memoryRuns.join(" or ") || "none"}).`,
-		...createSection(["files", "rules"], results.cases, mostRuns, comparison),
-		...createSection(["scenario"], results.scenarios, mostRuns, comparison),
-		...createReportDifferences(measured),
+		...createSection(
+			["files", "rules"],
+			results.cases,
+			mostRuns,
+			comparison,
+			results.variants,
+		),
+		...createSection(
+			["scenario"],
+			results.scenarios,
+			mostRuns,
+			comparison,
+			results.variants,
+		),
+		...createReportDifferences(measured, results.variants),
 		...createList("Warnings", [
 			...results.warnings,
 			...measured.flatMap(findWarnings),
@@ -125,8 +137,8 @@ function countByFlintRule(
 				: reports,
 		)
 			.map(([rule, count]): [string, number] => [
-				compared.find(({ eslint }) => eslint === rule)?.flint ??
-					rule.replace(/^ts\//, ""),
+				compared.find(({ eslint, oxlint }) => [eslint, oxlint].includes(rule))
+					?.flint ?? rule.replace(/^ts\//, ""),
 				count,
 			])
 			.toSorted(([left], [right]) => left.localeCompare(right)),
@@ -142,8 +154,11 @@ function createList(heading: string, items: readonly string[]): string[] {
 /**
  * Lists rules that variants disagreed on, as they can't have done equal work.
  */
-function createReportDifferences(measured: readonly MeasuredCase[]): string[] {
-	const names = getVariantNames(measured);
+function createReportDifferences(
+	measured: readonly MeasuredCase[],
+	planned: readonly string[] | undefined,
+): string[] {
+	const names = getVariantNames(measured, planned);
 	const rows = measured.flatMap(({ labels, rules, variants }) => {
 		const counts = names.map((name) => {
 			const measurement = variants[name];
@@ -182,8 +197,9 @@ function createSection(
 	measured: readonly MeasuredCase[],
 	mostRuns: number,
 	{ candidate = "", references }: Comparison,
+	planned: readonly string[] | undefined,
 ): string[] {
-	const names = getVariantNames(measured);
+	const names = getVariantNames(measured, planned);
 	const compared = names.includes(candidate)
 		? references.filter((name) => names.includes(name))
 		: [];
@@ -318,10 +334,15 @@ function formatSummary(
 	}`;
 }
 
-function getVariantNames(measured: readonly MeasuredCase[]): string[] {
-	return [
-		...new Set(measured.flatMap(({ variants }) => Object.keys(variants))),
-	];
+function getVariantNames(
+	measured: readonly MeasuredCase[],
+	planned: readonly string[] = [],
+): string[] {
+	const names = new Set(
+		measured.flatMap(({ variants }) => Object.keys(variants)),
+	);
+
+	return [...new Set([...planned, ...names])].filter((name) => names.has(name));
 }
 
 function hasDifferentReports(
