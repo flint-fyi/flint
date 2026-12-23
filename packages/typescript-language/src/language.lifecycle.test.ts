@@ -221,6 +221,30 @@ describe("typescriptLanguage failed file lifecycle", () => {
 		expect(mocks.session[Symbol.dispose]).toHaveBeenCalledOnce();
 	});
 
+	it("opens files one at a time in the same session when preparation fails for another reason", () => {
+		mockSnapshot({
+			"/repo/first.ts": { fileName: "/repo/first.ts" },
+			"/repo/second.ts": { fileName: "/repo/second.ts" },
+		});
+		mocks.session.update.mockImplementationOnce(() => {
+			throw new Error("Invalid tsconfig.json");
+		});
+		const factory = createFactory();
+
+		factory.prepareFiles?.(["/repo/first.ts", "/repo/second.ts"]);
+		const first = factory.createFile(fileData("/repo/first.ts"));
+
+		expect(mocks.session.update.mock.calls.at(-1)).toEqual([
+			{ changed: ["/repo/first.ts"], openFiles: ["/repo/first.ts"] },
+		]);
+		expect(getFileServices(first).sourceFile).toHaveProperty(
+			"fileName",
+			"/repo/first.ts",
+		);
+		expect(mocks.createTypeScriptProjectSession).toHaveBeenCalledOnce();
+		expect(mocks.session[Symbol.dispose]).not.toHaveBeenCalled();
+	});
+
 	it("fails one file without closing the session when directives fail", () => {
 		mockSnapshot({ "/repo/first.ts": { fileName: "/repo/first.ts" } });
 		mocks.parseDirectives.mockImplementationOnce(() => {
