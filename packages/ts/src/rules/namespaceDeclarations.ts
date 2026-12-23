@@ -36,7 +36,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			),
 		allowDefinitionFiles: z
 			.boolean()
-			.default(false)
+			.default(true)
 			.describe(
 				"Whether to allow namespaces in `.d.ts` and other definition files.",
 			),
