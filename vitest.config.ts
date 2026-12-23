@@ -14,6 +14,7 @@ const config: ViteUserConfigExport = defineConfig({
 			// Coverage isn't collected from the processes and threads that tests start.
 			exclude: [
 				...defaultExclude,
+				"**/*.test-d.ts",
 				"**/*.test{Process,Worker}.ts",
 				"e2e/tests/**",
 			],

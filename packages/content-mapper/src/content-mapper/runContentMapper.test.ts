@@ -552,4 +552,139 @@ describe(runContentMapper, () => {
 			"logged from a config\nwritten from a config",
 		);
 	});
+
+	test("returns an error when a request arrives before initialize", async () => {
+		const openProject = vi.fn();
+		const server = startServer({ diagnosticSource: "flint", openProject });
+
+		expect(await open(server)).toMatchObject({
+			error: { code: -32_600, message: "Content mapper is not initialized" },
+			id: 2,
+		});
+		expect(openProject).not.toHaveBeenCalled();
+		server.input.end();
+		await server.completion;
+	});
+
+	test("returns an error when a method receives non-object params", async () => {
+		const server = startServer({
+			diagnosticSource: "flint",
+			openProject: vi.fn(),
+		});
+		await initialize(server);
+
+		for (const params of [undefined, ["project"], "project"]) {
+			server.input.write(frame(request(2, "closeProject", params)));
+			expect(await nextResponse(server.output)).toMatchObject({
+				error: {
+					code: -32_602,
+					message: "closeProject requires object params",
+				},
+			});
+		}
+		server.input.end();
+		await server.completion;
+	});
+
+	test("returns an error when openProject has a missing or non-string projectHandle", async () => {
+		const openProject = vi.fn();
+		const server = startServer({ diagnosticSource: "flint", openProject });
+		await initialize(server);
+
+		for (const projectHandle of [undefined, 1]) {
+			server.input.write(
+				frame(
+					request(2, "openProject", {
+						compilerOptions: {},
+						configFileName: "/tsconfig.json",
+						projectHandle,
+					}),
+				),
+			);
+			expect((await nextResponse(server.output)).error).toEqual({
+				code: -32_602,
+				message:
+					"openProject requires a unique projectHandle, configFileName, and compilerOptions",
+			});
+		}
+		server.input.write(frame(request(3, "closeProject", {})));
+		expect((await nextResponse(server.output)).error).toEqual({
+			code: -32_602,
+			message: "Unknown project handle: <missing>",
+		});
+		expect(openProject).not.toHaveBeenCalled();
+		server.input.end();
+		await server.completion;
+	});
+
+	test("returns an error when transform is missing content or fileName", async () => {
+		const transform = vi.fn();
+		const server = startServer({
+			diagnosticSource: "flint",
+			openProject: () => ({ transform }),
+		});
+		await initialize(server);
+		await open(server);
+
+		for (const params of [
+			{ fileName: "/a.vue", projectHandle: "project" },
+			{ content: "", projectHandle: "project" },
+			{ content: "", fileName: 1, projectHandle: "project" },
+		]) {
+			server.input.write(frame(request(3, "transform", params)));
+			expect((await nextResponse(server.output)).error).toEqual({
+				code: -32_602,
+				message: "transform requires content and fileName",
+			});
+		}
+		expect(transform).not.toHaveBeenCalled();
+		server.input.end();
+		await server.completion;
+	});
+
+	test("redirects other stdout writes to stderr when serving over the process stdout", async () => {
+		const stdoutChunks: string[] = [];
+		const stdoutWrite = vi
+			.spyOn(process.stdout, "write")
+			.mockImplementation(
+				(
+					chunk: string | Uint8Array,
+					callback?: ((error?: Error | null) => void) | BufferEncoding,
+				): boolean => {
+					stdoutChunks.push(chunk.toString());
+					if (typeof callback === "function") {
+						callback();
+					}
+					return true;
+				},
+			);
+		const stderrWrite = vi
+			.spyOn(process.stderr, "write")
+			.mockImplementation(() => true);
+		try {
+			const input = new PassThrough();
+			const completion = runContentMapper({
+				diagnosticSource: "flint",
+				input,
+				openProject: vi.fn(),
+			});
+			process.stdout.write("written from a config");
+			input.end(
+				frame(request(1, "initialize", { positionEncodings: ["utf-16"] })),
+			);
+			await completion;
+
+			expect(stdoutChunks).toEqual([
+				frame({
+					id: 1,
+					jsonrpc: "2.0",
+					result: { diagnosticSource: "flint", positionEncoding: "utf-16" },
+				}).toString(),
+			]);
+			expect(stderrWrite).toHaveBeenCalledWith("written from a config");
+		} finally {
+			stdoutWrite.mockRestore();
+			stderrWrite.mockRestore();
+		}
+	});
 });

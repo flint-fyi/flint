@@ -162,6 +162,90 @@ describe("getTypeScriptDiagnostics", () => {
 		).toEqual([first, second]);
 	});
 
+	it("sorts a diagnostic with a message chain before one without when they otherwise match", () => {
+		const withChain = createDiagnostic("Head", "Detail");
+		const withoutChain: Diagnostic = {
+			category: withChain.category,
+			code: withChain.code,
+			end: withChain.end,
+			fileName,
+			pos: withChain.pos,
+			text: withChain.text,
+		};
+
+		expect(
+			getTypeScriptDiagnostics(
+				createProgram([withoutChain, withChain]),
+				fileName,
+			),
+		).toEqual([withChain, withoutChain]);
+	});
+
+	it("sorts a longer message chain first when the chains otherwise match", () => {
+		const shorter = createDiagnostic("Head", "Detail");
+		const longer = {
+			...shorter,
+			messageChain: [
+				...(shorter.messageChain ?? []),
+				...(shorter.messageChain ?? []),
+			],
+		};
+
+		expect(
+			getTypeScriptDiagnostics(createProgram([shorter, longer]), fileName),
+		).toEqual([longer, shorter]);
+	});
+
+	it("sorts by nested message chain shape when the top-level chains have the same length", () => {
+		const nestedShorter = createDiagnostic("Head", "Detail", [
+			createDiagnostic("Nested", "Detail"),
+		]);
+		const nestedLonger = createDiagnostic("Head", "Detail", [
+			createDiagnostic("Nested", "Detail"),
+			createDiagnostic("Nested", "Detail"),
+		]);
+
+		expect(
+			getTypeScriptDiagnostics(
+				createProgram([nestedShorter, nestedLonger]),
+				fileName,
+			),
+		).toEqual([nestedLonger, nestedShorter]);
+	});
+
+	it("sorts a diagnostic with related information before one without when they otherwise match", () => {
+		const withoutRelated = createDiagnostic("Head", "Detail");
+		const withRelated = {
+			...withoutRelated,
+			relatedInformation: [createDiagnostic("Related", "Detail")],
+		};
+
+		expect(
+			getTypeScriptDiagnostics(
+				createProgram([withoutRelated, withRelated]),
+				fileName,
+			),
+		).toEqual([withRelated, withoutRelated]);
+	});
+
+	it("sorts more related information first when the related information otherwise matches", () => {
+		const fewer = {
+			...createDiagnostic("Head", "Detail"),
+			relatedInformation: [createDiagnostic("Related", "Detail")],
+		};
+		const more = {
+			...fewer,
+			relatedInformation: [
+				createDiagnostic("Related", "Detail"),
+				createDiagnostic("Related", "Detail"),
+			],
+		};
+
+		expect(
+			getTypeScriptDiagnostics(createProgram([fewer, more]), fileName),
+		).toEqual([more, fewer]);
+	});
+
 	it("omits configuration diagnostics when they are not included", () => {
 		const configuration = createDiagnostic("Configuration", "Detail");
 		const global = Object.fromEntries(
