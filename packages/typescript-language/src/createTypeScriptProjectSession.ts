@@ -20,9 +20,10 @@ import { createTypeScriptOverlayConfig } from "./createTypeScriptOverlayConfig.t
 import { createVirtualFiles } from "./createVirtualFiles.ts";
 import { findNearestConfigFile } from "./findNearestConfigFile.ts";
 import { createDefaultProjectResolver } from "./resolveDefaultProjectForFile.ts";
+import { getTypeScriptTransportFactory } from "./typeScriptTransport.ts";
 import { isUnderDirectory } from "./utils/isUnderDirectory.ts";
 
-const log = debugForFile(import.meta.filename);
+const log = debugForFile(import.meta.url);
 
 export interface TypeScriptProjectChanges {
 	changed?: string[];
@@ -82,29 +83,37 @@ export function createTypeScriptProjectSession(
 	// walks and config parses for every file.
 	let nearestConfigCache = new Map<string, string | undefined>();
 	let parsedConfigCache = new Map<string, ParsedCommandLine | undefined>();
-	const api = new API({
-		cwd: host.getCurrentDirectory(),
-		fs: createTypeScriptFileSystem(
-			host,
-			(fileName) => {
-				// Later changes are recorded by update, once TypeScript has been
-				// notified of them.
-				if (
-					virtualFiles.has(fileName) ||
-					observedTouchTimeByFilePath.has(fileName)
-				) {
-					return;
+	const fs = createTypeScriptFileSystem(
+		host,
+		(fileName) => {
+			// Later changes are recorded by update, once TypeScript has been
+			// notified of them.
+			if (
+				virtualFiles.has(fileName) ||
+				observedTouchTimeByFilePath.has(fileName)
+			) {
+				return;
+			}
+			observedTouchTimeByFilePath.set(
+				fileName,
+				host.getFileTouchTimeSync(fileName),
+			);
+		},
+		virtualFiles,
+		{ diskBacked: !!host.isDiskBacked },
+	);
+	const createTransport = getTypeScriptTransportFactory();
+	const api = new API(
+		createTransport
+			? {
+					fs,
+					transport: createTransport({
+						currentDirectory: host.getCurrentDirectory(),
+						useCaseSensitiveFileNames: host.isCaseSensitiveFS(),
+					}),
 				}
-				observedTouchTimeByFilePath.set(
-					fileName,
-					host.getFileTouchTimeSync(fileName),
-				);
-			},
-			virtualFiles,
-			{ diskBacked: !!host.isDiskBacked },
-		),
-		runExternalCode,
-	});
+			: { cwd: host.getCurrentDirectory(), fs, runExternalCode },
+	);
 	const resolveDefaultProject = createDefaultProjectResolver((fileName) =>
 		api.getCanonicalFileName(fileName),
 	);

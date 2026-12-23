@@ -110,6 +110,26 @@ describe(createTypeScriptFileSystem, () => {
 		]);
 	});
 
+	it("leaves TypeScript's bundled lib files to TypeScript when the host is not disk-backed", () => {
+		const accessed: string[] = [];
+		const fileSystem = createTypeScriptFileSystem(
+			createVFSLinterHost({ caseSensitive: true, cwd: "/repo" }),
+			(fileName) => accessed.push(fileName),
+		);
+		const libDirectory = "bundled:///libs";
+		const libFile = `${libDirectory}/lib.esnext.d.ts`;
+
+		expect(callback(fileSystem.directoryExists)(libDirectory)).toBe(
+			serverFS.useOS,
+		);
+		expect(callback(fileSystem.fileExists)(libFile)).toBe(serverFS.useOS);
+		expect(callback(fileSystem.getAccessibleEntries)(libDirectory)).toBe(
+			serverFS.useOS,
+		);
+		expect(callback(fileSystem.readFile)(libFile)).toBe(serverFS.useOS);
+		expect(accessed).toEqual([]);
+	});
+
 	it("does not override native realpath handling", () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
 

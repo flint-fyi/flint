@@ -1,5 +1,4 @@
-import path from "node:path";
-
+import path from "pathe";
 import { SyntaxKind } from "tsrs/ast";
 import type { Checker, Program } from "tsrs/sync";
 
