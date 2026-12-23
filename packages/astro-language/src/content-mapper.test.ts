@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { transformAstro } from "./content-mapper.ts";
+import { openAstroProject, transformAstro } from "./content-mapper.ts";
 
 describe(transformAstro, () => {
 	it("imports Astro's ambient type files when astro is installed for the component", async () => {
@@ -65,6 +65,33 @@ describe(transformAstro, () => {
 	it("does not return data scripts as supplemental TypeScript", () => {
 		const result = transformAstro({
 			content: '<script type="application/ld+json">{"name":"Flint"}</script>',
+			fileName: "/project/Component.astro",
+			projectHandle: "project",
+		});
+
+		expect(result.supplemental).toEqual([]);
+	});
+
+	it("returns scripts as supplemental TypeScript when their type attribute is empty", () => {
+		const content = "<script type>const a = 1;</script>";
+		const result = transformAstro({
+			content,
+			fileName: "/project/Component.astro",
+			projectHandle: "project",
+		});
+
+		expect(result.supplemental).toEqual([
+			{
+				extension: ".ts",
+				mappings: [[0, 12, content.indexOf("const a"), 12, 0]],
+				text: "const a = 1;",
+			},
+		]);
+	});
+
+	it("does not return scripts as supplemental TypeScript when their type attribute is an expression", () => {
+		const result = transformAstro({
+			content: "<script type={module}>const a = 1;</script>",
 			fileName: "/project/Component.astro",
 			projectHandle: "project",
 		});
@@ -135,5 +162,20 @@ describe(transformAstro, () => {
 		});
 
 		expect(result.diagnostics).toMatchObject([{ length: 8, start: 5 }]);
+	});
+});
+
+describe(openAstroProject, () => {
+	it("transforms components the same way as transformAstro when a project is opened", async () => {
+		const transformParams = {
+			content:
+				"---\nconst title = 'Hello';\n---\n<h1>{title}</h1>\n<script>const a = 1;</script>",
+			fileName: "/project/Component.astro",
+			projectHandle: "project",
+		};
+
+		expect(await openAstroProject().transform(transformParams)).toEqual(
+			transformAstro(transformParams),
+		);
 	});
 });
