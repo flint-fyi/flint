@@ -1,6 +1,5 @@
-import path from "node:path";
-
 import { debugForFile } from "debug-for-file";
+import path from "pathe";
 import { SpanMap } from "tsrs/ast";
 import type { Checker, Project, Snapshot } from "tsrs/sync";
 
@@ -31,7 +30,7 @@ import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
 import type * as AST from "./types/ast.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
 
-const log = debugForFile(import.meta.filename);
+const log = debugForFile(import.meta.url);
 
 interface GlobalLanguageState {
 	packageVersion: string;

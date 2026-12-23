@@ -21,9 +21,10 @@ import { createTypeScriptOverlayConfig } from "./createTypeScriptOverlayConfig.t
 import { createVirtualFiles } from "./createVirtualFiles.ts";
 import { findNearestConfigFile } from "./findNearestConfigFile.ts";
 import { createDefaultProjectResolver } from "./resolveDefaultProjectForFile.ts";
+import { getTypeScriptTransportFactory } from "./typeScriptTransport.ts";
 import { isUnderDirectory } from "./utils/isUnderDirectory.ts";
 
-const log = debugForFile(import.meta.filename);
+const log = debugForFile(import.meta.url);
 
 export interface TypeScriptProjectChanges {
 	changed?: string[];
@@ -83,31 +84,38 @@ export function createTypeScriptProjectSession(
 	// walks and config parses for every file.
 	let nearestConfigCache = new Map<string, string | undefined>();
 	let parsedConfigCache = new Map<string, ParsedCommandLine | undefined>();
+	const fs = createTypeScriptFileSystem(
+		host,
+		(fileName) => {
+			// Later changes are recorded by update, once TypeScript has been
+			// notified of them.
+			if (
+				virtualFiles.has(fileName) ||
+				observedTouchTimeByFilePath.has(fileName)
+			) {
+				return;
+			}
+			observedTouchTimeByFilePath.set(
+				fileName,
+				host.getFileTouchTimeSync(fileName),
+			);
+		},
+		virtualFiles,
+		{ diskBacked: !!host.isDiskBacked },
+	);
+	const createTransport = getTypeScriptTransportFactory();
 	const api = new API({
-		fs: createTypeScriptFileSystem(
-			host,
-			(fileName) => {
-				// Later changes are recorded by update, once TypeScript has been
-				// notified of them.
-				if (
-					virtualFiles.has(fileName) ||
-					observedTouchTimeByFilePath.has(fileName)
-				) {
-					return;
-				}
-				observedTouchTimeByFilePath.set(
-					fileName,
-					host.getFileTouchTimeSync(fileName),
-				);
-			},
-			virtualFiles,
-			{ diskBacked: !!host.isDiskBacked },
-		),
-		transport: createTsrsTransport({
-			caseSensitive: host.isCaseSensitiveFS(),
-			cwd: host.getCurrentDirectory(),
-			runExternalCode,
-		}),
+		fs,
+		transport: createTransport
+			? createTransport({
+					currentDirectory: host.getCurrentDirectory(),
+					useCaseSensitiveFileNames: host.isCaseSensitiveFS(),
+				})
+			: createTsrsTransport({
+					caseSensitive: host.isCaseSensitiveFS(),
+					cwd: host.getCurrentDirectory(),
+					runExternalCode,
+				}),
 	});
 	const resolveDefaultProject = createDefaultProjectResolver((fileName) =>
 		api.getCanonicalFileName(fileName),

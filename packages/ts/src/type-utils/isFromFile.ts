@@ -1,4 +1,4 @@
-import path from "node:path";
+import path from "pathe";
 
 import type { SourceFile } from "@flint.fyi/typescript-language/native/ast";
 import type { Program } from "@flint.fyi/typescript-language/native/sync";

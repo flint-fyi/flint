@@ -25,9 +25,13 @@ const config: ViteUserConfigExport = defineConfig({
 		fsModuleCache: env.CI !== "true",
 		projects: readdirSync(path.join(import.meta.dirname, "packages")).map(
 			(name) => ({
+				resolve: {
+					// The site imports its own files with a "~/*" path alias.
+					tsconfigPaths: name === "site",
+				},
 				test: {
 					clearMocks: true,
-					include: ["**/src/**/*.test.ts", "**/tests/**/*.test.ts"],
+					include: ["**/src/**/*.test.{ts,tsx}", "**/tests/**/*.test.ts"],
 					// Module mocks with vi.mock can leak between files that share a worker.
 					isolate: [
 						"cli",

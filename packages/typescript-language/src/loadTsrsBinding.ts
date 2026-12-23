@@ -34,7 +34,14 @@ type AnswerCallback = (name: string, payload: string) => string;
 
 const buildCommand = "pnpm --filter=typescript-language build:tsrs";
 
-const require = createRequire(import.meta.url);
+let requireFromHere: NodeJS.Require | undefined;
+
+// Created on first use, so this module can be imported where Node.js's module
+// APIs aren't, such as by a browser bundle that registers another transport.
+function getRequire(): NodeJS.Require {
+	requireFromHere ??= createRequire(import.meta.url);
+	return requireFromHere;
+}
 
 let binding: TsrsBinding | undefined;
 
@@ -49,7 +56,7 @@ export function loadTsrsBinding(): TsrsBinding {
 
 function describeMissingPackage(packageName: string, platform: string): string {
 	try {
-		require.resolve(`${packageName}/package.json`);
+		getRequire().resolve(`${packageName}/package.json`);
 	} catch {
 		return [
 			`Could not find ${packageName}, which has Flint's native tsrs binding for ${platform}.`,
@@ -85,7 +92,7 @@ function loadTsrsBindingUncached(): TsrsBinding {
 	const packageName = `@flint.fyi/tsrs-binding-${platform}`;
 	let packagePath: string;
 	try {
-		packagePath = require.resolve(packageName);
+		packagePath = getRequire().resolve(packageName);
 	} catch (error) {
 		throw new Error(describeMissingPackage(packageName, platform), {
 			cause: error,
@@ -100,7 +107,7 @@ function loadTsrsBindingUncached(): TsrsBinding {
 
 function requireBinding(bindingPath: string, message: string): TsrsBinding {
 	try {
-		return require(bindingPath) as TsrsBinding;
+		return getRequire()(bindingPath) as TsrsBinding;
 	} catch (error) {
 		throw new Error(message, { cause: error });
 	}
