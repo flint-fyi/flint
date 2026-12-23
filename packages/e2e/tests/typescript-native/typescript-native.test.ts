@@ -134,12 +134,15 @@ describe.skipIf(!packDirectory)("packed TypeScript native integration", () => {
 				<yellow>⚠️  Additionally found 3 language reports:</fg>
 
 				<cyanBright>fixtures/component.astro</>:<yellowBright>2</>:<yellowBright>7</> - <grey>TS2322</>: Type 'string' is not assignable to type 'number'.
+
 				<inverse>2</> const typed: number = "text";
 				<inverse> </> <redBright>      ~~~~~</>
 				<cyanBright>fixtures/component.svelte</>:<yellowBright>2</>:<yellowBright>8</> - <grey>TS2322</>: Type 'string' is not assignable to type 'number'.
+
 				<inverse>2</>  const typed: number = "text";
 				<inverse> </> <redBright>       ~~~~~</>
 				<cyanBright>fixtures/component.vue</>:<yellowBright>2</>:<yellowBright>7</> - <grey>TS2322</>: Type 'string' is not assignable to type 'number'.
+
 				<inverse>2</> const typed: number = "text";
 				<inverse> </> <redBright>      ~~~~~</>
 

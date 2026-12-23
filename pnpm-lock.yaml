@@ -1839,6 +1839,9 @@ importers:
       '@flint.fyi/ts':
         specifier: workspace:^
         version: link:../ts
+      '@flint.fyi/typescript-language':
+        specifier: workspace:^
+        version: link:../typescript-language
       '@humanwhocodes/momoa':
         specifier: catalog:prod
         version: 3.3.16
@@ -1906,9 +1909,6 @@ importers:
       '@flint.fyi/expressive-code-ansi-links':
         specifier: workspace:^
         version: link:../expressive-code-ansi-links
-      '@flint.fyi/typescript-language':
-        specifier: workspace:^
-        version: link:../typescript-language
       '@konami-emoji-blast/astro':
         specifier: catalog:site
         version: 0.3.0(astro@7.5.2(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(yaml@2.9.1))(konami-emoji-blast@0.7.0)
