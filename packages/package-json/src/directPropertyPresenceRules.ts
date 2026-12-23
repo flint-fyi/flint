@@ -8,7 +8,7 @@ const properties = [
 	["author"],
 	["bin"],
 	["browser"],
-	["bugs"],
+	["bugs", { ignorePrivateDefault: true }],
 	["bundleDependencies"],
 	["config"],
 	["contributors"],
@@ -19,12 +19,12 @@ const properties = [
 	["devDependencies"],
 	["devEngines"],
 	["engines"],
-	["exports"],
-	["files"],
+	["exports", { ignorePrivateDefault: true }],
+	["files", { ignorePrivateDefault: true }],
 	["funding"],
 	["gypfile"],
-	["homepage"],
-	["keywords"],
+	["homepage", { ignorePrivateDefault: true }],
+	["keywords", { ignorePrivateDefault: true }],
 	["libc"],
 	["license", { ignorePrivateDefault: true, logical: true }],
 	["main"],
@@ -36,10 +36,10 @@ const properties = [
 	["packageManager"],
 	["peerDependencies"],
 	["peerDependenciesMeta"],
-	["publishConfig"],
-	["repository"],
+	["publishConfig", { ignorePrivateDefault: true }],
+	["repository", { ignorePrivateDefault: true }],
 	["scripts"],
-	["sideEffects"],
+	["sideEffects", { ignorePrivateDefault: true }],
 	["type", { logical: true }],
 	["types"],
 	["version", { ignorePrivateDefault: true, logical: true }],
@@ -57,5 +57,7 @@ export const directPropertyPresenceRules = Object.fromEntries(
 		return [id, rule] as const;
 	}),
 ) as {
-	[PropertyName in PresenceProperty as PresenceRuleName<PropertyName>]: PresenceRule<PropertyName>;
+	[
+		PropertyName in PresenceProperty as PresenceRuleName<PropertyName>
+	]: PresenceRule<PropertyName>;
 };

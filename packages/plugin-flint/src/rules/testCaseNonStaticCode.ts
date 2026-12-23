@@ -54,7 +54,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	about: {
 		description: "Test case code should be a static string literal.",
 		id: "testCaseNonStaticCode",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		nonStaticTestCaseCode: {
@@ -124,13 +124,15 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			}
 
 			// `{ code }`
-			if (codeProperty.kind === SyntaxKind.ShorthandPropertyAssignment) {
-				const range = getTSNodeRange(codeProperty.name, sourceFile);
-				context.report({
-					message: "nonStaticTestCaseCode",
-					range,
-				});
+			if (codeProperty.kind !== SyntaxKind.ShorthandPropertyAssignment) {
+				return;
 			}
+
+			const range = getTSNodeRange(codeProperty.name, sourceFile);
+			context.report({
+				message: "nonStaticTestCaseCode",
+				range,
+			});
 		}
 
 		return {

@@ -24,7 +24,7 @@ export function parseDirectivesFromMarkdownFile(
 				),
 			);
 			if (!directiveMatch) {
-				return;
+				continue;
 			}
 
 			const position = nullThrows(

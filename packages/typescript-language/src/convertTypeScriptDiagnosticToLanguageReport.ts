@@ -10,6 +10,7 @@ import {
 	getColumnAndLineOfPosition,
 	getPositionOfColumnAndLine,
 	type LanguageReport,
+	type LanguageReportKind,
 	type SourceFileWithLineMapAndFileName,
 } from "@flint.fyi/core";
 
@@ -27,9 +28,11 @@ export interface TSDiagnosticRelatedInformation {
 export function convertTypeScriptDiagnosticToLanguageReport(
 	diagnostic: TSDiagnostic,
 	currentDirectory: string,
+	kind: LanguageReportKind,
 ): LanguageReport {
 	return {
 		code: `TS${diagnostic.code}`,
+		kind,
 		source: "typescript",
 		text: formatReport(diagnostic, currentDirectory),
 		...(diagnostic.file !== undefined &&
@@ -92,16 +95,16 @@ function formatReport(diagnostic: TSDiagnostic, currentDirectory: string) {
 	return output;
 }
 
-const gutterStyleSequence = "\u001B[7m";
+const gutterStyleSequence = "\u{1B}[7m";
 const ellipsis = "...";
 const gutterSeparator = " ";
-const resetEscapeSequence = "\u001B[0m";
+const resetEscapeSequence = "\u{1B}[0m";
 const COLOR = {
-	Blue: "\u001B[94m",
-	Cyan: "\u001B[96m",
-	Grey: "\u001B[90m",
-	Red: "\u001B[91m",
-	Yellow: "\u001B[93m",
+	Blue: "\u{1B}[94m",
+	Cyan: "\u{1B}[96m",
+	Grey: "\u{1B}[90m",
+	Red: "\u{1B}[91m",
+	Yellow: "\u{1B}[93m",
 };
 
 function displayFilename(name: string, currentDirectory: string) {
@@ -154,7 +157,7 @@ function formatCodeSpan(
 				: file.text.length;
 		let lineContent = file.text.slice(lineStart, lineEnd);
 		lineContent = lineContent.trimEnd();
-		lineContent = lineContent.replace(/\t/g, " ");
+		lineContent = lineContent.replaceAll("\t", " ");
 		context +=
 			indent +
 			// eslint-disable-next-line @typescript-eslint/restrict-plus-operands
@@ -168,14 +171,14 @@ function formatCodeSpan(
 		context += squiggleColor;
 		if (i === firstLine) {
 			const lastCharForLine = i === lastLine ? lastLineChar : undefined;
-			context += lineContent.slice(0, firstLineChar).replace(/\S/g, " ");
+			context += lineContent.slice(0, firstLineChar).replaceAll(/\S/g, " ");
 			context += lineContent
 				.slice(firstLineChar, lastCharForLine)
-				.replace(/./g, "~");
+				.replaceAll(/./g, "~");
 		} else if (i === lastLine) {
-			context += lineContent.slice(0, lastLineChar).replace(/./g, "~");
+			context += lineContent.slice(0, lastLineChar).replaceAll(/./g, "~");
 		} else {
-			context += lineContent.replace(/./g, "~");
+			context += lineContent.replaceAll(/./g, "~");
 		}
 		context += resetEscapeSequence;
 	}
@@ -192,8 +195,8 @@ function formatLocation(
 	let output = "";
 	output += color(relativeFileName, COLOR.Cyan);
 	output += ":";
-	output += color(`${line + 1}`, COLOR.Yellow);
+	output += color(String(line + 1), COLOR.Yellow);
 	output += ":";
-	output += color(`${column + 1}`, COLOR.Yellow);
+	output += color(String(column + 1), COLOR.Yellow);
 	return output;
 }

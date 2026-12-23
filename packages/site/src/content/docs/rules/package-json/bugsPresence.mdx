@@ -53,7 +53,7 @@ This rule requires the `bugs` field in `package.json` to be present.
 ### `ignorePrivate`
 
 Whether the property should still be required when the package's `private` property is `true`.
-Defaults to `false`.
+Defaults to `true`.
 
 This option can be useful if the rule is enabled on many `package.json` files and some files differ in privacy.
 
@@ -64,7 +64,7 @@ For example, an internal package may track issues in a private system that shoul
 
 ## Related Rules
 
-- [bugsValidity](/rules/package-json/bugsvalidity) - Enforces that the `bugs` property is valid.
+- [bugsValidity](/rules/package-json/bugsvalidity/) - Enforces that the `bugs` property is valid.
 
 ## Further Reading
 

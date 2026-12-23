@@ -51,7 +51,7 @@ npm requires that the `files` field in `package.json` is present.
 ### `ignorePrivate`
 
 Whether the property should still be required when the package's `private` property is `true`.
-Defaults to `false`.
+Defaults to `true`.
 
 This option can be useful if the rule is enabled on many `package.json` files and some files differ in privacy.
 
@@ -61,7 +61,7 @@ If your package doesn't need to specify `files`, you can disable this rule.
 
 ## Related Rules
 
-- [filesValidity](/rules/package-json/filesvalidity) - Enforces that the `files` property is valid.
+- [filesValidity](/rules/package-json/filesvalidity/) - Enforces that the `files` property is valid.
 
 ## Further Reading
 

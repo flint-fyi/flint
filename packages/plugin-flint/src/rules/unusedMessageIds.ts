@@ -69,7 +69,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports message IDs defined in the messages object that are never used in recognized report calls.",
 		id: "unusedMessageIds",
-		presets: ["logical"],
+		presets: ["logical", "logicalStrict"],
 	},
 	messages: {
 		unusedMessageIds: {
@@ -158,17 +158,10 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				CallExpression(node, { sourceFile, typeChecker }) {
 					if (isRuleCreatorCreateRule(node, typeChecker)) {
 						collectMessageIds(node, sourceFile);
-						return;
-					}
-
-					if (isRuleContextReport(node, typeChecker)) {
+					} else if (isRuleContextReport(node, typeChecker)) {
 						detectMessageIdUsage(node, 0);
-						return;
-					}
-
-					if (isVolarReportSourceCodeCall(node, typeChecker)) {
+					} else if (isVolarReportSourceCodeCall(node, typeChecker)) {
 						detectMessageIdUsage(node, 1);
-						return;
 					}
 				},
 				"SourceFile:exit"() {

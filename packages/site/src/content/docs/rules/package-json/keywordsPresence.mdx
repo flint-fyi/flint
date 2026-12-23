@@ -51,7 +51,7 @@ npm requires that the `keywords` field in `package.json` is present.
 ### `ignorePrivate`
 
 Whether the property should still be required when the package's `private` property is `true`.
-Defaults to `false`.
+Defaults to `true`.
 
 This option can be useful if the rule is enabled on many `package.json` files and some files differ in privacy.
 
@@ -62,7 +62,7 @@ For example, if your package is local-only and is never published online or made
 
 ## Related Rules
 
-- [keywordsValidity](/rules/package-json/keywordsvalidity) - Enforces that the `keywords` property is valid.
+- [keywordsValidity](/rules/package-json/keywordsvalidity/) - Enforces that the `keywords` property is valid.
 
 ## Further Reading
 

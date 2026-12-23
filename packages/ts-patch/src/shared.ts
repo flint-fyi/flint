@@ -1,4 +1,16 @@
+import { createRequire } from "node:module";
+
 import "./proxy-program.ts";
+
+export function resolveTypeScriptPath(): string {
+	const require = createRequire(import.meta.url);
+	const typescriptPath = require.resolve("typescript");
+	try {
+		return createRequire(typescriptPath).resolve("@typescript/old");
+	} catch {
+		return typescriptPath;
+	}
+}
 
 function replaceOrThrow(
 	source: string,
@@ -55,6 +67,18 @@ return _flintGetExtraSupportedExtensions().some(ext => path.endsWith(ext))
 }
 
 function _changeExtension(path, newExtension)`,
+	);
+
+	source = replaceOrThrow(
+		source,
+		"function getScriptKind(fileName, host) {",
+		(s) => `${s}
+for (const provider of globalThis._flintScriptKindProviders) {
+	const scriptKind = provider(fileName, host);
+	if (scriptKind !== undefined) {
+		return scriptKind;
+	}
+}`,
 	);
 
 	source = replaceOrThrow(

@@ -3,18 +3,63 @@ import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
 import { konamiEmojiBlast } from "@konami-emoji-blast/astro";
 import { defineConfig } from "astro/config";
+import { fontless } from "fontless";
 import { remarkAddTwoslash } from "remark-add-twoslash";
 import { remarkHeadingId } from "remark-custom-heading-id";
 import starlightBlog from "starlight-blog";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightSidebarTopics from "starlight-sidebar-topics";
+import Macros from "unplugin-macros/vite";
+
+interface HastNode {
+	children?: HastNode[];
+	tagName?: string;
+	type: string;
+	value?: string;
+}
+
+// rehype-raw (via hast-util-raw >=9.2) drops empty text nodes,
+// which leaves empty code blocks without the text child that rehype-expressive-code requires.
+function rehypeEmptyCodeText(): (tree: HastNode) => void {
+	return function restoreEmptyCodeText(node: HastNode): void {
+		if (!node.children) {
+			return;
+		}
+
+		const [onlyChild] = node.children;
+		if (
+			node.tagName === "pre" &&
+			node.children.length === 1 &&
+			onlyChild.tagName === "code" &&
+			onlyChild.children &&
+			!onlyChild.children.length
+		) {
+			onlyChild.children.push({ type: "text", value: "" });
+			return;
+		}
+
+		for (const child of node.children) {
+			restoreEmptyCodeText(child);
+		}
+	};
+}
+
+const astro2tsxStubId = "\0astro2tsx-stub";
 
 export default defineConfig({
+	image: {
+		domains: [
+			"ampcode.com",
+			"avatars.githubusercontent.com",
+			"www.netlify.com",
+		],
+	},
 	integrations: [
 		konamiEmojiBlast(),
 		starlight({
 			components: {
 				Head: "./src/components/Head.astro",
+				Header: "./src/components/Header.astro",
 				Hero: "./src/components/Hero.astro",
 				Pagination: "./src/components/Pagination.astro",
 			},
@@ -98,7 +143,6 @@ export default defineConfig({
 										{ label: "Flint", link: "rules/flint" },
 										{ label: "JSX", link: "rules/jsx" },
 										{ label: "Node", link: "rules/node" },
-										{ label: "Performance", link: "rules/performance" },
 										{ label: "Spelling", link: "rules/spelling" },
 									],
 									label: "Focused Plugins",
@@ -106,6 +150,7 @@ export default defineConfig({
 								{
 									items: [
 										{ label: "Astro", link: "rules/astro" },
+										{ label: "Changesets", link: "rules/changesets" },
 										{ label: "CSS", link: "rules/css" },
 										{ label: "Next", link: "rules/next" },
 										{ label: "Nuxt", link: "rules/nuxt" },
@@ -121,13 +166,18 @@ export default defineConfig({
 							label: "Rules",
 							link: "rules",
 						},
+						{
+							icon: "laptop",
+							label: "Playground",
+							link: "playground",
+						},
 					],
-					{ exclude: ["/blog", "/blog/**/*"] },
+					{ exclude: ["/blog", "/blog/**/*", "/playground"] },
 				),
 			],
 			social: [
 				{
-					href: "https://flint.fyi/discord",
+					href: "https://flint.fyi/discord/",
 					icon: "discord",
 					label: "Discord",
 				},
@@ -142,10 +192,11 @@ export default defineConfig({
 			},
 			title: "Flint",
 		}),
-		react(),
+		react({ compiler: true }),
 	],
 	markdown: {
 		processor: unified({
+			rehypePlugins: [rehypeEmptyCodeText],
 			remarkPlugins: [
 				remarkAddTwoslash({
 					excludes: [/content\/docs\/blog/, /content\/docs\/rules\/\w+\/\w+/],
@@ -156,19 +207,57 @@ export default defineConfig({
 	},
 	redirects: {
 		"/discord": "https://discord.gg/cFK3RAUDhy",
-		"/team": "/project/team",
+		"/rules/performance": "/rules/ts/#performancestrict",
+		"/rules/performance/deletes": "/rules/ts/deletes/",
+		"/rules/performance/importednamespacedynamicaccesses":
+			"/rules/ts/importednamespacedynamicaccesses/",
+		"/rules/performance/loopawaits": "/rules/ts/loopawaits/",
+		"/rules/performance/loopfunctions": "/rules/ts/loopfunctions/",
+		"/rules/performance/spreadaccumulators": "/rules/ts/spreadaccumulators/",
+		"/rules/ts/typeassertionsstyles": "/rules/ts/typeassertionstyles/",
+		"/team": "/project/team/",
 	},
 	site: "https://flint.fyi",
+	trailingSlash: "always",
 	vite: {
 		define: {
 			__filename: "import.meta.filename",
 		},
+		plugins: [
+			Macros(),
+			fontless({
+				defaults: { styles: ["normal"] },
+				families: [
+					{ name: "JetBrains Mono", weights: [400, 600] },
+					{ name: "Nunito", weights: [400, 600, 700, 800] },
+					{ name: "Platypi", weights: [800] },
+				],
+				processCSSVariables: true,
+			}),
+			{
+				// The site never converts .astro files to TSX, and once bundled,
+				// @astrojs/astro2tsx can't find the .wasm file it reads relative to itself.
+				enforce: "pre",
+				load(id) {
+					return id === astro2tsxStubId
+						? "export const AstroFrontmatterStatus = {}; export function convertToTsx() { throw new Error('@astrojs/astro2tsx is stubbed in the site build.'); }"
+						: undefined;
+				},
+				name: "flint:stub-astro2tsx",
+				resolveId(id) {
+					return id === "@astrojs/astro2tsx" ? astro2tsxStubId : undefined;
+				},
+			},
+		],
 		resolve: {
 			alias: {
 				// https://github.com/csstree/csstree/issues/314#issuecomment-3794237969
 				"css-tree": "css-tree/dist/csstree.esm",
 			},
 			conditions: ["node", "import", "default", "browser"],
+		},
+		worker: {
+			format: "es",
 		},
 	},
 });

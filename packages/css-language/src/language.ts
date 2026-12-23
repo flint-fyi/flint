@@ -2,7 +2,6 @@ import { parse, walk, type CssNode } from "css-tree";
 
 import {
 	createLanguage,
-	groupFileVisitors,
 	runFileVisitorSubscriptions,
 	type Language,
 } from "@flint.fyi/core";
@@ -31,33 +30,23 @@ export const cssLanguage: Language<CssNodeVisitors, CssFileServices> =
 
 					return {
 						about: data,
+						runFileVisitors: ({ enter, exit }) => {
+							walk(root, {
+								...(enter && {
+									enter: (node: CssNode) => {
+										runFileVisitorSubscriptions(enter, node);
+									},
+								}),
+								...(exit && {
+									leave: (node: CssNode) => {
+										runFileVisitorSubscriptions(exit, node);
+									},
+								}),
+							});
+						},
 						services: { root, sourceText: data.sourceText },
 					};
 				},
 			};
-		},
-		runFileVisitors: (file, fileVisitors) => {
-			const { enter, exit } = groupFileVisitors<CssNode, CssFileServices>(
-				fileVisitors,
-			);
-
-			walk(file.services.root, {
-				...(enter && {
-					enter: (node: CssNode) => {
-						const entering = enter.get(node.type);
-						if (entering !== undefined) {
-							runFileVisitorSubscriptions(entering, node);
-						}
-					},
-				}),
-				...(exit && {
-					leave: (node: CssNode) => {
-						const exiting = exit.get(node.type);
-						if (exiting !== undefined) {
-							runFileVisitorSubscriptions(exiting, node);
-						}
-					},
-				}),
-			});
 		},
 	});

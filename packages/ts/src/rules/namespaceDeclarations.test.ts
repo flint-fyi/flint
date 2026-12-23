@@ -57,6 +57,18 @@ namespace A.B.C {}
 Prefer using ECMAScript modules over legacy TypeScript namespaces.
 `,
 		},
+		{
+			code: `
+declare namespace name {}
+`,
+			fileName: "file.d.ts",
+			options: { allowDefinitionFiles: false },
+			snapshot: `
+declare namespace name {}
+~~~~~~~
+Prefer using ECMAScript modules over legacy TypeScript namespaces.
+`,
+		},
 	],
 	valid: [
 		`
@@ -96,7 +108,6 @@ declare global {
 		{
 			code: `declare namespace name {}`,
 			fileName: "file.d.ts",
-			options: { allowDefinitionFiles: true },
 		},
 	],
 });

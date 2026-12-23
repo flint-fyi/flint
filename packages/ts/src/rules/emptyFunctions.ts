@@ -1,4 +1,8 @@
-import { SyntaxKind, type Node } from "typescript";
+import {
+	isParameterPropertyDeclaration,
+	SyntaxKind,
+	type Node,
+} from "typescript";
 
 import {
 	getTSNodeRange,
@@ -12,6 +16,8 @@ function hasComments(block: AST.Block, sourceFile: AST.SourceFile) {
 	const fullText = sourceFile.getFullText();
 	const openBrace = block.getStart(sourceFile);
 	const closeBrace = block.getEnd();
+	// flint-disable-next-line ts/stringSliceMethods
+	// eslint-disable-next-line unicorn/prefer-string-slice -- relies on substring argument-swapping for statement-less blocks
 	const innerText = fullText.substring(openBrace + 1, closeBrace - 1);
 
 	return /\S+/.test(innerText.trim());
@@ -64,6 +70,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 				},
 				Constructor: (node, { sourceFile }) => {
+					if (
+						node.parameters.some((parameter) =>
+							isParameterPropertyDeclaration(parameter, node),
+						)
+					) {
+						return;
+					}
+
 					checkFunctionBody(node, node.body, sourceFile);
 				},
 				FunctionDeclaration: (node, { sourceFile }) => {

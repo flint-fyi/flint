@@ -1,8 +1,9 @@
-import chalk from "chalk";
+import { styleText } from "node:util";
 
 import { formatReport, type FileReport } from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
 
+import { formatUrl } from "../../formatUrl.ts";
 import { ColorCodes, indenter } from "./constants.ts";
 import { formatCode } from "./formatCode.ts";
 import { formatSuggestion } from "./formatSuggestion.ts";
@@ -15,17 +16,19 @@ export async function* createDetailedReport(
 ): AsyncGenerator<string, void, void> {
 	yield indenter;
 	yield wrapIfNeeded(
-		chalk.hex(ColorCodes.primaryMessage),
+		(text) => styleText(ColorCodes.primaryMessage, text),
 		[
-			chalk.hex(ColorCodes.ruleBracket)("["),
-			chalk
-				.hex(ColorCodes.reportAboutId)
-				.bold(
+			styleText(ColorCodes.ruleBracket, "["),
+			styleText(
+				ColorCodes.reportAboutId,
+				styleText(
+					"bold",
 					report.about.url
 						? formatUrl(report.about.url, report.about.id)
 						: report.about.id,
 				),
-			chalk.hex(ColorCodes.ruleBracket)("]"),
+			),
+			styleText(ColorCodes.ruleBracket, "]"),
 			" ",
 			formatReport(report.data, report.message.primary),
 		].join(""),
@@ -39,7 +42,7 @@ export async function* createDetailedReport(
 	yield indenter;
 	yield " ";
 	yield wrapIfNeeded(
-		chalk.hex(ColorCodes.secondaryMessage).italic,
+		(text) => styleText(ColorCodes.secondaryMessage, styleText("italic", text)),
 		formatReport(report.data, report.message.secondary.join(`\n`)),
 		width,
 	);
@@ -47,13 +50,13 @@ export async function* createDetailedReport(
 
 	if (report.message.suggestions.length > 1) {
 		yield indenter;
-		yield chalk.hex(ColorCodes.suggestionTextHighlight)(" Suggestions:");
+		yield styleText(ColorCodes.suggestionTextHighlight, " Suggestions:");
 		yield "\n";
 		yield* report.message.suggestions
 			.map((suggestion) =>
 				[
 					indenter,
-					chalk.hex(ColorCodes.suggestionMessage)("  • "),
+					styleText(ColorCodes.suggestionMessage, "  • "),
 					formatSuggestion(report.data, suggestion),
 				].join(""),
 			)
@@ -61,22 +64,22 @@ export async function* createDetailedReport(
 	} else {
 		yield `${indenter} `;
 		yield wrapIfNeeded(
-			chalk.hex(ColorCodes.suggestionTextHighlight),
+			(text) => styleText(ColorCodes.suggestionTextHighlight, text),
 			`  Suggestion: ${formatSuggestion(report.data, nullThrows(report.message.suggestions[0], `Report ${report.about.id} message should have at least one suggestion`))}`,
 			width,
 		);
 	}
 
-	if (report.about.url) {
-		yield `\n${indenter}\n${indenter} `;
-		yield chalk
-			.hex(ColorCodes.ruleUrl)
-			.italic(
-				`→ ${formatUrl(report.about.url, report.about.url.replace(/^https:\/\//, ""))}`,
-			);
+	if (!report.about.url) {
+		return;
 	}
-}
 
-function formatUrl(url: string, text: string) {
-	return `\u001B]8;;${url}\u0007${text}\u001B]8;;\u0007`;
+	yield `\n${indenter}\n${indenter} `;
+	yield styleText(
+		ColorCodes.ruleUrl,
+		styleText(
+			"italic",
+			`→ ${formatUrl(report.about.url, report.about.url.replace(/^https:\/\//, ""))}`,
+		),
+	);
 }

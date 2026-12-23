@@ -1,8 +1,8 @@
 {
 	"name": "@flint.fyi/ts",
-	"version": "0.23.3",
+	"version": "0.25.0",
 	"description": "[Experimental] TypeScript language plugin for Flint.",
-	"homepage": "https://flint.fyi/rules/ts",
+	"homepage": "https://flint.fyi/rules/ts/",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/flint-fyi/flint.git",
@@ -11,18 +11,19 @@
 	"license": "MIT",
 	"author": {
 		"name": "Flint Team",
-		"url": "https://flint.fyi/team"
+		"url": "https://flint.fyi/project/team/"
 	},
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"files": [
 		"dist/"
 	],
 	"scripts": {
-		"test": "vitest --project ts"
+		"test": "vitest --config ../../vitest.config.ts --project ts"
 	},
 	"dependencies": {
 		"@eslint-community/regexpp": "catalog:prod",
@@ -49,7 +50,8 @@
 	"publishConfig": {
 		"access": "public",
 		"exports": {
-			".": "./dist/index.mjs"
+			".": "./dist/index.mjs",
+			"./package.json": "./package.json"
 		}
 	}
 }
