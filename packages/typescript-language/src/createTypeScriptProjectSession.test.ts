@@ -253,6 +253,194 @@ describe(createTypeScriptProjectSession, () => {
 		).toMatchObject([{ path: "/repo/second" }]);
 	});
 
+	it("resolves a mapped file to the referenced project that contains it when its nearest config is a solution config", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const mappedFilePath = "/repo/src/Component.vue";
+		host.vfsUpsertFile(
+			configFilePath,
+			JSON.stringify({
+				files: [],
+				references: [
+					{ path: "./tsconfig.json" },
+					{ path: "./missing" },
+					{ path: "./tsconfig.other.json" },
+					{ path: "./tsconfig.partial.json" },
+					{ path: "./configs/app" },
+				],
+			}),
+		);
+		host.vfsUpsertFile(
+			"/repo/configs/app/tsconfig.json",
+			JSON.stringify({
+				compilerOptions: { noLib: true },
+				include: ["../../src"],
+			}),
+		);
+		host.vfsUpsertFile(
+			"/repo/tsconfig.other.json",
+			JSON.stringify({ compilerOptions: { noLib: true }, include: ["other"] }),
+		);
+		host.vfsUpsertFile(
+			"/repo/tsconfig.partial.json",
+			JSON.stringify({
+				compilerOptions: { noLib: true },
+				files: ["src/index.ts"],
+			}),
+		);
+		host.vfsUpsertFile(indexFilePath, "export const value = 1;");
+		host.vfsUpsertFile("/repo/src/helper.ts", "export const helper = 1;");
+		host.vfsUpsertFile("/repo/other/other.ts", "export const other = 1;");
+		host.vfsUpsertFile(mappedFilePath, "<template></template>");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+
+		session.update({ openFiles: [mappedFilePath] });
+		const mappedProject = session.getProjectForFile(mappedFilePath);
+
+		expect(mappedProject?.configFileName).toBe(
+			"/repo/configs/app/tsconfig.flint-overlay.json",
+		);
+		expect(session.getProjectForFile(indexFilePath)).toBe(mappedProject);
+	});
+
+	it("resolves a file to its overlay project when the overlay contains the file", () => {
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(createHost());
+		session.update({ openProjects: [configFilePath] });
+
+		session.update({ changed: [indexFilePath], openFiles: [indexFilePath] });
+
+		expect(session.getProjectForFile(indexFilePath)?.configFileName).toBe(
+			"/repo/tsconfig.flint-overlay.json",
+		);
+	});
+
+	it("resolves a file to the default project when its config's overlay does not contain the file", () => {
+		const host = createHost();
+		const looseFilePath = "/repo/loose.ts";
+		host.vfsUpsertFile(looseFilePath, "export const loose = 1;");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+		session.update({ openProjects: [configFilePath] });
+
+		session.update({ changed: [looseFilePath], openFiles: [looseFilePath] });
+
+		expect(session.getProjectForFile(looseFilePath)?.id).toBe(
+			"/dev/null/inferred",
+		);
+	});
+
+	it("resolves a mapped file to the first referenced project when no referenced project contains it", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const mappedFilePath = "/repo/stories/Story.vue";
+		host.vfsUpsertFile(
+			configFilePath,
+			JSON.stringify({
+				files: [],
+				references: [
+					{ path: "./tsconfig.other.json" },
+					{ path: "./tsconfig.app.json" },
+				],
+			}),
+		);
+		host.vfsUpsertFile(
+			"/repo/tsconfig.app.json",
+			JSON.stringify({ compilerOptions: { noLib: true }, include: ["src"] }),
+		);
+		host.vfsUpsertFile(
+			"/repo/tsconfig.other.json",
+			JSON.stringify({ compilerOptions: { noLib: true }, include: ["other"] }),
+		);
+		host.vfsUpsertFile(indexFilePath, "export const value = 1;");
+		host.vfsUpsertFile("/repo/other/other.ts", "export const other = 1;");
+		host.vfsUpsertFile(mappedFilePath, "<template></template>");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+
+		session.update({ openFiles: [mappedFilePath] });
+
+		expect(session.getProjectForFile(mappedFilePath)?.configFileName).toBe(
+			"/repo/tsconfig.other.flint-overlay.json",
+		);
+	});
+
+	it("resolves a mapped file to its nearest solution config when none of its references exist", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const mappedFilePath = "/repo/src/Component.vue";
+		host.vfsUpsertFile(
+			configFilePath,
+			JSON.stringify({ files: [], references: [{ path: "./missing" }] }),
+		);
+		host.vfsUpsertFile(mappedFilePath, "<template></template>");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+
+		session.update({ openFiles: [mappedFilePath] });
+
+		expect(session.getProjectForFile(mappedFilePath)?.configFileName).toBe(
+			"/repo/tsconfig.flint-overlay.json",
+		);
+	});
+
+	it("resolves no project for a mapped file when no config is above it", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
+		const mappedFilePath = "/elsewhere/Component.vue";
+		host.vfsUpsertFile(mappedFilePath, "<template></template>");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+
+		const snapshot = session.update({ openFiles: [mappedFilePath] });
+
+		expect(session.getProjectForFile(mappedFilePath)).toBeUndefined();
+		expect(snapshot.getProjects()).toEqual([]);
+	});
+
+	it("throws when an authored config cannot be parsed while mappers are registered", () => {
+		const host = createHost();
+		host.vfsUpsertFile(configFilePath, "{");
+		using unregister = {
+			[Symbol.dispose]: registerTypeScriptContentMapper({
+				extensions: [".vue"],
+				packageName: "unused-mapper",
+			}),
+		};
+		using session = createTypeScriptProjectSession(host);
+
+		expect(() => session.update({ openProjects: [configFilePath] })).toThrow(
+			`Could not parse TypeScript config: ${configFilePath}`,
+		);
+	});
+
 	it("uses default lookup when no registered extension applies", () => {
 		using session = createTypeScriptProjectSession(createHost());
 		const snapshot = session.update({ openFiles: [indexFilePath] });
