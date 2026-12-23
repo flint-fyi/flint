@@ -521,6 +521,9 @@ catalogs:
     package-json-validator:
       specifier: ^2.0.0
       version: 2.0.2
+    parse-standard-args:
+      specifier: ^0.6.0
+      version: 0.6.0
     pathe:
       specifier: ^2.0.3
       version: 2.0.3
@@ -1021,6 +1024,9 @@ importers:
       formatly:
         specifier: catalog:prod
         version: 0.14.0
+      parse-standard-args:
+        specifier: catalog:prod
+        version: 0.6.0
       pathe:
         specifier: catalog:prod
         version: 2.0.3
@@ -1033,6 +1039,9 @@ importers:
       wrap-ansi:
         specifier: catalog:prod
         version: 11.0.0
+      zod:
+        specifier: catalog:prod
+        version: 4.6.7
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
