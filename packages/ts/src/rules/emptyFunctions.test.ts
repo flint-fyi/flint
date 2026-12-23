@@ -55,6 +55,16 @@ class Foo { constructor() {} }
 		},
 		{
 			code: `
+class Foo { constructor(name: string) {} }
+`,
+			snapshot: `
+class Foo { constructor(name: string) {} }
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+            Empty functions should contain code or a comment explaining why they are empty.
+`,
+		},
+		{
+			code: `
 class Foo { set bar(value: number) {} }
 `,
 			snapshot: `
@@ -130,6 +140,11 @@ const foo = function() {
 		`const foo = () => { /* empty */ };`,
 		`class Foo { bar() { /* empty */ } }`,
 		`class Foo { constructor() { /* empty */ } }`,
+		`class Foo { constructor(private readonly name: string) {} }`,
+		`class Foo { constructor(public name: string) {} }`,
+		`class Foo { constructor(protected name: string) {} }`,
+		`class Foo { constructor(readonly name: string) {} }`,
+		`class Foo { constructor(first: number, private second: string) {} }`,
 		`declare function foo(): void;`,
 		`abstract class Foo { abstract bar(): void; }`,
 		`

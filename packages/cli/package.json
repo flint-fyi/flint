@@ -34,11 +34,13 @@
 		"debounce": "catalog:prod",
 		"debug-for-file": "catalog:prod",
 		"formatly": "catalog:prod",
+		"parse-standard-args": "catalog:prod",
 		"pathe": "catalog:prod",
 		"string-width": "catalog:prod",
 		"text-table-fast": "catalog:prod",
 		"typescript": "catalog:prod",
-		"wrap-ansi": "catalog:prod"
+		"wrap-ansi": "catalog:prod",
+		"zod": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",

@@ -13,6 +13,8 @@ import RuleSummary from "~/components/RuleSummary.astro";
 Empty functions can reduce readability because readers need to guess whether it's intentional or not.
 If a function is intentionally empty, adding a comment makes the intention clear.
 
+Constructors that declare parameter properties, such as `constructor(private readonly name: string) {}`, are not reported because their parameters assign class properties.
+
 ## Examples
 
 <Tabs>
@@ -72,6 +74,12 @@ class Foo {
 	bar() {
 		/* empty */
 	}
+}
+```
+
+```ts
+class Foo {
+	constructor(private readonly name: string) {}
 }
 ```
 

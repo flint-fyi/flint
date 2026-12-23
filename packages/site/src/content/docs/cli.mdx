@@ -10,6 +10,8 @@ You can run it with `npx` or an equivalent:
 
 <PackageManagers pkg="flint" type="dlx" />
 
+Boolean flags can be negated with a `--no-` prefix, such as `--no-fix`.
+
 ## `lsp`
 
 Starts the Flint language server for editors, communicating over stdin and stdout.
@@ -96,7 +98,7 @@ Enables auto-fixing any number of specific ["suggestions"](/glossary/#suggestion
 Unlike [`--fix`](#--fix), `--fix-suggestions` requires passing in explicit names of suggestions to apply.
 Suggestion names are comprised of the rule plugin `/` rule name `:` suggestion ID.
 
-## `--help`
+## `--help` / `-h`
 
 Prints a help text dialog that explains options and links to this website.
 
@@ -190,7 +192,7 @@ Run with `--interactive --watch` to use both modes.
 
 ## `--presenter`
 
-Which ["presenter"](/glossary/#presenter) to output results using: `brief` or `detailed`.
+Which ["presenter"](/glossary/#presenter) to output results using: `brief`, `detailed`, or `github`.
 By default, `--presenter` is set to `brief`. However, when [`--interactive`](#--interactive) is provided, `--presenter` defaults to `detailed`.
 
 <PackageManagers args="--presenter detailed" pkg="flint" type="dlx" />
@@ -309,7 +311,7 @@ For example, Flint's core TypeScript plugin reports TypeScript type errors (effe
 `--skip-language-reports` can be used to disable those checks.
 You may wish to do this for performance and/or if you run tools like `tsc` separately from Flint.
 
-## `--version`
+## `--version` / `-v`
 
 Prints the current package version of Flint.
 

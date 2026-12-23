@@ -54,6 +54,11 @@ export async function runFormatter(
 				text: originalFileContent,
 			});
 
+			if (result.unsupported) {
+				log("Skipping file unsupported by formatter: %s", filePath);
+				return;
+			}
+
 			if (result.error) {
 				formattingResults.failed.set(
 					filePath,
