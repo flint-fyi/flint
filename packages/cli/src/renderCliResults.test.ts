@@ -1,10 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	createVFSLinterHost,
-	type CacheFormatting,
-	type LintResults,
-} from "@flint.fyi/core";
+import { createVFSLinterHost, type LintResults } from "@flint.fyi/core";
 
 import { runFormatter } from "./formatting/runFormatter.ts";
 import { renderCliResults } from "./renderCliResults.ts";
@@ -54,8 +50,9 @@ describe(renderCliResults, () => {
 
 	it("writes the cache with the formatter's cache data before rendering when formatting succeeds", async () => {
 		const cache = {
+			configs: {},
 			formatted: new Set(["/root/broken.ts"]),
-			formatter: { configs: {}, name: "prettier" },
+			name: "prettier",
 		};
 		vi.mocked(runFormatter).mockResolvedValue({
 			cache,
@@ -67,8 +64,7 @@ describe(renderCliResults, () => {
 			},
 		});
 		const render = vi.fn();
-		const writeCache =
-			vi.fn<(formatting: CacheFormatting | undefined) => Promise<void>>();
+		const writeCache = vi.fn(() => Promise.resolve());
 
 		await renderCliResults(
 			createVFSLinterHost({ caseSensitive: true, cwd: "/root" }),
@@ -82,40 +78,26 @@ describe(renderCliResults, () => {
 		expect(writeCache).toHaveBeenCalledBefore(render);
 	});
 
-	it("writes the cache without formatting data when formatting throws", async () => {
-		const error = new Error("EACCES");
-		vi.mocked(runFormatter).mockRejectedValue(error);
-		const writeCache =
-			vi.fn<(formatting: CacheFormatting | undefined) => Promise<void>>();
+	it.each([
+		["succeeds", () => Promise.resolve()],
+		["also throws", () => Promise.reject(new Error("ENOSPC"))],
+	])(
+		"throws the formatter's error when formatting throws and writing the cache without formatter data %s",
+		async (_, implementation) => {
+			const error = new Error("EACCES");
+			vi.mocked(runFormatter).mockRejectedValue(error);
+			const writeCache = vi.fn(implementation);
 
-		await expect(
-			renderCliResults(
-				createVFSLinterHost({ caseSensitive: true, cwd: "/root" }),
-				lintResults,
-				{ announce: vi.fn(), onQuit: vi.fn(), render: vi.fn() },
-				{},
-				{ ignoreCache: false, startTime: 0, writeCache },
-			),
-		).rejects.toBe(error);
-		expect(writeCache).toHaveBeenCalledExactlyOnceWith(undefined);
-	});
-
-	it("throws the formatter's error when formatting throws and writing the cache also throws", async () => {
-		const error = new Error("EACCES");
-		vi.mocked(runFormatter).mockRejectedValue(error);
-
-		await expect(
-			renderCliResults(
-				createVFSLinterHost({ caseSensitive: true, cwd: "/root" }),
-				lintResults,
-				{ announce: vi.fn(), onQuit: vi.fn(), render: vi.fn() },
-				{},
-				{
-					ignoreCache: false,
-					startTime: 0,
-					writeCache: () => Promise.reject(new Error("ENOSPC")),
-				},
-			),
-		).rejects.toBe(error);
-	});
+			await expect(
+				renderCliResults(
+					createVFSLinterHost({ caseSensitive: true, cwd: "/root" }),
+					lintResults,
+					{ announce: vi.fn(), onQuit: vi.fn(), render: vi.fn() },
+					{},
+					{ ignoreCache: false, startTime: 0, writeCache },
+				),
+			).rejects.toBe(error);
+			expect(writeCache).toHaveBeenCalledExactlyOnceWith(undefined);
+		},
+	);
 });

@@ -1,7 +1,5 @@
-export { areFormatterCachesEqual } from "./cache/areFormatterCachesEqual.ts";
 export { getCacheFilePath } from "./cache/getCacheFilePath.ts";
 export {
-	type CacheFormatting,
 	writeToCache,
 	type WriteToCacheOptions,
 } from "./cache/writeToCache.ts";

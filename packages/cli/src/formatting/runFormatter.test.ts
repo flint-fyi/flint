@@ -49,37 +49,22 @@ describe(runFormatter, () => {
 			host.vfsUpsertFile("/root/dirty.ts", "const value=1;");
 			host.vfsUpsertFile("/root/clean.ts", "const value = 1;\n");
 			host.vfsUpsertFile("/root/changed.ts", "const value=1;");
-			const formatText = vi.fn<Formatter["formatText"]>().mockResolvedValue({
-				formatted: "const value = 1;\n",
-			});
-			vi.mocked(resolveFormatter).mockResolvedValue({
-				checker: vi.fn(),
-				formatText,
-				name: "biome",
-				runner: vi.fn(),
-				testers: {
-					configFile: /biome/,
-					formatScript: /biome/,
-					script: /biome/,
-				},
-			});
+			const formatText = mockFormatter();
 
 			expect(
-				(
-					await runFormatter(
-						host,
-						{
-							...createLintResults(
-								"/root/dirty.ts",
-								"/root/clean.ts",
-								"/root/missing.ts",
-							),
-							changed: new Set(["/root/changed.ts", "/root/dirty.ts"]),
-						},
-						fix,
-					)
-				)?.results,
-			).toEqual({
+				await runFormatter(
+					host,
+					{
+						...createLintResults(
+							"/root/dirty.ts",
+							"/root/clean.ts",
+							"/root/missing.ts",
+						),
+						changed: new Set(["/root/changed.ts", "/root/dirty.ts"]),
+					},
+					fix,
+				),
+			).toHaveProperty("results", {
 				clean: new Set(["/root/clean.ts"]),
 				dirty: new Set(["/root/changed.ts", "/root/dirty.ts"]),
 				failed: new Map(),
@@ -123,14 +108,12 @@ describe(runFormatter, () => {
 		});
 
 		expect(
-			(
-				await runFormatter(
-					host,
-					createLintResults("/root/broken.ts", "/root/dirty.ts"),
-					true,
-				)
-			)?.results,
-		).toEqual({
+			await runFormatter(
+				host,
+				createLintResults("/root/broken.ts", "/root/dirty.ts"),
+				true,
+			),
+		).toHaveProperty("results", {
 			clean: new Set(),
 			dirty: new Set(["/root/dirty.ts"]),
 			failed: new Map([
@@ -162,22 +145,11 @@ describe(runFormatter, () => {
 	it("skips cached files when the formatter and its config files are unchanged since it last needed no changes to them", async () => {
 		const host = createCachingHost();
 		const formatText = mockFormatter();
-		const lintResults = {
-			...createLintResults("/root/clean.ts", "/root/dirty.ts"),
-			cached: new Map([
-				["/root/clean.ts", { formatted: true as const, timestamp: 0 }],
-				["/root/dirty.ts", { timestamp: 0 }],
-			]),
-			cachedFormatter: await createFormatterCache(host),
-		};
 
-		const formatterRun = await runFormatter(host, lintResults, false);
-
-		expect(formatterRun).toEqual({
-			cache: {
-				formatted: new Set(["/root/clean.ts"]),
-				formatter: await createFormatterCache(host),
-			},
+		expect(
+			await runFormatter(host, createCachedLintResults(host), false),
+		).toEqual({
+			cache: undefined,
 			results: {
 				clean: new Set(["/root/clean.ts"]),
 				dirty: new Set(["/root/dirty.ts"]),
@@ -192,97 +164,56 @@ describe(runFormatter, () => {
 		});
 	});
 
-	it.each<[string, (current: FormatterCacheStorage) => FormatterCacheStorage]>([
-		[
-			"the formatter's name changed",
-			(current) => ({ ...current, name: "prettier" }),
-		],
-		["a config file was added", (current) => ({ ...current, configs: {} })],
-		[
-			"a config file was touched",
-			(current) => ({ ...current, configs: { "/root/biome.json": -1 } }),
-		],
-		[
-			"a config file was removed",
-			(current) => ({
-				...current,
-				configs: { ...current.configs, "/root/.editorconfig": 0 },
-			}),
-		],
-	])("formats cached files when %s", async (_, createCachedFormatter) => {
-		const host = createCachingHost();
-		const formatText = mockFormatter();
+	it.each<[string, Partial<FormatterCacheStorage>]>([
+		["name", { name: "prettier" }],
+		["config files", { configs: { "/root/biome.json": -1 } }],
+	])(
+		"formats cached files when the formatter's %s changed",
+		async (_, cachedFormatter) => {
+			const host = createCachingHost();
+			const formatText = mockFormatter();
+			const { cachedFormatter: cache } = createCachedLintResults(host);
 
-		await runFormatter(
-			host,
-			{
-				...createLintResults("/root/clean.ts"),
-				cached: new Map([
-					["/root/clean.ts", { formatted: true as const, timestamp: 0 }],
-				]),
-				cachedFormatter: createCachedFormatter(
-					await createFormatterCache(host),
+			expect(
+				await runFormatter(
+					host,
+					createCachedLintResults(host, cachedFormatter),
+					false,
 				),
-			},
-			false,
-		);
-
-		expect(formatText).toHaveBeenCalledOnce();
-	});
-
-	it("formats changed files when they were cached as formatted", async () => {
-		const host = createCachingHost();
-		const formatText = mockFormatter();
-
-		await runFormatter(
-			host,
-			{
-				...createLintResults("/root/clean.ts"),
-				cached: new Map([
-					["/root/clean.ts", { formatted: true as const, timestamp: 0 }],
-				]),
-				cachedFormatter: await createFormatterCache(host),
-				changed: new Set(["/root/clean.ts"]),
-			},
-			true,
-		);
-
-		expect(formatText).toHaveBeenCalledOnce();
-	});
+			).toHaveProperty("cache", cache);
+			expect(formatText).toHaveBeenCalledTimes(2);
+		},
+	);
 
 	it("formats and returns no cache when given file paths", async () => {
 		const host = createCachingHost();
 		const formatText = mockFormatter();
 
-		const formatterRun = await runFormatter(
-			host,
-			{
-				...createLintResults("/root/clean.ts"),
-				cached: new Map([
-					["/root/clean.ts", { formatted: true as const, timestamp: 0 }],
-				]),
-				cachedFormatter: await createFormatterCache(host),
-			},
-			false,
-			["/root/clean.ts"],
-		);
-
-		expect(formatterRun?.cache).toBeUndefined();
+		expect(
+			await runFormatter(host, createCachedLintResults(host), false, [
+				"/root/clean.ts",
+			]),
+		).toHaveProperty("cache", undefined);
 		expect(formatText).toHaveBeenCalledOnce();
 	});
 
 	it("records unsupported files as formatted and dirty files as not formatted when fixing", async () => {
 		const host = createCachingHost();
 		host.vfsUpsertFile("/root/image.svg", "<svg />");
-		mockFormatter((filePath) => filePath.endsWith(".svg"));
+		mockFormatter();
 
-		const formatterRun = await runFormatter(
-			host,
-			createLintResults("/root/clean.ts", "/root/dirty.ts", "/root/image.svg"),
-			true,
-		);
-
-		expect(formatterRun?.cache?.formatted).toEqual(
+		expect(
+			await runFormatter(
+				host,
+				createLintResults(
+					"/root/clean.ts",
+					"/root/dirty.ts",
+					"/root/image.svg",
+				),
+				true,
+			),
+		).toHaveProperty(
+			"cache.formatted",
 			new Set(["/root/clean.ts", "/root/image.svg"]),
 		);
 	});
@@ -320,14 +251,12 @@ describe(runFormatter, () => {
 		host.vfsUpsertFile(svelte, "<p>{value}</p>");
 
 		expect(
-			(
-				await runFormatter(
-					host,
-					createLintResults(included, ignored, generated, svelte),
-					true,
-				)
-			)?.results,
-		).toEqual({
+			await runFormatter(
+				host,
+				createLintResults(included, ignored, generated, svelte),
+				true,
+			),
+		).toHaveProperty("results", {
 			clean: new Set([generated, ignored]),
 			dirty: new Set([included]),
 			failed: new Map(),
@@ -340,26 +269,32 @@ describe(runFormatter, () => {
 	});
 });
 
+function createCachedLintResults(
+	host: VFSLinterHost,
+	cachedFormatter?: Partial<FormatterCacheStorage>,
+): LintResultsMaybeWithChanges {
+	return {
+		...createLintResults("/root/clean.ts", "/root/dirty.ts"),
+		cachedFormatter: {
+			configs: {
+				"/root/biome.json": nullThrows(
+					host.getFileTouchTimeSync("/root/biome.json"),
+					"Touch time exists",
+				),
+			},
+			formatted: new Set(["/root/clean.ts"]),
+			name: "biome",
+			...cachedFormatter,
+		},
+	};
+}
+
 function createCachingHost(): VFSLinterHost {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 	host.vfsUpsertFile("/root/biome.json", "{}");
 	host.vfsUpsertFile("/root/clean.ts", "const value = 1;\n");
 	host.vfsUpsertFile("/root/dirty.ts", "const value=1;");
 	return host;
-}
-
-async function createFormatterCache(
-	host: VFSLinterHost,
-): Promise<FormatterCacheStorage> {
-	return {
-		configs: {
-			"/root/biome.json": nullThrows(
-				await host.getFileTouchTime("/root/biome.json"),
-				"Touch time exists",
-			),
-		},
-		name: "biome",
-	};
 }
 
 function createLintResults(
@@ -373,12 +308,10 @@ function createLintResults(
 	};
 }
 
-function mockFormatter(
-	isUnsupported: (filePath: string) => boolean = () => false,
-): Mock<Formatter["formatText"]> {
+function mockFormatter(): Mock<Formatter["formatText"]> {
 	const formatText = vi.fn<Formatter["formatText"]>(({ filePath }) =>
 		Promise.resolve(
-			isUnsupported(filePath)
+			filePath.endsWith(".svg")
 				? { unsupported: true }
 				: { formatted: "const value = 1;\n" },
 		),
@@ -388,11 +321,7 @@ function mockFormatter(
 		formatText,
 		name: "biome",
 		runner: vi.fn(),
-		testers: {
-			configFile: /^biome\.json$/,
-			formatScript: /biome/,
-			script: /biome/,
-		},
+		testers: { configFile: /biome/, formatScript: /biome/, script: /biome/ },
 	});
 	return formatText;
 }

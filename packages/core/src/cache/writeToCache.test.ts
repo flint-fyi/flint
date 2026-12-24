@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
-import type { FileCacheStorage } from "../types/cache.ts";
+import type {
+	FileCacheStorage,
+	FormatterCacheStorage,
+} from "../types/cache.ts";
 import type { VFSLinterHost } from "../types/host.ts";
 import type { LanguageReport } from "../types/languages.ts";
 import type { LintResults } from "../types/linting.ts";
 import type { FileReport, ReportMessageData } from "../types/reports.ts";
-import { readFromCache } from "./readFromCache.ts";
+import { readFromCache, type CachedResults } from "./readFromCache.ts";
 import { writeToCache } from "./writeToCache.ts";
 
 const cacheLocation = "/root/cache.json";
@@ -26,22 +29,13 @@ async function roundTrip(
 	languageReports: LanguageReport[] = [],
 	isGlobalDependency?: boolean,
 ): Promise<FileCacheStorage | undefined> {
-	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
-	const allFilePaths = new Set([filePath]);
-	for (const path of [
-		configFilePath,
-		filePath,
-		"package.json",
-		dependencyPath,
-	]) {
-		host.vfsUpsertFile(path, "content");
-	}
+	const host = createHost();
 
 	await writeToCache(
 		host,
 		configFilePath,
 		{
-			allFilePaths,
+			allFilePaths: new Set([filePath]),
 			allFileResults: new Map([
 				[
 					filePath,
@@ -61,14 +55,7 @@ async function roundTrip(
 
 	expect(await host.readFile(cacheLocation)).toEqual(expect.any(String));
 
-	const cached = await readFromCache(
-		host,
-		allFilePaths,
-		configFilePath,
-		cacheLocation,
-	);
-
-	return cached?.files.get(filePath);
+	return (await read(host))?.files.get(filePath);
 }
 
 describe(writeToCache, () => {
@@ -149,101 +136,88 @@ describe(writeToCache, () => {
 		});
 	});
 
-	it("records formatted files, the formatter, and the given timestamp when given formatting", async () => {
+	it("records the given formatter and timestamp when every file isn't cached", async () => {
 		const host = createHost();
-		const formatter = { configs: { "/root/biome.json": 1 }, name: "biome" };
-
-		await writeToCache(
-			host,
-			configFilePath,
-			createLintResults(
-				new Map([[dependencyPath, { timestamp: laterTimestamp }]]),
-			),
-			cacheLocation,
-			{
-				formatting: { formatted: new Set([filePath]), formatter },
-				timestamp: laterTimestamp,
-			},
-		);
-
-		expect(
-			await readFromCache(
-				host,
-				new Set([dependencyPath, filePath]),
-				configFilePath,
-				cacheLocation,
-			),
-		).toEqual({
-			files: new Map([
-				[dependencyPath, { formatted: false, timestamp: laterTimestamp }],
-				[filePath, { formatted: true, timestamp: laterTimestamp }],
-			]),
-			formatter,
-		});
-	});
-
-	it("keeps cached formatted flags and formatter when not given formatting", async () => {
-		const host = createHost();
-		const formatter = { configs: {}, name: "biome" };
+		const formatter = createFormatterCache("biome", dependencyPath, filePath);
 
 		await writeToCache(
 			host,
 			configFilePath,
 			{
 				...createLintResults(
-					new Map([
-						[dependencyPath, { formatted: true, timestamp: laterTimestamp }],
-					]),
+					new Map([[dependencyPath, { timestamp: laterTimestamp }]]),
 				),
-				cachedFormatter: formatter,
+				cachedFormatter: createFormatterCache("prettier"),
 			},
 			cacheLocation,
+			{ formatter, timestamp: laterTimestamp },
 		);
 
-		expect(
-			await readFromCache(
-				host,
-				new Set([dependencyPath, filePath]),
-				configFilePath,
-				cacheLocation,
-			),
-		).toEqual({
+		expect(await read(host)).toEqual({
 			files: new Map([
-				[dependencyPath, { formatted: true, timestamp: laterTimestamp }],
-				[filePath, { timestamp: expect.any(Number) }],
+				[dependencyPath, { timestamp: laterTimestamp }],
+				[filePath, { timestamp: laterTimestamp }],
 			]),
 			formatter,
 		});
 	});
 
+	it("keeps the cached formatter when not given a formatter", async () => {
+		const host = createHost();
+		const cachedFormatter = createFormatterCache("biome", dependencyPath);
+
+		await writeToCache(
+			host,
+			configFilePath,
+			{ ...createLintResults(new Map()), cachedFormatter },
+			cacheLocation,
+		);
+
+		expect((await read(host))?.formatter).toEqual(cachedFormatter);
+	});
+
 	it.each([
-		["skips writing", new Set([filePath]), "biome", false],
-		["writes", new Set<string>(), "biome", true],
-		["writes", new Set([filePath]), "prettier", true],
+		["skips writing", undefined],
+		["writes", createFormatterCache("prettier")],
 	])(
-		"%s when every file is cached and formatted files are %o with formatter %s",
-		async (_, formatted, name, written) => {
+		"%s when every file is cached and the given formatter is %o",
+		async (behavior, formatter) => {
 			const host = createHost();
-			const lintResults: LintResults = {
-				allFilePaths: new Set([filePath]),
-				allFileResults: new Map(),
-				cached: new Map([
-					[filePath, { formatted: true, timestamp: laterTimestamp }],
-				]),
-				cachedFormatter: { configs: {}, name: "biome" },
-				ruleCount: 1,
-			};
 
-			await writeToCache(host, configFilePath, lintResults, cacheLocation, {
-				formatting: { formatted, formatter: { configs: {}, name } },
-			});
+			await writeToCache(
+				host,
+				configFilePath,
+				{
+					...createLintResults(
+						new Map([
+							[dependencyPath, { timestamp: laterTimestamp }],
+							[filePath, { timestamp: laterTimestamp }],
+						]),
+					),
+					cachedFormatter: createFormatterCache("biome"),
+				},
+				cacheLocation,
+				{ formatter },
+			);
 
-			expect(typeof (await host.readFile(cacheLocation))).toBe(
-				written ? "string" : "undefined",
+			expect((await read(host))?.formatter).toEqual(formatter);
+			expect(host.vfsListFiles().has(cacheLocation)).toBe(
+				behavior === "writes",
 			);
 		},
 	);
 });
+
+function createFormatterCache(
+	name: string,
+	...formatted: string[]
+): FormatterCacheStorage {
+	return {
+		configs: { "/root/biome.json": 1 },
+		formatted: new Set(formatted),
+		name,
+	};
+}
 
 function createHost(): VFSLinterHost {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
@@ -267,4 +241,13 @@ function createLintResults(cached: Map<string, FileCacheStorage>): LintResults {
 		cached,
 		ruleCount: 1,
 	};
+}
+
+async function read(host: VFSLinterHost): Promise<CachedResults | undefined> {
+	return await readFromCache(
+		host,
+		new Set([dependencyPath, filePath]),
+		configFilePath,
+		cacheLocation,
+	);
 }

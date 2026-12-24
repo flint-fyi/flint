@@ -1,5 +1,5 @@
 import { resolveFormatter, type Formatter } from "formatly";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
 	createLanguage,
@@ -87,6 +87,65 @@ describe(runCliOnce, () => {
 		expect(formatText).not.toHaveBeenCalled();
 
 		expect(await run(host)).toBe(1);
+		expect(formatText).toHaveBeenCalledOnce();
+	});
+
+	it("formats a file when it changed and was linted without formatting since the last run formatted it", async () => {
+		const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+		onTestFinished(() => {
+			clock.mockRestore();
+		});
+		const host = createHost({ "a.txt": "formatted" });
+		expect(await run(host)).toBe(0);
+
+		clock.mockReturnValue(2000);
+		host.vfsUpsertFile("/root/a.txt", "dirty");
+		expect(await run(host, { "skip-formatting": true })).toBe(0);
+
+		expect(await run(host)).toBe(1);
+		expect(formatText).toHaveBeenCalledTimes(2);
+	});
+
+	it.each(["/root/a.txt", "flint.config.ts", "package.json"])(
+		"formats a file again when %s changed while the last run was formatting",
+		async (changedFile) => {
+			const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+			onTestFinished(() => {
+				clock.mockRestore();
+			});
+			const host = createHost({ "a.txt": "formatted" });
+			formatText.mockImplementationOnce(({ text }) => {
+				clock.mockReturnValue(2000);
+				host.vfsUpsertFile(changedFile, "{}");
+				return Promise.resolve({ formatted: text });
+			});
+
+			await run(host);
+			await run(host);
+
+			expect(formatText).toHaveBeenCalledTimes(2);
+		},
+	);
+
+	it("keeps failing when the formatter can't format a file", async () => {
+		const host = createHost({ "a.txt": "broken" });
+		formatText.mockResolvedValue({ error: new Error("Oh no!") });
+
+		expect(await run(host)).toBe(1);
+		expect(await run(host)).toBe(1);
+	});
+
+	it("skips formatting a formatted file when the config sets the cache location", async () => {
+		vi.mocked(loadConfigDefinition).mockResolvedValue({
+			cacheLocation: "/root/custom.json",
+			filePath: "flint.config.ts",
+			use: [{ files: ["*.txt"], rules: [rule] }],
+		});
+		const host = createHost({ "a.txt": "formatted" });
+
+		await run(host, { "cache-location": undefined });
+		await run(host, { "cache-location": undefined });
+
 		expect(formatText).toHaveBeenCalledOnce();
 	});
 

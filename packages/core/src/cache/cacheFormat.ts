@@ -4,7 +4,7 @@ import z from "zod/v4";
 import { nullThrows } from "@flint.fyi/utils";
 
 import packageJson from "../../package.json" with { type: "json" };
-import type { CacheStorage } from "../types/cache.ts";
+import type { CacheStorage, FormatterCacheStorage } from "../types/cache.ts";
 import { jsonCodec } from "../utils/codecs.ts";
 import { cacheStorageSchemaObject } from "./cacheSchema.ts";
 
@@ -31,9 +31,8 @@ type StoredFile = [
 	metadata?: Record<string, unknown>,
 ];
 
-interface StoredFormatter {
-	configs: StoredConfig[];
-	name: string;
+interface StoredFormatter extends Omit<FormatterCacheStorage, "formatted"> {
+	formatted: number[];
 }
 
 type StoredPath = [prefix: number, suffix: string];
@@ -112,7 +111,7 @@ function hasValidReferences(stored: StoredCache): boolean {
 	}
 	return (
 		stored.configs.every(([path]) => isPath(path)) &&
-		(stored.formatter?.configs.every(([path]) => isPath(path)) ?? true) &&
+		(stored.formatter?.formatted.every(isPath) ?? true) &&
 		stored.files.every(
 			([path, , dependencies]) => isPath(path) && isPathList(dependencies),
 		)
@@ -134,7 +133,8 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 		flintCoreVersion: z.literal(packageJson.version),
 		formatter: z
 			.object({
-				configs: z.array(z.tuple([referenceSchema, z.number()])),
+				configs: z.record(z.string(), z.number()),
+				formatted: z.array(referenceSchema),
 				name: z.string(),
 			})
 			.exactOptional(),
@@ -163,16 +163,13 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 			);
 		pathLists.push(previousPathList);
 	}
-	const decodeConfigs = (configs: StoredConfig[]): Record<string, number> =>
-		Object.fromEntries(
-			configs.map(([path, timestamp]) => [
+	return {
+		configs: Object.fromEntries(
+			stored.configs.map(([path, timestamp]) => [
 				nullThrows(paths[path], "Cached config path exists"),
 				timestamp,
 			]),
-		);
-
-	return {
-		configs: decodeConfigs(stored.configs),
+		),
 		files: Object.fromEntries(
 			stored.files.map(([path, timestamp, dependencies, metadata]) => [
 				nullThrows(paths[path], "Cached file path exists"),
@@ -190,8 +187,12 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 		),
 		...(stored.formatter && {
 			formatter: {
-				configs: decodeConfigs(stored.formatter.configs),
-				name: stored.formatter.name,
+				...stored.formatter,
+				formatted: new Set(
+					stored.formatter.formatted.map((path) =>
+						nullThrows(paths[path], "Cached formatted path exists"),
+					),
+				),
 			},
 		}),
 	};
@@ -216,15 +217,12 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			};
 		},
 	);
-	const encodeConfigs = (configs: Record<string, number>): StoredConfig[] =>
-		Object.entries(configs).map(([path, timestamp]): StoredConfig => [
-			pathTable.getId(path),
-			timestamp,
-		]);
-	const configs = encodeConfigs(storage.configs);
+	const configs = Object.entries(storage.configs).map(
+		([path, timestamp]): StoredConfig => [pathTable.getId(path), timestamp],
+	);
 	const formatter = storage.formatter && {
-		configs: encodeConfigs(storage.formatter.configs),
-		name: storage.formatter.name,
+		...storage.formatter,
+		formatted: Array.from(storage.formatter.formatted, pathTable.getId),
 	};
 
 	// Sorting path lists lets each one share a longer prefix with the one before it.

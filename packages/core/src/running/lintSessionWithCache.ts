@@ -53,7 +53,12 @@ export async function lintSessionWithCache(
 		allFilePaths: session.allFilePaths,
 		allFileResults: new Map(session.storedResults),
 		cached,
-		cachedFormatter: cachedResults?.formatter,
+		cachedFormatter: cachedResults?.formatter && {
+			...cachedResults.formatter,
+			formatted: cachedResults.formatter.formatted.intersection(
+				cachedResults.files,
+			),
+		},
 		ruleCount: session.ruleCount,
 	};
 }

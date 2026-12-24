@@ -15,7 +15,7 @@ export interface LintResults {
 	cached: Map<string, FileCacheStorage> | undefined;
 
 	/**
-	 * The formatter recorded in the cache, if the cache was read.
+	 * The formatter recorded in the cache, with only the formatted files that are still cached.
 	 */
 	cachedFormatter?: FormatterCacheStorage | undefined;
 

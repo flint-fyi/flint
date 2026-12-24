@@ -1,4 +1,8 @@
-import type { CacheFormatting, LinterHost, LintResults } from "@flint.fyi/core";
+import type {
+	FormatterCacheStorage,
+	LinterHost,
+	LintResults,
+} from "@flint.fyi/core";
 
 import type { FormatterRun } from "./formatting/runFormatter.ts";
 import type { OptionsValues } from "./options.ts";
@@ -12,7 +16,7 @@ export interface RenderCliResultsOptions {
 	/**
 	 * Called after formatting and before rendering, to write the cache.
 	 */
-	writeCache?: (formatting: CacheFormatting | undefined) => Promise<void>;
+	writeCache?: (formatter: FormatterCacheStorage | undefined) => Promise<void>;
 }
 
 export async function renderCliResults(
@@ -40,12 +44,8 @@ export async function renderCliResults(
 				formatFilePaths,
 			);
 		} catch (error) {
-			// Still save the lint results.
-			try {
-				await writeCache?.(undefined);
-			} catch {
-				// Report the formatter's error over any from writing the cache.
-			}
+			// Still save the lint results, reporting only the formatter's error.
+			await writeCache?.(undefined).catch(() => undefined);
 			throw error;
 		}
 	}

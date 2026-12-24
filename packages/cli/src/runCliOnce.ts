@@ -64,13 +64,13 @@ export async function runCliOnce(
 	const exitCode = await renderCliResults(host, lintResults, renderer, values, {
 		ignoreCache,
 		startTime,
-		writeCache: async (formatting) => {
+		writeCache: async (formatter) => {
 			await writeToCache(
 				host,
 				configDefinition.filePath,
 				lintResults,
 				cacheLocation,
-				{ formatting, timestamp: lintedTimestamp },
+				{ formatter, timestamp: lintedTimestamp },
 			);
 		},
 	});
