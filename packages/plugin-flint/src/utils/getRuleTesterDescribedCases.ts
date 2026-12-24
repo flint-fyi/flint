@@ -1,4 +1,4 @@
-import type { AST } from "@flint.fyi/typescript-language";
+import type { AST, Checker } from "@flint.fyi/typescript-language";
 import { isTruthy } from "@flint.fyi/utils";
 
 import { getRuleTesterCaseArrays } from "./getRuleTesterCaseArrays.ts";
@@ -12,8 +12,9 @@ export interface RuleTesterDescribedCases {
 
 export function getRuleTesterDescribedCases(
 	node: AST.CallExpression,
+	typeChecker: Checker,
 ): RuleTesterDescribedCases | undefined {
-	const arrays = getRuleTesterCaseArrays(node);
+	const arrays = getRuleTesterCaseArrays(node, typeChecker);
 	if (!arrays) {
 		return;
 	}

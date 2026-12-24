@@ -67,6 +67,260 @@ ruleTester.describe(rule, {
 
 `,
 		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const { describe } = new RuleTester();
+
+describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const { describe } = new RuleTester();
+
+describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const { describe: describeRule } = new RuleTester();
+
+describeRule(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const { describe: describeRule } = new RuleTester();
+
+describeRule(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const ruleTester = new RuleTester();
+const describeRule = ruleTester.describe.bind(ruleTester);
+
+describeRule(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const ruleTester = new RuleTester();
+const describeRule = ruleTester.describe.bind(ruleTester);
+
+describeRule(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+new RuleTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+new RuleTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const testers = { rule: new RuleTester() };
+
+testers.rule.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const testers = { rule: new RuleTester() };
+
+testers.rule.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const ruleTester = new RuleTester();
+
+ruleTester["describe"](rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const ruleTester = new RuleTester();
+
+ruleTester["describe"](rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class CustomTester extends RuleTester {}
+
+const customTester = new CustomTester();
+
+customTester.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class CustomTester extends RuleTester {}
+
+const customTester = new CustomTester();
+
+customTester.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class CustomTester extends RuleTester {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+const customTester = new CustomTester();
+
+customTester.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class CustomTester extends RuleTester {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+const customTester = new CustomTester();
+
+customTester.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
 	],
 	valid: [
 		`
@@ -109,6 +363,47 @@ ruleTester.describe(rule, {
 	valid: [
 		"a",
 		{ code: "b" },
+	],
+	invalid: []
+});
+`,
+		`
+import rule from "../ruleCreationMethods";
+
+declare const other: {
+	describe(rule: unknown, cases: unknown): void;
+};
+
+other.describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+		`
+import rule from "../ruleCreationMethods";
+
+declare function describe(rule: unknown, cases: unknown): void;
+
+describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+		`
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class CustomTester extends RuleTester {
+	compare(rule: unknown, cases: unknown): void {}
+}
+
+new CustomTester().compare(rule, {
+	valid: [
+		{ code: "a", only: true },
 	],
 	invalid: []
 });
