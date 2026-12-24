@@ -9,7 +9,7 @@ import {
 } from "./lintSessionWithCache.ts";
 
 export interface RunConfigOptions extends LintSessionWithCacheOptions {
-	skipCacheWrite?: boolean;
+	skipCacheWrite?: boolean | undefined;
 }
 
 export async function runConfig(

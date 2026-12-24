@@ -17,7 +17,7 @@ export const options: z.ZodObject<{
 		.boolean()
 		.optional()
 		.describe(
-			"Whether to ignore any existing cache data on disk. This will cause a full re-lint of all linted files.",
+			"Whether to ignore any existing cache data on disk. This will cause a full re-lint and re-format of all linted files.",
 		),
 	"cache-location": z
 		.string()

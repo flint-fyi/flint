@@ -2,7 +2,11 @@
 import z from "zod/v4";
 
 import type { BaseAbout } from "../types/about.ts";
-import type { CacheStorage, FileCacheStorage } from "../types/cache.ts";
+import type {
+	CacheStorage,
+	FileCacheStorage,
+	FormatterCacheStorage,
+} from "../types/cache.ts";
 import type {
 	Fix,
 	Suggestion,
@@ -102,7 +106,14 @@ const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	timestamp: z.number(),
 });
 
+const formatterCacheStorageSchema: z.ZodType<FormatterCacheStorage> = z.object({
+	configs: z.record(z.string(), z.number()),
+	formatted: z.set(z.string()),
+	name: z.string(),
+});
+
 export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
 	configs: z.record(z.string(), z.number()),
 	files: z.record(z.string(), fileCacheStorageSchema),
+	formatter: formatterCacheStorageSchema.exactOptional(),
 });

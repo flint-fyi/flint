@@ -69,6 +69,7 @@ export type {
 	CacheStorage,
 	FileCacheImpacts,
 	FileCacheStorage,
+	FormatterCacheStorage,
 } from "./types/cache.ts";
 export type {
 	Change,

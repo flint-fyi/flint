@@ -1,22 +1,40 @@
+import { isDeepStrictEqual } from "node:util";
+
 import { debugForFile } from "debug-for-file";
 import { resolveFormatter } from "formatly";
 
 import type {
+	FormatterCacheStorage,
 	FormattingResults,
 	LinterHost,
 	LintResultsMaybeWithChanges,
 } from "@flint.fyi/core";
 
 import { pluralize } from "../presenters/pluralize.ts";
+import { collectFormatterConfigs } from "./collectFormatterConfigs.ts";
 
 const log = debugForFile(import.meta.url);
 
+export interface FormatterRun {
+	/**
+	 * What to record in the cache, if it changed.
+	 */
+	cache: FormatterCacheStorage | undefined;
+
+	results: FormattingResults;
+}
+
+/**
+ * Formats changed files and the given file paths, or else all linted files.
+ * Without file paths, skips cached files the formatter needed no changes to last time,
+ * if the formatter and its config files are unchanged.
+ */
 export async function runFormatter(
 	host: LinterHost,
 	lintResults: LintResultsMaybeWithChanges,
 	fix: boolean | undefined,
 	filePaths?: Iterable<string>,
-): Promise<FormattingResults | undefined> {
+): Promise<FormatterRun | undefined> {
 	const configRoot = host.getRepositoryRoot() ?? host.getCurrentDirectory();
 	const formatter = await resolveFormatter(configRoot);
 
@@ -25,21 +43,44 @@ export async function runFormatter(
 		return undefined;
 	}
 
+	const { cachedFormatter } = lintResults;
+	const configs =
+		filePaths === undefined
+			? await collectFormatterConfigs(
+					host,
+					configRoot,
+					formatter.testers.configFile,
+					lintResults.allFilePaths,
+				)
+			: undefined;
 	const allFilePaths = new Set([
 		...(lintResults.changed ?? []),
 		...(filePaths ?? lintResults.allFilePaths),
 	]);
-	log("Running %s on %s", formatter.name, pluralize(allFilePaths.size, "file"));
+	const formatted = allFilePaths.intersection(
+		cachedFormatter?.name === formatter.name &&
+			isDeepStrictEqual(cachedFormatter.configs, configs)
+			? cachedFormatter.formatted
+			: new Set(),
+	);
+	const uncachedFilePaths = allFilePaths.difference(formatted);
 
 	const formattingResults: FormattingResults = {
-		clean: new Set<string>(),
+		clean: new Set(formatted),
 		dirty: new Set<string>(),
 		failed: new Map<string, string>(),
 		written: !!fix,
 	};
 
+	log(
+		"Running %s on %s, skipping %s cached as formatted",
+		formatter.name,
+		pluralize(uncachedFilePaths.size, "file"),
+		pluralize(formatted.size, "file"),
+	);
+
 	await Promise.all(
-		Array.from(allFilePaths, async (filePath) => {
+		Array.from(uncachedFilePaths, async (filePath) => {
 			// TODO: This duplicates the reading of files in languages themselves.
 			const originalFileContent = await host.readFile(filePath);
 
@@ -55,6 +96,7 @@ export async function runFormatter(
 			});
 
 			if (result.unsupported) {
+				formatted.add(filePath);
 				log("Skipping file unsupported by formatter: %s", filePath);
 				return;
 			}
@@ -69,6 +111,7 @@ export async function runFormatter(
 			}
 
 			if (originalFileContent === result.formatted) {
+				formatted.add(filePath);
 				formattingResults.clean.add(filePath);
 				log("No formatting changes for file: %s", filePath);
 				return;
@@ -91,5 +134,10 @@ export async function runFormatter(
 		pluralize(formattingResults.failed.size, "file"),
 	);
 
-	return formattingResults;
+	const cache = configs && { configs, formatted, name: formatter.name };
+
+	return {
+		cache: isDeepStrictEqual(cache, cachedFormatter) ? undefined : cache,
+		results: formattingResults,
+	};
 }
