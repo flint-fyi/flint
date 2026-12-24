@@ -22,16 +22,23 @@ const sharedConfigFileNames = new Set([
 	"yarn.lock",
 ]);
 
-// Lockfiles can change before the formatter and its plugins are installed,
-// so these files that package managers write on each install are checked too.
-const installStateFileNames = [
-	".package-lock.json",
-	".pnpm/lock.yaml",
-	".upm.lock",
-	".vlt-lock.json",
-	".yarn-integrity",
-	".yarn-state.yml",
-];
+const nestedFileNames = new Map([
+	[".config", ["dprint.json", "dprint.jsonc"]],
+	[".git", ["info/exclude"]],
+	[
+		// Lockfiles can change before the formatter and its plugins are installed,
+		// so these files that package managers write on each install are checked too.
+		"node_modules",
+		[
+			".package-lock.json",
+			".pnpm/lock.yaml",
+			".upm.lock",
+			".vlt-lock.json",
+			".yarn-integrity",
+			".yarn-state.yml",
+		],
+	],
+]);
 
 /**
  * Finds the touch times of files that can change the formatter's output,
@@ -68,13 +75,13 @@ export async function collectFormatterConfigs(
 		const touchTimes = await Promise.all(
 			Array.from(directories.values(), async (directory) => {
 				const entries = await readDirectoryIfPossible(host, directory);
-				const installStatePaths = entries.some(
-					({ name, type }) => type === "directory" && name === "node_modules",
-				)
-					? installStateFileNames.map((name) =>
-							join(directory, "node_modules", name),
-						)
-					: [];
+				const nestedPaths = entries.flatMap(({ name, type }) =>
+					type === "directory"
+						? (nestedFileNames.get(name) ?? []).map((nestedFileName) =>
+								join(directory, name, nestedFileName),
+							)
+						: [],
+				);
 
 				const configs = await Promise.all(
 					entries
@@ -92,19 +99,16 @@ export async function collectFormatterConfigs(
 							] as const;
 						}),
 				);
-				const installStates = await Promise.all(
-					installStatePaths.map(
-						async (installStatePath) =>
-							[
-								installStatePath,
-								await host.getFileTouchTime(installStatePath),
-							] as const,
+				const nestedConfigs = await Promise.all(
+					nestedPaths.map(
+						async (nestedPath) =>
+							[nestedPath, await host.getFileTouchTime(nestedPath)] as const,
 					),
 				);
 
 				return [
 					...configs,
-					...installStates.filter(([, touchTime]) => touchTime !== undefined),
+					...nestedConfigs.filter(([, touchTime]) => touchTime !== undefined),
 				];
 			}),
 		);

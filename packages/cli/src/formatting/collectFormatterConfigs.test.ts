@@ -82,6 +82,30 @@ describe(collectFormatterConfigs, () => {
 		).toEqual({ "/root/node_modules/.pnpm/lock.yaml": expect.any(Number) });
 	});
 
+	it("collects only files that affect formatting when .config and .git directories have others", async () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		for (const filePath of [
+			"/root/.config/dprint.json",
+			"/root/.config/other.json",
+			"/root/.git/config",
+			"/root/.git/info/exclude",
+			"/root/packages/a/.config/dprint.jsonc",
+			"/root/packages/a/index.ts",
+		]) {
+			host.vfsUpsertFile(filePath, "");
+		}
+
+		expect(
+			await collectFormatterConfigs(host, "/root", formatter, [
+				"/root/packages/a/index.ts",
+			]),
+		).toEqual({
+			"/root/.config/dprint.json": expect.any(Number),
+			"/root/.git/info/exclude": expect.any(Number),
+			"/root/packages/a/.config/dprint.jsonc": expect.any(Number),
+		});
+	});
+
 	it("collects config files in other directories when a directory can't be listed", async () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/home/me" });
 		host.vfsUpsertFile("/home/me/.prettierrc", "");
