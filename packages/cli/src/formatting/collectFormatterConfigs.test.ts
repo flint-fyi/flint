@@ -31,7 +31,6 @@ describe(collectFormatterConfigs, () => {
 			"/repos/root/packages/a/.editorconfig",
 			"/repos/root/packages/a/src/index.ts",
 			"/repos/root/packages/a/.ignore",
-			"/repos/root/packages/a/oxfmt.config.js",
 			"/repos/root/packages/a/package.yaml",
 			"/repos/root/packages/b/.prettierrc",
 		]) {
@@ -48,7 +47,6 @@ describe(collectFormatterConfigs, () => {
 			"/repos/root/.prettierrc": expect.any(Number),
 			"/repos/root/packages/a/.editorconfig": expect.any(Number),
 			"/repos/root/packages/a/.ignore": expect.any(Number),
-			"/repos/root/packages/a/oxfmt.config.js": expect.any(Number),
 			"/repos/root/packages/a/package.yaml": expect.any(Number),
 			"/repos/root/pnpm-lock.yaml": expect.any(Number),
 		});
