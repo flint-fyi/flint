@@ -1,5 +1,5 @@
 import { resolveFormatter, type Formatter } from "formatly";
-import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	createLanguage,
@@ -72,8 +72,12 @@ describe(runCliOnce, () => {
 		},
 	);
 
-	it("keeps reporting a file when the last run found it not formatted", async () => {
+	it.each([
+		["found it not formatted", { formatted: "formatted" }],
+		["couldn't format it", { error: new Error("Oh no!") }],
+	])("keeps failing for a file when the last run %s", async (_, result) => {
 		const host = createHost({ "a.txt": "dirty" });
+		formatText.mockResolvedValue(result);
 
 		expect(await run(host)).toBe(1);
 		expect(await run(host)).toBe(1);
@@ -91,10 +95,7 @@ describe(runCliOnce, () => {
 	});
 
 	it("formats a file when it changed and was linted without formatting since the last run formatted it", async () => {
-		const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
-		onTestFinished(() => {
-			clock.mockRestore();
-		});
+		using clock = vi.spyOn(Date, "now").mockReturnValue(1000);
 		const host = createHost({ "a.txt": "formatted" });
 		expect(await run(host)).toBe(0);
 
@@ -109,10 +110,7 @@ describe(runCliOnce, () => {
 	it.each(["/root/a.txt", "flint.config.ts", "package.json"])(
 		"formats a file again when %s changed while the last run was formatting",
 		async (changedFile) => {
-			const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
-			onTestFinished(() => {
-				clock.mockRestore();
-			});
+			using clock = vi.spyOn(Date, "now").mockReturnValue(1000);
 			const host = createHost({ "a.txt": "formatted" });
 			formatText.mockImplementationOnce(({ text }) => {
 				clock.mockReturnValue(2000);
@@ -126,14 +124,6 @@ describe(runCliOnce, () => {
 			expect(formatText).toHaveBeenCalledTimes(2);
 		},
 	);
-
-	it("keeps failing when the formatter can't format a file", async () => {
-		const host = createHost({ "a.txt": "broken" });
-		formatText.mockResolvedValue({ error: new Error("Oh no!") });
-
-		expect(await run(host)).toBe(1);
-		expect(await run(host)).toBe(1);
-	});
 
 	it("skips formatting a formatted file when the config sets the cache location", async () => {
 		vi.mocked(loadConfigDefinition).mockResolvedValue({

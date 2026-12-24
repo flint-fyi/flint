@@ -11,17 +11,7 @@ async function collect(
 	const configs = await collectFormatterConfigs(
 		host,
 		"/repos/root",
-		{
-			checker: vi.fn(),
-			formatText: vi.fn(),
-			name: "prettier",
-			runner: vi.fn(),
-			testers: {
-				configFile: /^\.prettierrc$/,
-				formatScript: /prettier/,
-				script: /prettier/,
-			},
-		},
+		/^\.prettierrc$/,
 		filePaths,
 	);
 	return Object.keys(configs).toSorted();
@@ -53,7 +43,11 @@ describe(collectFormatterConfigs, () => {
 		);
 
 		expect(
-			await collect(host, "packages/a/src/index.ts", "/repos/root/README.md"),
+			await collect(
+				host,
+				"/repos/root/packages/a/src/index.ts",
+				"/repos/root/README.md",
+			),
 		).toEqual(configPaths);
 	});
 
@@ -72,7 +66,9 @@ describe(collectFormatterConfigs, () => {
 			"/repos/root/node_modules/other/package.json",
 		);
 
-		expect(await collect(host, "packages/a/index.ts")).toEqual(configPaths);
+		expect(await collect(host, "/repos/root/packages/a/index.ts")).toEqual(
+			configPaths,
+		);
 	});
 
 	it("collects config files in other directories when a directory can't be listed", async () => {
@@ -83,7 +79,7 @@ describe(collectFormatterConfigs, () => {
 				: Promise.resolve(host.readDirectorySync(directory)),
 		);
 
-		expect(await collect(host, "index.ts")).toEqual([
+		expect(await collect(host, "/repos/root/index.ts")).toEqual([
 			"/repos/root/.prettierrc",
 		]);
 	});
@@ -99,7 +95,7 @@ describe(collectFormatterConfigs, () => {
 				: Promise.resolve(host.getFileTouchTimeSync(filePath)),
 		);
 
-		expect(await collect(host, "index.ts")).toEqual([
+		expect(await collect(host, "/repos/root/index.ts")).toEqual([
 			"/repos/root/.prettierrc",
 		]);
 	});

@@ -1,5 +1,4 @@
-import type { Formatter } from "formatly";
-import { dirname, join, resolve } from "pathe";
+import { dirname, join } from "pathe";
 
 import type { LinterHost } from "@flint.fyi/core";
 
@@ -47,18 +46,15 @@ const sharedConfigPaths = [
 export async function collectFormatterConfigs(
 	host: LinterHost,
 	configRoot: string,
-	formatter: Formatter,
+	configFileTester: RegExp,
 	filePaths: Iterable<string>,
 ): Promise<Record<string, number>> {
-	const currentDirectory = host.getCurrentDirectory();
 	const configs: Record<string, number> = {};
 	const directories = new Set<string>();
 
 	for (let directory of [
 		configRoot,
-		...Array.from(filePaths, (filePath) =>
-			dirname(resolve(currentDirectory, filePath)),
-		),
+		...Array.from(filePaths, (filePath) => dirname(filePath)),
 	]) {
 		while (!directories.has(directory)) {
 			directories.add(directory);
@@ -71,7 +67,7 @@ export async function collectFormatterConfigs(
 			// Directories above the config root may not be listable, such as a restricted /home.
 			const entries = await host.readDirectory(directory).catch(() => []);
 			const configPaths = entries.flatMap(({ name }) =>
-				formatter.testers.configFile.test(name)
+				configFileTester.test(name)
 					? [name]
 					: sharedConfigPaths.filter(
 							(configPath) =>

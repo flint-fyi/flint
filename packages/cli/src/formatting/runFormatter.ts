@@ -49,7 +49,7 @@ export async function runFormatter(
 			? await collectFormatterConfigs(
 					host,
 					configRoot,
-					formatter,
+					formatter.testers.configFile,
 					lintResults.allFilePaths,
 				)
 			: undefined;
