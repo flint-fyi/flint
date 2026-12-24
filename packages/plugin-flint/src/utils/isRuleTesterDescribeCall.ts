@@ -32,7 +32,6 @@ function isRuleTesterType(type: ts.Type, typeChecker: Checker): boolean {
 
 	return (
 		symbol.getName() === "RuleTester" ||
-		// Class expressions and instantiated generics only list bases on their declared type.
 		!!typeChecker
 			.getDeclaredTypeOfSymbol(symbol)
 			.getBaseTypes()
