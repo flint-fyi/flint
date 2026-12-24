@@ -21,6 +21,10 @@ export function isRuleTesterDescribeCall(
 }
 
 function isRuleTesterType(type: ts.Type, typeChecker: Checker): boolean {
+	if (type.isIntersection()) {
+		return type.types.some((subtype) => isRuleTesterType(subtype, typeChecker));
+	}
+
 	const symbol = type.getSymbol();
 	if (!symbol) {
 		return false;

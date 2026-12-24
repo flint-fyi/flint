@@ -405,6 +405,60 @@ new CustomTester().describe(rule, {
 });
 `,
 		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+type Constructor = new (...parameters: any[]) => RuleTester;
+
+function withLogging<Base extends Constructor>(base: Base) {
+	return class extends base {
+		logging = true;
+	};
+}
+
+class CustomTester extends withLogging(RuleTester) {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+type Constructor = new (...parameters: any[]) => RuleTester;
+
+function withLogging<Base extends Constructor>(base: Base) {
+	return class extends base {
+		logging = true;
+	};
+}
+
+class CustomTester extends withLogging(RuleTester) {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
 	],
 	valid: [
 		`
@@ -486,6 +540,22 @@ class CustomTester extends RuleTester {
 }
 
 new CustomTester().compare(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+		`
+import rule from "../ruleCreationMethods";
+
+declare const Unknown: any;
+
+class OtherTester extends Unknown {
+	describe(rule: unknown, cases: unknown): void {}
+}
+
+new OtherTester().describe(rule, {
 	valid: [
 		{ code: "a", only: true },
 	],
