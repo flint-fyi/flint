@@ -100,7 +100,7 @@ const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 
 const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	dependencies: z.array(z.string()).exactOptional(),
-	formatted: z.literal(true).exactOptional(),
+	formatted: z.boolean().exactOptional(),
 	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),

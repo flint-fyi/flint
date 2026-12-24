@@ -175,7 +175,7 @@ describe(writeToCache, () => {
 			),
 		).toEqual({
 			files: new Map([
-				[dependencyPath, { timestamp: laterTimestamp }],
+				[dependencyPath, { formatted: false, timestamp: laterTimestamp }],
 				[filePath, { formatted: true, timestamp: laterTimestamp }],
 			]),
 			formatter,

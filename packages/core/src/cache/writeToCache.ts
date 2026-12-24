@@ -54,19 +54,10 @@ export async function writeToCache(
 	const withFormatting = (
 		filePath: string,
 		fileCached: FileCacheStorage,
-	): FileCacheStorage => {
-		if (!formatting) {
-			return fileCached;
-		}
-
-		if (formatting.formatted.has(filePath)) {
-			return { ...fileCached, formatted: true };
-		}
-
-		const unformatted = { ...fileCached };
-		delete unformatted.formatted;
-		return unformatted;
-	};
+	): FileCacheStorage =>
+		formatting
+			? { ...fileCached, formatted: formatting.formatted.has(filePath) }
+			: fileCached;
 
 	const storage: CacheStorage = {
 		configs: {

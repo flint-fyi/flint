@@ -14,8 +14,9 @@ export interface FileCacheImpacts {
 export interface FileCacheStorage extends FileCacheImpacts {
 	/**
 	 * Whether the formatter needed no changes to the file, or doesn't support it, the last time it ran.
+	 * Missing if the formatter hasn't run since the file was linted.
 	 */
-	formatted?: true;
+	formatted?: boolean;
 
 	isGlobalDependency?: true;
 	languageReports?: LanguageReport[];
