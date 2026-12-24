@@ -1,4 +1,5 @@
-import { SyntaxKind, type Type } from "typescript";
+import type ts from "typescript";
+import { SyntaxKind } from "typescript";
 
 import type { AST, Checker } from "@flint.fyi/typescript-language";
 
@@ -12,13 +13,25 @@ export function isRuleTesterDescribeCall(
 		declaration?.kind === SyntaxKind.MethodDeclaration &&
 		declaration.name.kind === SyntaxKind.Identifier &&
 		declaration.name.text === "describe" &&
-		isRuleTesterType(typeChecker.getTypeAtLocation(declaration.parent))
+		isRuleTesterType(
+			typeChecker.getTypeAtLocation(declaration.parent),
+			typeChecker,
+		)
 	);
 }
 
-function isRuleTesterType(type: Type): boolean {
+function isRuleTesterType(type: ts.Type, typeChecker: Checker): boolean {
+	const symbol = type.getSymbol();
+	if (!symbol) {
+		return false;
+	}
+
 	return (
-		type.getSymbol()?.getName() === "RuleTester" ||
-		!!type.getBaseTypes()?.some(isRuleTesterType)
+		symbol.getName() === "RuleTester" ||
+		// Class expressions and instantiated generics only list bases on their declared type.
+		!!typeChecker
+			.getDeclaredTypeOfSymbol(symbol)
+			.getBaseTypes()
+			?.some((baseType) => isRuleTesterType(baseType, typeChecker))
 	);
 }

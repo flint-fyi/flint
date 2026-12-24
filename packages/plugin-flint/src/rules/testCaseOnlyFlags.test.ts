@@ -321,6 +321,90 @@ customTester.describe(rule, {
 });
 `,
 		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const CustomTester = class extends RuleTester {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+};
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+const CustomTester = class extends RuleTester {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+};
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
+		{
+			code: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class GenericTester<T> extends RuleTester {
+	value?: T;
+}
+
+class CustomTester extends GenericTester<string> {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+	],
+	invalid: []
+});
+`,
+			snapshot: `
+import { RuleTester } from "@flint.fyi/rule-tester";
+import rule from "../ruleCreationMethods";
+
+class GenericTester<T> extends RuleTester {
+	value?: T;
+}
+
+class CustomTester extends GenericTester<string> {
+	override describe(...parameters: Parameters<RuleTester["describe"]>): void {
+		super.describe(...parameters);
+	}
+}
+
+new CustomTester().describe(rule, {
+	valid: [
+		{ code: "a", only: true },
+		             ~~~~~~~~~~
+		             Do not commit test cases with \`only: true\`.
+	],
+	invalid: []
+});
+`,
+		},
 	],
 	valid: [
 		`
@@ -370,11 +454,11 @@ ruleTester.describe(rule, {
 		`
 import rule from "../ruleCreationMethods";
 
-declare const other: {
-	describe(rule: unknown, cases: unknown): void;
-};
+class OtherTester {
+	describe(rule: unknown, cases: unknown): void {}
+}
 
-other.describe(rule, {
+new OtherTester().describe(rule, {
 	valid: [
 		{ code: "a", only: true },
 	],
