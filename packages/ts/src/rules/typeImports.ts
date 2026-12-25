@@ -12,8 +12,7 @@ import {
 import { ruleCreator } from "./ruleCreator.ts";
 
 interface ImportedSpecifier {
-	local: AST.Identifier;
-	specifier: ImportSpecifierNode;
+	references: AST.Identifier[];
 	symbol: Symbol | undefined;
 }
 
@@ -183,19 +182,6 @@ function getTypeKeywordRange(node: AST.AnyNode, sourceFile: AST.SourceFile) {
 	}
 
 	return getTSNodeRange(node, sourceFile);
-}
-
-function isInImportDeclaration(node: AST.AnyNode) {
-	let current = node;
-	while (current.kind !== SyntaxKind.SourceFile) {
-		if (current.kind === SyntaxKind.ImportDeclaration) {
-			return true;
-		}
-
-		current = current.parent;
-	}
-
-	return false;
 }
 
 function isInlineTypeSpecifier(specifier: ImportSpecifierNode) {
@@ -412,8 +398,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 
 					const sourceImportsMap: Record<string, SourceImports> = {};
-					const importedSpecifiers: ImportedSpecifier[] = [];
-					const references = new Map<ImportedSpecifier, AST.Identifier[]>();
+					const importedSpecifiers = new Map<
+						ImportSpecifierNode,
+						ImportedSpecifier
+					>();
+					const importedSpecifiersByName = new Map<
+						string,
+						ImportedSpecifier[]
+					>();
 
 					for (const statement of node.statements) {
 						if (
@@ -438,31 +430,38 @@ export default ruleCreator.createRule(typescriptLanguage, {
 							}
 
 							const local = getSpecifierLocal(specifier);
-							const importedSpecifier = {
-								local,
-								specifier,
+							const importedSpecifier: ImportedSpecifier = {
+								references: [],
 								symbol: getReferencedSymbol(typeChecker, local),
 							};
 
-							importedSpecifiers.push(importedSpecifier);
-							references.set(importedSpecifier, []);
+							importedSpecifiers.set(specifier, importedSpecifier);
+							const sameNameSpecifiers = importedSpecifiersByName.get(
+								local.text,
+							);
+							if (sameNameSpecifiers) {
+								sameNameSpecifiers.push(importedSpecifier);
+							} else {
+								importedSpecifiersByName.set(local.text, [importedSpecifier]);
+							}
 						}
 					}
 
 					function collectReferences(node: AST.AnyNode) {
-						if (
-							node.kind === SyntaxKind.Identifier &&
-							!isInImportDeclaration(node)
-						) {
-							const symbol = getReferencedSymbol(typeChecker, node);
-							const importedSpecifier = importedSpecifiers.find(
-								(specifier) =>
-									specifier.local.text === node.text &&
-									(!specifier.symbol || specifier.symbol === symbol),
-							);
+						if (node.kind === SyntaxKind.ImportDeclaration) {
+							return;
+						}
 
-							if (importedSpecifier) {
-								references.get(importedSpecifier)?.push(node);
+						if (node.kind === SyntaxKind.Identifier) {
+							const candidates = importedSpecifiersByName.get(node.text);
+							if (candidates) {
+								const symbol = getReferencedSymbol(typeChecker, node);
+								candidates
+									.find(
+										(candidate) =>
+											!candidate.symbol || candidate.symbol === symbol,
+									)
+									?.references.push(node);
 							}
 						}
 
@@ -489,12 +488,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								continue;
 							}
 
-							const importedSpecifier = importedSpecifiers.find(
-								({ specifier: found }) => found === specifier,
-							);
-							const specifierReferences = importedSpecifier
-								? references.get(importedSpecifier)
-								: undefined;
+							const specifierReferences =
+								importedSpecifiers.get(specifier)?.references;
 
 							if (!specifierReferences?.length) {
 								unusedSpecifiers.push(specifier);
