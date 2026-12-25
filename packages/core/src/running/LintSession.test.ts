@@ -68,6 +68,42 @@ describe(LintSession, () => {
 		]);
 	});
 
+	it.each(["add", "remove"])(
+		"keeps reverse dependencies independent after a shared edge is %s",
+		async (change) => {
+			const { configDefinition, dependenciesByFilePath, host, root } =
+				await createTestProject();
+			const aPath = path.posix.join(root, "a.txt");
+			const bPath = path.posix.join(root, "b.txt");
+			const cPath = path.posix.join(root, "c.txt");
+			const first = path.posix.join(root, "first.external");
+			const second = path.posix.join(root, "second.external");
+			dependenciesByFilePath.set(aPath, [first, second]);
+			dependenciesByFilePath.set(bPath, [first, second]);
+			using session = await LintSession.create(configDefinition, host);
+			await session.lint({
+				checkpoint: {
+					changedFilePaths: new Set(),
+					files: new Map([
+						[aPath, { dependencies: [first, second], hash: "a" }],
+						[bPath, { dependencies: [first, second], hash: "b" }],
+						[cPath, { hash: "c" }],
+					]),
+					hashes: new Map(),
+				},
+			});
+			const changed = change === "add" ? cPath : aPath;
+			dependenciesByFilePath.set(changed, [change === "add" ? first : second]);
+			await session.lintFiles([changed]);
+			expect(lintedFileNames(await session.lintChangedFiles([first]))).toEqual(
+				new Set(change === "add" ? ["a.txt", "b.txt", "c.txt"] : ["b.txt"]),
+			);
+			expect(lintedFileNames(await session.lintChangedFiles([second]))).toEqual(
+				new Set(["a.txt", "b.txt"]),
+			);
+		},
+	);
+
 	it("accepts a one-shot iterator of changed files", async () => {
 		const { configDefinition, host, root } = await createTestProject();
 		using session = await LintSession.create(configDefinition, host);
@@ -100,7 +136,10 @@ describe(LintSession, () => {
 
 		await session.lintFiles([aPath, bPath, cPath]);
 
-		expect(orderFilePaths).toHaveBeenCalledWith([aPath, bPath, cPath], host);
+		expect(orderFilePaths).toHaveBeenCalledWith(
+			[aPath, bPath, cPath],
+			expect.anything(),
+		);
 		expect(orderedCreatedFilePaths).toEqual([cPath, bPath, aPath]);
 	});
 
@@ -315,7 +354,13 @@ describe(LintSession, () => {
 		const cached = await lintIntoCachedResults(configDefinition, host);
 		using session = await LintSession.create(configDefinition, host);
 
-		session.restoreCachedResults(cached);
+		await session.lint({
+			checkpoint: {
+				changedFilePaths: new Set(),
+				files: cached,
+				hashes: new Map(),
+			},
+		});
 
 		expect(lintedFileNames(await session.lintChangedFiles([bPath]))).toEqual(
 			new Set(["a.txt", "b.txt"]),
@@ -330,7 +375,13 @@ describe(LintSession, () => {
 		const cached = await lintIntoCachedResults(configDefinition, host);
 		using session = await LintSession.create(configDefinition, host);
 
-		session.restoreCachedResults(cached);
+		await session.lint({
+			checkpoint: {
+				changedFilePaths: new Set(),
+				files: cached,
+				hashes: new Map(),
+			},
+		});
 		invalidatingFileNames.clear();
 
 		expect(
@@ -499,12 +550,12 @@ async function lintIntoCachedResults(
 	return new Map(
 		Array.from(
 			session.storedResults,
-			([filePath, { dependencies, isGlobalDependency }]) => [
+			([filePath, { dependencies, hash, isGlobalDependency }]) => [
 				filePath,
 				{
 					dependencies: Array.from(dependencies),
+					hash,
 					...(isGlobalDependency && { isGlobalDependency }),
-					timestamp: 0,
 				},
 			],
 		),

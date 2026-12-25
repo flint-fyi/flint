@@ -14,8 +14,14 @@ const log = debugForFile(import.meta.url);
 
 export interface FinalizedFileResults {
 	dependencies: Set<string>;
+
+	/**
+	 * Content hash of the source text the file was linted with.
+	 */
+	hash: string;
 	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
+	missingDependencies: Set<string>;
 	reports: FileReport[];
 
 	/**
@@ -23,11 +29,6 @@ export interface FinalizedFileResults {
 	 * Absent for results restored from the cache.
 	 */
 	sourceText?: string | undefined;
-
-	/**
-	 * Unix milliseconds the results were cached at, for results restored from the cache.
-	 */
-	timestamp?: number;
 }
 
 /**
@@ -42,9 +43,10 @@ export function finalizeFileResults(
 	reports: FileReport[],
 	host: LinterHost,
 	skipLanguageReports?: boolean,
-): FinalizedFileResults {
+): Omit<FinalizedFileResults, "hash"> {
 	const directivesFilterer = new DirectivesFilterer();
 	const fileDependencies = new Set<string>();
+	const missingDependencies = new Set<string>();
 	const languageReports: LanguageReport[] = [];
 	let isGlobalDependency = false;
 
@@ -64,17 +66,24 @@ export function finalizeFileResults(
 			);
 		}
 
-		if (cacheImpacts?.dependencies) {
-			for (const dependency of cacheImpacts.dependencies) {
-				const normalized = pathKey(
+		for (const dependency of cacheImpacts?.dependencies ?? []) {
+			const normalized = pathKey(
+				resolve(host.getCurrentDirectory(), dependency),
+				host.isCaseSensitiveFS(),
+			);
+			if (!fileDependencies.has(normalized)) {
+				log("Adding file dependency %s for file %s", normalized, filePath);
+				fileDependencies.add(normalized);
+			}
+		}
+
+		for (const dependency of cacheImpacts?.missingDependencies ?? []) {
+			missingDependencies.add(
+				pathKey(
 					resolve(host.getCurrentDirectory(), dependency),
 					host.isCaseSensitiveFS(),
-				);
-				if (!fileDependencies.has(normalized)) {
-					log("Adding file dependency %s for file %s", normalized, filePath);
-					fileDependencies.add(normalized);
-				}
-			}
+				),
+			);
 		}
 
 		if (!skipLanguageReports && file.getLanguageReports) {
@@ -109,6 +118,7 @@ export function finalizeFileResults(
 		dependencies: fileDependencies,
 		isGlobalDependency,
 		languageReports,
+		missingDependencies,
 		reports: [
 			...filterResult.reports,
 			...directiveReportsFromCollector,

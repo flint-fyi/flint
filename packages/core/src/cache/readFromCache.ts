@@ -1,6 +1,8 @@
+import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
+import { dirname, join, resolve } from "pathe";
 
-import { nullThrows, pathKey } from "@flint.fyi/utils";
+import { pathKey } from "@flint.fyi/utils";
 
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { LinterHost } from "../types/host.ts";
@@ -9,151 +11,142 @@ import { getCacheFilePath } from "./getCacheFilePath.ts";
 
 const log = debugForFile(import.meta.url);
 
+export interface ValidatedCacheCheckpoint {
+	changedFilePaths: Set<string>;
+	files: Map<string, FileCacheStorage>;
+
+	/**
+	 * Content hashes of the configs, linted files, and cached dependencies before linting, by path.
+	 */
+	hashes: Map<string, string>;
+}
+
+/**
+ * The Flint config decides every file's rules and options, so it is a dependency of every file.
+ * Languages report other files, such as each file's package.json, as that file's dependencies.
+ */
+export function getCacheConfigFilePaths(configFilePath: string): string[] {
+	return [configFilePath];
+}
+
+/**
+ * Files package managers write on each install that change whenever the installed packages do,
+ * in the working directory and each directory above it up to the repository root.
+ * A project's lockfile isn't one, since it can change without an install.
+ * Changing, adding, or removing any of them invalidates every file.
+ */
+export function getInstallMarkerPaths(host: LinterHost): string[] {
+	const repositoryRoot = host.getRepositoryRoot();
+	const markerPaths: string[] = [];
+	let directory = host.getCurrentDirectory();
+	while (true) {
+		markerPaths.push(
+			// Yarn Plug'n'Play
+			join(directory, ".pnp.cjs"),
+			...[
+				// npm
+				".package-lock.json",
+				// pnpm
+				".pnpm/lock.yaml",
+				// upm
+				".upm.lock",
+				// vlt
+				".vlt-lock.json",
+				// Yarn 1
+				".yarn-integrity",
+				// Yarn 2+ with the node-modules linker
+				".yarn-state.yml",
+			].map((marker) => join(directory, "node_modules", marker)),
+		);
+
+		const parent = dirname(directory);
+		if (directory === repositoryRoot || parent === directory) {
+			return markerPaths;
+		}
+		directory = parent;
+	}
+}
+
 export async function readFromCache(
 	host: LinterHost,
 	allFilePaths: Set<string>,
 	configFilePath: string,
 	cacheLocation: string | undefined,
-): Promise<Map<string, FileCacheStorage> | undefined> {
-	const cacheFilePath = getCacheFilePath(cacheLocation);
-	const rawCacheString = await host.readFile(cacheFilePath);
-
+): Promise<undefined | ValidatedCacheCheckpoint> {
+	const configFilePaths = getCacheConfigFilePaths(configFilePath);
+	const installMarkerPaths = getInstallMarkerPaths(host);
+	const rawCacheString = await host.readFile(getCacheFilePath(cacheLocation));
 	if (!rawCacheString) {
-		log("Linting all %d file path(s) due to lack of cache.", allFilePaths.size);
 		return undefined;
 	}
-
-	const decodeResult = cacheStorageSchema.safeDecode(rawCacheString);
-	if (!decodeResult.success) {
-		log(
-			"Linting all %d file path(s) due to invalid cache data: %s",
-			allFilePaths.size,
-			decodeResult.error.message,
-		);
+	const decoded = cacheStorageSchema.safeDecode(rawCacheString);
+	if (!decoded.success) {
+		log("Ignoring an incompatible cache checkpoint.");
 		return undefined;
 	}
+	const cache = decoded.data;
+	const files = new Map(Object.entries(cache.files));
+	const hashes = await host.hashFiles([
+		...configFilePaths,
+		...installMarkerPaths,
+		...allFilePaths,
+		...files.keys(),
+		...Object.keys(cache.hashes),
+		...files.values().flatMap((file) => file.missingDependencies ?? []),
+	]);
 
-	const cache = decodeResult.data;
-	const caseSensitiveFS = host.isCaseSensitiveFS();
-	const allFilePathKeys = new Set(
-		Array.from(allFilePaths, (filePath) => pathKey(filePath, caseSensitiveFS)),
+	for (const filePath of configFilePaths) {
+		const hash = hashes.get(filePath);
+		if (hash === undefined || hash !== cache.configs[filePath]) {
+			return undefined;
+		}
+	}
+
+	for (const filePath of installMarkerPaths) {
+		if (hashes.get(filePath) !== cache.configs[filePath]) {
+			log(
+				"Ignoring the cache checkpoint because an install changed %s.",
+				filePath,
+			);
+			return undefined;
+		}
+	}
+
+	const changedFilePaths = new Set<string>();
+	const keys = new CachedFactory((filePath: string) =>
+		pathKey(
+			resolve(host.getCurrentDirectory(), filePath),
+			host.isCaseSensitiveFS(),
+		),
 	);
-
-	// The config file and package.json are hardcoded to always be dependencies of all files
-	for (const filePath of [configFilePath, "package.json"]) {
-		if (!Object.hasOwn(cache.configs, filePath)) {
-			log(
-				"Linting all %d file path(s) due to no cache of %s",
-				allFilePaths.size,
-				filePath,
-			);
-			return undefined;
-		}
-
-		const timestampCached = nullThrows(
-			cache.configs[filePath],
-			"Cache timestamp is expected to be present",
-		);
-		const timestampTouched = await host.getFileTouchTime(filePath);
-		if (timestampTouched == null || timestampTouched > timestampCached) {
-			log(
-				"Linting all %d file path(s) due to %s touch timestamp %d after cache timestamp %d",
-				allFilePaths.size,
-				filePath,
-				timestampTouched,
-				timestampCached,
-			);
-			return undefined;
-		}
-	}
-
-	const cached = new Map(Object.entries(cache.files));
-	const dependencyTouchTimes = new Map<string, number | undefined>();
-
-	for (const [filePath, fileCached] of cached) {
-		if (!fileCached.isGlobalDependency) {
-			continue;
-		}
-
-		const currentTouchTime = await host.getFileTouchTime(filePath);
-		if (currentTouchTime == null || currentTouchTime > fileCached.timestamp) {
-			log(
-				"Linting all %d file(s) because cache-invalidating file %s has changed (current: %d, cached: %d)",
-				allFilePaths.size,
-				filePath,
-				currentTouchTime,
-				fileCached.timestamp,
-			);
-			return undefined;
-		}
-	}
-
-	// Any files touched since last cache write will need to be re-linted
-	for (const filePath of allFilePaths) {
-		const fileCached = cached.get(filePath);
-		if (!fileCached) {
-			log("No cache available for: %s", filePath);
-			continue;
-		}
-
-		if (await hasOutdatedDependency(filePath, fileCached)) {
-			cached.delete(filePath);
-			continue;
-		}
-
-		const timestampCached = fileCached.timestamp;
-		const timestampTouched = await host.getFileTouchTime(filePath);
-		if (timestampTouched == null || timestampTouched > timestampCached) {
-			log(
-				"Directly invalidating cache for: %s due to touch timestamp %d after cache timestamp %d",
-				filePath,
-				timestampTouched,
-				timestampCached,
-			);
-			cached.delete(filePath);
-		}
-	}
-
-	log(
-		"Retrieved from %s: %d file(s) cached out of %d",
-		cacheFilePath,
-		cached.size,
-		allFilePaths.size,
+	const allFileKeys = new Set(
+		Array.from(allFilePaths, (filePath) => keys.get(filePath)),
 	);
-	return cached;
-
-	async function getDependencyTouchTime(dependency: string) {
-		if (dependencyTouchTimes.has(dependency)) {
-			return dependencyTouchTimes.get(dependency);
+	const isChangedDependency = (dependency: string): boolean => {
+		if (allFileKeys.has(keys.get(dependency))) {
+			return false;
 		}
-
-		const touchTime = await host.getFileTouchTime(dependency);
-		dependencyTouchTimes.set(dependency, touchTime);
-		return touchTime;
-	}
-
-	async function hasOutdatedDependency(
-		filePath: string,
-		fileCached: FileCacheStorage,
-	) {
-		for (const dependency of fileCached.dependencies ?? []) {
-			if (allFilePathKeys.has(pathKey(dependency, caseSensitiveFS))) {
-				continue;
-			}
-
-			const timestampTouched = await getDependencyTouchTime(dependency);
-			if (timestampTouched == null || timestampTouched > fileCached.timestamp) {
-				log(
-					"Directly invalidating cache for: %s due to dependency %s touch timestamp %d after cache timestamp %d",
-					filePath,
-					dependency,
-					timestampTouched,
-					fileCached.timestamp,
-				);
-				return true;
+		// Dependencies that didn't exist when the cache was written have no stored hash.
+		const hash = cache.hashes[dependency];
+		return hash === undefined || hashes.get(dependency) !== hash;
+	};
+	for (const [filePath, file] of files) {
+		if (hashes.get(filePath) !== file.hash) {
+			changedFilePaths.add(filePath);
+		}
+		for (const dependency of file.dependencies ?? []) {
+			if (isChangedDependency(dependency)) {
+				changedFilePaths.add(dependency);
 			}
 		}
-
-		return false;
+		for (const dependency of file.missingDependencies ?? []) {
+			if (hashes.has(dependency)) {
+				changedFilePaths.add(dependency);
+			}
+		}
 	}
+	for (const filePath of allFilePaths.difference(files)) {
+		changedFilePaths.add(filePath);
+	}
+	return { changedFilePaths, files, hashes };
 }
