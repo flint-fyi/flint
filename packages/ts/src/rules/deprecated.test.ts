@@ -963,6 +963,22 @@ const c = a[2];
             This is deprecated.
 `,
 		},
+		{
+			code: `
+import { deprecatedModule } from "./re-export";
+deprecatedModule.value;
+`,
+			files: {
+				"deprecated-module.d.ts": `/** @deprecated */ declare module "deprecated-module" { export const value: number; }`,
+				"re-export.ts": `export * as deprecatedModule from "deprecated-module";`,
+			},
+			snapshot: `
+import { deprecatedModule } from "./re-export";
+deprecatedModule.value;
+~~~~~~~~~~~~~~~~
+This is deprecated.
+`,
+		},
 	],
 	valid: [
 		"function active() {} active();",
@@ -1130,5 +1146,11 @@ class Foo implements Foo {
     }
 }
 `,
+		{
+			code: `export * as deprecatedModule from "deprecated-module";`,
+			files: {
+				"deprecated-module.d.ts": `/** @deprecated */ declare module "deprecated-module" { export const value: number; }`,
+			},
+		},
 	],
 });
