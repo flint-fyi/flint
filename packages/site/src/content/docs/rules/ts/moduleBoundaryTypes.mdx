@@ -1,0 +1,121 @@
+---
+description: "Reports exported functions and class methods without explicit parameter and return types."
+title: "moduleBoundaryTypes"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="ts" rule="moduleBoundaryTypes" />
+
+Explicit types on a module's exported functions describe what callers can pass in and what they receive back.
+Without an explicit return type, an edit to a function's body can change the type that other modules receive.
+TypeScript also has to check the function's body to determine its exported type, which takes longer than reading an annotation.
+
+This rule checks functions, class methods, and functions inside objects and arrays that are exported with `export` or `export =`.
+It does not check private class members, functions typed by their context, or the implementations of overloaded functions.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+export function double(value: number) {
+	return value * 2;
+}
+```
+
+```ts
+export const getNames = (users: User[]) => users.map((user) => user.name);
+```
+
+```ts
+export class Counter {
+	count = 0;
+
+	increment(amount: number) {
+		this.count += amount;
+	}
+}
+```
+
+```js
+/**
+ * @param value - The number to double.
+ */
+export function double(value) {
+	return value * 2;
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+export function double(value: number): number {
+	return value * 2;
+}
+```
+
+```ts
+export const getNames = (users: User[]): string[] =>
+	users.map((user) => user.name);
+```
+
+```ts
+export const getNames: GetNames = (users) => users.map((user) => user.name);
+```
+
+```ts
+export class Counter {
+	count = 0;
+
+	increment(amount: number): void {
+		this.count += amount;
+	}
+}
+```
+
+```js
+/**
+ * @param {number} value - The number to double.
+ * @returns {number}
+ */
+export function double(value) {
+	return value * 2;
+}
+```
+
+</TabItem>
+</Tabs>
+
+## JSDoc Types
+
+In JavaScript files, types in JSDoc comments count as explicit types.
+The rule recognizes `@param`, `@returns`, `@type`, `@satisfies`, and `@overload` tags, and treats members tagged `@private` as private.
+Tags without a type, such as `@returns The doubled value.`, do not count.
+
+TypeScript ignores JSDoc types in TypeScript files, so this rule ignores them there too.
+
+## Options
+
+This rule is not configurable.
+
+## When Not To Use It
+
+If your project prefers inferred return types, or has many exported functions that would be time-consuming to annotate, you might not want this rule.
+Projects that enable TypeScript's `isolatedDeclarations` compiler option already receive type errors for most of the exports this rule reports.
+
+## Further Reading
+
+- [TypeScript Handbook: More on Functions](https://www.typescriptlang.org/docs/handbook/2/functions.html)
+- [TypeScript Handbook: JSDoc Reference](https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html)
+- [TypeScript Performance: Using Type Annotations](https://github.com/microsoft/TypeScript/wiki/Performance#using-type-annotations)
+- [TSConfig Reference: `isolatedDeclarations`](https://www.typescriptlang.org/tsconfig/#isolatedDeclarations)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="ts" ruleId="moduleBoundaryTypes" />

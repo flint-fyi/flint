@@ -131,6 +131,7 @@ import loopFunctions from "./rules/loopFunctions.ts";
 import mathMethods from "./rules/mathMethods.ts";
 import meaninglessVoidOperators from "./rules/meaninglessVoidOperators.ts";
 import misleadingVoidExpressions from "./rules/misleadingVoidExpressions.ts";
+import moduleBoundaryTypes from "./rules/moduleBoundaryTypes.ts";
 import moduleSpecifierLists from "./rules/moduleSpecifierLists.ts";
 import multilineAmbiguities from "./rules/multilineAmbiguities.ts";
 import namedDefaultExports from "./rules/namedDefaultExports.ts";
@@ -445,6 +446,7 @@ export const ts = createPlugin({
 		mathMethods,
 		meaninglessVoidOperators,
 		misleadingVoidExpressions,
+		moduleBoundaryTypes,
 		moduleSpecifierLists,
 		multilineAmbiguities,
 		namedDefaultExports,
