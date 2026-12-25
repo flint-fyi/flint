@@ -1,10 +1,16 @@
 import { debugForFile } from "debug-for-file";
 
+import { pathKey } from "@flint.fyi/utils";
+
 import type { CacheStorage } from "../types/cache.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LintResults } from "../types/linting.ts";
 import { cacheStorageSchema } from "./cacheFormat.ts";
 import { getCacheFilePath } from "./getCacheFilePath.ts";
+import {
+	getCacheConfigFilePaths,
+	getInstallMarkerPaths,
+} from "./readFromCache.ts";
 
 const log = debugForFile(import.meta.url);
 
@@ -22,44 +28,74 @@ export async function writeToCache(
 		return;
 	}
 
-	const timestamp = Date.now();
+	const files: CacheStorage["files"] = {
+		...Object.fromEntries(
+			Array.from(lintResults.allFileResults, ([filePath, fileResults]) => [
+				filePath,
+				{
+					...(fileResults.dependencies.size && {
+						dependencies: Array.from(fileResults.dependencies).toSorted(
+							(a, b) => a.localeCompare(b, "en-US"),
+						),
+					}),
+					hash: fileResults.hash,
+					...(fileResults.isGlobalDependency && { isGlobalDependency: true }),
+					...(fileResults.languageReports.length && {
+						languageReports: fileResults.languageReports,
+					}),
+					...(fileResults.reports.length && {
+						reports: fileResults.reports,
+					}),
+				},
+			]),
+		),
+		...(lintResults.cached &&
+			Object.fromEntries(
+				Array.from(lintResults.cached).filter(([filePath]) =>
+					lintResults.allFilePaths.has(filePath),
+				),
+			)),
+	};
+
+	const caseSensitiveFS = host.isCaseSensitiveFS();
+	const filePathKeys = new Set(
+		Object.keys(files).map((filePath) => pathKey(filePath, caseSensitiveFS)),
+	);
+	const dependencies = new Set<string>();
+	for (const file of Object.values(files)) {
+		for (const dependency of file.dependencies ?? []) {
+			if (!filePathKeys.has(pathKey(dependency, caseSensitiveFS))) {
+				dependencies.add(dependency);
+			}
+		}
+	}
+
+	// Files that weren't hashed before linting or read while linting are hashed now.
+	const configFilePaths = [
+		...getCacheConfigFilePaths(configFileName),
+		...getInstallMarkerPaths(host),
+	];
+	const knownHashes = lintResults.hashes ?? new Map<string, string>();
+	const hashes = new Map([
+		...(await host.hashFiles(
+			[...configFilePaths, ...dependencies].filter(
+				(filePath) => !knownHashes.has(filePath),
+			),
+		)),
+		...knownHashes,
+	]);
+	const pickHashes = (filePaths: Iterable<string>): Record<string, string> =>
+		Object.fromEntries(
+			Array.from(filePaths).flatMap((filePath) => {
+				const hash = hashes.get(filePath);
+				return hash === undefined ? [] : [[filePath, hash]];
+			}),
+		);
 
 	const storage: CacheStorage = {
-		configs: {
-			// Fall back to 0 (not the current time) when the host can't report a
-			// touch time: a fabricated "now" would mask later changes, whereas 0
-			// forces a safe re-validation on the next run.
-			[configFileName]: (await host.getFileTouchTime(configFileName)) ?? 0,
-			"package.json": (await host.getFileTouchTime("package.json")) ?? 0,
-		},
-		files: {
-			...Object.fromEntries(
-				Array.from(lintResults.allFileResults, ([filePath, fileResults]) => [
-					filePath,
-					{
-						...(fileResults.dependencies.size && {
-							dependencies: Array.from(fileResults.dependencies).toSorted(
-								(a, b) => a.localeCompare(b, "en-US"),
-							),
-						}),
-						...(fileResults.isGlobalDependency && { isGlobalDependency: true }),
-						...(fileResults.languageReports.length && {
-							languageReports: fileResults.languageReports,
-						}),
-						...(fileResults.reports.length && {
-							reports: fileResults.reports,
-						}),
-						timestamp,
-					},
-				]),
-			),
-			...(lintResults.cached &&
-				Object.fromEntries(
-					Array.from(lintResults.cached).filter(([filePath]) =>
-						lintResults.allFilePaths.has(filePath),
-					),
-				)),
-		},
+		configs: pickHashes(configFilePaths),
+		files,
+		hashes: pickHashes(dependencies),
 	};
 
 	const encoded = cacheStorageSchema.safeEncode(storage);

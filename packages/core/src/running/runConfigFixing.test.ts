@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cacheStorageSchema } from "../cache/cacheFormat.ts";
@@ -10,6 +12,10 @@ import type { LanguageReport } from "../types/languages.ts";
 import type { CharacterReportRange } from "../types/ranges.ts";
 import { runConfig } from "./runConfig.ts";
 import { runConfigFixing } from "./runConfigFixing.ts";
+
+function hash(content: string): string {
+	return createHash("sha256").update(content).digest("base64");
+}
 
 const filePath = "/root/file.txt";
 const cacheLocation = "/root/cache.json";
@@ -141,10 +147,11 @@ describe(runConfigFixing, () => {
 				cacheLocation,
 				cacheStorageSchema.encode({
 					configs: {
-						[config.filePath]: Date.now(),
-						"package.json": Date.now(),
+						[config.filePath]: hash(""),
+						"package.json": hash("{}"),
 					},
-					files: { [cachedFilePath]: { timestamp: Date.now() } },
+					files: { [cachedFilePath]: { hash: hash("5") } },
+					hashes: {},
 				}),
 			);
 			const incrementRule = ruleCreator.createRule(language, {
