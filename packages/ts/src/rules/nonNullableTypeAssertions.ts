@@ -2,8 +2,11 @@ import * as tsutils from "ts-api-utils";
 import ts, { SyntaxKind } from "typescript";
 
 import {
+	addLeadingSemicolonIfNeeded,
 	getTSNodeRange,
+	Precedence,
 	typescriptLanguage,
+	wrapInParenthesesIfNeeded,
 	type AST,
 	type Checker,
 	type TypeScriptFileServices,
@@ -45,20 +48,6 @@ function isConstAssertion(
 		node.type.typeName.kind === SyntaxKind.Identifier &&
 		node.type.typeName.getText(sourceFile) === "const"
 	);
-}
-
-function needsParentheses(expression: AST.Expression) {
-	switch (expression.kind) {
-		case SyntaxKind.ArrowFunction:
-		case SyntaxKind.AwaitExpression:
-		case SyntaxKind.BinaryExpression:
-		case SyntaxKind.ConditionalExpression:
-		case SyntaxKind.PrefixUnaryExpression:
-		case SyntaxKind.YieldExpression:
-			return true;
-		default:
-			return false;
-	}
 }
 
 function sameTypeWithoutNullish(
@@ -131,10 +120,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return;
 			}
 
-			const expressionText = node.expression.getText(sourceFile);
-			const replacement = needsParentheses(node.expression)
-				? `(${expressionText})!`
-				: `${expressionText}!`;
+			const replacement = addLeadingSemicolonIfNeeded(
+				node,
+				`${wrapInParenthesesIfNeeded(node.expression, Precedence.Member, sourceFile)}!`,
+				sourceFile,
+			);
 
 			context.report({
 				fix: {

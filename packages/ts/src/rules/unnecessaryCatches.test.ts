@@ -330,6 +330,78 @@ try {
 }
 `,
 		},
+		{
+			code: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    run() // Might throw.
+} catch (error) {
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+			output: `
+declare const run: () => void;
+declare const values: number[];
+
+run(); // Might throw.
+[1, 2].forEach((value) => values.push(value))
+`,
+			snapshot: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    run() // Might throw.
+} catch (error) {
+  ~~~~~
+  This catch clause is unnecessary, as it only rethrows the exception without modification.
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+		},
+		{
+			code: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    // Start the run.
+    run()
+    /* Done. */ // Really done.
+} catch (error) {
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+			output: `
+declare const run: () => void;
+declare const values: number[];
+
+// Start the run.
+    run();
+    /* Done. */ // Really done.
+[1, 2].forEach((value) => values.push(value))
+`,
+			snapshot: `
+declare const run: () => void;
+declare const values: number[];
+
+try {
+    // Start the run.
+    run()
+    /* Done. */ // Really done.
+} catch (error) {
+  ~~~~~
+  This catch clause is unnecessary, as it only rethrows the exception without modification.
+    throw error
+}
+[1, 2].forEach((value) => values.push(value))
+`,
+		},
 	],
 	valid: [
 		`declare function doSomething(): void; try { doSomething(); } catch (error) { void error; throw error; }`,
