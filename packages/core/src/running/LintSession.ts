@@ -100,6 +100,7 @@ export class LintSession implements Disposable {
 		LanguageBase,
 		LanguageFileFactory
 	>;
+	readonly #pendingFilePaths = new Set<string>();
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
 	/**
@@ -262,8 +263,11 @@ export class LintSession implements Disposable {
 		filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
-		const changedPaths = Array.from(filePaths);
+		const changedPaths = [...filePaths, ...this.#pendingFilePaths];
 		const affected = this.#getAffectedFilePaths(changedPaths);
+		for (const filePath of affected) {
+			this.#pendingFilePaths.add(filePath);
+		}
 		const allResults = new Map<string, FinalizedFileResults>();
 		const attempted = new Set<string>();
 
@@ -304,6 +308,10 @@ export class LintSession implements Disposable {
 		if (!filePathsToLint.size) {
 			return new Map();
 		}
+		for (const filePath of filePathsToLint) {
+			this.#pendingFilePaths.add(filePath);
+		}
+
 		const languageFilesByFilePath = collectLanguageFilesByFilePath(
 			this.#rulesOptionsByFile,
 			this.#host,
@@ -355,6 +363,9 @@ export class LintSession implements Disposable {
 
 			filesResults.set(filePath, fileResults);
 			this.#storeResults(filePath, fileResults);
+		}
+		for (const filePath of filePathsToLint) {
+			this.#pendingFilePaths.delete(filePath);
 		}
 
 		await this.#hashTextsRead(filesResults.values());
