@@ -12417,7 +12417,8 @@
 	{
 		"flint": {
 			"name": "scopedNames",
-			"plugin": "package-json"
+			"plugin": "package-json",
+			"status": "implemented"
 		},
 		"eslint": [
 			{
