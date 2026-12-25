@@ -1,0 +1,19 @@
+name: Build tsrs Binding
+
+description: Builds the native addon that runs tsrs, or restores it when its sources haven't changed
+
+runs:
+  steps:
+    - id: cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        key: tsrs-binding-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/typescript-language/tsrs-binding/**', 'packages/typescript-language/scripts/build-tsrs-binding.ts', 'packages/typescript-language/src/tsrsBindingPlatforms.ts') }}
+        # The platform package's copy is what packed packages install.
+        path: |
+          packages/typescript-language/npm/*/THIRD-PARTY-NOTICES.txt
+          packages/typescript-language/npm/*/tsrs.node
+          packages/typescript-language/tsrs.node
+    - if: ${{ steps.cache.outputs.cache-hit != 'true' }}
+      run: pnpm --filter=typescript-language build:tsrs
+      shell: bash
+  using: composite

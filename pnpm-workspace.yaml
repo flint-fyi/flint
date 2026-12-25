@@ -1,5 +1,6 @@
 packages:
   - packages/*
+  - packages/typescript-language/npm/*
 
 autoInstallPeers: false
 

@@ -3,6 +3,7 @@ import { toRootedFilePath } from "tsrs/path";
 import { API, type Diagnostic, type Program } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
+import { createTsrsTransport } from "./createTsrsTransport.ts";
 import { getTypeScriptDiagnostics } from "./getTypeScriptDiagnostics.ts";
 
 const fileName = toRootedFilePath("/repo/index.ts", undefined);
@@ -72,7 +73,6 @@ function getNativeDiagnostics(declaration: boolean): {
 	};
 } {
 	const api = new API({
-		cwd: "/repo",
 		fs: {
 			directoryExists: serverFS.useOS,
 			fileExists: (requestedFileName) => requestedFileName === fileName,
@@ -84,6 +84,7 @@ function getNativeDiagnostics(declaration: boolean): {
 			stat: serverFS.useOS,
 			writeFile: serverFS.useOS,
 		},
+		transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 	});
 	const program = api.createProgram([fileName], {
 		declaration,

@@ -14,7 +14,6 @@ import {
 	type TypeReference,
 } from "tsrs/sync";
 
-import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type * as AST from "./types/ast.ts";
 import { forEachChild } from "./utils/forEachChild.ts";
 import { getTypeProperty } from "./utils/getTypeProperty.ts";
@@ -38,7 +37,7 @@ const typePrefetchSmallFileExpressions = 64;
 /**
  * Files with more prefetched nodes than this are never type-prefetched: the
  * response would be large, and resolving every expression's type could cost
- * the native process more than the round trips it saves.
+ * tsrs more than the requests it saves.
  */
 const typePrefetchMaxExpressions = 4000;
 
@@ -122,9 +121,9 @@ function memoized<Key extends object, Value>(
 
 /**
  * Wraps a project's checker so that rules' queries cost as few requests to
- * the native process as possible.
+ * tsrs as possible.
  *
- * Every checker query is a synchronous round trip, and rules repeat them:
+ * Every query is encoded, answered, and decoded again, and rules repeat them:
  * several ask for the symbol of every identifier they visit, several ask for
  * the type of the same expression, and the same property of the same type
  * is looked up once per file. The wrapper answers:
@@ -165,14 +164,10 @@ export function createCachedChecker(
 
 	// Prefetches also ask after nodes and symbols no rule has asked about, so a
 	// failure answering any of them falls back to asking about each alone.
-	// A process that exited can't answer those either, so that is rethrown.
 	const tryPrefetch = <Result>(request: () => Result): Result | undefined => {
 		try {
 			return request();
 		} catch (error) {
-			if (isNativeProcessFailure(error)) {
-				throw error;
-			}
 			log("Prefetching checker request failed; asking individually: %o", error);
 			return undefined;
 		}
@@ -560,8 +555,8 @@ function isTypeOfSymbolLocation(symbol: Symbol, node: AST.AnyNode): boolean {
 
 // The nodes rules ask for the types of: expressions, and functions and
 // methods themselves. An identifier that only names a declaration, member, or
-// type is rarely asked about, and resolving all of them would cost the native
-// process more than the round trips it saves.
+// type is rarely asked about, and resolving all of them would cost tsrs
+// more than the requests it saves.
 function isTypePrefetched(node: AST.AnyNode): boolean {
 	switch (node.kind) {
 		case SyntaxKind.FunctionDeclaration:

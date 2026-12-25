@@ -1,0 +1,4 @@
+# The Rust version that tsrs is built and released with.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"

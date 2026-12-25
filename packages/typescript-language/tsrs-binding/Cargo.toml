@@ -1,0 +1,42 @@
+[package]
+name = "flint_tsrs_binding"
+version = "0.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+# The tsrs crates have to come from the same release as the `tsrs` npm package, whose client decodes their replies.
+[dependencies]
+corosensei = "=0.3.4"
+memchr = "=2.8.4"
+# Without the `no_thp` feature tsrs uses, which would turn huge pages off for all of Node.js and its child processes.
+mimalloc-safe = { version = "=0.2.1", features = ["v3"] }
+napi = { version = "=3.17.0", default-features = false, features = ["napi9"] }
+napi-derive = "=3.8.0"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+tsrs_api = "=7.1.0"
+tsrs_api_transport = "=7.1.0"
+tsrs_contentmapper = "=7.1.0"
+tsrs_core = "=7.1.0"
+tsrs_vfs = "=7.1.0"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+mimalloc-safe = { version = "=0.2.1", features = ["local_dynamic_tls"] }
+
+# On Linux arm64, tsrs's compressed pointers need the fixed range at 68-100 GiB, which is already taken inside
+# Node.js, so tsrs aborts on its first allocation. Plain pointers need no fixed range, as in tsrs's Windows builds.
+[target.'cfg(all(target_os = "linux", target_arch = "aarch64"))'.dependencies]
+tsrs_core = { version = "=7.1.0", features = ["plain-ptrs"] }
+
+[build-dependencies]
+napi-build = "=2.7.0"
+
+# The settings tsrs releases its own binaries with, apart from profile-guided optimization.
+[profile.release]
+codegen-units = 1
+lto = "fat"
+strip = "symbols"

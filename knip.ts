@@ -122,7 +122,8 @@ const config: KnipConfig = {
 			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
 		},
 		"packages/typescript-language": {
-			project: ["src/**/*.ts!", "!src/test/*.testUtils.ts!"],
+			entry: ["src/test/*.testWorker.ts"],
+			project: ["src/**/*.ts!", "!src/test/*.test{Process,Utils,Worker}.ts!"],
 		},
 		"packages/vitest": {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],

@@ -16,6 +16,7 @@ import { describe, expect, it, vi } from "vitest";
 import { nullThrows } from "@flint.fyi/utils";
 
 import { collectReferencedFilePaths } from "./collectReferencedFilePaths.ts";
+import { createTsrsTransport } from "./createTsrsTransport.ts";
 import type * as AST from "./types/ast.ts";
 
 describe(collectReferencedFilePaths, () => {
@@ -41,7 +42,6 @@ describe(collectReferencedFilePaths, () => {
 			["/repo/src/types.d.mts", "export {};"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -66,6 +66,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.ts"], {
 			allowJs: true,
@@ -112,7 +113,6 @@ describe(collectReferencedFilePaths, () => {
 			["/repo/src/typed.ts", "export interface Typed {}"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -126,6 +126,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(["/repo/src/index.js"], {
 			allowImportingTsExtensions: true,
@@ -156,7 +157,6 @@ describe(collectReferencedFilePaths, () => {
 			["/elsewhere/src/index.ts", 'import "./dependency";'],
 		]);
 		const api = new API({
-			cwd: "/elsewhere",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -170,6 +170,10 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({
+				caseSensitive: true,
+				cwd: "/elsewhere",
+			}),
 		});
 		const program = api.createProgram(["/elsewhere/src/index.ts"], {
 			noLib: true,
@@ -191,14 +195,13 @@ describe(collectReferencedFilePaths, () => {
 		program.dispose();
 	});
 
-	it("reports root files without asking the native process about them", () => {
+	it("reports root files without asking tsrs about them", () => {
 		const files = new Map([
 			["/repo/src/index.ts", 'export * from "./root";\nimport "./loose";'],
 			["/repo/src/loose.ts", "export {};"],
 			["/repo/src/root.ts", "export const root = 1;"],
 		]);
 		const api = new API({
-			cwd: "/repo",
 			fs: {
 				directoryExists: (directoryName) =>
 					[...files].some(([fileName]) =>
@@ -212,6 +215,7 @@ describe(collectReferencedFilePaths, () => {
 				stat: serverFS.useOS,
 				writeFile: serverFS.useOS,
 			},
+			transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 		});
 		const program = api.createProgram(
 			["/repo/src/index.ts", "/repo/src/root.ts"],
@@ -281,7 +285,9 @@ describe(collectReferencedFilePaths, () => {
 			);
 
 			const indexPath = path.join(root, "packages/app/index.ts");
-			const api = new API({ cwd: root });
+			const api = new API({
+				transport: createTsrsTransport({ caseSensitive: true, cwd: root }),
+			});
 			const program = api.createProgram([indexPath], {
 				module: ModuleKind.NodeNext,
 				moduleResolution: ModuleResolutionKind.NodeNext,

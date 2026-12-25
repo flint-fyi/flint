@@ -31,9 +31,7 @@ export async function describeCheckout(
 	artifacts: ReadonlyMap<string, string>,
 ): Promise<CheckoutDescription> {
 	const git = execa({ cwd: checkout.path });
-	const packagePaths = Array.from(artifacts.keys(), (packageName) =>
-		path.join("packages", path.basename(packageName)),
-	);
+	const packagePaths = Array.from(artifacts.keys(), getPackagePath);
 	const [branch, commit, status, packed, workspaceModified, stalePackages] =
 		await Promise.all([
 			git("git", ["branch", "--show-current"]),
@@ -50,7 +48,7 @@ export async function describeCheckout(
 			Promise.all(
 				Array.from(artifacts, async ([packageName, artifact]) =>
 					(await isStale(
-						path.join(checkout.path, "packages", path.basename(packageName)),
+						path.join(checkout.path, getPackagePath(packageName)),
 						artifact,
 					))
 						? [packageName]
@@ -104,17 +102,76 @@ async function getModifiedTime(filePath: string): Promise<number> {
 	return (await fs.stat(filePath)).mtimeMs;
 }
 
+function getPackagePath(packageName: string): string {
+	const platformPrefix = "@flint.fyi/tsrs-binding-";
+
+	return packageName.startsWith(platformPrefix)
+		? path.join(
+				"packages/typescript-language/npm",
+				packageName.slice(platformPrefix.length),
+			)
+		: path.join("packages", path.basename(packageName));
+}
+
+/**
+ * A platform package only has the native addon that building it copies in.
+ * Packages for other platforms have no addon here, and pack empty.
+ */
+async function isPlatformPackageStale(
+	packagePath: string,
+	packed: number,
+): Promise<boolean> {
+	const built = await getModifiedTime(
+		path.join(packagePath, "tsrs.node"),
+	).catch(() => undefined);
+	if (built === undefined) {
+		return await isMissingHostAddon(packagePath);
+	}
+	if (built > packed) {
+		return true;
+	}
+
+	const crate = path.join(packagePath, "../../tsrs-binding");
+	const sources = await Array.fromAsync(
+		fs.glob("**/*.{lock,rs,toml}", { cwd: crate }),
+	);
+	const changed = await Promise.all(
+		sources.map(async (source) => getModifiedTime(path.join(crate, source))),
+	);
+
+	return changed.some((time) => time > built);
+}
+
+/** Linux has a glibc and a musl package, and building copies into one of them. */
+async function isMissingHostAddon(packagePath: string): Promise<boolean> {
+	const host = `${process.platform}-${process.arch}`;
+	const platform = path.basename(packagePath);
+	if (platform !== host && !platform.startsWith(`${host}-`)) {
+		return false;
+	}
+
+	const built = await Array.fromAsync(
+		fs.glob(`${host}*/tsrs.node`, { cwd: path.dirname(packagePath) }),
+	);
+
+	return !built.length;
+}
+
 async function isStale(
 	packagePath: string,
 	artifact: string,
 ): Promise<boolean> {
+	const packed = await getModifiedTime(artifact);
+	if (path.basename(path.dirname(packagePath)) === "npm") {
+		return await isPlatformPackageStale(packagePath, packed);
+	}
+
 	const sources = await fs.readdir(path.join(packagePath, "src"), {
 		recursive: true,
 		withFileTypes: true,
 	});
-	const [built, packed, ...changed] = await Promise.all([
+	const [built, ...changed] = await Promise.all([
 		getModifiedTime(path.join(packagePath, "dist/index.mjs")),
-		getModifiedTime(artifact),
 		getModifiedTime(path.join(packagePath, "package.json")),
 		...sources
 			.filter((entry) => entry.isFile() && !/\.test\.\w+$/.test(entry.name))

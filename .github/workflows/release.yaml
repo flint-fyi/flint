@@ -55,10 +55,19 @@ jobs:
         with:
           github-token: ${{ steps.create_token.outputs.token }}
 
-  pack:
+  build-tsrs-bindings:
     if: needs.select-mode.outputs.mode == 'publish'
-    name: Pack Packages
+    name: Build tsrs Bindings
     needs: select-mode
+    permissions:
+      contents: read
+    uses: $/.github/workflows/build-tsrs-bindings.yaml
+    with:
+      cache: false
+
+  pack:
+    name: Pack Packages
+    needs: [build-tsrs-bindings, select-mode]
     outputs:
       pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
     runs-on: ubuntu-latest
@@ -68,6 +77,14 @@ jobs:
       - uses: $/.github/actions/setup
         with:
           cache: false
+
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          path: ${{ runner.temp }}/tsrs-bindings
+          pattern: tsrs-binding-*
+
+      - name: Place tsrs Bindings
+        run: node packages/typescript-language/scripts/place-tsrs-bindings.ts "$RUNNER_TEMP/tsrs-bindings"
 
       - name: Build Packages
         run: pnpm build

@@ -15,6 +15,7 @@ From the repository root, create Flint's publishable artifacts with:
 
 ```shell
 pnpm build
+pnpm --filter=typescript-language build:tsrs
 pnpm --filter-prod flint... --filter-prod @flint.fyi/astro... --filter-prod @flint.fyi/svelte... --filter-prod @flint.fyi/vue... pack
 ```
 

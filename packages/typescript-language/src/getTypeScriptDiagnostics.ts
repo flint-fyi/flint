@@ -22,7 +22,7 @@ interface ProgramDiagnostics {
 
 // Programs are handed out once per snapshot, and every file linted in one
 // shares its program-wide diagnostics. Asking for global diagnostics is
-// expensive in the native process, so they are asked for once per program.
+// expensive in tsrs, so they are asked for once per program.
 const programDiagnosticsByProgram = new WeakMap<Program, ProgramDiagnostics>();
 
 export function getTypeScriptDiagnostics(

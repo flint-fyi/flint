@@ -7,7 +7,7 @@ import type * as AST from "./types/ast.ts";
 // A program's root files, keyed by the canonical path its node handles carry.
 // Roots are the files a config names directly, so none of them was found by
 // searching node_modules: they can be reported as dependencies without
-// asking the native process about them, or fetching their trees.
+// asking tsrs about them, or fetching their trees.
 const rootFileNamesByProgram = new WeakMap<Program, Map<string, string>>();
 
 export function collectReferencedFilePaths(

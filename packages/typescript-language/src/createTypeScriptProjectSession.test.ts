@@ -47,6 +47,34 @@ describe(createTypeScriptProjectSession, () => {
 		).toBe("export const value = 1;");
 	});
 
+	it.each([
+		[2, true],
+		[1, false],
+	])(
+		"finds %d files for paths that differ in case when the host's case sensitivity is %s",
+		(expected, caseSensitive) => {
+			const host = createVFSLinterHost({ caseSensitive, cwd: "/repo" });
+			host.vfsUpsertFile(
+				configFilePath,
+				JSON.stringify({
+					compilerOptions: { noLib: true },
+					files: ["a.ts", "A.ts"],
+				}),
+			);
+			host.vfsUpsertFile("/repo/a.ts", "export {};");
+			host.vfsUpsertFile("/repo/A.ts", "export {};");
+			using session = createTypeScriptProjectSession(host);
+
+			const snapshot = session.update({ openProjects: [configFilePath] });
+
+			expect(
+				snapshot
+					.getConfiguredProject(configFilePath)
+					?.program.getSourceFileNames(),
+			).toHaveLength(expected);
+		},
+	);
+
 	it("opens virtual overlays for authored projects when mappers are registered", () => {
 		const host = createHost();
 		const authoredConfig = host.readFileSync(configFilePath);

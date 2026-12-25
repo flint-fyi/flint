@@ -1,11 +1,11 @@
 import { serverFS } from "tsrs/fs";
 import { API, JsxEmit } from "tsrs/sync";
 
+import { createTsrsTransport } from "../createTsrsTransport.ts";
 import type * as AST from "../types/ast.ts";
 
 const files = new Map<string, string>();
 const api = new API({
-	cwd: "/repo",
 	fs: {
 		directoryExists: serverFS.useOS,
 		fileExists: (fileName) => files.has(fileName),
@@ -16,6 +16,7 @@ const api = new API({
 		stat: serverFS.useOS,
 		writeFile: serverFS.useOS,
 	},
+	transport: createTsrsTransport({ caseSensitive: true, cwd: "/repo" }),
 });
 let fileIndex = 0;
 

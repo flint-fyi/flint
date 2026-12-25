@@ -6,7 +6,15 @@ workflows:
     '.github/workflows/agentscan.yaml':
         - 'actions/create-github-app-token@v3.4.0'
         - 'matteogabriele/agentscan-action@v2.8.0'
+    '.github/workflows/build-tsrs-bindings.yaml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/upload-artifact@v7.0.2'
+        - 'goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406'
+        - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
+        - 'taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177'
     '.github/workflows/ci.yaml':
+        - 'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
         - 'actions/cache@v6.1.0'
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'codecov/codecov-action@v7.1.1'
@@ -28,6 +36,7 @@ workflows:
         - 'actions/download-artifact@v8.0.2'
     '.github/workflows/package-previews.yaml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+        - 'actions/download-artifact@v8.0.2'
         - 'actions/upload-artifact@v7.0.2'
         - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
     '.github/workflows/pr-quality-closures.yaml':
@@ -40,6 +49,7 @@ workflows:
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/checkout@v7.0.1'
         - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/download-artifact@v8.0.2'
         - 'changesets/action@v2.1.2'
         - 'marcalexiei/changesets-release-commenter@v0.4.0'
         - 'pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
@@ -52,6 +62,11 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'zizmorcore/zizmor-action@v0.9.2'
 dependencies:
+    'actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9':
+        ref: 'v6.1.0'
+        commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
+        owner_id: 44036562
+        repo_id: 215566462
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
         commit: 'sha1-55cc8345863c7cc4c66a329aec7e433d2d1c52a9'
@@ -109,6 +124,11 @@ dependencies:
         commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
         owner_id: 9919
         repo_id: 259445878
+    'goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406':
+        ref: 'v2.2.1'
+        commit: 'sha1-abea47f85e598557f500fa1fd2ab7464fcb39406'
+        owner_id: 1006268
+        repo_id: 212984112
     'joshuakgoldberg/all-contributors-auto-action@v0.7.0':
         ref: 'v0.7.0'
         commit: 'sha1-c578423db9b2c14d3cee9c72f6c2aed31c128030'
@@ -144,6 +164,11 @@ dependencies:
         commit: 'sha1-731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
         owner_id: 21320719
         repo_id: 1235693694
+    'taiki-e/install-action@a4d3f3f761dcd95cce1b72cb61cb6d1963438177':
+        ref: 'v2.87.30'
+        commit: 'sha1-a4d3f3f761dcd95cce1b72cb61cb6d1963438177'
+        owner_id: 43724913
+        repo_id: 442947557
     'zizmorcore/zizmor-action@v0.9.2':
         ref: 'v0.9.2'
         commit: 'sha1-1b4550e929643b8b26a62303c6bd64814271a4f1'

@@ -25,7 +25,6 @@ import { getMappedSourceFiles } from "./getMappedSourceFiles.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
 import { isNativePanic } from "./isNativePanic.ts";
-import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
 import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
 import type * as AST from "./types/ast.ts";
@@ -112,15 +111,13 @@ export const typescriptLanguage: Language<
 				sessionState = undefined;
 			}
 		};
-		// The native process exiting takes every project it held with
-		// it, but nothing about the next process: unlike a session that failed
-		// while its process kept running, it can be replaced. So can one that
-		// answered with a panic, as a new process starts from a clean state.
+		// Unlike other failures, a panic says nothing about the next session,
+		// which starts from a clean state, so the failed one can be replaced.
 		const failSession = (
 			currentSessionState: NonNullable<typeof sessionState>,
 			error: unknown,
 		): never => {
-			if (!isNativeProcessFailure(error) && !isNativePanic(error)) {
+			if (!isNativePanic(error)) {
 				failed = true;
 			}
 			abandonSession(currentSessionState);
@@ -130,7 +127,7 @@ export const typescriptLanguage: Language<
 		const getSessionState = (): NonNullable<typeof sessionState> => {
 			const runExternalCode =
 				!!getTypeScriptContentMapperRegistrations().length;
-			// TypeScript only runs content mappers in a process started with
+			// TypeScript only runs content mappers in a session started with
 			// permission to, so a session from before the first mapper was
 			// registered is replaced once no file is still using it.
 			if (
@@ -153,35 +150,6 @@ export const typescriptLanguage: Language<
 		};
 
 		function createFile(
-			data: FileAboutData,
-		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
-			// Files still active from the session can't move to a new process, so
-			// retrying would only leave them failing later with a misleading error.
-			const otherFilesActive = !!sessionState?.activeFiles;
-			try {
-				return createFileInSession(data);
-			} catch (error) {
-				if (!isNativeProcessFailure(error)) {
-					throw error;
-				}
-				if (otherFilesActive) {
-					throw createNativeProcessExitError(data.filePathAbsolute, error);
-				}
-				// The process may have exited because of an earlier file, so this
-				// file gets one attempt in a new process before being blamed.
-				log("Native process exited; retrying:", data.filePathAbsolute);
-				try {
-					return createFileInSession(data);
-				} catch (retryError) {
-					if (!isNativeProcessFailure(retryError)) {
-						throw retryError;
-					}
-					throw createNativeProcessExitError(data.filePathAbsolute, retryError);
-				}
-			}
-		}
-
-		function createFileInSession(
 			data: FileAboutData,
 		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
 			if (disposed || failed) {
@@ -309,92 +277,85 @@ export const typescriptLanguage: Language<
 					currentSessionState.prepared = false;
 				}
 			};
-			try {
-				const sourceFile = getSourceFile();
-				const mapped = mapperRegistration?.createFile?.({
-					about: data,
-					services,
-					sourceFile,
-					sourceText: data.sourceText,
-				});
-				if (mapped?.services) {
-					Object.assign(services, mapped.services);
-				}
-				// Reports are adjusted through whichever source file is being visited,
-				// as content-mapped files can have supplemental ones.
-				let visitedSourceFile = sourceFile;
-				currentSessionState.activeFiles += 1;
-				return {
-					...(mapperRegistration
-						? {
-								...(mapped?.directives && { directives: mapped.directives }),
-								...(mapped?.reports && { reports: mapped.reports }),
-							}
-						: parseDirectivesFromTypeScriptFile(sourceFile)),
-					about: data,
-					...(mapperRegistration && {
-						adjustReportRange: (
-							range: CharacterReportRange,
-							kind: "change" | "report",
-						) => adjustMappedRange(range, kind, visitedSourceFile.spanMap),
-					}),
-					getFileCacheImpacts: (host) =>
-						getTypeScriptFileCacheImpacts(data, services, host),
-					getLanguageReports: (host) => [
-						...getTypeScriptLanguageReports(data, services, host),
-						...(mapped?.languageReports ?? []),
-					],
-					runFileVisitors(fileVisitors, withServices) {
-						const visitors = createNodeVisitorsForFile(fileVisitors);
-						if (!visitors) {
-							return;
-						}
-
-						const [primary, ...supplementals] = getMappedSourceFiles(
-							services.program,
-							services.sourceFile,
-						);
-						visitors.visit(primary);
-
-						for (const supplemental of supplementals) {
-							visitedSourceFile = supplemental;
-							try {
-								withServices(
-									{ sourceFile: supplemental, spanMap: supplemental.spanMap },
-									() => {
-										visitors.visit(supplemental);
-									},
-								);
-							} finally {
-								visitedSourceFile = sourceFile;
-							}
-						}
-					},
-					services,
-					[Symbol.dispose]: dispose,
-				};
-			} catch (error) {
-				// A failure to prepare this one file (for example, a content-mapped
-				// file with no ancestor tsconfig) must not tear down the session that
-				// every other file shares. The file stays open in the session, which
-				// closes it with the others, and only this file fails.
-				if (isNativeProcessFailure(error)) {
-					abandonSession(currentSessionState);
-				}
-				throw error;
+			// A failure to prepare this one file (for example, a content-mapped
+			// file with no ancestor tsconfig) must not tear down the session that
+			// every other file shares. The file stays open in the session, which
+			// closes it with the others, and only this file fails.
+			const sourceFile = getSourceFile();
+			const mapped = mapperRegistration?.createFile?.({
+				about: data,
+				services,
+				sourceFile,
+				sourceText: data.sourceText,
+			});
+			if (mapped?.services) {
+				Object.assign(services, mapped.services);
 			}
+			// Reports are adjusted through whichever source file is being visited,
+			// as content-mapped files can have supplemental ones.
+			let visitedSourceFile = sourceFile;
+			currentSessionState.activeFiles += 1;
+			return {
+				...(mapperRegistration
+					? {
+							...(mapped?.directives && { directives: mapped.directives }),
+							...(mapped?.reports && { reports: mapped.reports }),
+						}
+					: parseDirectivesFromTypeScriptFile(sourceFile)),
+				about: data,
+				...(mapperRegistration && {
+					adjustReportRange: (
+						range: CharacterReportRange,
+						kind: "change" | "report",
+					) => adjustMappedRange(range, kind, visitedSourceFile.spanMap),
+				}),
+				getFileCacheImpacts: (host) =>
+					getTypeScriptFileCacheImpacts(data, services, host),
+				getLanguageReports: (host) => [
+					...getTypeScriptLanguageReports(data, services, host),
+					...(mapped?.languageReports ?? []),
+				],
+				runFileVisitors(fileVisitors, withServices) {
+					const visitors = createNodeVisitorsForFile(fileVisitors);
+					if (!visitors) {
+						return;
+					}
+
+					const [primary, ...supplementals] = getMappedSourceFiles(
+						services.program,
+						services.sourceFile,
+					);
+					visitors.visit(primary);
+
+					for (const supplemental of supplementals) {
+						visitedSourceFile = supplemental;
+						try {
+							withServices(
+								{ sourceFile: supplemental, spanMap: supplemental.spanMap },
+								() => {
+									visitors.visit(supplemental);
+								},
+							);
+						} finally {
+							visitedSourceFile = sourceFile;
+						}
+					}
+				},
+				services,
+				[Symbol.dispose]: dispose,
+			};
 		}
 
 		function prepareFiles(filePathsAbsolute: readonly string[]): void {
 			if (disposed || failed || !filePathsAbsolute.length) {
 				return;
 			}
-			// As in createFile, the process may have failed because of an earlier
-			// file, so the batch gets one attempt in a new process.
+			// The session may have panicked because of what an earlier pass left in
+			// it, so the batch gets one attempt in a new session.
 			if (prepareFilesInSession(filePathsAbsolute)) {
 				return;
 			}
-			log("Native process failed while preparing files; retrying.");
+			log("The session panicked while preparing files; retrying.");
 			prepareFilesInSession(filePathsAbsolute);
 		}
 
@@ -424,7 +385,7 @@ export const typescriptLanguage: Language<
 				});
 				currentSessionState.prepared = true;
 			} catch (error) {
-				if (isNativeProcessFailure(error) || isNativePanic(error)) {
+				if (isNativePanic(error)) {
 					abandonSession(currentSessionState);
 					return false;
 				}
@@ -482,14 +443,4 @@ export function throwUnknownLanguageExtension(filename: string): never {
 		? `Did you install & import ${pluginName}?`
 		: "Unknown extension.";
 	throw new Error(`Cannot process ${filename}. ${message}`);
-}
-
-function createNativeProcessExitError(
-	filePathAbsolute: string,
-	cause: unknown,
-): Error {
-	return new Error(
-		`The native TypeScript process exited while opening ${filePathAbsolute}.`,
-		{ cause },
-	);
 }

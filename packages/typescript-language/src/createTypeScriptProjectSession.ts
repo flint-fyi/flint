@@ -15,6 +15,7 @@ import {
 	type TypeScriptContentMapperRegistration,
 } from "./contentMappers.ts";
 import type { BatchRequests } from "./createCachedChecker.ts";
+import { createTsrsTransport } from "./createTsrsTransport.ts";
 import { createTypeScriptFileSystem } from "./createTypeScriptFileSystem.ts";
 import { createTypeScriptOverlayConfig } from "./createTypeScriptOverlayConfig.ts";
 import { createVirtualFiles } from "./createVirtualFiles.ts";
@@ -103,17 +104,19 @@ export function createTypeScriptProjectSession(
 		{ diskBacked: !!host.isDiskBacked },
 	);
 	const createTransport = getTypeScriptTransportFactory();
-	const api = new API(
-		createTransport
-			? {
-					fs,
-					transport: createTransport({
-						currentDirectory: host.getCurrentDirectory(),
-						useCaseSensitiveFileNames: host.isCaseSensitiveFS(),
-					}),
-				}
-			: { cwd: host.getCurrentDirectory(), fs, runExternalCode },
-	);
+	const api = new API({
+		fs,
+		transport: createTransport
+			? createTransport({
+					currentDirectory: host.getCurrentDirectory(),
+					useCaseSensitiveFileNames: host.isCaseSensitiveFS(),
+				})
+			: createTsrsTransport({
+					caseSensitive: host.isCaseSensitiveFS(),
+					cwd: host.getCurrentDirectory(),
+					runExternalCode,
+				}),
+	});
 	const resolveDefaultProject = createDefaultProjectResolver((fileName) =>
 		api.getCanonicalFileName(fileName),
 	);
