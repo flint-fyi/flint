@@ -7,6 +7,26 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
+function getValue() {
+  return /** @type {any} */ (1);
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+			snapshot: `
+function getValue() {
+  return /** @type {any} */ (1);
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  Unsafe return of a value of type \`any\`.
+}
+`,
+		},
+		{
+			code: `
 function foo() {
   return 1 as any;
 }
@@ -742,6 +762,19 @@ void foo;
       }
     `,
 			files: createRuleTesterTSConfig({ noImplicitThis: false }),
+		},
+		{
+			code: `
+function getValue() {
+  return /** @type {number} */ (JSON.parse("1"));
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
 		},
 	],
 });
