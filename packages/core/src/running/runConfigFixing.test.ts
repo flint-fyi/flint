@@ -136,13 +136,13 @@ describe(runConfigFixing, () => {
 			fixingHost.vfsUpsertFile(filePath, "0");
 			fixingHost.vfsUpsertFile(cachedFilePath, "5");
 			fixingHost.vfsUpsertFile(config.filePath, "");
-			fixingHost.vfsUpsertFile("package.json", "{}");
+			fixingHost.vfsUpsertFile("/root/package.json", "{}");
 			fixingHost.vfsUpsertFile(
 				cacheLocation,
 				cacheStorageSchema.encode({
 					configs: {
+						"/root/package.json": Date.now(),
 						[config.filePath]: Date.now(),
-						"package.json": Date.now(),
 					},
 					files: { [cachedFilePath]: { timestamp: Date.now() } },
 				}),
@@ -331,7 +331,7 @@ describe(runConfigFixing, () => {
 			vi.spyOn(Date, "now").mockReturnValue(cachedAt);
 			getFix.mockReturnValue(fixes);
 			host.vfsUpsertFile(config.filePath, "");
-			host.vfsUpsertFile("package.json", "{}");
+			host.vfsUpsertFile("/root/package.json", "{}");
 			host.vfsUpsertFile(filePath, "abc");
 			await runConfig(config, host, { cacheLocation, ignoreCache: true });
 			visit.mockClear();
