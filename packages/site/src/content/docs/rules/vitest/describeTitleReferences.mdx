@@ -1,0 +1,56 @@
+---
+description: "Enforces using functions or classes as `describe()` titles instead of equivalent strings."
+title: "describeTitleReferences"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="vitest" rule="describeTitleReferences" />
+
+When a `describe()` title matches a function or class name in scope, referencing the value keeps the title synchronized with that name.
+This rule reports matching strings and function or class `.name` properties.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```ts
+import { myFunction } from "./myFunction";
+
+describe("myFunction", () => {});
+describe(myFunction.name, () => {});
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```ts
+import { myFunction } from "./myFunction";
+
+describe(myFunction, () => {});
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+This rule is not configurable.
+
+## When Not to Use It
+
+If you prefer fixed suite titles that do not change when an imported value is renamed, this rule might not be for you.
+
+## Further Reading
+
+- [Vitest API: `describe`](https://vitest.dev/api/#describe)
+- [Vitest Guide: Writing tests](https://vitest.dev/guide/learn/writing-tests)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="vitest" ruleId="describeTitleReferences" />
