@@ -176,9 +176,6 @@ If the order of your entries is meaningful, sorting them can change how your pac
 For example, npm applies `files` patterns in order, so sorting `["dist", "!dist/test"]` into `["!dist/test", "dist"]` causes `dist/test` to be published.
 You can set `collections` to a list without `files`, or give `files` a custom `order` that places negated patterns after the patterns they narrow.
 
-Similarly, `npm-run-all` runs the scripts matched by a pattern such as `run-s "build:*"` in the order they're declared, so sorting `scripts` can change the order in which they run.
-You can list those scripts in a custom `order` to preserve their sequence.
-
 If you have a large existing project whose collections are grouped by purpose rather than by name, you might prefer to keep that grouping and disable this rule.
 
 ## Further Reading
