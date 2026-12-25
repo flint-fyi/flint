@@ -1,22 +1,42 @@
 import type { ChangeSet, FileChange } from "../types/changes.ts";
 
-export function selectNonConflictingChanges(
-	changeSets: ChangeSet[],
-): FileChange[] {
-	const orderedChangeSets = changeSets
-		.map((changes) => changes.toSorted(compareChanges))
-		.filter(isChangeSetWithoutOverlaps)
-		.toSorted((a, b) => compareChanges(a[0], b[0]));
-	const selected: FileChange[] = [];
+/**
+ * Selects the change sets for one file that can be applied together.
+ * Empty change sets are always selected, as they cannot conflict.
+ * @returns The selected change sets by key, each with its changes sorted:
+ * empty change sets first, then the rest from the start of the text to its end.
+ */
+export function selectNonConflictingChanges<Key>(
+	changeSets: Map<Key, ChangeSet>,
+): Map<Key, ChangeSet> {
+	const selected = new Map<Key, ChangeSet>();
+	const orderedChangeSets: [Key, [FileChange, ...FileChange[]]][] = [];
+
+	for (const [key, changes] of changeSets) {
+		if (!changes.length) {
+			selected.set(key, changes);
+			continue;
+		}
+
+		const sorted = changes.toSorted(compareChanges);
+
+		if (isChangeSetWithoutOverlaps(sorted)) {
+			orderedChangeSets.push([key, sorted]);
+		}
+	}
+
+	orderedChangeSets.sort((a, b) => compareChanges(a[1][0], b[1][0]));
+
 	let lastEnd = -Infinity;
 
-	for (const changeSet of orderedChangeSets) {
+	for (const [key, changeSet] of orderedChangeSets) {
 		if (changeSet[0].range.begin <= lastEnd) {
 			continue;
 		}
 
+		selected.set(key, changeSet);
+
 		for (const change of changeSet) {
-			selected.push(change);
 			lastEnd = change.range.end;
 		}
 	}

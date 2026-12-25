@@ -34,6 +34,22 @@ export interface FileChange {
 export type ChangeSet = FileChange[];
 
 /**
+ * One file's part of a resolved change set.
+ */
+export interface FileChangeSet {
+	/**
+	 * Text changes to the file, which may be empty.
+	 */
+	patches: ChangeSet;
+}
+
+/**
+ * Each file that one fix or suggestion changes,
+ * applied together across all of those files or not at all.
+ */
+export type ResolvedChangeSet = Map<string, FileChangeSet>;
+
+/**
  * A "fix" (direct text change) to be made to a file.
  */
 export type Fix = FileChange;
