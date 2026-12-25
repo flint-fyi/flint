@@ -1,0 +1,193 @@
+---
+description: "Enforces that package.json collections are declared in a consistent order."
+title: "packageCollectionsOrder"
+topic: "rules"
+---
+
+import { Aside, TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+{/* cspell:ignore postbuild */}
+
+<RuleSummary plugin="package-json" rule="packageCollectionsOrder" />
+
+Package managers such as npm sort dependencies lexicographically when they add or remove a package.
+If a manual edit leaves dependencies out of order, the next install re-sorts them and adds unrelated changes to the diff.
+
+This rule enforces a consistent order for the entries of `package.json` collections:
+
+- Objects, such as `dependencies`, are sorted lexicographically by property name.
+- Arrays of strings, such as `keywords`, are sorted lexicographically by value.
+- `scripts` are sorted lexicographically and [grouped by lifecycle](#scripts-lifecycle-ordering).
+
+Arrays containing any value that isn't a string are not sorted.
+
+## Examples
+
+### Objects
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"devDependencies": {
+		"lodash.debounce": "4.17.11",
+		"lodash": "^4.17.11",
+		"eslint": "^5.8.0"
+	}
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"devDependencies": {
+		"eslint": "^5.8.0",
+		"lodash": "^4.17.11",
+		"lodash.debounce": "4.17.11"
+	}
+}
+```
+
+</TabItem>
+</Tabs>
+
+### String Arrays
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"keywords": ["typescript", "eslint", "package-json"]
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"keywords": ["eslint", "package-json", "typescript"]
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Scripts Lifecycle Ordering
+
+Scripts use the same order as [`sort-package-json`](https://github.com/keithamus/sort-package-json).
+`pre<name>` and `post<name>` scripts are placed directly before and after `<name>`, and the group is positioned by `<name>`.
+For npm's built-in lifecycle names, such as `install`, scripts are grouped even if `<name>` itself is missing.
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"scripts": {
+		"build": "tsc",
+		"postbuild": "node ./scripts/verify.js",
+		"prebuild": "node ./scripts/clean.js"
+	}
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"scripts": {
+		"prebuild": "node ./scripts/clean.js",
+		"build": "tsc",
+		"postbuild": "node ./scripts/verify.js"
+	}
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `collections`
+
+- Type: `(string | { key: string; order: string[] })[]`
+- Default: `["bundleDependencies", "bundledDependencies", "config", "cpu", "dependencies", "devDependencies", "files", "keywords", "optionalDependencies", "os", "overrides", "peerDependencies", "peerDependenciesMeta", "scripts"]`
+
+Package properties whose entries should be sorted.
+Configured values replace the default list.
+
+Each item is either:
+
+- A string: the property to sort in the default order.
+- An object: the property to sort as `key`, and the entries to place first as `order`.
+  Entries not listed in `order` come after the listed ones, in the default order.
+
+```ts
+packageJson.rules({
+	packageCollectionsOrder: {
+		collections: [
+			"dependencies",
+			{ key: "nx", order: ["npmScope", "affected"] },
+		],
+	},
+});
+```
+
+Use dot notation to sort a nested property:
+
+```ts
+packageJson.rules({
+	packageCollectionsOrder: {
+		collections: ["pnpm.patchedDependencies"],
+	},
+});
+```
+
+End a key with `.*` to sort the properties of each object directly inside an array.
+The wildcard is only supported as the last segment of a key.
+
+```ts
+packageJson.rules({
+	packageCollectionsOrder: {
+		collections: [{ key: "contributors.*", order: ["name", "email", "url"] }],
+	},
+});
+```
+
+<Aside type="caution">
+	`exports` is not sorted by default because the order of its conditions is
+	significant. Node.js uses the first condition that matches, so sorting
+	`default` before `import` makes `import` unreachable. Only add `exports` to
+	`collections` if its top-level keys are all subpaths, such as `"."` and
+	`"./package.json"`.
+</Aside>
+
+## When Not To Use It
+
+If the order of your entries is meaningful, sorting them can change how your package behaves.
+For example, npm applies `files` patterns in order, so sorting `["dist", "!dist/test"]` into `["!dist/test", "dist"]` causes `dist/test` to be published.
+You can set `collections` to a list without `files`, or give `files` a custom `order` that places negated patterns after the patterns they narrow.
+
+If you have a large existing project whose collections are grouped by purpose rather than by name, you might prefer to keep that grouping and disable this rule.
+
+## Further Reading
+
+- [npm: `package.json`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json)
+- [npm: Scripts > Pre & Post Scripts](https://docs.npmjs.com/cli/v11/using-npm/scripts#pre--post-scripts)
+- [Node.js: Conditional exports](https://nodejs.org/api/packages.html#conditional-exports)
+
+## Related Rules
+
+- [propertyOrder](/rules/package-json/propertyorder/) - Enforces that package properties are declared in a consistent order.
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="package-json" ruleId="packageCollectionsOrder" />
