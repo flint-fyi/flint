@@ -1,7 +1,7 @@
 import type { ChangeSet, FileChange } from "../types/changes.ts";
 
 export function selectNonConflictingChanges(
-	changeSets: ChangeSet[],
+	changeSets: readonly ChangeSet[],
 ): FileChange[] {
 	const orderedChangeSets = changeSets
 		.map((changes) => changes.toSorted(compareChanges))

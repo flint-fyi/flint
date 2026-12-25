@@ -1,4 +1,4 @@
-import { nullThrows } from "@flint.fyi/utils";
+import { flatten, nullThrows } from "@flint.fyi/utils";
 
 import type { LanguageFile } from "../types/languages.ts";
 import type { FileReport, RuleReport } from "../types/reports.ts";
@@ -19,10 +19,7 @@ export function processRuleReport(
 	ruleReport: RuleReport,
 ): FileReport | null {
 	let range = ruleReport.range;
-	let fix =
-		ruleReport.fix && !Array.isArray(ruleReport.fix)
-			? [ruleReport.fix]
-			: ruleReport.fix;
+	let fix = ruleReport.fix && flatten(ruleReport.fix);
 	let suggestions = ruleReport.suggestions;
 	const { adjustReportRange } = currentFile;
 	if (adjustReportRange != null) {

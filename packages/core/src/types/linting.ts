@@ -6,7 +6,7 @@ import type { FileReport } from "./reports.ts";
 export interface FileResults {
 	dependencies: Set<string>;
 	languageReports: LanguageReport[];
-	reports: FileReport[];
+	reports: readonly FileReport[];
 }
 
 export interface LintResults {
