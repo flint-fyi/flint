@@ -31,6 +31,9 @@ export namespace JSX {
 	}
 }
 `,
+			"node_modules/astro/package.json": JSON.stringify({
+				exports: { "./jsx-runtime": { types: "./jsx-runtime.d.ts" } },
+			}),
 		},
 	},
 	describe,

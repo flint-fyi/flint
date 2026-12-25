@@ -93,14 +93,14 @@ const instance = new EE();
 		`const target = new EventTarget();`,
 		{
 			code: `
-			import { EventEmitter } from "./custom-emitter";
+			import { EventEmitter } from "./custom-emitter.js";
 			class Derived extends EventEmitter {}
 		`,
 			files: { "custom-emitter.ts": `export class EventEmitter {}` },
 		},
 		{
 			code: `
-			import { EventEmitter } from "./custom-emitter";
+			import { EventEmitter } from "./custom-emitter.js";
 			const emitter = new EventEmitter();
 		`,
 			files: { "custom-emitter.ts": `export class EventEmitter {}` },

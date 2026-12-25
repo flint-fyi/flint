@@ -153,7 +153,7 @@ assert.ok(value);
 		{
 			code: `
 declare const value: unknown;
-import assert from "./custom-assert";
+import assert from "./custom-assert.js";
 assert(value);
 `,
 			files: {

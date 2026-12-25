@@ -201,14 +201,17 @@ import path = require("path");
 		`import path = require("node:path");`,
 		{
 			code: `import customFs from "custom-fs";`,
-			files: { "node_modules/custom-fs/index.ts": `export default {};` },
+			files: {
+				"node_modules/custom-fs/index.ts": `export default {};`,
+				"node_modules/custom-fs/package.json": "{}",
+			},
 		},
 		{
-			code: `import myPath from "./my-path";`,
+			code: `import myPath from "./my-path.js";`,
 			files: { "my-path.ts": `export default {};` },
 		},
 		`const custom = require("custom-module");`,
-		`const relative = require("./relative");`,
+		`const relative = require("./relative.js");`,
 		`
 function require(moduleName: string) {}
 require("path");

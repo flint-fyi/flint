@@ -892,6 +892,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -902,6 +903,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -912,15 +914,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo} from 'foo';
@@ -946,6 +944,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -956,6 +955,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -966,15 +966,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo} from 'foo';
@@ -1000,6 +996,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1010,6 +1007,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1020,15 +1018,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {a} from 'foo';
@@ -1054,6 +1048,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1064,6 +1059,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1074,15 +1070,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 import {\u0061} from 'foo';
@@ -1108,6 +1100,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1118,6 +1111,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1128,15 +1122,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 import {\u0061} from 'foo';
@@ -1162,6 +1152,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1172,6 +1163,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1182,15 +1174,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo, bar as baz} from 'foo';
@@ -1216,6 +1204,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1226,6 +1215,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1236,15 +1226,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo as bar, baz} from 'foo';
@@ -1270,6 +1256,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1280,6 +1267,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1290,15 +1278,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo, bar} from 'foo';
@@ -1327,6 +1311,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1337,6 +1322,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1347,15 +1333,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0;
@@ -1384,6 +1366,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1394,6 +1377,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1404,15 +1388,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0;
@@ -1440,6 +1420,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1450,6 +1431,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1460,15 +1442,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {foo} from 'bar';
@@ -1494,6 +1472,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1504,6 +1483,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1514,15 +1494,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {'foo'} from 'bar';
@@ -1548,6 +1524,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1558,6 +1535,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1568,15 +1546,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {'foo'} from 'bar';
@@ -1602,6 +1576,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1612,6 +1587,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1622,15 +1598,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {' 👍 '} from 'bar';
@@ -1656,6 +1628,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1666,6 +1639,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1676,15 +1650,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {''} from 'bar';
@@ -1711,6 +1681,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1721,6 +1692,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1731,15 +1703,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var a = 0;
@@ -1768,6 +1736,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1778,6 +1747,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1788,15 +1758,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 var \u0061 = 0;
@@ -1825,6 +1791,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1835,6 +1802,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1845,15 +1813,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 var \u0061 = 0;
@@ -1882,6 +1846,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1892,6 +1857,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1902,15 +1868,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0; var bar = 0;
@@ -1939,6 +1901,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -1949,6 +1912,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -1959,15 +1923,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0; var baz = 0;
@@ -1995,6 +1955,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2005,6 +1966,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2015,15 +1977,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0; var bar = 0;export {foo, bar};
@@ -2051,6 +2009,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2061,6 +2020,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2071,15 +2031,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {foo} from 'foo';
@@ -2105,6 +2061,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2115,6 +2072,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2125,15 +2083,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {a} from 'foo';
@@ -2159,6 +2113,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2169,6 +2124,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2179,15 +2135,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 export {\u0061} from 'foo';
@@ -2213,6 +2165,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2223,6 +2176,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2233,15 +2187,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: String.raw`
 export {\u0061} from 'foo';
@@ -2267,6 +2217,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2277,6 +2228,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2287,15 +2239,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {foo, bar as baz} from 'foo';
@@ -2322,6 +2270,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2332,6 +2281,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2342,15 +2292,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 var foo = 0; var bar = 0;
@@ -2378,6 +2324,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2388,6 +2335,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -2398,15 +2346,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 export {foo, bar} from 'foo';
@@ -2987,6 +2931,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -2997,6 +2942,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3007,15 +2953,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {/* comment */foo} from 'foo';
@@ -3041,6 +2983,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3051,6 +2994,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3061,15 +3005,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo,/* comment */bar} from 'foo';
@@ -3095,6 +3035,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3105,6 +3046,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3115,15 +3057,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import {foo/**/ as foo} from 'foo';
@@ -3146,6 +3084,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3156,6 +3095,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3166,15 +3106,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import {foo /**/as foo} from 'foo';
@@ -3198,6 +3134,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3208,6 +3145,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3218,15 +3156,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import {foo //
@@ -3251,6 +3185,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3261,6 +3196,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3271,15 +3207,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import {foo as/**/foo} from 'foo';
@@ -3302,6 +3234,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3312,6 +3245,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3322,15 +3256,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo/* comment */} from 'foo';
@@ -3356,6 +3286,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3366,6 +3297,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3376,15 +3308,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 import {foo/* comment */,bar} from 'foo';
@@ -3411,6 +3339,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3421,6 +3350,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3431,15 +3361,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 let foo;
@@ -3468,6 +3394,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3478,6 +3405,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3488,15 +3416,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 let foo, bar;
@@ -3525,6 +3449,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3535,6 +3460,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3545,15 +3471,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 let foo;
@@ -3578,6 +3500,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3588,6 +3511,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3598,15 +3522,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 let foo;
@@ -3631,6 +3551,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3641,6 +3562,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3651,15 +3573,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 let foo;
@@ -3685,6 +3603,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3695,6 +3614,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3705,15 +3625,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 let foo;
@@ -3740,6 +3656,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3750,6 +3667,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3760,15 +3678,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 let foo;
@@ -3797,6 +3711,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3807,6 +3722,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3817,15 +3733,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 let foo, bar;
@@ -3855,6 +3767,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3865,6 +3778,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3875,15 +3789,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 let foo, bar;
@@ -3915,6 +3825,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3925,6 +3836,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3935,15 +3847,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 function example({ param }: { param: number }) {
@@ -3974,6 +3882,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -3984,6 +3893,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -3994,15 +3904,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 			output: `
 const type = 0;
@@ -4187,6 +4093,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4197,6 +4104,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4207,15 +4115,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4231,6 +4135,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4241,6 +4146,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4251,15 +4157,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4275,6 +4177,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4285,6 +4188,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4295,15 +4199,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4319,6 +4219,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4329,6 +4230,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4339,15 +4241,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4363,6 +4261,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4373,6 +4272,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4383,15 +4283,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4407,6 +4303,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4417,6 +4314,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4427,15 +4325,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4451,6 +4345,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4461,6 +4356,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4471,15 +4367,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4495,6 +4387,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4505,6 +4398,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4515,15 +4409,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4542,6 +4432,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4552,6 +4443,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4562,15 +4454,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4586,6 +4474,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4596,6 +4485,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4606,15 +4496,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4630,6 +4516,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4640,6 +4527,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4650,15 +4538,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4677,6 +4561,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4687,6 +4572,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4697,15 +4583,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4721,6 +4603,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4731,6 +4614,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4741,15 +4625,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4765,6 +4645,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4775,6 +4656,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4785,15 +4667,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4809,6 +4687,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4819,6 +4698,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4829,15 +4709,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4853,6 +4729,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4863,6 +4740,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4873,15 +4751,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4897,6 +4771,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4907,6 +4782,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4917,15 +4793,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -4941,6 +4813,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -4951,6 +4824,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -4961,15 +4835,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		`
@@ -5009,6 +4879,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -5019,6 +4890,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -5029,15 +4901,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		`function example({ param }: { param: number }) { return param; }
@@ -5055,6 +4923,7 @@ export { foo };
 export { foo as "foo" };
 export { thumbsUp as " 👍 " };
 `,
+				"node_modules/bar/package.json": "{}",
 				"node_modules/baz/index.d.ts": `
 declare const empty: unknown;
 declare const foo: unknown;
@@ -5065,6 +4934,7 @@ export { foo };
 export { foo as "foo" };
 export { space as " " };
 `,
+				"node_modules/baz/package.json": "{}",
 				"node_modules/foo/index.d.ts": `
 declare const a: unknown;
 declare const bar: unknown;
@@ -5075,15 +4945,11 @@ declare const foo: unknown;
 export { a, bar, baz, defaultExport as default, foo };
 export { foo as "foo" };
 `,
+				"node_modules/foo/package.json": "{}",
 				"node_modules/module/index.d.ts": `
 export declare const value: unknown;
 `,
-				"tsconfig.json": `{
-	"extends": "./tsconfig.base.json",
-	"compilerOptions": {
-		"module": "esnext"
-	}
-}`,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 	],
