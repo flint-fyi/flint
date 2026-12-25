@@ -27967,6 +27967,13 @@
 	},
 	{
 		"flint": {
+			"name": "readonlyToMutableAssignments",
+			"plugin": "ts",
+			"status": "implemented"
+		}
+	},
+	{
+		"flint": {
 			"name": "recursionOnlyArguments",
 			"plugin": "ts",
 			"preset": "logical",
