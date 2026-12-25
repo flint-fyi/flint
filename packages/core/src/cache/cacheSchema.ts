@@ -96,13 +96,15 @@ const languageReportSchema: z.ZodType<LanguageReport> = z.object({
 
 const fileCacheStorageSchema: z.ZodType<FileCacheStorage> = z.object({
 	dependencies: z.array(z.string()).exactOptional(),
+	hash: z.string(),
 	isGlobalDependency: z.literal(true).exactOptional(),
 	languageReports: z.array(languageReportSchema).exactOptional(),
+	missingDependencies: z.array(z.string()).exactOptional(),
 	reports: z.array(fileReportSchema).exactOptional(),
-	timestamp: z.number(),
 });
 
 export const cacheStorageSchemaObject: z.ZodType<CacheStorage> = z.object({
-	configs: z.record(z.string(), z.number()),
+	configs: z.record(z.string(), z.string()),
 	files: z.record(z.string(), fileCacheStorageSchema),
+	hashes: z.record(z.string(), z.string()),
 });

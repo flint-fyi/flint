@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cacheStorageSchema } from "../cache/cacheFormat.ts";
@@ -14,6 +16,10 @@ import type { LanguageReport } from "../types/languages.ts";
 import type { LintResultsWithChanges } from "../types/linting.ts";
 import type { CharacterReportRange } from "../types/ranges.ts";
 import { LintSession, type LintSessionFixOptions } from "./LintSession.ts";
+
+function hash(content: string): string {
+	return createHash("sha256").update(content).digest("base64");
+}
 
 const filePath = "/root/file.txt";
 const cacheLocation = "/root/cache.json";
@@ -140,15 +146,12 @@ describe("LintSession.fixFiles", () => {
 			fixingHost.vfsUpsertFile(filePath, "0");
 			fixingHost.vfsUpsertFile(cachedFilePath, "5");
 			fixingHost.vfsUpsertFile(config.filePath, "");
-			fixingHost.vfsUpsertFile("package.json", "{}");
 			fixingHost.vfsUpsertFile(
 				cacheLocation,
 				cacheStorageSchema.encode({
-					configs: {
-						[config.filePath]: Date.now(),
-						"package.json": Date.now(),
-					},
-					files: { [cachedFilePath]: { timestamp: Date.now() } },
+					configs: { [config.filePath]: hash("") },
+					files: { [cachedFilePath]: { hash: hash("5") } },
+					hashes: {},
 				}),
 			);
 			const incrementRule = ruleCreator.createRule(language, {
@@ -387,7 +390,6 @@ describe("LintSession.fixFiles", () => {
 	it("caches post-fix results for files whose fixes came from the cache", async () => {
 		getFix.mockReturnValue(fixes);
 		host.vfsUpsertFile(config.filePath, "");
-		host.vfsUpsertFile("package.json", "{}");
 		{
 			using session = await LintSession.create(config, host);
 			await writeToCache(
