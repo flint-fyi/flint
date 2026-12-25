@@ -1,5 +1,18 @@
 # @flint.fyi/vue-language
 
+## 0.5.0
+
+### Minor Changes
+
+- [#4178](https://github.com/flint-fyi/flint/pull/4178) [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed) - Require a `kind` on language reports that marks whether each one comes from parsing (`"syntax"`) or later analysis (`"semantic"`).
+
+### Patch Changes
+
+- [#4394](https://github.com/flint-fyi/flint/pull/4394) [`09a3218`](https://github.com/flint-fyi/flint/commit/09a32185f49902428a473a9c14440feecb82040d) - Report Astro, Svelte, and Vue template comment directives without a selection instead of crashing.
+- Updated dependencies [[`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`a7afd76`](https://github.com/flint-fyi/flint/commit/a7afd76757476f4155f9b3c085d14c611ab6a5a5), [`23843e6`](https://github.com/flint-fyi/flint/commit/23843e6c9261601e9485ff9c4acd045838ad0434), [`94b0bc1`](https://github.com/flint-fyi/flint/commit/94b0bc175c75c3f7543a3021b006731d23d0b69c)]:
+  - @flint.fyi/typescript-language@0.23.0
+  - @flint.fyi/volar-language@0.5.0
+
 ## 0.4.4
 
 ### Patch Changes
