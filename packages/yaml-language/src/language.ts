@@ -9,6 +9,7 @@ import {
 	type LanguageReports,
 } from "@flint.fyi/core";
 
+import { createYamlDisableDirectiveChanges } from "./directives/createYamlDisableDirectiveChanges.ts";
 import { parseDirectivesFromYamlFile } from "./directives/parseDirectivesFromYamlFile.ts";
 import type { YamlNodeVisitors } from "./nodes.ts";
 
@@ -23,6 +24,7 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 		about: {
 			name: "YAML",
 		},
+		createDisableDirectiveChanges: createYamlDisableDirectiveChanges,
 		createFileFactory: () => {
 			return {
 				createFile: (data) => {

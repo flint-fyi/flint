@@ -14,6 +14,10 @@ import {
 } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
+import type {
+	DisableDirectiveChanges,
+	DisableDirectiveRequest,
+} from "../types/directives.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { FileAboutData } from "../types/languages.ts";
 import { LintSession } from "./LintSession.ts";
@@ -365,15 +369,73 @@ describe(LintSession, () => {
 		expect(session.hasFilePath(unknownPath)).toBe(false);
 		expect(await session.lintFiles([unknownPath])).toEqual(new Map());
 	});
+
+	it("creates disable directive changes through a language of the file", async () => {
+		const changes: DisableDirectiveChanges = {
+			nextLine: { range: { begin: 0, end: 0 }, text: "# directive\n" },
+		};
+		const createDisableDirectiveChanges = vi.fn(() => changes);
+		const { configDefinition, host } = await createTestProject({
+			createDisableDirectiveChanges,
+		});
+		using session = await LintSession.create(configDefinition, host);
+		const request: DisableDirectiveRequest = {
+			filePath: "./a.txt",
+			line: 0,
+			selection: "test/test",
+			sourceText: "a2",
+		};
+
+		expect(session.createDisableDirectiveChanges(request)).toBe(changes);
+		expect(createDisableDirectiveChanges).toHaveBeenCalledExactlyOnceWith(
+			request,
+		);
+	});
+
+	it("creates no disable directive changes when the file's language can't", async () => {
+		const { configDefinition, host, root } = await createTestProject();
+		using session = await LintSession.create(configDefinition, host);
+
+		expect(
+			session.createDisableDirectiveChanges({
+				filePath: path.posix.join(root, "a.txt"),
+				line: 0,
+				selection: "test/test",
+				sourceText: "a1",
+			}),
+		).toBeUndefined();
+	});
+
+	it("creates no disable directive changes for unknown files", async () => {
+		const createDisableDirectiveChanges = vi.fn(() => ({}));
+		const { configDefinition, host, root } = await createTestProject({
+			createDisableDirectiveChanges,
+		});
+		using session = await LintSession.create(configDefinition, host);
+
+		expect(
+			session.createDisableDirectiveChanges({
+				filePath: path.posix.join(root, "unknown.txt"),
+				line: 0,
+				selection: "test/test",
+				sourceText: "",
+			}),
+		).toBeUndefined();
+		expect(createDisableDirectiveChanges).not.toHaveBeenCalled();
+	});
 });
 
 async function createTestProject({
+	createDisableDirectiveChanges,
 	factoryDispose,
 	fileDispose,
 	invalidatingFileNames,
 	orderedCreatedFilePaths,
 	orderFilePaths,
 }: {
+	createDisableDirectiveChanges?: (
+		request: DisableDirectiveRequest,
+	) => DisableDirectiveChanges;
 	factoryDispose?: () => void;
 	fileDispose?: () => void;
 	invalidatingFileNames?: Set<string>;
@@ -423,6 +485,7 @@ async function createTestProject({
 
 	const language = createLanguage<TestNodes, TestServices>({
 		about: { name: "Test" },
+		...(createDisableDirectiveChanges && { createDisableDirectiveChanges }),
 		createFileFactory,
 		...(orderFilePaths && { orderFilePaths }),
 	});

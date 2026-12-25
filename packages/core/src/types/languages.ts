@@ -1,5 +1,9 @@
 import type { GroupedFileVisitors } from "../languages/groupFileVisitors.ts";
-import type { CommentDirective } from "./directives.ts";
+import type {
+	CommentDirective,
+	DisableDirectiveChanges,
+	DisableDirectiveRequest,
+} from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
 import type { FileReport } from "./reports.ts";
@@ -65,7 +69,7 @@ export interface LanguageAbout {
  */
 export interface LanguageBase extends Pick<
 	LanguageDefinition<unknown, object>,
-	"about" | "orderFilePaths"
+	"about" | "createDisableDirectiveChanges" | "orderFilePaths"
 > {
 	createFileFactory(host: LinterHost): LanguageFileFactory;
 }
@@ -97,6 +101,10 @@ export interface LanguageDefinition<
 	FileServices extends object,
 > {
 	about: LanguageAbout;
+
+	createDisableDirectiveChanges?: (
+		request: DisableDirectiveRequest,
+	) => DisableDirectiveChanges;
 	createFileFactory(
 		host: LinterHost,
 	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
