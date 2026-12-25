@@ -8,8 +8,10 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
+import { decodePlaygroundHash } from "~/playground/playgroundHash.ts";
 import type {
 	PlaygroundFileResult,
+	PlaygroundPlugin,
 	PlaygroundReport,
 } from "~/playground/types.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,13 +34,28 @@ const indexResult: PlaygroundFileResult = {
 	reports: [report],
 };
 
+const plugins: PlaygroundPlugin[] = [
+	{
+		id: "ts",
+		name: "TypeScript",
+		presets: ["logical", "stylistic"],
+		rules: [
+			{
+				description: "Reports using debugger statements.",
+				id: "debuggerStatements",
+				presets: ["logical"],
+			},
+		],
+	},
+];
+
 function getStatus(): null | string {
 	return screen.getByRole("status").textContent;
 }
 
 async function renderPlayground(): Promise<void> {
 	document.documentElement.className = "playground-loading";
-	render(<Playground />);
+	render(<Playground plugins={plugins} />);
 
 	await waitFor(() => {
 		expect(document.documentElement.className).toBe("");
@@ -113,6 +130,37 @@ describe(Playground, () => {
 		expect(screen.getByRole("region", { name: "AST JSON" }).textContent).toBe(
 			JSON.stringify(indexResult.ast, undefined, 2),
 		);
+	});
+
+	it("lints again and saves the config to the link when a rule is turned off", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+
+		fireEvent.click(screen.getByRole("button", { name: "Config" }));
+		fireEvent.click(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		);
+
+		await waitFor(() => {
+			expect(FakeWorker.latest.latestRequest.config.ts.rules).toEqual({
+				debuggerStatements: false,
+			});
+		});
+		await waitFor(async () => {
+			expect(await decodePlaygroundHash(location.hash)).toMatchObject({
+				config: { ts: { rules: { debuggerStatements: false } } },
+			});
+		});
+	});
+
+	it("shows the config before the first lint finishes", async () => {
+		await renderPlayground();
+
+		fireEvent.click(screen.getByRole("button", { name: "Config" }));
+
+		expect(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		).toBeDefined();
 	});
 
 	it("explains why a file with syntax errors has no AST", async () => {

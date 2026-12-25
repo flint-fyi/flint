@@ -1,6 +1,7 @@
 import {
 	decodePlaygroundHash,
 	encodePlaygroundHash,
+	playgroundHashPrefix,
 	type PlaygroundState,
 } from "~/playground/playgroundHash.ts";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -64,7 +65,15 @@ export function usePlaygroundHash(
 	}, [isLoaded, loadCount]);
 
 	useEffect(() => {
-		if (!isLoaded || isDefaultState) {
+		if (!isLoaded) {
+			return;
+		}
+
+		if (isDefaultState) {
+			if (location.hash.startsWith(playgroundHashPrefix)) {
+				history.replaceState(history.state, "", location.pathname);
+			}
+
 			return;
 		}
 

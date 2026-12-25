@@ -6,6 +6,14 @@ export interface PlaygroundAstNode {
 	text?: string;
 }
 
+/**
+ * Which presets and rules the playground lints with, for each of its plugins.
+ */
+export type PlaygroundConfig = Record<
+	PlaygroundPluginId,
+	PlaygroundPluginConfig
+>;
+
 export interface PlaygroundFile {
 	code: string;
 	name: string;
@@ -17,6 +25,27 @@ export interface PlaygroundFileResult {
 }
 
 export type PlaygroundParser = "json" | "typescript";
+
+/**
+ * A plugin's presets and rules, as listed in the playground's config view.
+ */
+export interface PlaygroundPlugin {
+	id: PlaygroundPluginId;
+	name: string;
+	presets: string[];
+	rules: PlaygroundRule[];
+}
+
+export interface PlaygroundPluginConfig {
+	presets: string[];
+
+	/**
+	 * Rules turned on or off individually, which takes priority over presets.
+	 */
+	rules: Record<string, boolean>;
+}
+
+export type PlaygroundPluginId = "json" | "jsx" | "ts";
 
 export interface PlaygroundRange {
 	begin: number;
@@ -44,6 +73,7 @@ export interface PlaygroundReport {
 export type PlaygroundReportSource = "flint" | "language";
 
 export interface PlaygroundRequest {
+	config: PlaygroundConfig;
 	files: PlaygroundFile[];
 	id: number;
 }
@@ -61,6 +91,12 @@ export interface PlaygroundResponseSuccess {
 	files: Record<string, PlaygroundFileResult>;
 	id: number;
 	kind: "success";
+}
+
+export interface PlaygroundRule {
+	description: string;
+	id: string;
+	presets: string[];
 }
 
 export type PlaygroundWorkerMessage = PlaygroundReady | PlaygroundResponse;

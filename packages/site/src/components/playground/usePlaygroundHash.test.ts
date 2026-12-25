@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { defaultPlaygroundConfig } from "~/playground/playgroundConfig.ts";
 import {
 	decodePlaygroundHash,
 	encodePlaygroundHash,
@@ -12,10 +13,12 @@ import { usePlaygroundHash } from "./usePlaygroundHash.ts";
 
 const defaultState: PlaygroundState = {
 	activeFileName: "index.ts",
+	config: defaultPlaygroundConfig,
 	files: [{ code: "", name: "index.ts" }],
 };
 const sharedState: PlaygroundState = {
 	activeFileName: "shared.ts",
+	config: defaultPlaygroundConfig,
 	files: [{ code: "debugger;", name: "shared.ts" }],
 };
 
@@ -120,6 +123,19 @@ describe(usePlaygroundHash, () => {
 		await waitFor(async () => {
 			expect(await decodePlaygroundHash(location.hash)).toEqual(sharedState);
 		});
+	});
+
+	it("removes the hash when the files and config are the default ones again", async () => {
+		const { rerender } = renderPlaygroundHash();
+		await waitForLoad();
+		rerender({ isDefaultState: false, state: sharedState });
+		await waitFor(() => {
+			expect(location.hash).not.toBe("");
+		});
+
+		rerender({ isDefaultState: true, state: defaultState });
+
+		expect(location.hash).toBe("");
 	});
 
 	it("copies a link to the files", async () => {

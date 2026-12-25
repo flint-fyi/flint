@@ -1,32 +1,29 @@
-import {
-	createVFSLinterHost,
-	formatReport,
-	runConfig,
-	type ConfigUseDefinition,
-} from "@flint.fyi/core";
-import { json } from "@flint.fyi/json";
-import { jsx } from "@flint.fyi/jsx";
-import { ts } from "@flint.fyi/ts";
+import { createVFSLinterHost, formatReport, runConfig } from "@flint.fyi/core";
 
 import { getPlaygroundParser } from "./getPlaygroundParser.ts";
+import { getPlaygroundRules } from "./getPlaygroundRules.ts";
 import { loadTypeScriptFiles } from "./loadTypeScriptFiles.ts";
 import {
 	parsePlaygroundFile,
 	type PlaygroundParsedFile,
 } from "./parsePlaygroundFile.ts";
+import { defaultPlaygroundConfig } from "./playgroundConfig.ts";
+import { playgroundPlugins } from "./playgroundPlugins.ts";
 import type {
+	PlaygroundConfig,
 	PlaygroundFile,
 	PlaygroundFileResult,
 	PlaygroundParser,
+	PlaygroundPluginId,
 	PlaygroundReport,
 } from "./types.ts";
 
 const jsxFilePattern = /\.[jt]sx$/;
 const playgroundDirectory = "/playground";
 
-const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
-	json: json.presets.logical,
-	typescript: [ts.presets.logical, ts.presets.stylistic],
+const parserPluginIds: Record<PlaygroundParser, PlaygroundPluginId> = {
+	json: "json",
+	typescript: "ts",
 };
 
 /**
@@ -35,6 +32,7 @@ const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
  */
 export async function lintPlaygroundFiles(
 	files: readonly PlaygroundFile[],
+	config: PlaygroundConfig = defaultPlaygroundConfig,
 	onReady?: () => void,
 ): Promise<Record<string, PlaygroundFileResult>> {
 	const host = createVFSLinterHost({
@@ -81,13 +79,16 @@ export async function lintPlaygroundFiles(
 					use: [
 						...[...fileNamesByParser].map(([parser, fileNames]) => ({
 							files: fileNames,
-							rules: parserRules[parser],
+							rules: getPlaygroundRules(
+								playgroundPlugins[parserPluginIds[parser]],
+								config[parserPluginIds[parser]],
+							),
 						})),
 						{
 							files: (fileNamesByParser.get("typescript") ?? []).filter(
 								(fileName) => jsxFilePattern.test(fileName),
 							),
-							rules: [jsx.presets.logical, jsx.presets.stylistic],
+							rules: getPlaygroundRules(playgroundPlugins.jsx, config.jsx),
 						},
 					].filter((definition) => definition.files.length),
 				},

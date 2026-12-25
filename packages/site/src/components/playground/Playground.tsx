@@ -1,7 +1,12 @@
 import { getPlaygroundParser } from "~/playground/getPlaygroundParser.ts";
 import { initialFiles } from "~/playground/initialFiles.ts";
+import {
+	defaultPlaygroundConfig,
+	isDefaultPlaygroundConfig,
+} from "~/playground/playgroundConfig.ts";
 import type {
 	PlaygroundFileResult,
+	PlaygroundPlugin,
 	PlaygroundRange,
 } from "~/playground/types.ts";
 import { useEffect, useRef, useState, type JSX } from "react";
@@ -9,6 +14,7 @@ import { useEffect, useRef, useState, type JSX } from "react";
 import { getPlaygroundFileType, playgroundParserNames } from "./fileTypes.ts";
 import styles from "./Playground.module.css";
 import { PlaygroundAst } from "./PlaygroundAst.tsx";
+import { PlaygroundConfigEditor } from "./PlaygroundConfigEditor.tsx";
 import { PlaygroundEditor } from "./PlaygroundEditor.tsx";
 import { PlaygroundFiles } from "./PlaygroundFiles.tsx";
 import type { PlaygroundIcons } from "./PlaygroundIcons.ts";
@@ -18,7 +24,11 @@ import { usePlaygroundHash } from "./usePlaygroundHash.ts";
 import { usePlaygroundLayout } from "./usePlaygroundLayout.ts";
 import { usePlaygroundResponse } from "./usePlaygroundResponse.ts";
 
-type PlaygroundView = "ast" | "astJson" | "reports";
+export interface PlaygroundProps extends PlaygroundIcons {
+	plugins: PlaygroundPlugin[];
+}
+
+type PlaygroundView = "ast" | "astJson" | "config" | "reports";
 
 const copiedDuration = 2000;
 const initialActiveFileName = "index.ts";
@@ -27,16 +37,21 @@ const views: [PlaygroundView, string][] = [
 	["reports", "Reports"],
 	["ast", "AST"],
 	["astJson", "AST JSON"],
+	["config", "Config"],
 ];
 
-export function Playground(icons: PlaygroundIcons): JSX.Element {
+export function Playground({
+	plugins,
+	...icons
+}: PlaygroundProps): JSX.Element {
+	const [config, setConfig] = useState(defaultPlaygroundConfig);
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFileName, setActiveFileName] = useState(initialActiveFileName);
 	const [copyStatus, setCopyStatus] = useState<"copied" | "failed">();
 	const [hasSelectedFile, setHasSelectedFile] = useState(false);
 	const [selection, setSelection] = useState<PlaygroundRange>();
 	const [view, setView] = useState<PlaygroundView>("reports");
-	const { isPending, response } = usePlaygroundResponse(files);
+	const { isPending, response } = usePlaygroundResponse(files, config);
 	const editorRef = useRef<HTMLElement>(null);
 	const outputRef = useRef<HTMLElement>(null);
 	const layout = usePlaygroundLayout(editorRef, outputRef);
@@ -55,9 +70,12 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 		};
 	}, [copyStatus]);
 	const hash = usePlaygroundHash(
-		{ activeFileName, files },
-		files === initialFiles && activeFileName === initialActiveFileName,
+		{ activeFileName, config, files },
+		files === initialFiles &&
+			activeFileName === initialActiveFileName &&
+			isDefaultPlaygroundConfig(config),
 		(state) => {
+			setConfig(state.config);
 			setFiles(state.files);
 			setActiveFileName(state.activeFileName);
 			setSelection(undefined);
@@ -78,6 +96,16 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 	}
 
 	function renderOutput(): JSX.Element {
+		if (view === "config") {
+			return (
+				<PlaygroundConfigEditor
+					config={config}
+					onChange={setConfig}
+					plugins={plugins}
+				/>
+			);
+		}
+
 		if (!response) {
 			return <p className={styles.status}>Loading Flint…</p>;
 		}
@@ -271,7 +299,7 @@ export function Playground(icons: PlaygroundIcons): JSX.Element {
 				>
 					<div
 						className={styles.outputContent}
-						key={`${activeFileName}:${view}`}
+						key={view === "config" ? view : `${activeFileName}:${view}`}
 					>
 						{renderOutput()}
 					</div>
