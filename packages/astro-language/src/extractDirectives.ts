@@ -20,7 +20,7 @@ export function extractDirectives(ast: RootNode): ExtractedDirective[] {
 		if (match == null) {
 			return;
 		}
-		const [, space, directive, type, selection] = match;
+		const [, space, directive, type, selection = ""] = match;
 		const spaceLen = nullThrows(
 			space,
 			"Expected RegExp to provide first capturing group",
@@ -57,10 +57,7 @@ export function extractDirectives(ast: RootNode): ExtractedDirective[] {
 								raw: end.offset,
 							},
 			},
-			selection: nullThrows(
-				selection,
-				"Expected RegExp to provide third capturing group",
-			),
+			selection,
 			type: nullThrows(
 				type,
 				"Expected RegExp to provide fourth capturing group",

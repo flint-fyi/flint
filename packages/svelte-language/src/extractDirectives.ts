@@ -28,16 +28,13 @@ export function extractDirectives(
 		if (match == null) {
 			return;
 		}
-		const [, type, selection] = match;
+		const [, type, selection = ""] = match;
 		directives.push({
 			range: {
 				begin: getColumnAndLineOfPosition(source, node.start),
 				end: getColumnAndLineOfPosition(source, node.end),
 			},
-			selection: nullThrows(
-				selection,
-				"Expected RegExp to provide second capturing group",
-			),
+			selection,
 			type: nullThrows(
 				type,
 				"Expected RegExp to provide first capturing group",
