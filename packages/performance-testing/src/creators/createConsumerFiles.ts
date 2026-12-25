@@ -1,9 +1,15 @@
 import path from "node:path";
 
+export interface ConsumerFiles {
+	packageFile: object;
+	workspaceFile: object;
+}
+
 export function createConsumerFiles(
 	artifacts: Map<string, string>,
 	testCasesPath: string,
-): { packageFile: object; workspaceFile: object } {
+	packageNames: readonly string[] = ["flint"],
+): ConsumerFiles {
 	const overrides = Object.fromEntries(
 		[...artifacts].map(([packageName, artifactPath]) => [
 			packageName,
@@ -13,7 +19,12 @@ export function createConsumerFiles(
 
 	return {
 		packageFile: {
-			dependencies: { flint: overrides.flint },
+			dependencies: Object.fromEntries(
+				packageNames.map((packageName) => [
+					packageName,
+					overrides[packageName],
+				]),
+			),
 			name: "@flint.fyi/performance-testing-cases",
 			private: true,
 			type: "module",

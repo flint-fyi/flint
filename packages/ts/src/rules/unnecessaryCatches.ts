@@ -1,14 +1,17 @@
-import { isNodeFlagSet } from "ts-api-utils";
-import ts, { SyntaxKind } from "typescript";
-
 import type { Fix } from "@flint.fyi/core";
 import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import {
+	NodeFlags,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
-function createFix(node: AST.CatchClause, sourceFile: AST.SourceFile): Fix {
-	const tryStatement = node.parent;
-
+function createFix(
+	node: AST.CatchClause,
+	tryStatement: AST.TryStatement,
+	sourceFile: AST.SourceFile,
+): Fix {
 	if (tryStatement.finallyBlock) {
 		return {
 			range: {
@@ -94,7 +97,7 @@ function isScopedDeclaration(node: AST.Statement): boolean {
 			return true;
 
 		case SyntaxKind.VariableStatement:
-			return isNodeFlagSet(node.declarationList, ts.NodeFlags.BlockScoped);
+			return !!(node.declarationList.flags & NodeFlags.BlockScoped);
 
 		default:
 			return false;
@@ -168,9 +171,13 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						begin: node.getStart(sourceFile),
 						end: node.getStart(sourceFile) + "catch".length,
 					};
+					const parent = node.parent;
+					if (parent.kind !== SyntaxKind.TryStatement) {
+						return;
+					}
 
 					context.report({
-						fix: createFix(node, sourceFile),
+						fix: createFix(node, parent, sourceFile),
 						message: "unnecessaryCatch",
 						range,
 					});

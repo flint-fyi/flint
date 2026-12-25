@@ -69,14 +69,29 @@ if (!singleRule) {
 	throw new Error(`No ESLint comparison is known for ts/${singleRuleName}.`);
 }
 
-export const comparedRules: Record<TestCaseRules, ComparedRule[]> = {
+type ComparedRuleSet = 1 | "common" | "extra" | "many";
+
+const comparedRules: Record<ComparedRuleSet, ComparedRule[]> = {
 	1: [singleRule],
 	common: commonRules,
+	extra: manyRules.filter((rule) => !commonRules.includes(rule)),
 	many: manyRules,
 };
 
-export const ruleCounts: Record<TestCaseRules, number> = {
-	1: comparedRules[1].length,
-	common: comparedRules.common.length,
-	many: comparedRules.many.length,
-};
+/**
+ * Finds a named rule set's rules, or else the one rule with that Flint name.
+ */
+export function selectComparedRules(rules: TestCaseRules): ComparedRule[] {
+	if (Object.hasOwn(comparedRules, rules)) {
+		return comparedRules[rules as ComparedRuleSet];
+	}
+
+	const named = comparableRules.find((rule) => rule.flint === rules);
+	if (!named) {
+		throw new Error(
+			`Unknown rules: ${rules}. Expected ${Object.keys(comparedRules).join(", ")}, or a ts rule with an ESLint equivalent.`,
+		);
+	}
+
+	return [named];
+}

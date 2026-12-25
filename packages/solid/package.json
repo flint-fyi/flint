@@ -26,8 +26,7 @@
 		"test": "vitest --config ../../vitest.config.ts --project solid --passWithNoTests"
 	},
 	"dependencies": {
-		"@flint.fyi/core": "workspace:^",
-		"typescript": "catalog:prod"
+		"@flint.fyi/core": "workspace:^"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",

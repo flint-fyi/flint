@@ -41,6 +41,66 @@ Another language report.`,
 		await expect(createTestSetup({})()).resolves.toBeUndefined();
 	});
 
+	it("disposes file factories after each described rule so later suites recreate them", async () => {
+		const afterAllSetups: (() => void)[] = [];
+		const testSetups: (() => Promise<void>)[] = [];
+		const disposeFileFactory = vi.fn();
+		let fileFactoriesCreated = 0;
+		const language = createLanguage<{ text: string }>({
+			about: { name: "Test" },
+			createFileFactory: () => {
+				fileFactoriesCreated += 1;
+				return {
+					createFile: (about) => ({
+						about,
+						runFileVisitors: vi.fn(),
+						services: {},
+					}),
+					[Symbol.dispose]: disposeFileFactory,
+				};
+			},
+		});
+		const rule = new RuleCreator({
+			docs: () => "https://example.com",
+			pluginId: "test",
+			presets: [],
+		}).createRule(language, {
+			about: { description: "", id: "fileFactories" },
+			messages: { "": { primary: "", secondary: [], suggestions: [] } },
+			setup: () => ({ visitors: {} }),
+		});
+		const collectTest: TesterSetupIt = (_description, setup): void => {
+			testSetups.push(setup);
+		};
+		const ruleTester = new RuleTester({
+			afterAll: (setup) => {
+				afterAllSetups.push(setup);
+			},
+			describe: (_description, setup) => {
+				setup();
+			},
+			it: collectTest,
+			only: collectTest,
+			skip: collectTest,
+		});
+
+		ruleTester.describe(rule, { invalid: [], valid: ["first"] });
+		ruleTester.describe(rule, { invalid: [], valid: ["second"] });
+
+		const [firstTest, secondTest] = testSetups;
+		const [firstAfterAll, secondAfterAll] = afterAllSetups;
+		assert.ok(firstTest && secondTest && firstAfterAll && secondAfterAll);
+
+		await firstTest();
+		firstAfterAll();
+		expect(disposeFileFactory).toHaveBeenCalledOnce();
+
+		await secondTest();
+		secondAfterAll();
+		expect(fileFactoriesCreated).toBe(2);
+		expect(disposeFileFactory).toHaveBeenCalledTimes(2);
+	});
+
 	it("fails a test case that duplicates an earlier test case", async () => {
 		const [first, second] = createTestSetups({
 			testCases: { invalid: [], valid: ["let a;", { code: "let a;" }] },
@@ -428,6 +488,7 @@ function createTestSetups({
 	});
 
 	new RuleTester({
+		afterAll: vi.fn(),
 		...testerOptions,
 		describe: runDescribe,
 		it: registerTest ?? collectTest,

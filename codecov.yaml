@@ -18,6 +18,9 @@ component_management:
     - component_id: cli
       paths:
         - packages/cli/**
+    - component_id: content-mapper
+      paths:
+        - packages/content-mapper/**
     - component_id: core
       paths:
         - packages/core/**
@@ -99,9 +102,6 @@ component_management:
     - component_id: ts
       paths:
         - packages/ts/**
-    - component_id: ts-patch
-      paths:
-        - packages/ts-patch/**
     - component_id: typescript-language
       paths:
         - packages/typescript-language/**
@@ -111,9 +111,6 @@ component_management:
     - component_id: vitest
       paths:
         - packages/vitest/**
-    - component_id: volar-language
-      paths:
-        - packages/volar-language/**
     - component_id: vue
       paths:
         - packages/vue/**

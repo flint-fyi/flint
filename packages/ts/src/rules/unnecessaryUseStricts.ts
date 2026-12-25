@@ -1,9 +1,12 @@
-import ts, { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 } from "@flint.fyi/typescript-language";
+import {
+	getTrailingCommentRanges,
+	NodeFlags,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
@@ -29,25 +32,32 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		return {
 			visitors: {
 				SourceFile(node, { sourceFile }) {
-					if (!ts.isExternalModule(sourceFile)) {
+					if (!sourceFile.externalModuleIndicator) {
 						return;
 					}
 
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-					const firstStatement = node.statements[0]!;
+					// JSDoc tags such as @import are reparsed into statements that are still comments.
+					const firstStatement = node.statements.find(
+						(statement) => !(statement.flags & NodeFlags.Reparsed),
+					);
 
 					if (
-						firstStatement.kind !== SyntaxKind.ExpressionStatement ||
+						firstStatement?.kind !== SyntaxKind.ExpressionStatement ||
 						firstStatement.expression.kind !== SyntaxKind.StringLiteral ||
 						firstStatement.expression.text !== "use strict"
 					) {
 						return;
 					}
 
-					const secondStatement = node.statements[1];
-					const fixEnd = secondStatement
-						? secondStatement.getStart(sourceFile)
-						: firstStatement.getEnd();
+					// Comments on the directive's own line go with it, and any later ones stay.
+					const directiveEnd =
+						getTrailingCommentRanges(
+							sourceFile.text,
+							firstStatement.getEnd(),
+						)?.at(-1)?.end ?? firstStatement.getEnd();
+					const fixEnd =
+						sourceFile.text.length -
+						sourceFile.text.slice(directiveEnd).trimStart().length;
 
 					context.report({
 						fix: {

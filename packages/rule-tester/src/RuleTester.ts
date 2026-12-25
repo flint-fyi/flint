@@ -43,6 +43,7 @@ export interface RuleTesterDefaults {
 }
 
 export interface RuleTesterOptions {
+	afterAll?: TesterSetupAfterAll;
 	defaults?: RuleTesterDefaults;
 	describe?: TesterSetupDescribe;
 	diskBackedFSRoot?: string;
@@ -56,6 +57,8 @@ export interface TestCases<Options extends object | undefined> {
 	invalid: InvalidTestCase<Options>[];
 	valid: ValidTestCase<Options>[];
 }
+
+export type TesterSetupAfterAll = (setup: () => void) => void;
 
 export type TesterSetupDescribe = (
 	description: string,
@@ -72,12 +75,19 @@ type TestCaseUniqueProperties = Pick<
 	"code" | "fileName" | "files" | "options"
 >;
 
+interface TesterSetupsByKey {
+	afterAll: TesterSetupAfterAll;
+	describe: TesterSetupDescribe;
+	it: TesterSetupIt;
+}
+
 export class RuleTester {
 	#fileFactories: CachedFactory<LanguageBase, LanguageFileFactory>;
 	#linterHost: VFSLinterHost;
 	#testerOptions: Required<Omit<RuleTesterOptions, "diskBackedFSRoot">>;
 
 	constructor({
+		afterAll,
 		defaults = {},
 		describe,
 		diskBackedFSRoot,
@@ -135,6 +145,7 @@ export class RuleTester {
 		}
 
 		this.#testerOptions = {
+			afterAll: defaultTo(afterAll, scope, "afterAll"),
 			defaults,
 			describe: defaultTo(describe, scope, "describe"),
 			it,
@@ -151,6 +162,15 @@ export class RuleTester {
 		const callSite = new Error("RuleTester call site").stack?.split("\n", 3)[2];
 
 		this.#testerOptions.describe(rule.about.id, () => {
+			// Test files may share one RuleTester when they share a module graph,
+			// so each suite disposes the file factories it used for the next to recreate.
+			this.#testerOptions.afterAll(() => {
+				for (const [, fileFactory] of this.#fileFactories.entries()) {
+					fileFactory[Symbol.dispose]?.();
+				}
+				this.#fileFactories.clear();
+			});
+
 			this.#testerOptions.describe("invalid", () => {
 				const seenTestCases: TestCaseUniqueProperties[] = [];
 				for (const testCase of invalid) {
@@ -365,17 +385,17 @@ function assertNoLanguageReports(languageReports: LanguageReports) {
 	}
 }
 
-function defaultTo<TesterSetup extends TesterSetupDescribe | TesterSetupIt>(
-	provided: TesterSetup | undefined,
+function defaultTo<ScopeKey extends keyof TesterSetupsByKey>(
+	provided: TesterSetupsByKey[ScopeKey] | undefined,
 	scope: Record<string, unknown>,
-	scopeKey: string,
-): TesterSetup {
+	scopeKey: ScopeKey,
+): TesterSetupsByKey[ScopeKey] {
 	if (provided) {
 		return provided;
 	}
 
 	if (scopeKey in scope && typeof scope[scopeKey] === "function") {
-		return scope[scopeKey] as TesterSetup;
+		return scope[scopeKey] as TesterSetupsByKey[ScopeKey];
 	}
 
 	throw new Error(`No ${scopeKey} function found`);

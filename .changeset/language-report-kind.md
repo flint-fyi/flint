@@ -4,7 +4,6 @@
 "@flint.fyi/json-language": minor
 "@flint.fyi/svelte-language": minor
 "@flint.fyi/typescript-language": minor
-"@flint.fyi/volar-language": minor
 "@flint.fyi/vue-language": minor
 "@flint.fyi/yaml-language": minor
 ---

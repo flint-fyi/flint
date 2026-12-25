@@ -33,8 +33,6 @@
 		"pathe": "catalog:prod",
 		"regexp-ast-analysis": "catalog:prod",
 		"scslre": "catalog:prod",
-		"ts-api-utils": "catalog:prod",
-		"typescript": "catalog:prod",
 		"zod": "catalog:prod"
 	},
 	"devDependencies": {

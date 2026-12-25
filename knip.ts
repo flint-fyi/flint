@@ -41,8 +41,11 @@ const config: KnipConfig = {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],
 		},
 		"packages/performance-testing": {
-			entry: ["src/{generate,measure}.ts!"],
+			entry: ["src/{generate,measure,report}.ts!"],
+			ignoreBinaries: ["hyperfine", "hyperfine!"],
 			ignoreDependencies: [
+				// Their versions are read to install them in the generated cases.
+				"eslint",
 				"eslint-plugin-import",
 				"eslint-plugin-regexp",
 				"eslint-plugin-unicorn",
@@ -58,7 +61,7 @@ const config: KnipConfig = {
 				"@flint.fyi/rule-tester!",
 
 				// Used only inside rule tester fixture source strings.
-				"@flint.fyi/volar-language",
+				"@flint.fyi/content-mapper",
 			],
 			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
 		},
@@ -95,11 +98,7 @@ const config: KnipConfig = {
 		"packages/site": {
 			ignoreDependencies: [
 				// Needed for Twoslash
-				"@flint.fyi/typescript-language",
 				"zod",
-
-				// The playground loads TypeScript's lib files from it with import.meta.glob
-				"@typescript/old",
 
 				// Knip --strict incorrectly reports it as unused; under investigation.
 				"canvaskit-wasm!",
@@ -121,6 +120,9 @@ const config: KnipConfig = {
 		"packages/ts": {
 			entry: ["src/typescript.d.ts"],
 			project: ["src/**/*.ts!", "!src/rules/ruleTester.ts!"],
+		},
+		"packages/typescript-language": {
+			project: ["src/**/*.ts!", "!src/test/*.testUtils.ts!"],
 		},
 		"packages/vitest": {
 			project: ["src/**/*.ts!", "!src/ruleTester.ts!"],

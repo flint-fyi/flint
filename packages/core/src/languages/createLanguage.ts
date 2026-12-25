@@ -36,7 +36,7 @@ interface FileState<AstNodesByName, FileServices extends object> {
 	/**
 	 * Points each added rule's bound visitors at that rule's services for this file.
 	 */
-	useServices: (() => void)[];
+	useServices: ((overrides?: Partial<FileServices>) => void)[];
 }
 
 /**
@@ -131,8 +131,10 @@ export function createLanguage<
 							boundVisitors ??= bindVisitors(visitors, ruleSlot);
 
 							state.fileVisitors.push(boundVisitors);
-							state.useServices.push(() => {
-								ruleSlot.services = services;
+							state.useServices.push((overrides) => {
+								ruleSlot.services = overrides
+									? { ...services, ...overrides }
+									: services;
 							});
 						},
 					};
@@ -156,6 +158,8 @@ export function createLanguage<
 			const fileFactoryDefinition = languageDefinition.createFileFactory(host);
 
 			const fileFactory = {
+				// `prepareFiles` (optional) passes through from the spread unchanged;
+				// only `createFile` and disposal need wrapping.
 				...fileFactoryDefinition,
 				createFile: (data: FileAboutData) => {
 					const definition = fileFactoryDefinition.createFile(data);
@@ -177,16 +181,29 @@ export function createLanguage<
 								data.filePath,
 							);
 
-							for (const useServices of state.useServices) {
-								useServices();
-							}
+							const { useServices } = state;
+							const useAllServices = (
+								overrides?: Partial<FileServices>,
+							): void => {
+								for (const useRuleServices of useServices) {
+									useRuleServices(overrides);
+								}
+							};
+							useAllServices();
 
 							const visitors = groupFileVisitors(state.fileVisitors);
 							state.fileVisitors = [];
 							state.useServices = [];
 
 							if (visitors.enter || visitors.exit) {
-								definition.runFileVisitors(visitors);
+								definition.runFileVisitors(visitors, (overrides, run) => {
+									useAllServices(overrides);
+									try {
+										run();
+									} finally {
+										useAllServices();
+									}
+								});
 							}
 						},
 					};
@@ -195,6 +212,7 @@ export function createLanguage<
 
 					return file;
 				},
+				[Symbol.dispose]: () => fileFactoryDefinition[Symbol.dispose]?.(),
 			};
 
 			log("Created file factory.");

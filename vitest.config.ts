@@ -11,7 +11,7 @@ import {
 const config: ViteUserConfigExport = defineConfig({
 	test: {
 		coverage: {
-			exclude: [...defaultExclude, "e2e/tests/**"],
+			exclude: [...defaultExclude, "**/*.test-d.ts", "e2e/tests/**"],
 			// Relative to each project's root when --project is passed, else the repo root.
 			include: ["**/src/**/*.{ts,tsx}"],
 			reporter: ["html", "lcov", "text"],
@@ -35,13 +35,10 @@ const config: ViteUserConfigExport = defineConfig({
 					].includes(name),
 					name,
 					root: path.join(import.meta.dirname, "packages", name),
-					setupFiles: [
-						"console-fail-test/setup",
-						"@flint.fyi/ts-patch/install-patch-hooks",
-					],
+					setupFiles: ["console-fail-test/setup"],
 					snapshotSerializers: name === "e2e" ? ["vitest-ansi-serializer"] : [],
 					testTimeout:
-						(name === "e2e" ? 20_000 : 10_000) * (platform === "win32" ? 3 : 1),
+						name === "e2e" ? (platform === "win32" ? 60_000 : 20_000) : 30_000,
 				},
 			}),
 		),

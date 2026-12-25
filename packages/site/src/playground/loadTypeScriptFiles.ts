@@ -1,65 +1,59 @@
-import {
-	getDefaultLibFileName,
-	getDefaultLibFilePath,
-	ScriptTarget,
-	sys,
-	type System,
-} from "typescript";
+import { wasmURL } from "@typescript/typescript-wasip1-wasm";
+import { instantiateWasmSync, WasmTransport } from "typescript-native/wasm";
 
-import { loadLibFiles } from "./loadLibFiles.ts";
+import { registerTypeScriptTransport } from "@flint.fyi/typescript-language";
 
-let libFilesPromise: Promise<Map<string, string>> | undefined;
+let registration: Promise<void> | undefined;
 
 /**
- * Loads the TypeScript lib files and tsconfig.json that type-aware linting needs.
+ * Starts TypeScript's WebAssembly build for type-aware linting,
+ * and creates the tsconfig.json that linting uses.
  */
 export async function loadTypeScriptFiles(
 	directory: string,
 ): Promise<Map<string, string>> {
-	libFilesPromise ??= loadLibFiles(
-		getDefaultLibFileName({
-			target: ScriptTarget.ESNext,
-		}),
-	).catch((error: unknown) => {
+	registration ??= registerTypeScriptWasm().catch((error: unknown) => {
 		// Lets a later lint retry, such as after a network error.
-		libFilesPromise = undefined;
+		registration = undefined;
 		throw error;
 	});
 
-	// Matches where Flint's TypeScript server host looks for lib files,
-	// which is under the current directory when ts.sys is unavailable.
-	const libDirectory =
-		(sys as System | undefined) === undefined
-			? `${directory}/node_modules/typescript/lib`
-			: getDefaultLibFilePath({}).replace(/[/\\][^/\\]+$/, "");
+	await registration;
 
-	const files = new Map(
-		[...(await libFilesPromise)].map(([fileName, text]) => [
-			`${libDirectory}/${fileName}`,
-			text,
-		]),
+	return new Map([
+		[
+			// Lets JSX type check without a framework's types, such as React's.
+			`${directory}/jsx.d.ts`,
+			"declare namespace JSX { interface Element {} interface IntrinsicElements { [name: string]: unknown } }",
+		],
+		[
+			`${directory}/tsconfig.json`,
+			JSON.stringify({
+				compilerOptions: {
+					allowJs: true,
+					jsx: "preserve",
+					module: "preserve",
+					moduleResolution: "bundler",
+					noEmit: true,
+					strict: true,
+					target: "esnext",
+				},
+			}),
+		],
+	]);
+}
+
+async function registerTypeScriptWasm(): Promise<void> {
+	const module = await WebAssembly.compileStreaming(fetch(wasmURL));
+	// Lint passes start sessions one at a time, so they can share an instance.
+	const instance = instantiateWasmSync(module);
+
+	registerTypeScriptTransport(
+		({ currentDirectory, useCaseSensitiveFileNames }) =>
+			new WasmTransport({
+				cwd: currentDirectory,
+				instance,
+				useCaseSensitiveFileNames,
+			}),
 	);
-
-	// Lets JSX type check without a framework's types, such as React's.
-	files.set(
-		`${directory}/jsx.d.ts`,
-		"declare namespace JSX { interface Element {} interface IntrinsicElements { [name: string]: unknown } }",
-	);
-
-	files.set(
-		`${directory}/tsconfig.json`,
-		JSON.stringify({
-			compilerOptions: {
-				allowJs: true,
-				jsx: "preserve",
-				module: "preserve",
-				moduleResolution: "bundler",
-				noEmit: true,
-				strict: true,
-				target: "esnext",
-			},
-		}),
-	);
-
-	return files;
 }

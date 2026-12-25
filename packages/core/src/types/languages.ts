@@ -113,6 +113,17 @@ export interface LanguageFileCacheImpacts {
  */
 export interface LanguageFileFactory extends Partial<Disposable> {
 	createFile(data: FileAboutData): LanguageFile;
+
+	/**
+	 * Optionally prepares every file that will be linted, in one batch, before
+	 * any `createFile` call.
+	 * @remarks
+	 * Languages backed by a whole-program model (such as TypeScript) can open all
+	 * files in a single pass here, so that per-file `createFile` work becomes
+	 * cheap lookups against a stable program instead of re-building it once per
+	 * file (which is quadratic in the number of files).
+	 */
+	prepareFiles?(filePathsAbsolute: readonly string[]): void;
 }
 
 /**
@@ -138,12 +149,25 @@ export interface LanguageFileMembers {
 /**
  * A file's members for linting it, as provided by its language's file factory.
  */
-export interface LanguageFileMembersDefinition<AstNodesByName> extends Omit<
-	LanguageFileMembers,
-	"runFileVisitors"
-> {
-	runFileVisitors: (visitors: GroupedFileVisitors<AstNodesByName>) => void;
+export interface LanguageFileMembersDefinition<
+	AstNodesByName,
+	FileServices extends object,
+> extends Omit<LanguageFileMembers, "runFileVisitors"> {
+	/**
+	 * @param visitors Every rule's visitors for the file, grouped by node name.
+	 * @param withServices Runs a callback with some of the file's services replaced for every visitor.
+	 * Languages that split one file into several source files use it to visit each with its own services.
+	 */
+	runFileVisitors: (
+		visitors: GroupedFileVisitors<AstNodesByName>,
+		withServices: RunWithServices<FileServices>,
+	) => void;
 }
+
+export type RunWithServices<FileServices extends object> = (
+	overrides: Partial<FileServices>,
+	run: () => void,
+) => void;
 
 /**
  * Common information about a file to be linted.
@@ -176,7 +200,7 @@ export interface LanguageFileDefinition<
 >
 	extends
 		LanguageFileBase,
-		LanguageFileMembersDefinition<AstNodesByName>,
+		LanguageFileMembersDefinition<AstNodesByName, FileServices>,
 		Partial<Disposable> {
 	services: FileServices;
 }
@@ -195,4 +219,5 @@ export interface LanguageFileFactoryDefinition<
 	createFile(
 		data: FileAboutData,
 	): LanguageFileDefinition<AstNodesByName, FileServices>;
+	prepareFiles?(filePathsAbsolute: readonly string[]): void;
 }

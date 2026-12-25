@@ -1,5 +1,5 @@
 import type { TestCaseRules } from "../../testCases.ts";
-import { comparedRules } from "./rules.ts";
+import { selectComparedRules } from "./rules.ts";
 
 export function createFlintConfigFile(rules: TestCaseRules): string {
 	return `
@@ -12,7 +12,9 @@ export default defineConfig({
 			files: ["src/**/*.ts"],
 			rules: [
 				ts.rules({
-					${comparedRules[rules].map(({ flint }) => `${flint}: true`).join(",\n")}
+					${selectComparedRules(rules)
+						.map(({ flint }) => `${flint}: true`)
+						.join(",\n")}
 				}),
 			],
 		},

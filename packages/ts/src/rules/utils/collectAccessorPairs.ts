@@ -1,7 +1,5 @@
-import type ts from "typescript";
-import { SyntaxKind } from "typescript";
-
 import type { AST } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 export interface AccessorInfo {
 	index: number;
@@ -14,7 +12,7 @@ export interface AccessorPair {
 }
 
 export function collectAccessorPairs(
-	members: ts.NodeArray<AST.AnyNode>,
+	members: readonly AST.AnyNode[],
 	sourceFile: AST.SourceFile,
 ): Map<string, AccessorPair> {
 	const pairs = new Map<string, AccessorPair>();

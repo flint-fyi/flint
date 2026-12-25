@@ -1,23 +1,21 @@
-import * as tsutils from "ts-api-utils";
-import { SyntaxKind } from "typescript";
-
 import {
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import { SyntaxKind } from "@flint.fyi/typescript-language/native/ast";
 
 import { findProperty } from "../utils/findProperty.ts";
 import { isRuleCreatorCreateRule } from "../utils/ruleCreatorHelpers.ts";
 import { ruleCreator } from "./ruleCreator.ts";
 
 function getCreatorPresets(
-	creator: AST.LeftHandSideExpression,
+	creator: AST.Expression,
 	typeChecker: Checker,
 ): Set<string> {
 	const creatorType = typeChecker.getTypeAtLocation(creator);
-	if (!tsutils.isTypeReference(creatorType)) {
+	if (!creatorType.isTypeReference()) {
 		return new Set();
 	}
 
@@ -27,9 +25,9 @@ function getCreatorPresets(
 	}
 
 	return new Set(
-		tsutils
-			.unionConstituents(presetType)
-			.flatMap((type) => (type.isStringLiteral() ? [type.value] : [])),
+		(presetType.isUnionType() ? presetType.getTypes() : [presetType]).flatMap(
+			(type) => (type.isStringLiteralType() ? [type.value] : []),
+		),
 	);
 }
 

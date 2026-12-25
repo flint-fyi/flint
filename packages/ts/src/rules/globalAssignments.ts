@@ -1,6 +1,3 @@
-import * as tsutils from "ts-api-utils";
-import { SyntaxKind, type Program } from "typescript";
-
 import {
 	getTSNodeRange,
 	isGlobalVariable,
@@ -8,6 +5,11 @@ import {
 	type AST,
 	type Checker,
 } from "@flint.fyi/typescript-language";
+import {
+	isAssignmentOperator,
+	SyntaxKind,
+} from "@flint.fyi/typescript-language/native/ast";
+import type { Program } from "@flint.fyi/typescript-language/native/sync";
 
 import { ruleCreator } from "./ruleCreator.ts";
 import { skipParentheses } from "./utils/skipParentheses.ts";
@@ -51,7 +53,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			visitors: {
 				BinaryExpression: (node, { program, sourceFile, typeChecker }) => {
 					if (
-						tsutils.isAssignmentKind(node.operatorToken.kind) &&
+						isAssignmentOperator(node.operatorToken.kind) &&
 						isGlobalIdentifier(node.left, typeChecker, program)
 					) {
 						context.report({

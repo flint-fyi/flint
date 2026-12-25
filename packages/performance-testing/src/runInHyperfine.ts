@@ -1,41 +1,51 @@
+import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
-import { debugForFile } from "debug-for-file";
 import { execa } from "execa";
 
-import {
-	summarizeHyperfine,
-	type HyperfineSummary,
-} from "./summarizeHyperfine.ts";
-import { testCasesPath } from "./testCases.ts";
+import type { RunContext } from "./observeRun.ts";
+import { parseHyperfine, type TimedRun } from "./parseHyperfine.ts";
+import { quoteCommand, type Command } from "./quoteCommand.ts";
 
-const log = debugForFile(import.meta.url);
-
+/**
+ * Times a command once, keeping what it printed so that can be checked too.
+ * Failures aren't thrown, as linters also exit with 1 when they have reports.
+ */
 export async function runInHyperfine(
-	command: string,
-	label: string,
-	slug: string,
-): Promise<HyperfineSummary> {
-	const cwd = path.join(testCasesPath, slug);
+	command: Command,
+	{ cwd, environment }: RunContext,
+): Promise<TimedRun & { stdout: string }> {
+	const directory = await fs.mkdtemp(
+		path.join(os.tmpdir(), "flint-performance-"),
+	);
+	const outputPath = path.join(directory, "output.txt");
 
-	log("Measuring %s in %s...", label, cwd);
-	log("\t%s", command);
+	try {
+		const { stdout } = await execa(
+			"hyperfine",
+			[
+				quoteCommand(command),
+				"--shell=none",
+				"--metrics",
+				"time_wall_clock:ms,memory_peak_resident:MiB",
+				"--export-json",
+				"-",
+				"--style=none",
+				"--output",
+				outputPath,
+				"--runs",
+				"1",
+				"--ignore-failure",
+			],
+			{ cwd, env: environment, extendEnv: false },
+		);
 
-	const { stdout } = await execa({
-		cwd,
-	})("hyperfine", [
-		command,
-		"--shell=none",
-		"--metrics",
-		"time_wall_clock:ms,memory_peak_resident:MiB",
-		"--export-json",
-		"-",
-		"--style=none",
-		"--ignore-failure",
-		"--warmup",
-		"1",
-	]);
-
-	log("\t✅ %s", stdout);
-	return summarizeHyperfine(stdout);
+		return {
+			...parseHyperfine(stdout),
+			stdout: (await fs.readFile(outputPath)).toString(),
+		};
+	} finally {
+		await fs.rm(directory, { force: true, recursive: true });
+	}
 }

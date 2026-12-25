@@ -1,6 +1,18 @@
+import { readFile } from "node:fs/promises";
+
 import { describe, expect, it, vi } from "vitest";
 
 import { lintPlaygroundFiles } from "./lintPlaygroundFiles.ts";
+
+// Outside of browsers, TypeScript's WebAssembly build is at a file: URL,
+// which Node.js can't fetch.
+vi.stubGlobal(
+	"fetch",
+	async (url: URL) =>
+		new Response(await readFile(url), {
+			headers: { "Content-Type": "application/wasm" },
+		}),
+);
 
 describe(lintPlaygroundFiles, () => {
 	it("returns an AST and no reports for files without issues", async () => {

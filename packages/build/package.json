@@ -22,7 +22,7 @@
 		"./tsdown": "./src/tsdown/index.ts"
 	},
 	"dependencies": {
-		"@typescript/native": "catalog:dev",
-		"tsdown": "catalog:dev"
+		"tsdown": "catalog:dev",
+		"typescript-native": "catalog:prod"
 	}
 }

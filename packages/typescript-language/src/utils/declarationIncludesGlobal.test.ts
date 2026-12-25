@@ -1,33 +1,19 @@
-import ts from "typescript";
+import type { Program } from "typescript-native/sync";
 import { describe, expect, it } from "vitest";
 
+import type * as AST from "../types/ast.ts";
 import { declarationIncludesGlobal } from "./declarationIncludesGlobal.ts";
 
-function createDeclaration(
-	fileName: string,
-	code = "declare class Response {}",
-): ts.Declaration {
-	const sourceFile = ts.createSourceFile(
-		fileName,
-		code,
-		ts.ScriptTarget.ESNext,
-		true,
-	);
-	const statement = sourceFile.statements[0];
-	if (
-		!statement ||
-		(!ts.isClassDeclaration(statement) && !ts.isModuleDeclaration(statement))
-	) {
-		throw new Error(`Expected declaration in test source file: ${fileName}`);
-	}
-
-	return statement;
+function createDeclaration(path: string): AST.Declaration {
+	return {
+		getSourceFile: () => ({ path }),
+	} as unknown as AST.Declaration;
 }
 
-function createProgram(isDefaultLibrary: boolean): ts.Program {
+function createProgram(isDefaultLibrary: boolean): Program {
 	return {
-		isSourceFileDefaultLibrary: () => isDefaultLibrary,
-	} as unknown as ts.Program;
+		getSourceFileMetadataByPath: () => ({ isDefaultLibrary }),
+	} as unknown as Program;
 }
 
 describe(declarationIncludesGlobal, () => {
@@ -54,33 +40,23 @@ describe(declarationIncludesGlobal, () => {
 		"node_modules/undici-types/fetch.d.ts",
 		"/project/node_modules/undici-types/fetch.d.ts",
 		"/project/node_modules/.pnpm/undici-types@8.9.0/node_modules/undici-types/fetch.d.ts",
-	])("returns true for Node global type file %s", (fileName) => {
-		const declaration = createDeclaration(fileName);
+	])("returns true for Node global type file %s", (path) => {
+		const declaration = createDeclaration(path);
 
 		expect(declarationIncludesGlobal(declaration, createProgram(false))).toBe(
 			true,
 		);
 	});
 
-	it("returns false for user global augmentations outside standard libraries", () => {
-		const declaration = createDeclaration(
-			"/project/src/globals.d.ts",
-			"declare global { class Response {} }\nexport {};",
-		);
-
-		expect(declarationIncludesGlobal(declaration, createProgram(false))).toBe(
-			false,
-		);
-	});
-
 	it.each([
 		"file.ts",
+		"/project/src/globals.d.ts",
 		"/project/node_modules/other-package/index.d.ts",
 		"/project/node_modules/@types/other/index.d.ts",
 		"/project/my_node_modules/@types/node/globals.d.ts",
 		"/project/my_node_modules/undici-types/fetch.d.ts",
-	])("returns false for non-global declaration file %s", (fileName) => {
-		const declaration = createDeclaration(fileName);
+	])("returns false for non-global declaration file %s", (path) => {
+		const declaration = createDeclaration(path);
 
 		expect(declarationIncludesGlobal(declaration, createProgram(false))).toBe(
 			false,
