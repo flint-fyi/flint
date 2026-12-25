@@ -130,6 +130,12 @@ export interface LanguageFileMembers {
 	getLanguageReports?: (host: LinterHost) => LanguageReports;
 
 	/**
+	 * Gets the ranges of the file's text that its authors wrote as words,
+	 * such as comments, strings, and declared names, but not references to names declared elsewhere.
+	 */
+	getSpellCheckRanges?: () => CharacterReportRange[];
+
+	/**
 	 * Runs the visitors that rules have added for this file, then clears them.
 	 */
 	runFileVisitors: () => void;
