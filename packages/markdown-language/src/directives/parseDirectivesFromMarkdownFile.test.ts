@@ -80,6 +80,7 @@ describe(parseDirectivesFromMarkdownFile, () => {
 			"HTML in the same node",
 			"<div>\n<!-- flint-disable-file a/b -->\n</div>\n",
 		],
+		["HTML on the same line", "<div><!-- flint-disable-file a/b --></div>\n"],
 		[
 			"a comment and then HTML in the same node",
 			"<!-- note -->\n\n<div>\n<!-- flint-disable-file a/b -->\n</div>\n",
