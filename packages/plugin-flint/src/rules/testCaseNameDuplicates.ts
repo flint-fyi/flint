@@ -52,8 +52,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 		return {
 			visitors: {
-				CallExpression(node, { sourceFile }) {
-					const describedCases = getRuleTesterDescribedCases(node);
+				CallExpression(node, { sourceFile, typeChecker }) {
+					const describedCases = getRuleTesterDescribedCases(node, typeChecker);
 					if (!describedCases) {
 						return;
 					}
