@@ -1,6 +1,6 @@
 import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
-import { isAbsolute, resolve } from "pathe";
+import { resolve } from "pathe";
 
 import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
@@ -10,6 +10,7 @@ import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
+import type { LintResults } from "../types/linting.ts";
 import type { AnyRule } from "../types/rules.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 import { collectRulesOptionsByFile } from "./collectRulesOptionsByFile.ts";
@@ -61,16 +62,16 @@ export class LintSession implements Disposable {
 		return this.#rulesOptionsByFile.size;
 	}
 
+	#cached: Map<string, FileCacheStorage> | undefined;
 	readonly #caseSensitiveFS: boolean;
-
-	/**
-	 * Reverse index: dependency key -> file paths that depend on it.
-	 * Maintained as results are stored so collecting files to lint avoids
-	 * rescanning every stored result on each call.
-	 */
-	readonly #dependentsByDependencyKey = new Map<string, Set<string>>();
-	readonly #filePathByKey = new Map<string, string>();
+	readonly #cwd: string;
+	readonly #dependents = new Map<string, Set<string>>();
+	readonly #filePathsByKey = new Map<string, string>();
+	readonly #globalDependencies = new Set<string>();
 	readonly #host: LinterHost;
+	readonly #keys = new CachedFactory((filePath: string) =>
+		pathKey(resolve(this.#cwd, filePath), this.#caseSensitiveFS),
+	);
 	readonly #languageFileFactories: CachedFactory<
 		LanguageBase,
 		LanguageFileFactory
@@ -84,14 +85,14 @@ export class LintSession implements Disposable {
 	) {
 		this.allFilePaths = allFilePaths;
 		this.#caseSensitiveFS = host.isCaseSensitiveFS();
+		this.#cwd = host.getCurrentDirectory();
 		this.#host = host;
 		this.#rulesOptionsByFile = rulesOptionsByFile;
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(host),
 		);
-
 		for (const filePath of allFilePaths) {
-			this.#filePathByKey.set(this.#toPathKey(filePath), filePath);
+			this.#filePathsByKey.set(this.#key(filePath), filePath);
 		}
 	}
 
@@ -157,12 +158,21 @@ export class LintSession implements Disposable {
 		return { changed, lintedFilePaths };
 	}
 
+	getResults(): LintResults {
+		return {
+			allFilePaths: new Set(this.allFilePaths),
+			allFileResults: new Map(this.storedResults),
+			cached: this.#cached && new Map(this.#cached),
+			ruleCount: this.ruleCount,
+		};
+	}
+
 	hasDependents(filePath: string): boolean {
-		return this.#dependentsByDependencyKey.has(this.#toPathKey(filePath));
+		return this.#dependents.has(this.#key(filePath));
 	}
 
 	hasFilePath(filePath: string): boolean {
-		return this.#filePathByKey.has(this.#toPathKey(filePath));
+		return this.#filePathsByKey.has(this.#key(filePath));
 	}
 
 	async lintChangedFiles(
@@ -170,41 +180,34 @@ export class LintSession implements Disposable {
 		options?: LintSessionChangedLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
 		const changedPaths = Array.from(filePaths);
-		const changedKeys = new Set(
-			changedPaths.map((filePath) => this.#toPathKey(filePath)),
-		);
-		const changedFilePaths = this.#resolveFilePaths(changedPaths);
+		const affected = this.#getAffectedFilePaths(changedPaths);
 		const allResults = new Map<string, FinalizedFileResults>();
-		let changedGlobalDependency = Array.from(changedFilePaths).some(
-			(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
-		);
+		const attempted = new Set<string>();
 
-		const lintPass = async (passFilePaths: Set<string>) => {
+		const lintPass = async (passFilePaths: Set<string>): Promise<void> => {
+			for (const filePath of passFilePaths) {
+				attempted.add(filePath);
+			}
 			const results = await this.lintFiles(passFilePaths, options);
 			for (const [filePath, fileResults] of results) {
 				allResults.set(filePath, fileResults);
-				if (fileResults.isGlobalDependency) {
-					changedGlobalDependency = true;
-				}
 			}
 
 			await options?.onResults?.(results);
 		};
 
-		await lintPass(changedFilePaths);
-
-		if (!changedGlobalDependency) {
-			await lintPass(
-				collectTransitiveDependents(
-					changedKeys,
-					(dependencyKey) => this.#dependentsByDependencyKey.get(dependencyKey),
-					(filePath) => this.#toPathKey(filePath),
-				).difference(allResults),
-			);
-		}
-
-		if (changedGlobalDependency) {
-			await lintPass(new Set(this.storedResults.keys()).difference(allResults));
+		await lintPass(this.#resolveFilePaths(changedPaths));
+		while (true) {
+			const remaining = affected
+				.union(
+					this.#getAffectedFilePaths([...changedPaths, ...allResults.keys()]),
+				)
+				.difference(attempted);
+			if (!remaining.size) {
+				break;
+			}
+			// Each pass can reveal additional global dependencies.
+			await lintPass(remaining);
 		}
 
 		return allResults;
@@ -214,6 +217,7 @@ export class LintSession implements Disposable {
 		filePaths: Iterable<string>,
 		options?: LintSessionLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
+		const timestamp = Date.now();
 		const filePathsToLint = this.#resolveFilePaths(filePaths);
 		if (!filePathsToLint.size) {
 			return new Map();
@@ -247,6 +251,7 @@ export class LintSession implements Disposable {
 				languageAndFiles,
 				reportsByFilePath.get(filePath),
 				this.#host,
+				timestamp,
 				options?.skipLanguageReports,
 			);
 
@@ -258,14 +263,25 @@ export class LintSession implements Disposable {
 	}
 
 	restoreCachedResults(cached: Map<string, FileCacheStorage>): void {
-		for (const [filePath, cachedStorage] of cached) {
+		this.#cached = new Map();
+		for (const [filePath, result] of cached) {
+			if (result.isGlobalDependency) {
+				this.#globalDependencies.add(this.#key(filePath));
+			}
+			if (!this.hasFilePath(filePath)) {
+				this.#cached.set(filePath, result);
+				continue;
+			}
 			this.#storeResults(filePath, {
-				dependencies: new Set(cachedStorage.dependencies),
-				isGlobalDependency: cachedStorage.isGlobalDependency ?? false,
-				languageReports: cachedStorage.languageReports ?? [],
-				reports: cachedStorage.reports ?? [],
-				timestamp: cachedStorage.timestamp,
+				dependencies: new Set(
+					result.dependencies?.map((dependency) => this.#key(dependency)),
+				),
+				isGlobalDependency: result.isGlobalDependency ?? false,
+				languageReports: result.languageReports ?? [],
+				reports: result.reports ?? [],
+				timestamp: result.timestamp,
 			});
+			this.#cached.set(filePath, result);
 		}
 	}
 
@@ -275,48 +291,69 @@ export class LintSession implements Disposable {
 		}
 	}
 
-	#resolveFilePaths(filePaths: Iterable<string>): Set<string> {
-		const resolvedFilePaths = new Set<string>();
-
-		for (const filePath of filePaths) {
-			const lintedFilePath = this.#filePathByKey.get(this.#toPathKey(filePath));
-			if (lintedFilePath != null) {
-				resolvedFilePaths.add(lintedFilePath);
-			}
+	#getAffectedFilePaths(filePaths: Iterable<string>): Set<string> {
+		const changed = Array.from(filePaths);
+		if (
+			changed.some((filePath) =>
+				this.#globalDependencies.has(this.#key(filePath)),
+			)
+		) {
+			return this.#resolveFilePaths(this.storedResults.keys());
 		}
-
-		return resolvedFilePaths;
+		const affected = this.#resolveFilePaths(changed).union(
+			collectTransitiveDependents(
+				changed.map((filePath) => this.#key(filePath)),
+				(key) => this.#dependents.get(key),
+				(filePath) => this.#key(filePath),
+			),
+		);
+		if (
+			affected
+				.values()
+				.some((filePath) => this.#globalDependencies.has(this.#key(filePath)))
+		) {
+			return this.#resolveFilePaths(this.storedResults.keys());
+		}
+		return affected;
 	}
 
-	#storeResults(filePath: string, fileResults: FinalizedFileResults): void {
-		const previous = this.storedResults.get(filePath);
-		if (previous) {
-			for (const dependencyKey of previous.dependencies) {
-				const dependents = this.#dependentsByDependencyKey.get(dependencyKey);
-				if (dependents?.delete(filePath) && !dependents.size) {
-					this.#dependentsByDependencyKey.delete(dependencyKey);
-				}
+	#key(filePath: string): string {
+		return this.#keys.get(filePath);
+	}
+
+	#resolveFilePaths(filePaths: Iterable<string>): Set<string> {
+		const resolved = new Set<string>();
+		for (const filePath of filePaths) {
+			const recognized = this.#filePathsByKey.get(this.#key(filePath));
+			if (recognized !== undefined) {
+				resolved.add(recognized);
 			}
 		}
+		return resolved;
+	}
 
-		this.storedResults.set(filePath, fileResults);
-
-		for (const dependencyKey of fileResults.dependencies) {
-			let dependents = this.#dependentsByDependencyKey.get(dependencyKey);
-			if (dependents == null) {
+	#storeResults(filePath: string, result: FinalizedFileResults): void {
+		const previous = this.storedResults.get(filePath);
+		for (const dependency of previous?.dependencies ?? []) {
+			const dependents = this.#dependents.get(dependency);
+			if (dependents?.delete(filePath) && !dependents.size) {
+				this.#dependents.delete(dependency);
+			}
+		}
+		this.storedResults.set(filePath, result);
+		this.#cached?.delete(filePath);
+		if (result.isGlobalDependency) {
+			this.#globalDependencies.add(this.#key(filePath));
+		} else {
+			this.#globalDependencies.delete(this.#key(filePath));
+		}
+		for (const dependency of result.dependencies) {
+			let dependents = this.#dependents.get(dependency);
+			if (!dependents) {
 				dependents = new Set();
-				this.#dependentsByDependencyKey.set(dependencyKey, dependents);
+				this.#dependents.set(dependency, dependents);
 			}
 			dependents.add(filePath);
 		}
-	}
-
-	#toPathKey(filePath: string): string {
-		return pathKey(
-			isAbsolute(filePath)
-				? filePath
-				: resolve(this.#host.getCurrentDirectory(), filePath),
-			this.#caseSensitiveFS,
-		);
 	}
 }
