@@ -3,25 +3,23 @@ import { parseStandardArgv } from "parse-standard-args";
 import { addFlintAssertionContext } from "@flint.fyi/utils";
 
 import { formatUrl } from "./formatUrl.ts";
-import { options } from "./options.ts";
+import { lspOptions, options } from "./options.ts";
 
 export async function runCli(
 	args: string[],
 	packageVersion: string,
 ): Promise<number> {
-	if (args[0] === "lsp") {
-		const { startServer } = await import("@flint.fyi/lsp");
-		startServer();
-		return 0;
-	}
-
 	const parsed = parseStandardArgv(args, {
+		commands: {
+			lsp: {
+				description:
+					"Starts the Flint language server for editors, communicating over stdin and stdout.",
+				options: lspOptions,
+			},
+		},
 		description: [
 			"Welcome to Flint!",
 			"Flint is still very early stage and experimental.",
-			"",
-			"Commands:",
-			"  lsp  Starts the Flint language server for editors, communicating over stdin and stdout.",
 		].join("\n"),
 		footer: `See ${formatUrl("flint.fyi", "flint.fyi")} for more information.`,
 		name: "flint",
@@ -41,6 +39,12 @@ export async function runCli(
 		case "version":
 			console.log(parsed.text);
 			return 0;
+	}
+
+	if (parsed.command === "lsp") {
+		const { startServer } = await import("@flint.fyi/lsp");
+		startServer();
+		return 0;
 	}
 
 	const { values } = parsed;
