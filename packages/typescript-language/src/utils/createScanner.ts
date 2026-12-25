@@ -3,10 +3,10 @@ import {
 	SyntaxKind,
 	type LanguageVariant,
 	type Scanner,
-} from "typescript-native/ast";
+} from "tsrs/ast";
 
 /**
- * Creates a `typescript-native` scanner whose `scan()` always makes progress.
+ * Creates a `tsrs` scanner whose `scan()` always makes progress.
  *
  * The native JS scanner does not advance past a `#` that isn't followed by an
  * identifier start, such as the `&amp;#39;` HTML entity in JSX text: it returns a

@@ -421,6 +421,9 @@ catalogs:
     typescript-eslint:
       specifier: 8.76.0
       version: 8.76.0
+    typescript-native:
+      specifier: npm:typescript@7.1.2
+      version: 7.1.2
     unplugin-macros:
       specifier: 0.23.4
       version: 0.23.4
@@ -557,9 +560,9 @@ catalogs:
     tinyglobby:
       specifier: ^0.2.17
       version: 0.2.17
-    typescript-native:
-      specifier: npm:typescript@7.1.2
-      version: 7.1.2
+    tsrs:
+      specifier: 7.1.0
+      version: 7.1.0
     unist-util-visit:
       specifier: ^5.2.0
       version: 5.2.0
@@ -779,7 +782,7 @@ importers:
         version: 5.1.2(vitest@5.1.2)
       '@vitest/eslint-plugin':
         specifier: catalog:dev
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(vitest@5.1.2)
+        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)(vitest@5.1.2)
       console-fail-test:
         specifier: catalog:dev
         version: 0.10.0
@@ -788,7 +791,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:dev
-        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-jsonc:
         specifier: catalog:dev
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -800,7 +803,7 @@ importers:
         version: 1.15.1(@eslint/json@2.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-perfectionist:
         specifier: catalog:dev
-        version: 5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-regexp:
         specifier: catalog:dev
         version: 3.3.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -848,15 +851,15 @@ importers:
         version: 2.14.0
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
       typescript-eslint:
         specifier: catalog:dev
-        version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       typescript-native:
-        specifier: catalog:prod
+        specifier: catalog:dev
         version: typescript@7.1.2
       vitest:
         specifier: catalog:dev
@@ -897,7 +900,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -928,7 +931,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -953,7 +956,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -962,9 +965,9 @@ importers:
     dependencies:
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(typescript@7.1.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)(typescript@7.1.2)
       typescript-native:
-        specifier: catalog:prod
+        specifier: catalog:dev
         version: typescript@7.1.2
 
   packages/changesets:
@@ -990,7 +993,7 @@ importers:
         version: 4.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1048,7 +1051,7 @@ importers:
         version: 3.10.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/content-mapper:
     dependencies:
@@ -1061,7 +1064,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1107,7 +1110,7 @@ importers:
         version: 4.0.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1129,7 +1132,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1151,7 +1154,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1231,7 +1234,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/json:
     dependencies:
@@ -1256,7 +1259,7 @@ importers:
         version: 3.3.16
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1275,7 +1278,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1306,7 +1309,7 @@ importers:
         version: 1.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1331,7 +1334,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1362,7 +1365,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1393,7 +1396,7 @@ importers:
         version: 4.0.4
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1409,7 +1412,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/node:
     dependencies:
@@ -1431,7 +1434,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1447,7 +1450,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/package-json:
     dependencies:
@@ -1493,7 +1496,7 @@ importers:
         version: 3.3.16
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1527,7 +1530,7 @@ importers:
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-import:
         specifier: catalog:comparisons
-        version: 2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       eslint-plugin-regexp:
         specifier: catalog:comparisons
         version: 3.3.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1536,7 +1539,7 @@ importers:
         version: 81.0.2(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       typescript-eslint:
         specifier: catalog:comparisons
-        version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1564,7 +1567,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1593,7 +1596,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/rule-data:
     dependencies:
@@ -1690,7 +1693,7 @@ importers:
         version: 16.5.3(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@nuxt/eslint-plugin':
         specifier: catalog:comparisons
-        version: 1.17.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 1.17.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       '@types/eslint-plugin-jsx-a11y':
         specifier: catalog:comparisons
         version: 6.10.1(jiti@2.7.0)(supports-color@10.2.2)
@@ -1699,25 +1702,25 @@ importers:
         version: 7.3.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@typescript-eslint/eslint-plugin':
         specifier: catalog:comparisons
-        version: 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       '@vitest/eslint-plugin':
         specifier: catalog:comparisons
-        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(vitest@5.1.2)
+        version: 1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)(vitest@5.1.2)
       eslint:
         specifier: catalog:comparisons
         version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-plugin-astro:
         specifier: catalog:comparisons
-        version: 3.2.3(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+        version: 3.2.3(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))
       eslint-plugin-eslint-plugin:
         specifier: catalog:comparisons
         version: 7.6.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-import:
         specifier: catalog:comparisons
-        version: 2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       eslint-plugin-jsdoc:
         specifier: catalog:comparisons
-        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-jsonc:
         specifier: catalog:comparisons
         version: 3.4.2(@eslint/json@2.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1732,7 +1735,7 @@ importers:
         version: 1.15.1(@eslint/json@2.1.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-perfectionist:
         specifier: catalog:comparisons
-        version: 5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        version: 5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-promise:
         specifier: catalog:comparisons
         version: 7.3.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1756,7 +1759,7 @@ importers:
         version: 81.0.2(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint-plugin-vue:
         specifier: catalog:comparisons
-        version: 10.13.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+        version: 10.13.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
       eslint-plugin-yml:
         specifier: catalog:comparisons
         version: 3.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
@@ -1768,7 +1771,7 @@ importers:
         version: 1.98.0
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       unplugin-macros:
         specifier: catalog:dev
         version: 0.23.4(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
@@ -1799,7 +1802,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1887,11 +1890,14 @@ importers:
       starlight-package-managers:
         specifier: catalog:site
         version: 0.13.1(@astrojs/starlight@0.43.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.2(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))
+      tsrs:
+        specifier: catalog:prod
+        version: 7.1.0
       typescript:
         specifier: catalog:site
         version: 6.0.3
       typescript-native:
-        specifier: catalog:prod
+        specifier: catalog:dev
         version: typescript@7.1.2
     devDependencies:
       '@astrojs/check':
@@ -1932,7 +1938,7 @@ importers:
         version: 0.44.4
       expressive-code-twoslash:
         specifier: catalog:site
-        version: 0.6.2(@expressive-code/core@0.44.4)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@6.0.3)
+        version: 0.6.2(@expressive-code/core@0.44.4)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(expressive-code@0.44.4)(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3)
       fontless:
         specifier: catalog:site
         version: 1.4.1(jiti@2.7.0)(lightningcss@1.33.0)(postcss@8.5.35)(rolldown@1.5.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1975,7 +1981,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/spelling:
     dependencies:
@@ -2006,7 +2012,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2040,7 +2046,7 @@ importers:
         version: 5.61.1(@typescript-eslint/types@8.76.0)
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2067,17 +2073,17 @@ importers:
         version: 5.61.1(@typescript-eslint/types@8.76.0)
       svelte2tsx:
         specifier: catalog:prod
-        version: 0.7.66(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@7.1.2)
-      typescript-native:
+        version: 0.7.66(@typescript/typescript6@6.0.2)(svelte@5.61.1(@typescript-eslint/types@8.76.0))
+      tsrs:
         specifier: catalog:prod
-        version: typescript@7.1.2
+        version: 7.1.0
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(typescript@7.1.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2093,7 +2099,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
 
   packages/ts:
     dependencies:
@@ -2130,7 +2136,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2152,9 +2158,9 @@ importers:
       pathe:
         specifier: catalog:prod
         version: 2.0.3
-      typescript-native:
+      tsrs:
         specifier: catalog:prod
-        version: typescript@7.1.2
+        version: 7.1.0
     devDependencies:
       '@flint.fyi/build':
         specifier: workspace:^
@@ -2164,7 +2170,7 @@ importers:
         version: 3.10.3
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(typescript@7.1.2)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2180,7 +2186,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2208,7 +2214,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2242,7 +2248,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2273,7 +2279,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2298,7 +2304,7 @@ importers:
         version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2326,7 +2332,7 @@ importers:
         version: link:../build
       tsdown:
         specifier: catalog:dev
-        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)
+        version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)
       vitest:
         specifier: catalog:dev
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -4716,6 +4722,58 @@ packages:
         optional: true
       '@types/react-dom':
         optional: true
+
+  '@tsrs/darwin-arm64@7.1.0':
+    resolution: {integrity: sha512-n+Wyajwi6dKXjlyUS7Qh3LVUbJTgUEi1y6C+/s0hMt+zzq/E5F0gtqC8WhUHbxhJeYFR7XFD3TzZVO/hC6n3Qg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tsrs/darwin-x64@7.1.0':
+    resolution: {integrity: sha512-wN2Rc18yxrbfIg6GEultdmr7pGNlQYFUElk/5vpqJ0lhfjgb0oUhKHlucjLkDlhP85KoNuU6ZhSBTAyi5qQB4g==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@tsrs/linux-arm64-gnu@7.1.0':
+    resolution: {integrity: sha512-/Ej76GLto1RIHJsQIKnkCqis0aIVi6BK0Y5WE+ZOAXCTlHiOOZFoQJP4BelIF5hM3wcO430xw/SkemjiuILPJw==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-arm64-musl@7.1.0':
+    resolution: {integrity: sha512-ZK48+7ARSUJUQyEXZIPZb0lEYJa8sBkKOMzQybIxZg64yjFTvGomKb66n8dOJ+lywCm74J7SpJ3YxeZ5JTdqxA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/linux-x64-gnu@7.1.0':
+    resolution: {integrity: sha512-V7kG7ZCcySzxBL5pGMbUhJjCkKvWqWLsnLijMHaaXMxTRl233RS2uezDWQEQPfn+fBtPSXDMCDmifLVh9G0Tvg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tsrs/linux-x64-musl@7.1.0':
+    resolution: {integrity: sha512-dWMDccdQ+/IRiwZ11dveCcTPSxAD+p97y8cYwa8gzolhITRUonSZeiHSZV5mTaCZ80yimL3BWWPjnAyMctFTrA==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@tsrs/win32-arm64@7.1.0':
+    resolution: {integrity: sha512-FNWE/8OiAMT/319tn12G2hPGETL9oVcJcK7E6KZg2JcQIntRaqrlhWgcSB3TRlYNN2WVqcTZPzKT3LCF/qfYPg==}
+    engines: {node: '>=16.20.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@tsrs/win32-x64@7.1.0':
+    resolution: {integrity: sha512-t8CVwCVu05ytGwcYdUv488VlPK/bOIiyO/6M/HCXVrW6vB/g8Yu2V82tpiqDzrOwb3C3BcCkEHTcIUFJfvgnKQ==}
+    engines: {node: '>=16.20.0'}
+    cpu: [x64]
+    os: [win32]
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -8443,6 +8501,11 @@ packages:
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
+  tsrs@7.1.0:
+    resolution: {integrity: sha512-6jCusprYTL125HEU/mbIkbNgGSz7WUCS5Hc6hWdRMffyNhJLOp/C0g83wl6To6woL+zIc7PKpHbMWSkQU+1DFA==}
+    engines: {node: '>=16.20.0'}
+    hasBin: true
+
   twoslash-eslint@0.3.9:
     resolution: {integrity: sha512-KxXHj3iCSIR3blHk7OUI0WqXpR9brhOW8/DYQ54ghijmKmH0BBZFETJetWERAD823tTnXbugvRx89XHQNDNkww==}
     peerDependencies:
@@ -10624,10 +10687,10 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.5
 
-  '@nuxt/eslint-plugin@1.17.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@nuxt/eslint-plugin@1.17.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
     transitivePeerDependencies:
       - '@typescript/native'
@@ -11239,6 +11302,30 @@ snapshots:
       '@types/react': 19.3.4
       '@types/react-dom': 19.3.0(@types/react@19.3.4)
 
+  '@tsrs/darwin-arm64@7.1.0':
+    optional: true
+
+  '@tsrs/darwin-x64@7.1.0':
+    optional: true
+
+  '@tsrs/linux-arm64-gnu@7.1.0':
+    optional: true
+
+  '@tsrs/linux-arm64-musl@7.1.0':
+    optional: true
+
+  '@tsrs/linux-x64-gnu@7.1.0':
+    optional: true
+
+  '@tsrs/linux-x64-musl@7.1.0':
+    optional: true
+
+  '@tsrs/win32-arm64@7.1.0':
+    optional: true
+
+  '@tsrs/win32-x64@7.1.0':
+    optional: true
+
   '@tybys/wasm-util@0.10.5':
     dependencies:
       tslib: 2.9.1
@@ -11327,13 +11414,13 @@ snapshots:
     dependencies:
       '@types/node': 26.6.12
 
-  '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@eslint-community/regexpp': 4.12.4
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/type-utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/type-utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       '@typescript-eslint/visitor-keys': 8.76.0
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       ignore: 7.0.18
@@ -11345,11 +11432,11 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.76.0
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(tsrs@7.1.0)
       '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -11359,11 +11446,11 @@ snapshots:
       - supports-color
       - tsrs
 
-  '@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.76.0
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/typescript-estree': 8.76.0(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3)
       '@typescript-eslint/visitor-keys': 8.76.0
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -11404,11 +11491,11 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@typescript-eslint/type-utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(tsrs@7.1.0)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       ts-api-utils: 2.5.0(@typescript/typescript6@6.0.2)
@@ -11420,7 +11507,7 @@ snapshots:
 
   '@typescript-eslint/types@8.76.0': {}
 
-  '@typescript-eslint/typescript-estree@8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
+  '@typescript-eslint/typescript-estree@8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@typescript-eslint/project-service': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@typescript-eslint/tsconfig-utils': 8.76.0(@typescript/typescript6@6.0.2)
@@ -11432,10 +11519,12 @@ snapshots:
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(@typescript/typescript6@6.0.2)
       typescript: '@typescript/typescript6@6.0.2'
+    optionalDependencies:
+      tsrs: 7.1.0
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/typescript-estree@8.76.0(supports-color@10.2.2)(typescript@6.0.3)':
+  '@typescript-eslint/typescript-estree@8.76.0(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/project-service': 8.76.0(supports-color@10.2.2)(typescript@6.0.3)
       '@typescript-eslint/tsconfig-utils': 8.76.0(typescript@6.0.3)
@@ -11447,15 +11536,17 @@ snapshots:
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
+    optionalDependencies:
+      tsrs: 7.1.0
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)':
+  '@typescript-eslint/utils@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)':
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@typescript-eslint/scope-manager': 8.76.0
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(tsrs@7.1.0)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
@@ -11558,13 +11649,13 @@ snapshots:
       tinyrainbow: 3.2.1
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(vitest@5.1.2)':
+  '@vitest/eslint-plugin@1.6.28(@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)(vitest@5.1.2)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.76.0
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
     optionalDependencies:
-      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       typescript: '@typescript/typescript6@6.0.2'
       vitest: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.1)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
@@ -12683,17 +12774,17 @@ snapshots:
     optionalDependencies:
       '@eslint/json': 2.1.2
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint-import-resolver-node@0.3.10(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint-import-resolver-node@0.3.10(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       debug: 3.2.7(supports-color@10.2.2)
     optionalDependencies:
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-import-resolver-node: 0.3.10(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
-  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)):
+  eslint-plugin-astro@3.2.3(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint-plugin-jsx-a11y@6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -12706,9 +12797,9 @@ snapshots:
       postcss-selector-parser: 7.2.1
       synckit: 0.12.3
     optionalDependencies:
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint-plugin-jsx-a11y: 6.10.2(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
-      typescript-eslint: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      typescript-eslint: 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -12725,7 +12816,7 @@ snapshots:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       estraverse: 5.3.0
 
-  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
+  eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
     dependencies:
       '@rtsao/scc': 1.1.0
       array-includes: 3.2.1
@@ -12736,7 +12827,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       eslint-import-resolver-node: 0.3.10(supports-color@10.2.2)
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint-import-resolver-node@0.3.10(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint-import-resolver-node@0.3.10(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       hasown: 2.0.4
       is-core-module: 2.19.0
       is-glob: 4.0.3
@@ -12748,18 +12839,18 @@ snapshots:
       string.prototype.trimend: 1.0.10
       tsconfig-paths: 3.15.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
     transitivePeerDependencies:
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-jsdoc@65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
+  eslint-plugin-jsdoc@65.8.6(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0):
     dependencies:
       '@es-joy/escodegen': 5.0.1
       '@es-joy/jsdoccomment': 1.2.11
       '@es-joy/resolve.exports': 1.2.0
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       are-docs-informative: 0.1.2
       comment-parser: 1.4.11
       debug: 4.4.3(supports-color@10.2.2)
@@ -12848,10 +12939,10 @@ snapshots:
     optionalDependencies:
       '@eslint/json': 2.1.2
 
-  eslint-plugin-perfectionist@5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
+  eslint-plugin-perfectionist@5.14.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0):
     dependencies:
       '@typescript-eslint/types': 8.76.0
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       natural-orderby: 5.0.0
     optionalDependencies:
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -12970,7 +13061,7 @@ snapshots:
     optionalDependencies:
       typescript: '@typescript/typescript6@6.0.2'
 
-  eslint-plugin-vue@10.13.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)):
+  eslint-plugin-vue@10.13.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)):
     dependencies:
       '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
@@ -12981,7 +13072,7 @@ snapshots:
       vue-eslint-parser: 10.5.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
       xml-name-validator: 5.0.0
     optionalDependencies:
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
 
   eslint-plugin-yml@3.10.1(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
@@ -13133,12 +13224,12 @@ snapshots:
 
   expect-type@1.4.0: {}
 
-  expressive-code-twoslash@0.6.2(@expressive-code/core@0.44.4)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(expressive-code@0.44.4)(supports-color@10.2.2)(typescript@6.0.3):
+  expressive-code-twoslash@0.6.2(@expressive-code/core@0.44.4)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(expressive-code@0.44.4)(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3):
     dependencies:
       '@ec-ts/twoslash': 1.0.1(typescript@6.0.3)
       '@ec-ts/twoslash-vue': 1.0.1(typescript@6.0.3)
       '@expressive-code/core': 0.44.4
-      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.76.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)(typescript@6.0.3)
       css-js-gen: 1.1.1
       expressive-code: 0.44.4
       mdast-util-from-markdown: 2.1.0(supports-color@10.2.2)
@@ -15413,7 +15504,7 @@ snapshots:
 
   reusify@1.1.0: {}
 
-  rolldown-plugin-dts@0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1):
+  rolldown-plugin-dts@0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(tsrs@7.1.0):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -15422,11 +15513,12 @@ snapshots:
     optionalDependencies:
       '@volar/typescript': 2.4.33(@typescript/typescript6@6.0.2)
       '@vue/language-core': 3.4.1
+      tsrs: 7.1.0
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
 
-  rolldown-plugin-dts@0.31.2(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(typescript@7.1.2):
+  rolldown-plugin-dts@0.31.2(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(tsrs@7.1.0)(typescript@7.1.2):
     dependencies:
       get-tsconfig: 5.0.0-beta.7
       obug: 3.0.0
@@ -15435,6 +15527,7 @@ snapshots:
     optionalDependencies:
       '@volar/typescript': 2.4.33(@typescript/typescript6@6.0.2)
       '@vue/language-core': 3.4.1
+      tsrs: 7.1.0
       typescript: 7.1.2
     transitivePeerDependencies:
       - '@yuku-toolchain/wasm'
@@ -15903,12 +15996,12 @@ snapshots:
     optionalDependencies:
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
 
-  svelte2tsx@0.7.66(svelte@5.61.1(@typescript-eslint/types@8.76.0))(typescript@7.1.2):
+  svelte2tsx@0.7.66(@typescript/typescript6@6.0.2)(svelte@5.61.1(@typescript-eslint/types@8.76.0)):
     dependencies:
       dedent-js: 1.0.1
       scule: 1.3.0
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
-      typescript: 7.1.2
+      typescript: '@typescript/typescript6@6.0.2'
 
   svelte@5.61.1(@typescript-eslint/types@8.76.0):
     dependencies:
@@ -16003,7 +16096,7 @@ snapshots:
       minimist: 1.2.8
       strip-bom: 3.0.0
 
-  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1):
+  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -16013,7 +16106,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.1
-      rolldown-plugin-dts: 0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)
+      rolldown-plugin-dts: 0.31.2(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(tsrs@7.1.0)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -16029,7 +16122,7 @@ snapshots:
       - tsrs
       - vue-tsc
 
-  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(typescript@7.1.2):
+  tsdown@0.23.10(@arethetypeswrong/core@0.18.5)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(tsrs@7.1.0)(typescript@7.1.2):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -16039,7 +16132,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       rolldown: 1.5.1
-      rolldown-plugin-dts: 0.31.2(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(typescript@7.1.2)
+      rolldown-plugin-dts: 0.31.2(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.1)(rolldown@1.5.1)(tsrs@7.1.0)(typescript@7.1.2)
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
       tinyps: 0.5.2
@@ -16056,6 +16149,17 @@ snapshots:
       - vue-tsc
 
   tslib@2.9.1: {}
+
+  tsrs@7.1.0:
+    optionalDependencies:
+      '@tsrs/darwin-arm64': 7.1.0
+      '@tsrs/darwin-x64': 7.1.0
+      '@tsrs/linux-arm64-gnu': 7.1.0
+      '@tsrs/linux-arm64-musl': 7.1.0
+      '@tsrs/linux-x64-gnu': 7.1.0
+      '@tsrs/linux-x64-musl': 7.1.0
+      '@tsrs/win32-arm64': 7.1.0
+      '@tsrs/win32-x64': 7.1.0
 
   twoslash-eslint@0.3.9(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2)):
     dependencies:
@@ -16106,12 +16210,12 @@ snapshots:
     dependencies:
       semver: 7.8.6
 
-  typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2):
+  typescript-eslint@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
-      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
-      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
-      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      '@typescript-eslint/eslint-plugin': 8.76.0(@typescript-eslint/parser@8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0))(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
+      '@typescript-eslint/parser': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
+      '@typescript-eslint/typescript-estree': 8.76.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)(tsrs@7.1.0)
+      '@typescript-eslint/utils': 8.76.0(@typescript/typescript6@6.0.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(tsrs@7.1.0)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
       typescript: '@typescript/typescript6@6.0.2'
     transitivePeerDependencies:

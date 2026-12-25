@@ -23,6 +23,6 @@
 	},
 	"dependencies": {
 		"tsdown": "catalog:dev",
-		"typescript-native": "catalog:prod"
+		"typescript-native": "catalog:dev"
 	}
 }

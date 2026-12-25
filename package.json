@@ -74,7 +74,7 @@
 		"tsdown": "catalog:dev",
 		"typescript": "catalog:dev",
 		"typescript-eslint": "catalog:dev",
-		"typescript-native": "catalog:prod",
+		"typescript-native": "catalog:dev",
 		"vitest": "catalog:dev",
 		"vitest-ansi-serializer": "catalog:dev"
 	},

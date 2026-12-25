@@ -1,7 +1,7 @@
 import { debugForFile } from "debug-for-file";
 import path from "pathe";
-import { SpanMap } from "typescript-native/ast";
-import type { Checker, Project, Snapshot } from "typescript-native/sync";
+import { SpanMap } from "tsrs/ast";
+import type { Checker, Project, Snapshot } from "tsrs/sync";
 
 import {
 	createLanguage,
@@ -24,6 +24,7 @@ import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesF
 import { getMappedSourceFiles } from "./getMappedSourceFiles.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
 import { getTypeScriptLanguageReports } from "./getTypeScriptLanguageReports.ts";
+import { isNativePanic } from "./isNativePanic.ts";
 import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
 import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
@@ -111,14 +112,15 @@ export const typescriptLanguage: Language<
 				sessionState = undefined;
 			}
 		};
-		// TypeScript's native process exiting takes every project it held with
+		// The native process exiting takes every project it held with
 		// it, but nothing about the next process: unlike a session that failed
-		// while its process kept running, it can be replaced.
+		// while its process kept running, it can be replaced. So can one that
+		// answered with a panic, as a new process starts from a clean state.
 		const failSession = (
 			currentSessionState: NonNullable<typeof sessionState>,
 			error: unknown,
 		): never => {
-			if (!isNativeProcessFailure(error)) {
+			if (!isNativeProcessFailure(error) && !isNativePanic(error)) {
 				failed = true;
 			}
 			abandonSession(currentSessionState);
@@ -387,17 +389,17 @@ export const typescriptLanguage: Language<
 			if (disposed || failed || !filePathsAbsolute.length) {
 				return;
 			}
-			// As in createFile, the process may have exited because of an earlier
+			// As in createFile, the process may have failed because of an earlier
 			// file, so the batch gets one attempt in a new process.
 			if (prepareFilesInSession(filePathsAbsolute)) {
 				return;
 			}
-			log("Native process exited while preparing files; retrying.");
+			log("Native process failed while preparing files; retrying.");
 			prepareFilesInSession(filePathsAbsolute);
 		}
 
 		/**
-		 * @returns Whether the native process survived the attempt.
+		 * @returns Whether the session is still usable after the attempt.
 		 */
 		function prepareFilesInSession(
 			filePathsAbsolute: readonly string[],
@@ -422,7 +424,7 @@ export const typescriptLanguage: Language<
 				});
 				currentSessionState.prepared = true;
 			} catch (error) {
-				if (isNativeProcessFailure(error)) {
+				if (isNativeProcessFailure(error) || isNativePanic(error)) {
 					abandonSession(currentSessionState);
 					return false;
 				}
@@ -487,7 +489,7 @@ function createNativeProcessExitError(
 	cause: unknown,
 ): Error {
 	return new Error(
-		`TypeScript's native process exited while opening ${filePathAbsolute}.`,
+		`The native TypeScript process exited while opening ${filePathAbsolute}.`,
 		{ cause },
 	);
 }

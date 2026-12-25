@@ -1,4 +1,4 @@
-import { isExternalModule, SyntaxKind } from "typescript-native/ast";
+import { isExternalModule, SyntaxKind } from "tsrs/ast";
 
 import type * as AST from "../types/ast.ts";
 

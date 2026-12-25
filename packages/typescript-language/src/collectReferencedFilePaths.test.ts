@@ -9,13 +9,8 @@ import {
 import os from "node:os";
 
 import path from "pathe";
-import { serverFS } from "typescript-native/fs";
-import {
-	API,
-	JsxEmit,
-	ModuleKind,
-	ModuleResolutionKind,
-} from "typescript-native/sync";
+import { serverFS } from "tsrs/fs";
+import { API, JsxEmit, ModuleKind, ModuleResolutionKind } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { nullThrows } from "@flint.fyi/utils";

@@ -273,7 +273,7 @@ const config: ConfigObject[] = defineConfig(
 					patterns: [
 						{
 							message:
-								"Import from typescript-native instead: the bundler reads these re-exports through getters, which more than doubled lint time.",
+								"Import from tsrs instead: the bundler reads these re-exports through getters, which more than doubled lint time.",
 							regex: String.raw`/native/[a-z]+\.ts$`,
 						},
 					],

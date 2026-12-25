@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 	unchangedSnapshotUpdates: 0,
 }));
 
-vi.mock("typescript-native/sync", () => ({
+vi.mock("tsrs/sync", () => ({
 	API: class {
 		close = vi.fn(() => {
 			if (mocks.closeError) {

@@ -34,7 +34,7 @@
 		"@jridgewell/sourcemap-codec": "catalog:prod",
 		"svelte": "catalog:prod",
 		"svelte2tsx": "catalog:prod",
-		"typescript-native": "catalog:prod"
+		"tsrs": "catalog:prod"
 	},
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",

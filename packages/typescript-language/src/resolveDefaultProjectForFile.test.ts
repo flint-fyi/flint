@@ -1,4 +1,4 @@
-import type { Project, Snapshot } from "typescript-native/sync";
+import type { Project, Snapshot } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { createDefaultProjectResolver } from "./resolveDefaultProjectForFile.ts";

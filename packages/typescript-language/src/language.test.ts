@@ -1,4 +1,4 @@
-import { SyntaxKind } from "typescript-native/ast";
+import { SyntaxKind } from "tsrs/ast";
 import { describe, expect, it, vi } from "vitest";
 
 import {

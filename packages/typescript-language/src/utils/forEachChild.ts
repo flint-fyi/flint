@@ -1,4 +1,4 @@
-import { NodeFlags } from "typescript-native/ast";
+import { NodeFlags } from "tsrs/ast";
 
 import type * as AST from "../types/ast.ts";
 import { getAuthoredNode } from "./getAuthoredNode.ts";

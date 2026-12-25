@@ -1,5 +1,5 @@
 import { debugForFile } from "debug-for-file";
-import { isExpression, SyntaxKind, type Node } from "typescript-native/ast";
+import { isExpression, SyntaxKind, type Node } from "tsrs/ast";
 import {
 	ObjectFlags,
 	SymbolFlags,
@@ -12,7 +12,7 @@ import {
 	type Symbol,
 	type Type,
 	type TypeReference,
-} from "typescript-native/sync";
+} from "tsrs/sync";
 
 import { isNativeProcessFailure } from "./isNativeProcessFailure.ts";
 import type * as AST from "./types/ast.ts";

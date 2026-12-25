@@ -1,5 +1,5 @@
-import { SyntaxKind } from "typescript-native/ast";
-import type { Program } from "typescript-native/sync";
+import { SyntaxKind } from "tsrs/ast";
+import type { Program } from "tsrs/sync";
 
 import type * as AST from "../types/ast.ts";
 import type { Checker } from "../types/checker.ts";

@@ -53,6 +53,7 @@ catalogs:
     tsdown: 0.23.10
     typescript: npm:@typescript/typescript6@6.0.2
     typescript-eslint: 8.76.0
+    typescript-native: npm:typescript@7.1.2
     unplugin-macros: 0.23.4
     vitest: 5.1.2
     vitest-ansi-serializer: 0.4.0
@@ -136,7 +137,7 @@ catalogs:
     svelte2tsx: ^0.7.55
     text-table-fast: ^0.2.0
     tinyglobby: ^0.2.17
-    typescript-native: npm:typescript@7.1.2
+    tsrs: 7.1.0
     unist-util-visit: ^5.2.0
     vize: 0.458.0
     wrap-ansi: ^11.0.0
@@ -164,7 +165,8 @@ catalogs:
     "@testing-library/react": 16.3.3
     "@types/react": 19.3.4
     "@types/react-dom": 19.3.0
-    # Has to match typescript-native, which runs it in the playground.
+    # tsrs has no WebAssembly build, so the playground runs TypeScript's through typescript-native's
+    # WasmTransport and tsrs's API client: all three have to come from one TypeScript commit (tsrs's UPSTREAM.json).
     "@typescript/typescript-wasip1-wasm": 7.1.2
     astro: 7.5.2
     astro-og-canvas: 0.13.3

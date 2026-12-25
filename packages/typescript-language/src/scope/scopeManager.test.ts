@@ -1,4 +1,4 @@
-import { ScriptKind, SyntaxKind } from "typescript-native/ast";
+import { ScriptKind, SyntaxKind } from "tsrs/ast";
 import { describe, expect, it } from "vitest";
 
 import { createNativeSourceFile } from "../test/createNativeSourceFile.testUtils.ts";

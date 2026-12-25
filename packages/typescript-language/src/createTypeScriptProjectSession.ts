@@ -5,7 +5,7 @@ import {
 	type ParsedCommandLine,
 	type Project,
 	type Snapshot,
-} from "typescript-native/sync";
+} from "tsrs/sync";
 
 import type { LinterHost } from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
@@ -78,11 +78,9 @@ export function createTypeScriptProjectSession(
 	const openedOverlayPaths = new Set<string>();
 	const overlayPathByAuthoredConfigPath = new Map<string, string>();
 	const virtualFiles = createVirtualFiles();
-	const loadedExcludingConfigPaths = new Set<string>();
 	// Memoizes nearest configs and parsed configs for a single update cycle so
 	// resolving a file's owning project does not repeat the same directory
 	// walks and config parses for every file.
-	let includedFilePathsCache = new Map<string, Set<string>>();
 	let nearestConfigCache = new Map<string, string | undefined>();
 	let parsedConfigCache = new Map<string, ParsedCommandLine | undefined>();
 	const fs = createTypeScriptFileSystem(
@@ -203,17 +201,6 @@ export function createTypeScriptProjectSession(
 		}
 		parsedConfigCache.set(configFilePath, parsed);
 		return parsed;
-	};
-	const isIncludedByConfig = (
-		configFilePath: string,
-		filePath: string,
-	): boolean => {
-		let includedFilePaths = includedFilePathsCache.get(configFilePath);
-		if (!includedFilePaths) {
-			includedFilePaths = new Set(parseConfigSafely(configFilePath)?.fileNames);
-			includedFilePathsCache.set(configFilePath, includedFilePaths);
-		}
-		return includedFilePaths.has(filePath);
 	};
 	const countFilesUnder = (
 		fileNames: readonly string[],
@@ -346,7 +333,6 @@ export function createTypeScriptProjectSession(
 			assertActive();
 			// Configs may have changed on disk since the last update, so drop the
 			// per-cycle caches used for project resolution.
-			includedFilePathsCache = new Map();
 			nearestConfigCache = new Map();
 			parsedConfigCache = new Map();
 			const detectedChanged: string[] = [];
@@ -496,29 +482,6 @@ export function createTypeScriptProjectSession(
 				}
 				for (const closedOverlayPath of closeProjects) {
 					openedOverlayPaths.delete(closedOverlayPath);
-				}
-			}
-			// TypeScript's native process exits when it opens a file whose nearest
-			// config it has not loaded and that config sends it looking elsewhere
-			// for the file's project: a solution-style config, a composite config,
-			// or a config that includes no files. Loading the config first avoids
-			// that lookup. Configs that include the file are left for TypeScript
-			// to load, as it reloads those once their last open file is closed.
-			const configPathsToLoad = new Set<string>();
-			for (const filePath of nativeOpenFiles ?? []) {
-				const configPath = findNearestConfig(filePath);
-				if (
-					configPath &&
-					!loadedExcludingConfigPaths.has(configPath) &&
-					!isIncludedByConfig(configPath, filePath)
-				) {
-					configPathsToLoad.add(configPath);
-				}
-			}
-			if (configPathsToLoad.size) {
-				replaceSnapshot({ openProjects: [...configPathsToLoad] });
-				for (const configPath of configPathsToLoad) {
-					loadedExcludingConfigPaths.add(configPath);
 				}
 			}
 			const replacement = replaceSnapshot({

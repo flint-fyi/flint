@@ -41,8 +41,9 @@
 		"react-dom": "catalog:site",
 		"starlight-blog": "catalog:site",
 		"starlight-package-managers": "catalog:site",
+		"tsrs": "catalog:prod",
 		"typescript": "catalog:site",
-		"typescript-native": "catalog:prod"
+		"typescript-native": "catalog:dev"
 	},
 	"devDependencies": {
 		"@astrojs/check": "catalog:site",

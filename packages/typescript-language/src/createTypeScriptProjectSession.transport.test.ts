@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
 	apiOptions: [] as unknown[],
 }));
 
-vi.mock("typescript-native/sync", () => ({
+vi.mock("tsrs/sync", () => ({
 	API: class {
 		close = vi.fn();
 

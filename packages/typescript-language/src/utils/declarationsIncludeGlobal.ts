@@ -1,4 +1,4 @@
-import type { NodeHandle, Program } from "typescript-native/sync";
+import type { NodeHandle, Program } from "tsrs/sync";
 
 import type * as AST from "../types/ast.ts";
 import { declarationIncludesGlobal } from "./declarationIncludesGlobal.ts";

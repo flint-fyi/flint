@@ -4,9 +4,9 @@ import url from "node:url";
 import { createTsgoFacade, type TsgoFacade } from "svelte2tsx/tsgo";
 
 // svelte2tsx would otherwise parse with whichever `typescript` it resolves,
-// which in a user's project can be TypeScript 6.
+// which in a user's project can be TypeScript 6. tsrs has TypeScript 7's API.
 const typeScriptDirectory = path.dirname(
-	url.fileURLToPath(import.meta.resolve("typescript-native/package.json")),
+	url.fileURLToPath(import.meta.resolve("tsrs/package.json")),
 );
 
 let facade: Promise<TsgoFacade> | undefined;

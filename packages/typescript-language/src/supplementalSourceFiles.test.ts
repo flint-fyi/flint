@@ -1,9 +1,5 @@
-import {
-	SpanMap,
-	SpanMapKind,
-	type RootedFilePath,
-} from "typescript-native/ast";
-import type { Diagnostic } from "typescript-native/sync";
+import { SpanMap, SpanMapKind, type RootedFilePath } from "tsrs/ast";
+import type { Diagnostic } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { createDiskBackedLinterHost } from "@flint.fyi/core/node";

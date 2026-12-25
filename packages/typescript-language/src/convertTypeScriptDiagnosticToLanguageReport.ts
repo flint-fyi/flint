@@ -1,4 +1,4 @@
-import type { Diagnostic } from "typescript-native/sync";
+import type { Diagnostic } from "tsrs/sync";
 
 import type { LanguageReport, LanguageReportKind } from "@flint.fyi/core";
 

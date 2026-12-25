@@ -1,5 +1,5 @@
-import { toRootedFilePath } from "typescript-native/path";
-import type { Diagnostic } from "typescript-native/sync";
+import { toRootedFilePath } from "tsrs/path";
+import type { Diagnostic } from "tsrs/sync";
 
 import {
 	getColumnAndLineOfPosition,

@@ -1,5 +1,5 @@
 import path from "pathe";
-import { serverFS, type FileSystemCallbacks } from "typescript-native/fs";
+import { serverFS, type FileSystemCallbacks } from "tsrs/fs";
 
 import type { LinterHost } from "@flint.fyi/core";
 

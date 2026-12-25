@@ -1,4 +1,9 @@
 import { wasmURL } from "@typescript/typescript-wasip1-wasm";
+import {
+	serverFS as tsrsServerFS,
+	type FileSystemCallbacks as TsrsFileSystemCallbacks,
+} from "tsrs/fs";
+import { serverFS, type FileSystemCallbacks } from "typescript-native/fs";
 import { instantiateWasmSync, WasmTransport } from "typescript-native/wasm";
 
 import { registerTypeScriptTransport } from "@flint.fyi/typescript-language";
@@ -50,10 +55,55 @@ async function registerTypeScriptWasm(): Promise<void> {
 
 	registerTypeScriptTransport(
 		({ currentDirectory, useCaseSensitiveFileNames }) =>
-			new WasmTransport({
+			new TsrsWasmTransport({
 				cwd: currentDirectory,
 				instance,
 				useCaseSensitiveFileNames,
 			}),
 	);
+}
+
+// tsrs has no WebAssembly build, so tsrs's API client talks to TypeScript's.
+// The two packages' copies of this code are the same, but each has its own
+// serverFS sentinels, so the file system tsrs's client gives is translated.
+const sentinels = new Map<symbol, symbol>(
+	Object.entries(tsrsServerFS).map(([name, sentinel]) => [
+		sentinel,
+		serverFS[name as keyof typeof serverFS],
+	]),
+);
+
+class TsrsWasmTransport extends WasmTransport {
+	override setFileSystem(
+		fileSystem: FileSystemCallbacks | TsrsFileSystemCallbacks | undefined,
+	): void {
+		super.setFileSystem(fileSystem && translateFileSystem(fileSystem));
+	}
+}
+
+function translateFileSystem(
+	fileSystem: FileSystemCallbacks | TsrsFileSystemCallbacks,
+): FileSystemCallbacks {
+	const translated: Partial<Record<keyof FileSystemCallbacks, unknown>> = {};
+
+	for (const [name, callback] of Object.entries(fileSystem) as [
+		keyof FileSystemCallbacks,
+		unknown,
+	][]) {
+		translated[name] =
+			typeof callback === "function"
+				? (...parameters: unknown[]) =>
+						translateSentinel(
+							(callback as (...parameters: unknown[]) => unknown)(
+								...parameters,
+							),
+						)
+				: translateSentinel(callback);
+	}
+
+	return translated as FileSystemCallbacks;
+}
+
+function translateSentinel(value: unknown): unknown {
+	return typeof value === "symbol" ? (sentinels.get(value) ?? value) : value;
 }

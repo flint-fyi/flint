@@ -1,5 +1,5 @@
-import { serverFS } from "typescript-native/fs";
-import { API, JsxEmit } from "typescript-native/sync";
+import { serverFS } from "tsrs/fs";
+import { API, JsxEmit } from "tsrs/sync";
 
 import type * as AST from "../types/ast.ts";
 

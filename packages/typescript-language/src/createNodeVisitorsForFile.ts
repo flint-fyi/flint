@@ -1,4 +1,4 @@
-import { NodeFlags, type Node, type SyntaxKind } from "typescript-native/ast";
+import { NodeFlags, type Node, type SyntaxKind } from "tsrs/ast";
 
 import type {
 	FileVisitorSubscription,

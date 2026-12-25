@@ -1,5 +1,5 @@
-import { SyntaxKind } from "typescript-native/ast";
-import type { Checker, TypeReference } from "typescript-native/sync";
+import { SyntaxKind } from "tsrs/ast";
+import type { Checker, TypeReference } from "tsrs/sync";
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "@flint.fyi/core";

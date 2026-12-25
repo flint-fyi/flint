@@ -1,4 +1,4 @@
-import { NodeHandle, type Program } from "typescript-native/sync";
+import { NodeHandle, type Program } from "tsrs/sync";
 
 import type * as AST from "../types/ast.ts";
 

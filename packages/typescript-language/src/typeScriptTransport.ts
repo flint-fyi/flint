@@ -1,4 +1,4 @@
-import type { SyncTransport } from "typescript-native/sync/transport";
+import type { SyncTransport } from "tsrs/sync/transport";
 
 export interface TypeScriptTransportContext {
 	currentDirectory: string;
