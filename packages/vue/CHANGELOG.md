@@ -1,5 +1,15 @@
 # @flint.fyi/vue
 
+## 0.4.6
+
+### Patch Changes
+
+- Updated dependencies [[`0296522`](https://github.com/flint-fyi/flint/commit/0296522105ea64956eb5165f3d3d963f2f649967), [`47b0985`](https://github.com/flint-fyi/flint/commit/47b0985211a51aa5bea69b76652a8cc9f88d3d37), [`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`2fc99fa`](https://github.com/flint-fyi/flint/commit/2fc99fa9743a3ee679aeeb471cf4ab5241f5f2c9), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`2f00bad`](https://github.com/flint-fyi/flint/commit/2f00bad259fd9721d05dffaa5471811f9c071bb6), [`0e8f81e`](https://github.com/flint-fyi/flint/commit/0e8f81ee01cb147b98cab00cb2f96d624a93d3a8), [`6ddefe9`](https://github.com/flint-fyi/flint/commit/6ddefe9391ecbfd97129959e702848d6122456fe), [`e9cd5cd`](https://github.com/flint-fyi/flint/commit/e9cd5cddeaaaaa0eb644c948f734adc09bb09633), [`a7afd76`](https://github.com/flint-fyi/flint/commit/a7afd76757476f4155f9b3c085d14c611ab6a5a5), [`bdbebdd`](https://github.com/flint-fyi/flint/commit/bdbebdde99626102dc2d72714137489f7fd2c593), [`e051faa`](https://github.com/flint-fyi/flint/commit/e051faac3a7b8733d9274993c1b0db2e0ca466f1), [`09a3218`](https://github.com/flint-fyi/flint/commit/09a32185f49902428a473a9c14440feecb82040d), [`c2e44aa`](https://github.com/flint-fyi/flint/commit/c2e44aaf724356a2edf7b7dea4af07bfc3d9cdce), [`f4cdf59`](https://github.com/flint-fyi/flint/commit/f4cdf592cb8aab25947f28530b88b89d585dc486), [`52d1129`](https://github.com/flint-fyi/flint/commit/52d1129795912a58fbd345eea8cc20041c526a30), [`94b0bc1`](https://github.com/flint-fyi/flint/commit/94b0bc175c75c3f7543a3021b006731d23d0b69c), [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3), [`81f34c7`](https://github.com/flint-fyi/flint/commit/81f34c7f048b6b7b379c36eacc957b328099e09e)]:
+  - @flint.fyi/core@0.32.0
+  - @flint.fyi/ts@0.26.0
+  - @flint.fyi/volar-language@0.5.0
+  - @flint.fyi/vue-language@0.5.0
+
 ## 0.4.5
 
 ### Patch Changes

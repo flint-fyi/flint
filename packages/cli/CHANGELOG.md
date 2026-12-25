@@ -1,5 +1,21 @@
 # @flint/cli
 
+## 0.25.1
+
+### Patch Changes
+
+- [#3627](https://github.com/flint-fyi/flint/pull/3627) [`a62c7a5`](https://github.com/flint-fyi/flint/commit/a62c7a52860104f4b45314856de4f6f5a6069f4f) - Parse CLI options with `parse-standard-args`, so invalid flags and `--presenter` values print a friendly error and exit with code 2 instead of throwing.
+  Add `-h` and `-v` aliases for `--help` and `--version`, and `--no-<flag>` negations for boolean flags.
+
+- [#4356](https://github.com/flint-fyi/flint/pull/4356) [`0563238`](https://github.com/flint-fyi/flint/commit/05632380c59e446484ae29f9dcebd8ade287eb3c) - Skip files the formatter doesn't support, such as `.svelte` files without a Prettier Svelte plugin, instead of reporting them as formatting failures.
+
+- [#4196](https://github.com/flint-fyi/flint/pull/4196) [`20fa896`](https://github.com/flint-fyi/flint/commit/20fa8966d8ee336ec20030ec9543cafe4cb13d5e) - Move the TypeScript patch for Vue, Svelte, and Astro support from `@flint.fyi/cli` into the `flint` bin.
+  The bin now registers the patch as a Node.js module hook before anything else loads, so every command, including `flint lsp`, shares one patch instead of each entry point installing its own.
+
+- [#4075](https://github.com/flint-fyi/flint/pull/4075) [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3) - Skip the watch session rebuild when the only change is a directory that holds nothing but ignored paths, such as the `node_modules` directory created by the first cache write.
+- Updated dependencies [[`0296522`](https://github.com/flint-fyi/flint/commit/0296522105ea64956eb5165f3d3d963f2f649967), [`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`bdbebdd`](https://github.com/flint-fyi/flint/commit/bdbebdde99626102dc2d72714137489f7fd2c593), [`e051faa`](https://github.com/flint-fyi/flint/commit/e051faac3a7b8733d9274993c1b0db2e0ca466f1), [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3), [`81f34c7`](https://github.com/flint-fyi/flint/commit/81f34c7f048b6b7b379c36eacc957b328099e09e)]:
+  - @flint.fyi/core@0.32.0
+
 ## 0.25.0
 
 ### Minor Changes

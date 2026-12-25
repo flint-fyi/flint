@@ -1,5 +1,34 @@
 # @flint/ts
 
+## 0.26.0
+
+### Minor Changes
+
+- [#4358](https://github.com/flint-fyi/flint/pull/4358) [`2f00bad`](https://github.com/flint-fyi/flint/commit/2f00bad259fd9721d05dffaa5471811f9c071bb6) - Default `namespaceDeclarations`'s `allowDefinitionFiles` option to `true`, matching typescript-eslint's `no-namespace`, so namespaces in `.d.ts` files such as SvelteKit's `declare namespace App` are no longer reported.
+  Set `allowDefinitionFiles: false` to keep reporting them.
+
+- [#4310](https://github.com/flint-fyi/flint/pull/4310) [`f4cdf59`](https://github.com/flint-fyi/flint/commit/f4cdf592cb8aab25947f28530b88b89d585dc486) - Move the `deletes`, `importedNamespaceDynamicAccesses`, `loopAwaits`, `loopFunctions`, and `spreadAccumulators` rules from `@flint.fyi/performance` into a new `ts.presets.performanceStrict` preset, replacing the standalone performance plugin.
+
+### Patch Changes
+
+- [#4360](https://github.com/flint-fyi/flint/pull/4360) [`47b0985`](https://github.com/flint-fyi/flint/commit/47b0985211a51aa5bea69b76652a8cc9f88d3d37) - Only treat `&&` and `||` operands as being in a boolean context when the logical expression itself is in a boolean context, so `unnecessaryBooleanCasts` and `regexTestMethods` no longer report or fix values such as `const value = !!a || b;`.
+
+- [#4359](https://github.com/flint-fyi/flint/pull/4359) [`2fc99fa`](https://github.com/flint-fyi/flint/commit/2fc99fa9743a3ee679aeeb471cf4ab5241f5f2c9) - Fix `emptyFunctions` reporting empty constructors that declare parameter properties, such as `constructor(private readonly name: string) {}`.
+
+- [#4184](https://github.com/flint-fyi/flint/pull/4184) [`0e8f81e`](https://github.com/flint-fyi/flint/commit/0e8f81ee01cb147b98cab00cb2f96d624a93d3a8) - Fix `regexCharacterClasses` fixes producing invalid regular expressions by escaping `&` in `v` flag character classes and not escaping reserved double punctuators without the `v` flag.
+
+- [#4373](https://github.com/flint-fyi/flint/pull/4373) [`6ddefe9`](https://github.com/flint-fyi/flint/commit/6ddefe9391ecbfd97129959e702848d6122456fe) - Respect JSDoc type assertions such as `/** @type {any} */ (match)[1]` in `regexResultArrayGroups`.
+
+- [#4181](https://github.com/flint-fyi/flint/pull/4181) [`e9cd5cd`](https://github.com/flint-fyi/flint/commit/e9cd5cddeaaaaa0eb644c948f734adc09bb09633) - Fixed `ts/regexResultArrayGroups` fixes to produce `.groups!.name` so the fixed code type-checks when `groups` is possibly `undefined`.
+  In JavaScript files, the rule suggests `.groups.name` instead of fixing it.
+
+- [#4183](https://github.com/flint-fyi/flint/pull/4183) [`c2e44aa`](https://github.com/flint-fyi/flint/commit/c2e44aaf724356a2edf7b7dea4af07bfc3d9cdce) - Fix `enumInitializers` suggestions producing invalid code: `assignStringValue` is no longer offered when a later member has no initializer, and string-literal member names are no longer double-quoted.
+
+- [#4363](https://github.com/flint-fyi/flint/pull/4363) [`52d1129`](https://github.com/flint-fyi/flint/commit/52d1129795912a58fbd345eea8cc20041c526a30) - Speed up `typeImports` by looking up imported names in a map instead of scanning every import for each identifier.
+- Updated dependencies [[`0296522`](https://github.com/flint-fyi/flint/commit/0296522105ea64956eb5165f3d3d963f2f649967), [`496e0c3`](https://github.com/flint-fyi/flint/commit/496e0c3c403603716f1926a35b1f42be2b60143b), [`9c0e756`](https://github.com/flint-fyi/flint/commit/9c0e756d4e77a1841fce18b0f0077278fa9d5b96), [`4ef34fb`](https://github.com/flint-fyi/flint/commit/4ef34fb01f31c751eaa0f0e6092e5b0388fd44ed), [`23843e6`](https://github.com/flint-fyi/flint/commit/23843e6c9261601e9485ff9c4acd045838ad0434), [`bdbebdd`](https://github.com/flint-fyi/flint/commit/bdbebdde99626102dc2d72714137489f7fd2c593), [`e051faa`](https://github.com/flint-fyi/flint/commit/e051faac3a7b8733d9274993c1b0db2e0ca466f1), [`dfe6304`](https://github.com/flint-fyi/flint/commit/dfe6304abab5a9dc151ad383b8f182cc1c2e55e3), [`81f34c7`](https://github.com/flint-fyi/flint/commit/81f34c7f048b6b7b379c36eacc957b328099e09e)]:
+  - @flint.fyi/core@0.32.0
+  - @flint.fyi/typescript-language@0.23.0
+
 ## 0.25.0
 
 ### Minor Changes
