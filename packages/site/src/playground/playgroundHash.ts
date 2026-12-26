@@ -1,25 +1,40 @@
 import { getFileNameError } from "./getFileNameError.ts";
-import type { PlaygroundFile } from "./types.ts";
+import {
+	defaultPlaygroundConfig,
+	isDefaultPlaygroundConfig,
+	parsePlaygroundConfig,
+} from "./playgroundConfig.ts";
+import type { PlaygroundConfig, PlaygroundFile } from "./types.ts";
 
-const hashPrefix = "#files=";
+export const playgroundHashPrefix = "#files=";
 
 export interface PlaygroundState {
 	activeFileName: string;
+	config: PlaygroundConfig;
 	files: PlaygroundFile[];
 }
 
 /**
  * Compresses playground files into a URL hash, which browsers don't send to servers.
+ * The config is left out when it's the default one, which keeps those links shorter.
  */
 export async function encodePlaygroundHash(
 	state: PlaygroundState,
 ): Promise<string> {
 	const bytes = await transform(
-		new TextEncoder().encode(JSON.stringify(state)),
+		new TextEncoder().encode(
+			JSON.stringify({
+				activeFileName: state.activeFileName,
+				...(!isDefaultPlaygroundConfig(state.config) && {
+					config: state.config,
+				}),
+				files: state.files,
+			}),
+		),
 		new CompressionStream("deflate-raw"),
 	);
 
-	return hashPrefix + bytesToBase64Url(bytes);
+	return playgroundHashPrefix + bytesToBase64Url(bytes);
 }
 
 /**
@@ -29,13 +44,13 @@ export async function encodePlaygroundHash(
 export async function decodePlaygroundHash(
 	hash: string,
 ): Promise<false | PlaygroundState | undefined> {
-	if (!hash.startsWith(hashPrefix)) {
+	if (!hash.startsWith(playgroundHashPrefix)) {
 		return undefined;
 	}
 
 	try {
 		const bytes = await transform(
-			base64UrlToBytes(hash.slice(hashPrefix.length)),
+			base64UrlToBytes(hash.slice(playgroundHashPrefix.length)),
 			new DecompressionStream("deflate-raw"),
 		);
 
@@ -78,6 +93,14 @@ function parseState(value: unknown): PlaygroundState | undefined {
 		return undefined;
 	}
 
+	const config =
+		"config" in value
+			? parsePlaygroundConfig(value.config)
+			: defaultPlaygroundConfig;
+	if (!config) {
+		return undefined;
+	}
+
 	const files: PlaygroundFile[] = [];
 
 	for (const file of value.files as unknown[]) {
@@ -103,6 +126,7 @@ function parseState(value: unknown): PlaygroundState | undefined {
 		activeFileName: files.some((file) => file.name === value.activeFileName)
 			? value.activeFileName
 			: files[0].name,
+		config,
 		files,
 	};
 }

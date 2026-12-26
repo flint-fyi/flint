@@ -8,8 +8,10 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
+import { decodePlaygroundHash } from "~/playground/playgroundHash.ts";
 import type {
 	PlaygroundFileResult,
+	PlaygroundPlugin,
 	PlaygroundReport,
 } from "~/playground/types.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,13 +34,28 @@ const indexResult: PlaygroundFileResult = {
 	reports: [report],
 };
 
+const plugins: PlaygroundPlugin[] = [
+	{
+		id: "ts",
+		name: "TypeScript",
+		presets: ["logical", "stylistic"],
+		rules: [
+			{
+				description: "Reports using debugger statements.",
+				id: "debuggerStatements",
+				presets: ["logical"],
+			},
+		],
+	},
+];
+
 function getStatus(): null | string {
 	return screen.getByRole("status").textContent;
 }
 
 async function renderPlayground(): Promise<void> {
 	document.documentElement.className = "playground-loading";
-	render(<Playground />);
+	render(<Playground plugins={plugins} />);
 
 	await waitFor(() => {
 		expect(document.documentElement.className).toBe("");
@@ -104,22 +121,144 @@ describe(Playground, () => {
 		await renderPlayground();
 		await respond({ "index.ts": indexResult });
 
-		fireEvent.click(screen.getByRole("button", { name: "AST" }));
+		fireEvent.click(screen.getByRole("tab", { name: "AST" }));
 
 		expect(screen.getByRole("button", { name: "SourceFile" })).toBeDefined();
 
-		fireEvent.click(screen.getByRole("button", { name: "AST JSON" }));
+		fireEvent.click(screen.getByRole("tab", { name: "AST JSON" }));
 
-		expect(screen.getByRole("region", { name: "AST JSON" }).textContent).toBe(
+		expect(screen.getByRole("tabpanel", { name: "AST JSON" }).textContent).toBe(
 			JSON.stringify(indexResult.ast, undefined, 2),
 		);
+	});
+
+	it("moves between output views with the arrow keys", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+		const tabs = screen.getByRole("tablist", { name: "Output view" });
+
+		fireEvent.keyDown(tabs, { key: "ArrowLeft" });
+
+		const configTab = screen.getByRole("tab", { name: "Config" });
+		expect(configTab.getAttribute("aria-selected")).toBe("true");
+		expect(document.activeElement).toBe(configTab);
+		expect(screen.getByRole("tabpanel", { name: "Config" })).toBeDefined();
+
+		fireEvent.keyDown(tabs, { key: "ArrowRight" });
+		fireEvent.keyDown(tabs, { key: "ArrowRight" });
+
+		expect(screen.getByRole("tab", { selected: true }).textContent).toBe("AST");
+		expect(screen.getAllByRole("tab").map((tab) => tab.tabIndex)).toEqual([
+			-1, 0, -1, -1,
+		]);
+
+		fireEvent.keyDown(tabs, { key: "End" });
+		fireEvent.keyDown(tabs, { key: "Home" });
+
+		expect(screen.getByRole("tab", { selected: true }).textContent).toBe(
+			"Reports (1)",
+		);
+	});
+
+	it("lints again and saves the config to the link when a rule is turned off", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+
+		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		);
+
+		await waitFor(() => {
+			expect(FakeWorker.latest.latestRequest.config.ts.rules).toEqual({
+				debuggerStatements: false,
+			});
+		});
+		await waitFor(async () => {
+			expect(await decodePlaygroundHash(location.hash)).toMatchObject({
+				config: { ts: { rules: { debuggerStatements: false } } },
+			});
+		});
+	});
+
+	it("marks the config view as customized and says when no rules are enabled", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": { reports: [] } });
+
+		expect(screen.getByText("No reports. Nice! 🎉")).toBeDefined();
+
+		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		);
+		await respond({ "index.ts": { reports: [] } });
+		fireEvent.click(screen.getByRole("tab", { name: /^Reports/ }));
+
+		expect(
+			screen.getByRole("tab", { name: "Config (customized)" }),
+		).toBeDefined();
+
+		fireEvent.click(screen.getByRole("button", { name: "Open Config" }));
+
+		expect(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		).toBeDefined();
+	});
+
+	it("keeps the config view's filter while another view is open", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+
+		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.change(screen.getByRole("searchbox", { name: "Filter rules" }), {
+			target: { value: "debugger" },
+		});
+		fireEvent.click(screen.getByRole("tab", { name: /^Reports/ }));
+
+		expect(screen.queryByRole("searchbox")).toBeNull();
+
+		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+
+		expect(
+			screen.getByRole<HTMLInputElement>("searchbox", { name: "Filter rules" })
+				.value,
+		).toBe("debugger");
+	});
+
+	it("opens the config for a report's rule", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Configure ts/debuggerStatements" }),
+		);
+
+		expect(
+			screen.getByRole<HTMLInputElement>("searchbox", { name: "Filter rules" })
+				.value,
+		).toBe("ts/debuggerStatements");
+		await waitFor(() => {
+			expect(document.activeElement).toBe(
+				screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+			);
+		});
+	});
+
+	it("shows the config before the first lint finishes", async () => {
+		await renderPlayground();
+
+		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+
+		expect(
+			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
+		).toBeDefined();
 	});
 
 	it("explains why a file with syntax errors has no AST", async () => {
 		await renderPlayground();
 		await respond({ "index.ts": { reports: [report] } });
 
-		fireEvent.click(screen.getByRole("button", { name: "AST" }));
+		fireEvent.click(screen.getByRole("tab", { name: "AST" }));
 
 		expect(
 			screen.getByText("Fix the syntax errors in this file to see its AST."),

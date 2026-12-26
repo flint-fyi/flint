@@ -5,18 +5,37 @@ import { PlaygroundMessage } from "./PlaygroundMessage.tsx";
 import styles from "./PlaygroundReports.module.css";
 
 export interface PlaygroundReportsProps {
+	hasEnabledRules: boolean;
+	onConfigure: (ruleId?: string) => void;
 	onSelect: (range: PlaygroundRange) => void;
 	parserName: string;
 	reports: PlaygroundReport[];
 }
 
 export function PlaygroundReports({
+	hasEnabledRules,
+	onConfigure,
 	onSelect,
 	parserName,
 	reports,
 }: PlaygroundReportsProps): JSX.Element {
 	if (!reports.length) {
-		return <p className={styles.empty}>No reports. Nice! 🎉</p>;
+		return hasEnabledRules ? (
+			<p className={styles.empty}>No reports. Nice! 🎉</p>
+		) : (
+			<div className={styles.empty}>
+				<p>No rules are enabled for this file.</p>
+				<button
+					className={styles.configure}
+					onClick={() => {
+						onConfigure();
+					}}
+					type="button"
+				>
+					Open Config
+				</button>
+			</div>
+		);
 	}
 
 	return (
@@ -54,6 +73,21 @@ export function PlaygroundReports({
 							</a>
 						) : (
 							report.id
+						)}
+						{report.source === "flint" && (
+							<>
+								{" "}
+								<button
+									className={styles.configure}
+									onClick={() => {
+										onConfigure(report.id);
+									}}
+									type="button"
+								>
+									Configure
+									<span className="sr-only"> {report.id}</span>
+								</button>
+							</>
 						)}
 					</span>
 				</li>

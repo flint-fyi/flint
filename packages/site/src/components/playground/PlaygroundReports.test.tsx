@@ -31,6 +31,8 @@ describe(PlaygroundReports, () => {
 	it("renders a message when there are no reports", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				onConfigure={vi.fn()}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[]}
@@ -40,9 +42,55 @@ describe(PlaygroundReports, () => {
 		expect(screen.getByText("No reports. Nice! 🎉")).toBeDefined();
 	});
 
+	it("offers the config when no rules are enabled for the file", () => {
+		const onConfigure = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules={false}
+				onConfigure={onConfigure}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[]}
+			/>,
+		);
+
+		expect(
+			screen.getByText("No rules are enabled for this file."),
+		).toBeDefined();
+		expect(screen.queryByText("No reports. Nice! 🎉")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Open Config" }));
+
+		expect(onConfigure.mock.calls).toEqual([[]]);
+	});
+
+	it("configures a Flint report's rule, but not a language report", () => {
+		const onConfigure = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules
+				onConfigure={onConfigure}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[flintReport, languageReport]}
+			/>,
+		);
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Configure ts/debuggerStatements" }),
+		);
+
+		expect(onConfigure.mock.calls).toEqual([["ts/debuggerStatements"]]);
+		expect(screen.getAllByRole("button", { name: /^Configure/ })).toHaveLength(
+			1,
+		);
+	});
+
 	it("renders code and a docs link for a Flint report", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				onConfigure={vi.fn()}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[flintReport]}
@@ -57,6 +105,8 @@ describe(PlaygroundReports, () => {
 	it("renders a language report's message as is, with the parser's name", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				onConfigure={vi.fn()}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[languageReport]}
@@ -72,6 +122,8 @@ describe(PlaygroundReports, () => {
 		const onSelect = vi.fn();
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				onConfigure={vi.fn()}
 				onSelect={onSelect}
 				parserName="TypeScript"
 				reports={[flintReport]}

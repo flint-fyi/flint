@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { lintPlaygroundFiles } from "./lintPlaygroundFiles.ts";
+import { defaultPlaygroundConfig } from "./playgroundConfig.ts";
 
 describe(lintPlaygroundFiles, () => {
 	it("returns an AST and no reports for files without issues", async () => {
@@ -111,11 +112,64 @@ describe(lintPlaygroundFiles, () => {
 		).toEqual([]);
 	});
 
+	it("doesn't report a rule that the config turns off", async () => {
+		const results = await lintPlaygroundFiles(
+			[{ code: "debugger;\n", name: "index.ts" }],
+			{
+				...defaultPlaygroundConfig,
+				ts: { presets: ["logical"], rules: { debuggerStatements: false } },
+			},
+		);
+
+		expect(results["index.ts"].reports).toEqual([]);
+	});
+
+	it("reports a rule that the config turns on without its preset", async () => {
+		const results = await lintPlaygroundFiles(
+			[{ code: "debugger;\n", name: "index.ts" }],
+			{
+				...defaultPlaygroundConfig,
+				ts: { presets: [], rules: { debuggerStatements: true } },
+			},
+		);
+
+		expect(results["index.ts"].reports.map((report) => report.id)).toEqual([
+			"ts/debuggerStatements",
+		]);
+	});
+
+	it("reports each problem once when a preset and its strict preset are both enabled", async () => {
+		const results = await lintPlaygroundFiles(
+			[{ code: '{ "a": 1, "a": 2 }', name: "data.json" }],
+			{
+				...defaultPlaygroundConfig,
+				json: { presets: ["logical", "logicalStrict"], rules: {} },
+			},
+		);
+
+		expect(results["data.json"].reports.map((report) => report.id)).toEqual([
+			"json/keyDuplicates",
+		]);
+	});
+
+	it("reports nothing for a plugin with no presets or rules, since languages only check files that rules run on", async () => {
+		const results = await lintPlaygroundFiles(
+			[{ code: "debugger;\nlet value: number = 'text';\n", name: "index.ts" }],
+			{ ...defaultPlaygroundConfig, ts: { presets: [], rules: {} } },
+		);
+
+		expect(results["index.ts"]).toEqual({
+			ast: expect.objectContaining({ kind: "SourceFile" }),
+			reports: [],
+		});
+	});
+
 	it("calls onReady once before returning results", async () => {
 		const onReady = vi.fn();
 
 		await lintPlaygroundFiles(
 			[{ code: "export const value = 1;\n", name: "index.ts" }],
+			defaultPlaygroundConfig,
 			onReady,
 		);
 

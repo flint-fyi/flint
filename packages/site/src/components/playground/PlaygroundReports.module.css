@@ -4,6 +4,26 @@
 	padding: 1rem;
 }
 
+.empty p {
+	margin: 0 0 0.5rem;
+}
+
+.configure {
+	background: none;
+	border: none;
+	color: var(--sl-color-accent-high);
+	cursor: pointer;
+	font-family: var(--__sl-font);
+	font-size: var(--sl-text-xs);
+	padding: 0;
+	text-decoration: underline;
+	transition: color 120ms ease-out;
+}
+
+.configure:hover {
+	color: var(--sl-color-white);
+}
+
 .reports {
 	list-style: none;
 	margin: 0;
@@ -76,7 +96,14 @@
 	font-weight: 600;
 }
 
+@media (pointer: coarse) {
+	.configure {
+		padding-block: 0.625rem;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.configure,
 	.id a,
 	.location {
 		transition: none;

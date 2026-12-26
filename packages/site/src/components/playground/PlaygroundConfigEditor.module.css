@@ -1,0 +1,317 @@
+.config {
+	--config-background: var(--sl-color-gray-7, var(--sl-color-black));
+
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: 0.75rem 1rem 1rem;
+}
+
+.heading {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+	justify-content: space-between;
+}
+
+.config :is(h2, h3) {
+	font-size: var(--sl-text-sm);
+	margin: 0;
+}
+
+.hint {
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-xs);
+	margin: 0;
+}
+
+.button {
+	background: none;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.375rem;
+	color: var(--sl-color-gray-2);
+	cursor: pointer;
+	flex-shrink: 0;
+	font: inherit;
+	font-size: var(--sl-text-xs);
+	padding: 0.25rem 0.5rem;
+	transition:
+		background-color 120ms ease-out,
+		color 120ms ease-out;
+}
+
+.button:hover:not([aria-disabled="true"]) {
+	background: var(--sl-color-gray-6);
+	color: var(--sl-color-white);
+}
+
+.button[aria-disabled="true"] {
+	cursor: default;
+	opacity: 0.5;
+}
+
+.config :is(a, button, input, select, summary, .code):focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.section summary {
+	align-items: baseline;
+	cursor: pointer;
+	display: flex;
+	font-weight: 600;
+	gap: 0.5rem;
+}
+
+.section summary::before {
+	border-block-end: 0.25rem solid transparent;
+	border-block-start: 0.25rem solid transparent;
+	border-inline-start: 0.375rem solid var(--sl-color-gray-3);
+	content: "";
+	transition: transform 120ms ease-out;
+}
+
+.section[open] > summary::before {
+	transform: rotate(90deg);
+}
+
+.section summary::-webkit-details-marker {
+	display: none;
+}
+
+.section > :not(summary):first-of-type {
+	margin-block-start: 0.5rem;
+}
+
+.count {
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-xs);
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+}
+
+.presets {
+	padding-block: 0.625rem;
+}
+
+.presets + .presets {
+	border-block-start: 1px solid var(--sl-color-hairline);
+}
+
+.pluginName {
+	color: var(--sl-color-white);
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+}
+
+.presetList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+}
+
+.preset,
+.ruleName {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	gap: 0.375rem;
+	min-inline-size: 0;
+}
+
+.ruleName code {
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.config code {
+	background: none;
+	font-size: var(--sl-text-code-sm);
+	padding: 0;
+}
+
+.config input[type="checkbox"] {
+	accent-color: var(--sl-color-accent);
+	flex-shrink: 0;
+}
+
+.link {
+	color: var(--sl-color-accent-high);
+	font-size: var(--sl-text-xs);
+}
+
+.code {
+	background: var(--sl-color-black);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.375rem;
+	margin: 0.5rem 0 0;
+	max-block-size: 16rem;
+	overflow: auto;
+	padding: 0.75rem;
+	tab-size: 2;
+}
+
+.ruleCount {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	justify-content: space-between;
+	margin-block-end: 0.5rem;
+	min-block-size: 2.125rem;
+}
+
+.ruleCount .count {
+	white-space: nowrap;
+}
+
+.filters {
+	background: var(--config-background);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	inset-block-start: 0;
+	padding-block: 0.5rem;
+	position: sticky;
+	z-index: 1;
+}
+
+.filter {
+	background: var(--sl-color-black);
+	border: 1px solid var(--sl-color-gray-3);
+	border-radius: 0.375rem;
+	color: var(--sl-color-white);
+	font: inherit;
+	font-size: var(--playground-file-name-size);
+	min-inline-size: 0;
+	padding: 0.375rem 0.5rem;
+}
+
+.filter::placeholder {
+	color: var(--sl-color-gray-2);
+	opacity: 1;
+}
+
+select.filter {
+	appearance: none;
+	background-image:
+		linear-gradient(45deg, transparent 50%, currentColor 50%),
+		linear-gradient(135deg, currentColor 50%, transparent 50%);
+	background-position:
+		right 1rem center,
+		right 0.6875rem center;
+	background-repeat: no-repeat;
+	background-size: 0.3125rem 0.3125rem;
+	cursor: pointer;
+	padding-inline-end: 2rem;
+}
+
+/* The search takes the spare space of a shared row; each fills a row of its own. */
+input.filter {
+	flex: 999 1 8rem;
+}
+
+/* Fits "Overridden (9999)". */
+select.filter {
+	flex: 1 0 calc(15ch + 2.5rem);
+}
+
+/* Keeps keyboard focus out from under the stuck filters. */
+.section:has(.rules) :is(a, button, input, summary) {
+	scroll-margin-block-start: 6.5rem;
+}
+
+.rules {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.section:has(.rules) {
+	margin-block-end: 1rem;
+}
+
+.rule {
+	border-block-end: 1px solid var(--sl-color-hairline);
+	margin: 0;
+	padding-block: 0.5rem;
+}
+
+.ruleHeading {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 0.75rem;
+	justify-content: space-between;
+}
+
+.ruleState {
+	align-items: center;
+	color: var(--sl-color-gray-3);
+	display: flex;
+	font-size: var(--sl-text-xs);
+	gap: 0.5rem;
+	padding-inline-start: 1.5rem;
+}
+
+.ruleState strong {
+	color: var(--sl-color-white);
+}
+
+.description {
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-xs);
+	margin: 0;
+	overflow-wrap: anywhere;
+	padding-inline-start: 1.5rem;
+}
+
+.description code {
+	font-size: inherit;
+}
+
+.empty {
+	color: var(--sl-color-gray-2);
+	margin: 0;
+	padding-block: 0.5rem;
+}
+
+@media (width < 50rem) {
+	.config {
+		gap: 0.25rem;
+	}
+}
+
+@media (pointer: coarse) {
+	.config input[type="checkbox"] {
+		block-size: 1.25rem;
+		inline-size: 1.25rem;
+	}
+
+	.preset,
+	.ruleName,
+	.section summary {
+		min-block-size: 2.75rem;
+	}
+
+	.button,
+	.link {
+		padding-block: 0.625rem;
+	}
+
+	.ruleCount {
+		min-block-size: 3rem;
+	}
+
+	.ruleState,
+	.description {
+		padding-inline-start: 1.625rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.button,
+	.section summary::before {
+		transition: none;
+	}
+}

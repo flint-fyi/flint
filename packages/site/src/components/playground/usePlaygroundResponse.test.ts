@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from "@testing-library/react";
+import { defaultPlaygroundConfig } from "~/playground/playgroundConfig.ts";
 import type {
 	PlaygroundFile,
 	PlaygroundWorkerMessage,
@@ -21,9 +22,10 @@ function advance(milliseconds: number): void {
 }
 
 function renderResponse() {
-	return renderHook(({ files }) => usePlaygroundResponse(files), {
-		initialProps: { files: firstFiles },
-	});
+	return renderHook(
+		({ config, files }) => usePlaygroundResponse(files, config),
+		{ initialProps: { config: defaultPlaygroundConfig, files: firstFiles } },
+	);
 }
 
 function send(message: PlaygroundWorkerMessage): void {
@@ -59,10 +61,24 @@ describe(usePlaygroundResponse, () => {
 		expect(result.current).toEqual({ isPending: false, response });
 	});
 
+	it("lints again with the new config when it changes", () => {
+		const config = {
+			...defaultPlaygroundConfig,
+			json: { presets: [], rules: {} },
+		};
+		const { rerender } = renderResponse();
+		advance(250);
+		rerender({ config, files: firstFiles });
+		advance(250);
+
+		expect(FakeWorker.latest.postMessage).toHaveBeenCalledTimes(2);
+		expect(FakeWorker.latest.latestRequest.config).toBe(config);
+	});
+
 	it("only sends the latest files when they change quickly", () => {
 		const { rerender } = renderResponse();
 		advance(100);
-		rerender({ files: secondFiles });
+		rerender({ config: defaultPlaygroundConfig, files: secondFiles });
 		advance(250);
 
 		expect(FakeWorker.latest.postMessage).toHaveBeenCalledOnce();
@@ -73,7 +89,7 @@ describe(usePlaygroundResponse, () => {
 		const { rerender, result } = renderResponse();
 		advance(250);
 		const { id } = FakeWorker.latest.latestRequest;
-		rerender({ files: secondFiles });
+		rerender({ config: defaultPlaygroundConfig, files: secondFiles });
 		send({ files: {}, id, kind: "success" });
 
 		expect(result.current).toEqual({ isPending: true, response: undefined });
@@ -112,7 +128,7 @@ describe(usePlaygroundResponse, () => {
 		advance(250);
 		send({ kind: "ready" });
 		advance(15_000);
-		rerender({ files: secondFiles });
+		rerender({ config: defaultPlaygroundConfig, files: secondFiles });
 		advance(5000);
 
 		expect(result.current.response).toEqual(
@@ -144,7 +160,7 @@ describe(usePlaygroundResponse, () => {
 			}),
 		);
 
-		rerender({ files: secondFiles });
+		rerender({ config: defaultPlaygroundConfig, files: secondFiles });
 		advance(250);
 
 		expect(FakeWorker.latest).not.toBe(failedWorker);

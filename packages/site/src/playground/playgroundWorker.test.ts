@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { defaultPlaygroundConfig } from "./playgroundConfig.ts";
 import type { PlaygroundFileResult, PlaygroundRequest } from "./types.ts";
 
 const mockLintPlaygroundFiles = vi.hoisted(() => vi.fn());
@@ -8,6 +9,7 @@ vi.mock("./lintPlaygroundFiles.ts", () => ({
 	lintPlaygroundFiles: mockLintPlaygroundFiles,
 }));
 
+const config = defaultPlaygroundConfig;
 const files = [{ code: "", name: "index.ts" }];
 const results: Record<string, PlaygroundFileResult> = {
 	"index.ts": { reports: [] },
@@ -41,13 +43,13 @@ describe("playgroundWorker", () => {
 
 	it("posts a ready message before the results", async () => {
 		mockLintPlaygroundFiles.mockImplementation(
-			(_files: unknown, onReady: () => void) => {
+			(_files: unknown, _config: unknown, onReady: () => void) => {
 				onReady();
 				return Promise.resolve(results);
 			},
 		);
 
-		sendRequest({ files, id: 1 });
+		sendRequest({ config, files, id: 1 });
 
 		await vi.waitFor(() => {
 			expect(postMessage.mock.calls).toEqual([
@@ -60,7 +62,7 @@ describe("playgroundWorker", () => {
 	it("posts a failure when linting throws an error", async () => {
 		mockLintPlaygroundFiles.mockRejectedValue(new Error("Oh no!"));
 
-		sendRequest({ files, id: 1 });
+		sendRequest({ config, files, id: 1 });
 
 		await vi.waitFor(() => {
 			expect(postMessage.mock.calls).toEqual([
@@ -76,9 +78,9 @@ describe("playgroundWorker", () => {
 			.mockReturnValueOnce(firstLint.promise)
 			.mockResolvedValue(results);
 
-		sendRequest({ files, id: 1 });
-		sendRequest({ files, id: 2 });
-		sendRequest({ files, id: 3 });
+		sendRequest({ config, files, id: 1 });
+		sendRequest({ config, files, id: 2 });
+		sendRequest({ config, files, id: 3 });
 		firstLint.resolve(results);
 
 		await vi.waitFor(() => {

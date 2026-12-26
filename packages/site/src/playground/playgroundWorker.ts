@@ -34,7 +34,7 @@ function lintNextRequest(): void {
 	isLinting = true;
 	nextRequest = undefined;
 
-	lintPlaygroundFiles(request.files, () => {
+	lintPlaygroundFiles(request.files, request.config, () => {
 		postWorkerMessage({ kind: "ready" });
 	}).then(
 		(files) => {

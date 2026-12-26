@@ -1,33 +1,24 @@
-import {
-	createVFSLinterHost,
-	formatReport,
-	runConfig,
-	type ConfigUseDefinition,
-} from "@flint.fyi/core";
-import { json } from "@flint.fyi/json";
-import { jsx } from "@flint.fyi/jsx";
-import { ts } from "@flint.fyi/ts";
+import { createVFSLinterHost, formatReport, runConfig } from "@flint.fyi/core";
 
+import { getPlaygroundFilePluginIds } from "./getPlaygroundFilePluginIds.ts";
 import { getPlaygroundParser } from "./getPlaygroundParser.ts";
+import { getPlaygroundRules } from "./getPlaygroundRules.ts";
 import { loadTypeScriptFiles } from "./loadTypeScriptFiles.ts";
 import {
 	parsePlaygroundFile,
 	type PlaygroundParsedFile,
 } from "./parsePlaygroundFile.ts";
+import { defaultPlaygroundConfig } from "./playgroundConfig.ts";
+import { playgroundPlugins } from "./playgroundPlugins.ts";
 import type {
+	PlaygroundConfig,
 	PlaygroundFile,
 	PlaygroundFileResult,
-	PlaygroundParser,
+	PlaygroundPluginId,
 	PlaygroundReport,
 } from "./types.ts";
 
-const jsxFilePattern = /\.[jt]sx$/;
 const playgroundDirectory = "/playground";
-
-const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
-	json: json.presets.logical,
-	typescript: [ts.presets.logical, ts.presets.stylistic],
-};
 
 /**
  * Lints files together in a virtual file system, so they can import each other.
@@ -35,13 +26,14 @@ const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
  */
 export async function lintPlaygroundFiles(
 	files: readonly PlaygroundFile[],
+	config: PlaygroundConfig = defaultPlaygroundConfig,
 	onReady?: () => void,
 ): Promise<Record<string, PlaygroundFileResult>> {
 	const host = createVFSLinterHost({
 		caseSensitive: true,
 		cwd: playgroundDirectory,
 	});
-	const fileNamesByParser = new Map<PlaygroundParser, string[]>();
+	const fileNamesByPluginId = new Map<PlaygroundPluginId, string[]>();
 	const parsedFiles = new Map<string, PlaygroundParsedFile>();
 
 	for (const file of files) {
@@ -56,15 +48,19 @@ export async function lintPlaygroundFiles(
 		host.vfsUpsertFile(filePath, file.code);
 		parsedFiles.set(file.name, parsedFile);
 
-		if ("ast" in parsedFile) {
-			fileNamesByParser.set(parser, [
-				...(fileNamesByParser.get(parser) ?? []),
+		if (!("ast" in parsedFile)) {
+			continue;
+		}
+
+		for (const pluginId of getPlaygroundFilePluginIds(file.name)) {
+			fileNamesByPluginId.set(pluginId, [
+				...(fileNamesByPluginId.get(pluginId) ?? []),
 				file.name,
 			]);
 		}
 	}
 
-	if (fileNamesByParser.has("typescript")) {
+	if (fileNamesByPluginId.has("ts")) {
 		for (const [filePath, text] of await loadTypeScriptFiles(
 			playgroundDirectory,
 		)) {
@@ -74,22 +70,17 @@ export async function lintPlaygroundFiles(
 
 	onReady?.();
 
-	const results = fileNamesByParser.size
+	const results = fileNamesByPluginId.size
 		? await runConfig(
 				{
 					filePath: `${playgroundDirectory}/flint.config.ts`,
-					use: [
-						...[...fileNamesByParser].map(([parser, fileNames]) => ({
-							files: fileNames,
-							rules: parserRules[parser],
-						})),
-						{
-							files: (fileNamesByParser.get("typescript") ?? []).filter(
-								(fileName) => jsxFilePattern.test(fileName),
-							),
-							rules: [jsx.presets.logical, jsx.presets.stylistic],
-						},
-					].filter((definition) => definition.files.length),
+					use: [...fileNamesByPluginId].map(([pluginId, fileNames]) => ({
+						files: fileNames,
+						rules: getPlaygroundRules(
+							playgroundPlugins[pluginId],
+							config[pluginId],
+						),
+					})),
 				},
 				host,
 				{ ignoreCache: true, skipCacheWrite: true },

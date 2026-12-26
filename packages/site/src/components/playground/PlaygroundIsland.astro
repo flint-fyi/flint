@@ -1,5 +1,6 @@
 ---
 import { Icon } from "@astrojs/starlight/components";
+import { getPlaygroundPlugins } from "~/playground/getPlaygroundPlugins.ts";
 
 import { Playground } from "./Playground.tsx";
 ---
@@ -11,7 +12,7 @@ import { Playground } from "./Playground.tsx";
 	}
 </script>
 <div class="not-content">
-	<Playground client:idle>
+	<Playground client:idle plugins={getPlaygroundPlugins()}>
 		<Icon name="add-document" slot="addIcon" />
 		<Icon name="approve-check" slot="checkIcon" />
 		<Icon name="close" slot="deleteIcon" />
