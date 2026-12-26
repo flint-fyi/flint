@@ -9,10 +9,12 @@ import {
 	type CodeActionContext,
 	type Diagnostic,
 	type Range,
+	type WorkspaceEdit,
 } from "vscode-languageserver/node";
 
 import {
 	isSuggestionForFiles,
+	selectNonConflictingChanges,
 	type FileChange,
 	type FileReport,
 } from "@flint.fyi/core";
@@ -20,6 +22,8 @@ import { normalizePath } from "@flint.fyi/utils";
 
 import { createReportRange, FLINT_DIAGNOSTIC_SOURCE } from "./diagnostics.ts";
 import { filePathToUri } from "./filePathToUri.ts";
+
+export const fixAllCodeActionKind = "source.fixAll.flint";
 
 export interface CodeActionOptions {
 	documentVersions?: ReadonlyMap<string, number>;
@@ -86,6 +90,30 @@ export function createCodeActions(
 	});
 }
 
+export function createFixAllAction(
+	filePath: string,
+	reports: FileReport[],
+	options: CodeActionOptions,
+): CodeAction | undefined {
+	const edit = createWorkspaceEdit(
+		[
+			[
+				filePath,
+				selectNonConflictingChanges(reports.map((report) => report.fix ?? [])),
+			],
+		],
+		options,
+	);
+
+	return (
+		edit && {
+			edit,
+			kind: fixAllCodeActionKind,
+			title: "Fix all auto-fixable Flint problems",
+		}
+	);
+}
+
 function createAction(
 	diagnostic: Diagnostic,
 	title: string,
@@ -93,6 +121,23 @@ function createAction(
 	options: CodeActionOptions,
 	isPreferred?: true,
 ): CodeAction | undefined {
+	const edit = createWorkspaceEdit(fileChangesByFilePath, options);
+
+	return (
+		edit && {
+			diagnostics: [diagnostic],
+			edit,
+			...(isPreferred && { isPreferred }),
+			kind: CodeActionKind.QuickFix,
+			title,
+		}
+	);
+}
+
+function createWorkspaceEdit(
+	fileChangesByFilePath: [string, FileChange[] | undefined][],
+	options: CodeActionOptions,
+): undefined | WorkspaceEdit {
 	const editsByFilePath: [string, TextEdit[]][] = [];
 
 	for (const [filePath, fileChanges] of fileChangesByFilePath) {
@@ -125,32 +170,26 @@ function createAction(
 
 	const { documentVersions } = options;
 
-	return {
-		diagnostics: [diagnostic],
-		edit: documentVersions
-			? {
-					documentChanges: editsByFilePath.map(([filePath, edits]) =>
-						TextDocumentEdit.create(
-							{
-								uri: filePathToUri(filePath),
-								version: documentVersions.get(filePath) ?? null,
-							},
-							edits,
-						),
+	return documentVersions
+		? {
+				documentChanges: editsByFilePath.map(([filePath, edits]) =>
+					TextDocumentEdit.create(
+						{
+							uri: filePathToUri(filePath),
+							version: documentVersions.get(filePath) ?? null,
+						},
+						edits,
 					),
-				}
-			: {
-					changes: Object.fromEntries(
-						editsByFilePath.map(([filePath, edits]) => [
-							filePathToUri(filePath),
-							edits,
-						]),
-					),
-				},
-		...(isPreferred && { isPreferred }),
-		kind: CodeActionKind.QuickFix,
-		title,
-	};
+				),
+			}
+		: {
+				changes: Object.fromEntries(
+					editsByFilePath.map(([filePath, edits]) => [
+						filePathToUri(filePath),
+						edits,
+					]),
+				),
+			};
 }
 
 function diagnosticKey(

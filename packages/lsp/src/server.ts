@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import path from "node:path";
 import { Writable } from "node:stream";
 import { pathToFileURL } from "node:url";
@@ -9,6 +10,9 @@ import {
 	DidChangeWatchedFilesNotification,
 	TextDocuments,
 	TextDocumentSyncKind,
+	type CodeAction,
+	type CodeActionContext,
+	type CodeActionParams,
 	type InitializeParams,
 } from "vscode-languageserver/node";
 
@@ -27,7 +31,11 @@ import {
 import { createDiskBackedLinterHost } from "@flint.fyi/core/node";
 import { normalizePath } from "@flint.fyi/utils";
 
-import { createCodeActions } from "./codeActions.ts";
+import {
+	createCodeActions,
+	createFixAllAction,
+	fixAllCodeActionKind,
+} from "./codeActions.ts";
 import { createLspFileSystemWatcher } from "./createLspFileSystemWatcher.ts";
 import { mapFileResultsToDiagnostics } from "./diagnostics.ts";
 import { filePathToUri } from "./filePathToUri.ts";
@@ -58,6 +66,7 @@ export function startServer(): void {
 	let currentTask: Promise<void> = Promise.resolve();
 	let debounceTimer: NodeJS.Timeout | undefined;
 	let documentChangesSupported = false;
+	let lastFileScanTime = 0;
 	let lintSession: LintSession | undefined;
 	let rebuildPending = false;
 	let watchedFilesRegistrationSupported = false;
@@ -77,7 +86,7 @@ export function startServer(): void {
 		return {
 			capabilities: {
 				codeActionProvider: {
-					codeActionKinds: [CodeActionKind.QuickFix],
+					codeActionKinds: [CodeActionKind.QuickFix, fixAllCodeActionKind],
 				},
 				textDocumentSync: TextDocumentSyncKind.Incremental,
 			},
@@ -152,13 +161,24 @@ export function startServer(): void {
 
 	function scheduleLint() {
 		clearTimeout(debounceTimer);
-		debounceTimer = setTimeout(() => {
-			currentTask = currentTask.then(lintPending).catch((error: unknown) => {
-				connection.console.error(
-					`Lint error: ${error instanceof Error ? error.message : String(error)}`,
-				);
-			});
-		}, LINT_DEBOUNCE_MS);
+		debounceTimer = setTimeout(queueLint, LINT_DEBOUNCE_MS);
+	}
+
+	function queueLint(): void {
+		currentTask = currentTask.then(lintPending).catch((error: unknown) => {
+			connection.console.error(
+				`Lint error: ${error instanceof Error ? error.message : String(error)}`,
+			);
+		});
+	}
+
+	async function lintPendingNow(): Promise<void> {
+		clearTimeout(debounceTimer);
+		if (pendingFilePaths.size || rebuildPending) {
+			queueLint();
+		}
+
+		await currentTask;
 	}
 
 	async function lintPending() {
@@ -191,6 +211,7 @@ export function startServer(): void {
 			return;
 		}
 
+		lastFileScanTime = Date.now();
 		const configFileName = await findConfigFileName(workspace.vfsHost);
 		const nextLintSession = configFileName
 			? await LintSession.create(
@@ -266,10 +287,25 @@ export function startServer(): void {
 			return;
 		}
 
-		if (workspace.vfsHost.fileTypeSync(filePath) === undefined) {
+		if (
+			workspace.vfsHost.fileTypeSync(filePath) === undefined ||
+			isMissingFromLastFileScan(filePath)
+		) {
 			requestRebuild();
 		}
 	});
+
+	// Clients can report a created file only after it was opened, edited, and saved.
+	// Other files the session does not know are ones the config does not include,
+	// and rebuilding for each of those would relint every open file.
+	function isMissingFromLastFileScan(filePath: string): boolean {
+		if (lintSession?.hasFilePath(filePath)) {
+			return false;
+		}
+
+		const stats = statSync(filePath, { throwIfNoEntry: false });
+		return stats !== undefined && stats.ctimeMs >= lastFileScanTime;
+	}
 
 	documents.onDidChangeContent((change) => {
 		const filePath = uriToFilePath(change.document.uri);
@@ -295,8 +331,17 @@ export function startServer(): void {
 		}
 	});
 
-	connection.onCodeAction((codeActionParams) => {
-		const filePath = uriToFilePath(codeActionParams.textDocument.uri);
+	connection.onCodeAction((codeActionParams) =>
+		requestsFixAll(codeActionParams.context)
+			? lintPendingNow().then(() => createFileCodeActions(codeActionParams))
+			: createFileCodeActions(codeActionParams),
+	);
+
+	function createFileCodeActions({
+		context,
+		textDocument,
+	}: CodeActionParams): CodeAction[] {
+		const filePath = uriToFilePath(textDocument.uri);
 		const documentVersions = filePath && lintedDocumentVersions.get(filePath);
 		const fileResults = filePath && lintSession?.storedResults.get(filePath);
 
@@ -304,17 +349,25 @@ export function startServer(): void {
 			return [];
 		}
 
-		return createCodeActions(
-			filePath,
-			codeActionParams.context,
-			fileResults.reports,
-			{
-				...(documentChangesSupported && { documentVersions }),
-				getDocument,
-				workspaceRoot: workspace.root,
-			},
-		);
-	});
+		const options = {
+			...(documentChangesSupported && { documentVersions }),
+			getDocument,
+			workspaceRoot: workspace.root,
+		};
+		const { reports } = fileResults;
+		const fixAllAction =
+			requestsFixAll(context) &&
+			documentVersions.get(filePath) ===
+				getOpenDocumentVersions().get(filePath) &&
+			createFixAllAction(filePath, reports, options);
+
+		return [
+			...(requestsQuickFixes(context)
+				? createCodeActions(filePath, context, reports, options)
+				: []),
+			...(fixAllAction ? [fixAllAction] : []),
+		];
+	}
 
 	connection.onShutdown(() => {
 		clearTimeout(debounceTimer);
@@ -324,6 +377,14 @@ export function startServer(): void {
 
 	documents.listen(connection);
 	connection.listen();
+}
+
+function coversKind(requestedKind: string, kind: string): boolean {
+	return (
+		!requestedKind ||
+		requestedKind === kind ||
+		kind.startsWith(`${requestedKind}.`)
+	);
 }
 
 function getWorkspaceRoot(initializeParams: InitializeParams) {
@@ -374,4 +435,19 @@ async function loadConfigDefinition(root: string, configFileName: string) {
 		...config.definition,
 		filePath: configFileName,
 	};
+}
+
+function requestsFixAll({ only }: CodeActionContext): boolean {
+	return !!only?.some((requestedKind) =>
+		coversKind(requestedKind, fixAllCodeActionKind),
+	);
+}
+
+function requestsQuickFixes({ only }: CodeActionContext): boolean {
+	return (
+		!only ||
+		only.some((requestedKind) =>
+			coversKind(requestedKind, CodeActionKind.QuickFix),
+		)
+	);
 }
