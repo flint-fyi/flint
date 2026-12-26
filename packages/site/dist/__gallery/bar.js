@@ -241,8 +241,13 @@ addEventListener(
 	true,
 );
 
-// A shared copy holds only a few pages, so its other links go to the live site.
 if (config.exported) {
+	// Netlify's own toolbar covers the bottom of every preview page.
+	const style = document.createElement("style");
+	style.textContent = "[data-netlify-deploy-id] { display: none !important; }";
+	document.head.append(style);
+
+	// A shared copy holds only a few pages, so its other links go to the live site.
 	addEventListener(
 		"click",
 		(event) => {
