@@ -50,6 +50,7 @@ describe("createGitignoreFilter", () => {
 
 		const isNotIgnored = createGitignoreFilter(host);
 
+		expect(isNotIgnored("/root")).toBe(true);
 		expect(isNotIgnored("/root/index.ts")).toBe(true);
 		expect(isNotIgnored("/root/debug.log")).toBe(false);
 		expect(isNotIgnored("/root-other/index.ts")).toBe(true);
