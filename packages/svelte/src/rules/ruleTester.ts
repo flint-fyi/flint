@@ -7,7 +7,6 @@ export const ruleTester = new RuleTester({
 	defaults: {
 		fileName: "file.svelte",
 		files: createRuleTesterTSConfig({
-			jsx: "preserve",
 			lib: ["dom", "esnext"],
 		}),
 	},
