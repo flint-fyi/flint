@@ -1,0 +1,1 @@
+[["summaryCasing","Reports changeset summaries that don't start with the configured letter case.",["stylistic"]],["summaryPunctuation","Reports changeset summaries that don't match the configured ending punctuation.",["stylistic"]],["summaryReadability","Reports changeset summaries that are missing or start with a conventional commit prefix.",["logical"]]]

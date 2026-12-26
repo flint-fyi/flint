@@ -1,0 +1,978 @@
+@import url("./fonts.css");
+@import url("../../kits/blueprint/base.css");
+@import url("../../kits/blueprint/menu.css");
+
+/*
+Split Screen: the window is two halves on every page. The left is one flat field of coral that stays put and says where
+you are: the headline or the rule, the facts, the way around. Everything there is to read scrolls past on the right.
+Type: Onest, medium, 60 to 72px on the left over 17px text on the right. Code in Red Hat Mono.
+Palette: coral and warm black on plain white; in the dark, a deep coral red beside near-black. No other accent.
+Spacing: 40px gutters in both halves. Shape: pills on the left, square full-width bands on the right.
+*/
+
+:root {
+	--sans: "Onest", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "Red Hat Mono", "JetBrains Mono", ui-monospace, monospace;
+	--sl-font: var(--sans);
+	--sl-font-mono: var(--mono);
+	--weight-heading: 550;
+	--tracking-heading: -0.025em;
+	--tracking-title: -0.04em;
+	--radius: 0px;
+	--radius-small: 999px;
+	--radius-button: 999px;
+	--gutter: 2.5rem;
+	--bar: 5rem;
+	--sl-content-pad-x: 1.25rem;
+	--sl-content-width: 44rem;
+	--sl-text-code: 0.84375rem;
+	--flint-frame-width: 100vw;
+	--flint-frame-offset: 0rem;
+	--menu-inset: 1.375rem auto auto calc(50vw - var(--gutter) - 4.125rem);
+	--menu-panel-inset: 4.75rem auto auto calc(50vw - var(--gutter) - 20rem);
+	--menu-panel-width: 20rem;
+
+	--page: #12100f;
+	--surface: #1d1a19;
+	--raised: #1d1a19;
+	--ink: #faf3f0;
+	--text: #cbc2be;
+	--muted: #9d938f;
+	--line: #322c2a;
+	--line-strong: #544a47;
+	--field: #4a1811;
+	--field-ink: #ffede6;
+	--field-text: #f3c5b7;
+	--field-line: #7d3a2d;
+	--accent: #ffa68e;
+	--accent-soft: #4a1811;
+	--button: #ffa68e;
+	--button-hover: #ffc1af;
+	--button-text: #2a0d07;
+	--bad: #ff8f8f;
+	--good: #8fd6a4;
+	--code: #ece4e1;
+	--code-keyword: #ffa68e;
+	--code-string: #b7d79a;
+	--code-function: #fff;
+	--code-type: #a9c7ee;
+	--code-constant: #f1c272;
+	--code-comment: #998f8b;
+	--code-quiet: #a99e9a;
+	--mark: url("/__gallery/themes/split-screen/logo-dark.svg");
+}
+
+:root[data-theme="light"] {
+	--page: #fff;
+	--surface: #f6f4f3;
+	--raised: #fff;
+	--ink: #1d0f0c;
+	--text: #463b38;
+	--muted: #6e625e;
+	--line: #e6e0de;
+	--line-strong: #b9aeaa;
+	--field: #ffa68e;
+	--field-ink: #1d0f0c;
+	--field-text: #45170d;
+	--field-line: #db7b61;
+	--accent: #1d0f0c;
+	--accent-soft: #ffdcd2;
+	--button: #1d0f0c;
+	--button-hover: #43261f;
+	--button-text: #fff;
+	--bad: #b81f1f;
+	--good: #1f6e3a;
+	--code: #261a17;
+	--code-keyword: #b02b10;
+	--code-string: #2c6b2f;
+	--code-function: #1d0f0c;
+	--code-type: #2b5a96;
+	--code-constant: #8a5200;
+	--code-comment: #766a66;
+	--code-quiet: #6e625e;
+	--mark: url("/__gallery/themes/split-screen/logo-light.svg");
+}
+
+/* The coral half has its own ink. */
+:is(.s-left, .s-title, header.header, .right-sidebar) {
+	--ink: var(--field-ink);
+	--text: var(--field-text);
+	--muted: var(--field-text);
+	--line: var(--field-line);
+	--line-strong: var(--field-line);
+	--accent: var(--field-ink);
+	--focus: var(--field-ink);
+	--sl-color-white: var(--field-ink);
+	--sl-color-text: var(--field-text);
+	--sl-color-gray-3: var(--field-text);
+}
+
+:root header.header {
+	background: var(--field);
+	border: 0;
+}
+
+:root .site-title {
+	font-size: 1.3125rem;
+	font-weight: 650;
+	letter-spacing: -0.03em;
+}
+
+:root .site-title img {
+	height: 1.875rem;
+}
+
+:root header site-search button[data-open-modal] {
+	background: none;
+	color: var(--field-ink);
+}
+
+:root header site-search dialog {
+	--ink: var(--sl-color-text-accent);
+}
+
+:root site-search dialog {
+	--field-ink: inherit;
+}
+
+:root .sl-banner {
+	background: var(--page);
+	border-block-end: 1px solid var(--line);
+	color: var(--muted);
+	padding: 1rem var(--gutter);
+	text-align: start;
+}
+
+.s-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.s-left {
+	background: var(--field);
+	color: var(--text);
+}
+
+.s-left .s-say {
+	padding: 1.5rem var(--sl-content-pad-x) 2.5rem;
+}
+
+:root .s-left h1 {
+	font-size: clamp(2.5rem, 5vw, 5.25rem);
+	font-weight: 550;
+	letter-spacing: -0.05em;
+	line-height: 1;
+	text-wrap: balance;
+}
+
+.s-left .k-tagline {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.5;
+	margin-block: 1.375rem 1.5rem;
+	max-width: 32em;
+	text-wrap: pretty;
+}
+
+:root .s-left .install-command {
+	background: none;
+	border-color: var(--field-line);
+	color: var(--field-ink);
+	margin-block: 0 0.75rem;
+	max-width: 25rem;
+	overflow: hidden;
+}
+
+:root .s-left a.sl-link-button.primary {
+	background: var(--field-ink);
+	border-color: var(--field-ink);
+	color: var(--field);
+}
+
+:root .s-left a.sl-link-button.secondary {
+	border-color: var(--field-line);
+	color: var(--field-ink);
+}
+
+:root .s-left a.sl-link-button.secondary:hover {
+	background: color-mix(in srgb, var(--field-ink) 9%, transparent);
+	border-color: var(--field-ink);
+}
+
+/* The right half of the homepage */
+.s-right section {
+	border-block-end: 1px solid var(--line);
+	padding: 4rem var(--gutter);
+}
+
+.s-right h2 {
+	font-size: clamp(2rem, 3.4vw, 3.25rem);
+	font-weight: 550;
+	letter-spacing: -0.045em;
+	line-height: 1.04;
+	text-wrap: balance;
+}
+
+.s-right .s-lede {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.55;
+	margin-block: 1rem 2.25rem;
+	max-width: 33em;
+	text-wrap: pretty;
+}
+
+.s-right .s-lede + .s-actions,
+.s-right > section > .s-lede:last-child {
+	margin-block-end: 0;
+}
+
+/* Samples run from one edge of the half to the other. */
+.s-example,
+:root .s-right .k-output {
+	background: var(--surface);
+	margin-inline: calc(var(--gutter) * -1);
+	padding: 1.75rem var(--gutter);
+}
+
+:root .s-right .k-output {
+	--code-surface: transparent;
+	--ec-codePadInl: 0rem;
+	--ec-codePadBlk: 0rem;
+	--output-size: clamp(0.6875rem, 1.02vw, 0.875rem);
+
+	margin-block-end: 2rem;
+}
+
+.s-right section > .s-example:last-child {
+	margin-block-end: -4rem;
+	padding-block: 2.25rem 2.5rem;
+}
+
+.s-example + .s-example {
+	border-block-start: 1px solid var(--line);
+}
+
+.s-example .k-code {
+	font-size: clamp(0.8125rem, 1.24vw, 1.125rem);
+	padding-block-end: 0.375rem;
+}
+
+.s-example .k-message {
+	font-size: 1.0625rem;
+	margin-block-start: 0.625rem;
+}
+
+.k-home .s-from a {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	text-underline-offset: 0.2em;
+}
+
+.k-home .s-from a:hover {
+	color: var(--ink);
+}
+
+.s-list li,
+.s-files li {
+	border-block-start: 1px solid var(--line);
+	margin-inline: calc(var(--gutter) * -1);
+	padding: 1.125rem var(--gutter) 1.1875rem;
+}
+
+.s-list:last-child,
+.s-files:last-child {
+	margin-block-end: -4rem;
+}
+
+.k-home .s-list li a {
+	color: var(--ink);
+	font-size: 1.375rem;
+	font-weight: 550;
+	letter-spacing: -0.03em;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+.k-home .s-list li a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+
+.s-list li p {
+	color: var(--text);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.s-list li code {
+	color: var(--ink);
+	font-size: 0.9em;
+}
+
+.s-list + .s-actions {
+	border-block-start: 1px solid var(--line);
+	margin-inline: calc(var(--gutter) * -1);
+	padding: 2rem var(--gutter) 0;
+}
+
+.s-files li {
+	align-items: baseline;
+	color: var(--muted);
+	display: grid;
+	gap: 0.25rem 1.5rem;
+	grid-template-columns: minmax(9rem, 1fr) 2fr;
+}
+
+.s-files code {
+	font-size: 1.0625rem;
+}
+
+.s-files [data-state] {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+
+.s-files [data-state="changed"] {
+	background: var(--field);
+	color: var(--field-ink);
+}
+
+.s-right .s-sponsors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.75rem;
+	margin-block-end: 2rem;
+}
+
+.k-home .s-sponsors a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 550;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+.s-sponsors img {
+	border-radius: 50%;
+	height: 2rem;
+	width: 2rem;
+}
+
+:root .k-footer footer {
+	align-items: center;
+	flex-direction: row;
+	justify-content: space-between;
+	margin: 0;
+	padding: 1.5rem var(--gutter);
+}
+
+:root .k-footer .meta {
+	display: none;
+}
+
+:root .k-footer :is(.credits, .netlify) {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* Docs */
+
+:root h1#_top {
+	font-size: clamp(2.5rem, 4.9vw, 5.5rem);
+	font-weight: 550;
+	letter-spacing: -0.05em;
+	line-height: 0.98;
+	text-wrap: balance;
+}
+
+:root .sl-markdown-content h2 {
+	font-size: 2rem;
+	letter-spacing: -0.04em;
+}
+
+:root .lede {
+	text-wrap: pretty;
+}
+
+:root .details {
+	display: grid;
+	gap: 0.125rem 2.5rem;
+	grid-auto-flow: column;
+	grid-template-columns: auto 1fr;
+	grid-template-rows: auto auto;
+	margin: 0;
+}
+
+:root .details > dt {
+	color: var(--text);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+
+:root .details > dd {
+	color: var(--ink);
+	font-size: 1.0625rem;
+	font-weight: 550;
+	margin: 0;
+}
+
+:root .details .presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1rem;
+}
+
+:root .details a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--line);
+	text-underline-offset: 0.2em;
+}
+
+:root .details a:hover {
+	text-decoration-color: currentColor;
+}
+
+:root starlight-tabs[data-open] .verdict {
+	font-size: 1.125rem;
+	padding-block: 0.75rem;
+}
+
+:root starlight-tabs[data-open] [data-verdict="bad"] .verdict {
+	color: var(--bad);
+}
+
+:root starlight-tabs[data-open] [data-verdict="good"] .verdict {
+	color: var(--good);
+}
+
+:root starlight-tabs[data-open] .expressive-code {
+	margin-block-start: 0;
+}
+
+:root starlight-tabs[data-open] .expressive-code + .expressive-code {
+	border-block-start: 1px solid var(--line);
+	margin-block-start: 0;
+}
+
+:root .sl-markdown-content .k-message {
+	background: var(--surface);
+	padding: 0 1.125rem 1rem;
+}
+
+:root[data-has-sidebar] footer .credits {
+	text-align: start;
+}
+
+/* Two halves */
+@media (width >= 62.5rem) {
+	:root {
+		--sl-nav-height: 0rem;
+		--sl-mobile-toc-height: 0rem;
+		--sl-content-pad-x: var(--gutter);
+	}
+
+	/* The playground needs the whole window, so there the coral is only the bar on top. */
+	:root:has([class*="_playground_"]) {
+		--sl-nav-height: var(--bar);
+	}
+
+	:root header.header {
+		background: none;
+		box-sizing: border-box;
+		height: var(--bar);
+		padding: 0 var(--gutter);
+		width: 50vw;
+	}
+
+	:root:has([class*="_playground_"]) header.header {
+		background: var(--field);
+		width: 100%;
+	}
+
+	:root:not(:has([class*="_playground_"])) body::before {
+		background: var(--field);
+		content: "";
+		inset: 0 50vw 0 0;
+		position: fixed;
+	}
+
+	:root header.header > .header {
+		display: flex;
+		gap: 0;
+		justify-content: flex-start;
+	}
+
+	:root .right-group {
+		display: contents !important;
+	}
+
+	:root .right-group :is(.section-link, .playground-link, .sl-blog-header-link) {
+		color: var(--field-ink);
+		margin-inline-start: 1.25rem;
+		text-underline-offset: 0.3em;
+	}
+
+	:root .right-group :is(.section-link, .playground-link, .sl-blog-header-link):is(:hover, [aria-current]) {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+	}
+
+	:root .right-group .section-link:first-of-type {
+		margin-inline-start: 2rem;
+	}
+
+	/* Search, links out and the mode are along the bottom of the left half. */
+	:root:not(:has([class*="_playground_"])) header > .header > div:nth-child(2) {
+		bottom: 1.375rem;
+		left: var(--gutter);
+		position: fixed;
+		width: calc(50vw - var(--gutter) * 2 - 15.5rem);
+	}
+
+	:root:not(:has([class*="_playground_"])) .right-group .social-icons {
+		bottom: 1.375rem;
+		gap: 1rem;
+		height: 2.5rem;
+		left: calc(50vw - var(--gutter) - 14.25rem);
+		position: fixed;
+	}
+
+	:root:not(:has([class*="_playground_"])) .right-group starlight-theme-select {
+		bottom: 1.375rem;
+		display: flex;
+		height: 2.5rem;
+		left: calc(50vw - var(--gutter) - 5.75rem);
+		position: fixed;
+	}
+
+	:root .social-icons::after {
+		display: none;
+	}
+
+	:root header .sl-blog-header-links {
+		border: 0;
+		padding: 0;
+	}
+
+	:root :is(.social-icons a, starlight-theme-select label) {
+		color: var(--field-ink);
+	}
+
+	:root header site-search button[data-open-modal] {
+		border: 1.5px solid var(--field-line);
+		height: 2.5rem;
+		max-width: none;
+		padding-inline: 1rem;
+	}
+
+	:root header site-search button[data-open-modal]:hover {
+		border-color: var(--field-ink);
+	}
+
+	:root header site-search button[data-open-modal] > kbd {
+		color: var(--field-text);
+	}
+
+	:root:has([class*="_playground_"]) header > .header > div:nth-child(2) {
+		order: 1;
+		margin-inline: auto 1.5rem;
+		width: 16rem;
+	}
+
+	:root:has([class*="_playground_"]) header :is(.social-icons, starlight-theme-select) {
+		margin-inline-start: 1.5rem;
+		order: 2;
+	}
+
+	:root .main-frame {
+		margin-inline-start: 50vw;
+		padding: 0 !important;
+	}
+
+	:root:has([class*="_playground_"]) .main-frame {
+		margin: 0;
+		padding-block-start: var(--bar) !important;
+	}
+
+	.s-left {
+		bottom: 5.25rem;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		left: 0;
+		overflow: hidden auto;
+		padding: 0 var(--gutter);
+		position: fixed;
+		scrollbar-width: none;
+		top: var(--bar);
+		width: 50vw;
+	}
+
+	.s-left .s-say {
+		margin-block: auto;
+		padding: 1rem 0 0;
+	}
+
+	.s-sections ul {
+		border-block-start: 1.5px solid var(--field-line);
+		display: grid;
+		gap: 0.125rem 1rem;
+		grid-template-columns: repeat(4, 1fr);
+		padding-block: 0.75rem 0.25rem;
+	}
+
+	.k-home .s-sections a {
+		color: var(--field-text);
+		display: block;
+		font-size: 0.9375rem;
+		padding-block: 0.125rem;
+		text-decoration: none;
+	}
+
+	.k-home .s-sections a:hover {
+		color: var(--field-ink);
+	}
+
+	.k-home .s-sections a[aria-current="true"] {
+		color: var(--field-ink);
+		font-weight: 650;
+	}
+
+	.s-right section {
+		align-content: center;
+		box-sizing: border-box;
+		min-height: 64vh;
+	}
+
+	/* On docs the title, what it says and the contents share the left half. */
+	:root[data-has-sidebar] .main-frame > .lg\:sl-flex {
+		display: block;
+	}
+
+	:root[data-has-sidebar][data-has-toc] .main-pane {
+		width: auto;
+	}
+
+	:root .right-sidebar-container {
+		position: static;
+		width: 0;
+	}
+
+	:root .right-sidebar-container .lg\:sl-hidden {
+		display: none;
+	}
+
+	:root .right-sidebar {
+		border: 0;
+		bottom: 5.25rem;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 2rem;
+		height: auto;
+		inset-inline: 0 50vw;
+		overflow: hidden;
+		padding: 0 var(--gutter);
+		position: fixed;
+		top: var(--bar);
+		width: auto;
+	}
+
+	:root .right-sidebar .s-title {
+		flex: none;
+		margin-block: auto;
+		max-height: 100%;
+	}
+
+	:root .right-sidebar .s-title h1#_top {
+		color: var(--field-ink);
+	}
+
+	:root .right-sidebar .s-title :is(.lede, .details) {
+		margin-block-start: 1.375rem;
+	}
+
+	:root .right-sidebar .s-title .lede {
+		color: var(--field-text);
+		font-size: 1.3125rem;
+		letter-spacing: -0.015em;
+		line-height: 1.4;
+		max-width: 30em;
+	}
+
+	:root .right-sidebar .s-title .lede code {
+		color: var(--field-ink);
+		font-family: var(--mono);
+		font-size: 0.875em;
+	}
+
+	:root .right-sidebar .right-sidebar-panel {
+		border-block-start: 1.5px solid var(--field-line);
+		box-sizing: border-box;
+		display: block;
+		flex: 0 1 auto;
+		min-height: 6.5rem;
+		overflow: hidden auto;
+		padding: 0.75rem 0 0.25rem;
+		scrollbar-width: none;
+	}
+
+	:root .right-sidebar .right-sidebar-panel .sl-container {
+		max-width: none;
+		width: auto;
+	}
+
+	:root .right-sidebar .right-sidebar-panel h2 {
+		clip-path: inset(50%);
+		position: absolute;
+	}
+
+	:root .right-sidebar .right-sidebar-panel nav > ul {
+		columns: 2;
+		column-gap: 1.5rem;
+	}
+
+	:root .right-sidebar .right-sidebar-panel a {
+		break-inside: avoid;
+		color: var(--field-text);
+		font-size: 0.9375rem;
+		padding-block: 0.1875rem;
+	}
+
+	:root .right-sidebar .right-sidebar-panel a:is(:hover, [aria-current="true"]) {
+		color: var(--field-ink);
+	}
+
+	:root .right-sidebar .right-sidebar-panel a[aria-current="true"] {
+		font-weight: 650;
+	}
+
+	:root[data-has-hero] .hero h1.flint-display {
+		color: var(--field-ink);
+		font-size: 12vw !important;
+		left: var(--gutter);
+		line-height: 1;
+		margin: 0;
+		position: fixed;
+		top: calc(50vh - 6vw);
+	}
+
+	/* Until the title has moved to its half. */
+	:root[data-has-sidebar]:not([data-split]) :is(.content-panel:has(h1#_top), .sl-markdown-content > .lede, .sl-markdown-content > .details) {
+		visibility: hidden;
+	}
+
+	:root[data-split] .content-panel:has(+ .content-panel):empty,
+	:root[data-split] .content-panel:not(:has(h1, .sl-markdown-content)) {
+		display: none;
+	}
+
+	:root[data-has-sidebar] main {
+		padding-block-start: 2rem;
+	}
+
+	:root[data-has-sidebar] .sl-container {
+		margin-inline: 0;
+	}
+
+	/* Code runs from edge to edge, and says which kind it is for as long as it's on screen. */
+	:root .sl-markdown-content > .expressive-code,
+	:root .sl-markdown-content > starlight-tabs[data-open] {
+		margin-inline: calc(var(--gutter) * -1);
+	}
+
+	:root .main-pane .sl-markdown-content .expressive-code {
+		--ec-codePadInl: var(--gutter);
+	}
+
+	:root starlight-tabs:not([data-open]) .expressive-code,
+	:root .sl-markdown-content :is(li, .starlight-aside) .expressive-code {
+		--ec-codePadInl: 1.125rem !important;
+	}
+
+	:root starlight-tabs[data-open] > [role="group"] {
+		margin: 0;
+	}
+
+	:root starlight-tabs[data-open] .verdict {
+		background: var(--page);
+		border-block: 1px solid var(--line);
+		padding-inline: var(--gutter);
+		position: sticky;
+		top: 0;
+		z-index: 2;
+	}
+
+	:root starlight-tabs[data-open] [data-verdict="good"] .verdict {
+		border-block-start: 0;
+	}
+
+	:root starlight-tabs[data-open] [data-verdict="bad"] > .expressive-code:last-child {
+		border-block-end: 1px solid var(--line);
+	}
+
+	:root .sl-markdown-content .k-message {
+		padding-inline: var(--gutter);
+	}
+}
+
+@media (62.5rem <= width < 78rem) {
+	:root .right-group :is(.section-link, .playground-link, .sl-blog-header-link) {
+		font-size: 0.875rem;
+		margin-inline-start: 0.875rem;
+	}
+
+	:root .right-group .section-link:first-of-type {
+		margin-inline-start: 1.25rem;
+	}
+
+	:root .sl-menu-button.sl-menu-button {
+		font-size: 0.875rem;
+	}
+
+	.k-output > .wide {
+		display: none;
+	}
+
+	.k-output > .narrow {
+		display: block;
+	}
+
+	:root .s-right .k-output {
+		--output-size: 0.8125rem;
+	}
+}
+
+@media (width >= 90rem) {
+	:root {
+		--gutter: 3.5rem;
+	}
+}
+
+/* Short windows: the contents give way before the title does. */
+@media (width >= 62.5rem) and (height < 47rem) {
+	:root .s-left h1,
+	:root h1#_top {
+		font-size: 3rem;
+	}
+
+	.s-sections {
+		display: none;
+	}
+}
+
+@media (width < 62.5rem) {
+	:root[data-has-sidebar] {
+		--menu-inset: 0.875rem 1.25rem auto auto;
+		--menu-panel-inset: 4rem 1.25rem auto auto;
+	}
+
+	:root header.header {
+		padding-inline: 1.25rem;
+	}
+
+	:root[data-has-sidebar] header.header {
+		padding-inline-end: 7.5rem;
+	}
+
+	:root .right-group .social-icons {
+		display: none;
+	}
+
+	:root {
+		--gutter: 1.25rem;
+	}
+
+	:root[data-has-sidebar] .content-panel:has(h1#_top) {
+		background: var(--field);
+		color: var(--field-ink);
+		padding-block: 1.5rem 2rem;
+	}
+
+	:root[data-has-sidebar] .content-panel h1#_top {
+		color: var(--field-ink);
+	}
+
+	:root[data-has-sidebar] .content-panel:has(h1#_top) + .content-panel {
+		padding-block-start: 1.75rem;
+	}
+
+	:root .sl-banner,
+	:root mobile-starlight-toc nav {
+		background: var(--field);
+		border-color: var(--field-line);
+		color: var(--field-text);
+	}
+
+	:root mobile-starlight-toc summary {
+		--ink: var(--field-ink);
+		--text: var(--field-text);
+		--line: var(--field-line);
+		--line-strong: var(--field-line);
+
+		color: var(--field-ink);
+	}
+
+	:root mobile-starlight-toc summary .toggle {
+		background: none;
+		border-color: var(--field-line);
+	}
+
+	:root mobile-starlight-toc summary .display-current {
+		color: var(--field-ink);
+	}
+
+	:root[data-has-sidebar] .sl-container {
+		max-width: none;
+	}
+
+	:root .sl-markdown-content > .details {
+		margin-block: 1.25rem 1.5rem;
+	}
+
+	.s-sections {
+		display: none;
+	}
+
+	.s-right section {
+		padding-block: 3rem;
+	}
+
+	.s-right section > .s-example:last-child,
+	.s-list:last-child,
+	.s-files:last-child {
+		margin-block-end: -3rem;
+	}
+
+	:root .s-right .k-output {
+		--output-size: 0.8125rem;
+	}
+}
+
+@media (width < 50rem) {
+	:root[data-has-sidebar] header.header {
+		padding-inline-end: calc(1.25rem + var(--sl-menu-button-size) + 0.5rem);
+	}
+
+	:root .s-right .k-output {
+		--output-size: 0.75rem;
+	}
+
+	:root .k-footer footer {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	:root .sl-markdown-content .lede {
+		font-size: 1.25rem;
+	}
+}

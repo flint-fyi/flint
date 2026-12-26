@@ -1,0 +1,1 @@
+{"group":"incubator","rules":[["summarycasing","summaryCasing",[2],[["/rules/changesets/summaryreadability/","summaryReadability","incubator"]]],["summarypunctuation","summaryPunctuation",[2]],["summaryreadability","summaryReadability",[0],[["/rules/changesets/summarycasing/","summaryCasing","incubator"]]]]}

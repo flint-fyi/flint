@@ -1,0 +1,270 @@
+@import "./fonts.css";
+@import "../../kits/grid/base.css";
+/*
+Ruled. The page is one sheet of cells: every hairline runs from edge to edge or from line to line, and nothing floats between them.
+Type: Host Grotesk, medium and tight, 60px at the top and 17px to read. Red Hat Mono for code.
+Palette: white, warm black, and one flat ember that only ever fills a whole cell: glowing in light mode, deep and banked in dark.
+Spacing: one cell padding everywhere. Shape: square.
+*/
+:root {
+	--k-bg: #181513;
+	--k-panel: #1e1a18;
+	--k-sunk: #2a2522;
+	--k-line: #38322e;
+	--k-edge: #5f564f;
+	--k-ink: #f6f2ed;
+	--k-text: #cdc6be;
+	--k-soft: #a0978e;
+	--k-link: #ff9061;
+	--k-tint: #3b2318;
+	--k-fill: #f6f2ed;
+	--k-fill-hover: #d9d2ca;
+	--k-fill-ink: #181513;
+	--k-bad: #ff8f73;
+	--k-bad-tint: #3b2018;
+	--k-good: #9ecb8e;
+	--k-good-tint: #22301d;
+	--k-warn: #efb961;
+	--k-warn-tint: #352814;
+	--k-note: #9fc2e8;
+	--k-note-tint: #1b2937;
+	--k-syn-text: #ded8d1;
+	--k-syn-keyword: #ff9a70;
+	--k-syn-name: #f0d9a8;
+	--k-syn-string: #a9cf9c;
+	--k-syn-type: #a8c8ea;
+	--k-syn-number: #e8a9c0;
+	--k-syn-punct: #a69d94;
+	--k-syn-comment: #958c83;
+	--field: #8f2c0a;
+	--k-font: "Host Grotesk", "Helvetica Neue", Arial, sans-serif;
+	--k-mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--k-heavy: 500;
+	--k-track: -0.03em;
+	--k-control: 0px;
+	--k-radius: 0px;
+	--k-h1: 3rem;
+	--k-toc: 14.5rem;
+	--sl-sidebar-width: 16.5rem;
+	--sl-content-width: 100rem;
+	--pad: clamp(1.25rem, 0.5rem + 2.6vw, 2.75rem);
+	--mark-flame: #ffb48f;
+	--mark-heart: var(--field);
+	--mark-squiggle: #ffb48f;
+}
+:root[data-theme="light"] {
+	--k-bg: #fff;
+	--k-panel: #faf8f6;
+	--k-sunk: #f3f0ec;
+	--k-line: #e2ddd7;
+	--k-edge: #b9b0a7;
+	--k-ink: #1c1917;
+	--k-text: #46403b;
+	--k-soft: #6e665f;
+	--k-link: #b53a0a;
+	--k-tint: #fde6db;
+	--k-fill: #1c1917;
+	--k-fill-hover: #453d37;
+	--k-fill-ink: #fff;
+	--k-bad: #b9301a;
+	--k-bad-tint: #fdeae5;
+	--k-good: #3c6b2f;
+	--k-good-tint: #ebf3e7;
+	--k-warn: #855400;
+	--k-warn-tint: #fbf1dc;
+	--k-note: #2d5c8c;
+	--k-note-tint: #e8f0f8;
+	--k-syn-text: #2f2a26;
+	--k-syn-keyword: #b53a0a;
+	--k-syn-name: #6b4a00;
+	--k-syn-string: #3c6b2f;
+	--k-syn-type: #2d5c8c;
+	--k-syn-number: #97325a;
+	--k-syn-punct: #7a7169;
+	--k-syn-comment: #776e66;
+	--field: #ff8a3d;
+	--mark-flame: #1c1917;
+	--mark-squiggle: #1c1917;
+}
+.site-title img { content: url("./logo-dark.svg"); }
+:root[data-theme="light"] .site-title img { content: url("./logo-light.svg"); }
+
+/* The header is the first row of cells. Its first line falls where the sidebar's does. */
+header.header { border-block-end: 1px solid var(--k-line); }
+@media (width >= 50rem) {
+	header.header { padding-block: 0; padding-inline: 0 !important; }
+	header.header > .header { align-content: stretch; align-items: stretch; grid-template-columns: var(--sl-sidebar-width) 1fr auto; gap: 0; }
+	header.header .title-wrapper { align-items: center; border-inline-end: 1px solid var(--k-line); margin: 0; padding: 0 1.5rem; }
+	header.header > .header > div:nth-child(2) { align-items: stretch; }
+	site-search button[data-open-modal] { border: 0 !important; height: 100%; max-width: 24rem; padding-inline: 1.5rem !important; background: none !important; border-inline-end: 1px solid var(--k-line) !important; }
+	header.header .right-group { gap: 0; }
+	header.header .right-group > * { padding-inline: 1.25rem; }
+	header.header .social-icons { height: 100%; }
+	header.header .social-icons::after { display: none; }
+	header.header .right-group > a, header.header .sl-blog-header-links { align-items: center; border: 0; border-inline-start: 1px solid var(--k-line); display: flex; height: 100%; }
+	header.header .right-group > a:hover { background: var(--k-sunk); text-decoration: none; }
+	header.header starlight-theme-select { align-items: center; border-inline-start: 1px solid var(--k-line); display: flex; height: 100%; }
+}
+:root[data-has-hero] header.header .title-wrapper { padding-inline-start: var(--pad); }
+.sl-banner { background: none; border-block-end: 1px solid var(--k-line); }
+
+/* Homepage */
+.band { border-block-end: 1px solid var(--k-line); }
+.cells { background: var(--k-line); display: grid; gap: 1px; margin-inline: auto; max-width: var(--flint-frame-width); }
+.cell { background: var(--k-bg); min-width: 0; padding: var(--pad); }
+.cells + .cells { border-block-start: 1px solid var(--k-line); }
+@media (width > 88rem) { .band > .cells { border-inline: 1px solid var(--k-line); max-width: calc(var(--flint-frame-width) + 2px); } }
+.home h1 { font-size: clamp(2.5rem, 1.2rem + 3.9vw, 4rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1; }
+.home h2 { font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.5rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; }
+.home h3 { font-size: 1.25rem; letter-spacing: -0.02em; }
+.home .tagline, .home .lead p { color: var(--k-text); font-size: 1.125rem; line-height: 1.5; max-width: 34rem; text-wrap: pretty; }
+.home .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.hero .copy { align-content: space-between; display: grid; gap: 1.75rem; }
+.hero .copy .tagline { align-self: end; }
+.field { background: var(--field); display: grid; place-items: center; }
+/* The sheet is the page's own paper, so the field shows around it as a thick frame. */
+.sheet {
+	--k-report-size: 0.8125rem;
+	background: var(--k-bg); max-width: 36rem; padding: 1.5rem 1.625rem; width: 100%;
+}
+.links { grid-template-columns: repeat(4, 1fr); }
+.links a { background: var(--k-bg); color: var(--k-ink); font-size: 1.0625rem; font-weight: 500; padding: 1.125rem var(--pad); text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.links a:hover { background: var(--k-sunk); }
+.links a:first-child { background: var(--field); }
+.links a:first-child:hover { background: color-mix(in oklab, var(--field) 88%, var(--k-ink)); }
+.links a:focus-visible, .rule .name:focus-visible::after, .sponsor:focus-visible { outline-offset: -3px; }
+.lead { align-content: start; display: grid; gap: 1.5rem; justify-items: start; }
+.feature { align-content: start; display: grid; gap: 0.75rem; }
+.feature p, .rule p, .note p { color: var(--k-text); line-height: 1.55; text-wrap: pretty; }
+.six .rule { align-content: start; display: grid; gap: 0.5rem; padding: 1.625rem var(--pad) 1.5rem; position: relative; grid-template-rows: auto 1fr auto; }
+.rule .name { font-family: var(--k-mono); font-size: 0.9375rem; font-weight: 600; text-decoration: none; }
+.rule .name::after { content: ""; inset: 0; position: absolute; }
+.rule:hover { background: var(--k-sunk); }
+.rule p { font-size: 0.9375rem; }
+.rule .flint-preset { color: var(--k-soft); justify-self: start; position: relative; text-decoration: none; font-size: 0.8125rem; }
+.rule .flint-preset:hover { color: var(--k-link); text-decoration: underline; }
+.logo .mark { height: 9rem; }
+.three { grid-template-columns: repeat(3, 1fr); }
+.sponsor { align-items: center; color: var(--k-ink) !important; display: flex; font-size: 1.125rem; font-weight: 500; gap: 1rem; text-decoration: none; }
+.sponsor:hover { background: var(--k-sunk); }
+.note { align-content: center; }
+.note p { font-size: 0.9375rem; max-width: 40rem; }
+@media (width >= 60rem) {
+	.hero { grid-template-columns: 1.1fr 1fr; }
+	.halves { grid-template-columns: 1.1fr 1fr; }
+	.four { grid-template-columns: repeat(4, 1fr); }
+	.four .feature { padding-inline: calc(var(--pad) * 0.72); }
+	.four .feature:first-child { padding-inline-start: var(--pad); }
+	.thirds { grid-template-columns: 1fr 1.9fr; }
+	.gather { grid-template-columns: 1fr 1.9fr; }
+	.cells.six { grid-template-columns: 1fr 1fr; margin: 0; }
+	.note { align-items: center; display: flex; }
+}
+@media (width < 60rem) {
+	.four, .cells.six { grid-template-columns: 1fr 1fr; }
+	.cells.six { margin: 0; }
+	.logo .mark { height: 7rem; }
+	.halves .cell:first-child:has(h2) { padding-block-end: 0; margin-block-end: -1px; }
+}
+@media (width < 40rem) {
+	.links { grid-template-columns: 1fr 1fr; }
+	.links a { font-size: 1rem; }
+	.four, .cells.six, .three { grid-template-columns: 1fr; }
+	.three .cell { padding-block: 1.125rem; }
+	.field:has(.sheet) { padding: 1.25rem; }
+	.sheet { padding: 1.125rem; }
+}
+:root[data-has-hero] footer .credits { margin: 0; padding-block: 2.25rem 0.75rem; }
+
+/* Docs: sidebar, page and contents are three columns with lines between them, all the way down. */
+:root:not([data-has-hero]) .content-panel { padding: 0; }
+:root:not([data-has-hero]) .content-panel > .sl-container { margin: 0; max-width: none; }
+:root:not([data-has-hero]) h1#_top { padding: calc(var(--pad) * 1.15) var(--pad) 0; letter-spacing: -0.04em; }
+@media (width >= 50rem) {
+	:root[data-has-sidebar] .sidebar-pane { border-inline-end: 1px solid var(--k-line); }
+	.sidebar-content { padding-inline: 1rem; }
+}
+@media (width > 88rem) {
+	:root[data-has-sidebar] .sidebar-pane { box-shadow: -1px 0 var(--k-line); }
+	:root[data-has-sidebar]:not([data-has-hero]) .main-frame > div { box-shadow: 1px 0 var(--k-line); }
+	header.header > .header { box-shadow: -1px 0 var(--k-line), 1px 0 var(--k-line); }
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] .right-sidebar { border-inline-start: 1px solid var(--k-line); }
+	:root[data-has-toc] .right-sidebar-container { box-shadow: -1px 0 var(--k-line); }
+	:root[data-has-toc] .right-sidebar { border: 0; }
+	:root[data-has-toc] .main-pane { min-height: calc(100vh - var(--sl-nav-height)); }
+}
+.starlight-sidebar-topics { margin-inline: -1rem; }
+#starlight__sidebar .starlight-sidebar-topics::after { border-color: var(--k-line); }
+#starlight__sidebar .starlight-sidebar-topics li { padding-inline: 1rem; }
+
+.sl-markdown-content { padding-block-start: 1.25rem; }
+.sl-markdown-content > * { margin-inline: var(--pad); max-width: 41rem; }
+.sl-markdown-content > :is(img, picture, video) { max-width: min(41rem, 100% - 2 * var(--pad)); }
+.sl-markdown-content > :is(.sl-heading-wrapper.level-h2, starlight-tabs, .plugin-top-focused, .expressive-code, .details, table, div:has(> table), .package-managers-compact, details) { margin-inline: 0; max-width: none; }
+.sl-markdown-content > .sl-heading-wrapper.level-h2 { border-block-start: 1px solid var(--k-line); margin-block-start: 2.75rem !important; padding: 2.25rem var(--pad) 0; }
+.sl-markdown-content > .level-h2:first-child { border: 0; margin: 0 !important; padding-block-start: 0; }
+.sl-markdown-content .sl-anchor-link { margin-inline-start: -0.9rem; }
+
+/* A rule's facts are the row under its title. */
+.sl-markdown-content > .lede { margin-block-end: 2.25rem; }
+:root .sl-markdown-content .details { border-block: 1px solid var(--k-line); display: grid; gap: 0; grid-template-columns: 1fr 2fr; grid-auto-flow: column; grid-template-rows: auto auto; margin-block-end: 2rem; }
+:root .sl-markdown-content .details dt { font-size: 0.875rem; padding: 1.125rem var(--pad) 0; margin: 0; }
+:root .sl-markdown-content .details dd { font-size: 1.0625rem; margin: 0; padding: 0.125rem var(--pad) 1.125rem; }
+:root .sl-markdown-content .details :is(dt, dd):nth-of-type(2) { border-inline-start: 1px solid var(--k-line); }
+
+/* Incorrect and Correct are two cells, and each example is a row under them. */
+.sl-markdown-content > :is(starlight-tabs, .package-managers-compact) { margin-block-start: 1.5rem !important; }
+:root .sl-markdown-content [role="tablist"] { border-block: 1px solid var(--k-line); display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; }
+:root .sl-markdown-content .tab + .tab { border-inline-start: 1px solid var(--k-line); }
+:root .sl-markdown-content .tab > [role="tab"] { box-shadow: none; color: var(--k-soft); flex: 1; font-size: 1rem; font-weight: 500; padding: 0.875rem var(--pad); background: none; border: 0; }
+:root .sl-markdown-content .tab > [role="tab"]:hover { background: var(--k-sunk); }
+:root .sl-markdown-content .tab > [role="tab"][aria-selected="true"] { color: var(--k-ink); box-shadow: inset 0 -3px var(--k-ink); }
+:root .sl-markdown-content .tab > [aria-selected="true"][data-verdict="incorrect"] { box-shadow: inset 0 -3px var(--k-bad); }
+:root .sl-markdown-content .tab > [aria-selected="true"][data-verdict="correct"] { box-shadow: inset 0 -3px var(--k-good); }
+:root .sl-markdown-content .tablist-wrapper ~ [role="tabpanel"] { margin: 0; }
+:root .sl-markdown-content [role="tabpanel"] > *:not(.expressive-code) { margin-inline: var(--pad); }
+.sl-markdown-content .expressive-code { --ec-codePadInl: var(--pad); --ec-codePadBlk: 1.125rem; margin: 0; }
+.sl-markdown-content .expressive-code pre { border: 0 !important; border-block-end: 1px solid var(--k-line) !important; }
+.sl-markdown-content > .expressive-code pre { border-block: 1px solid var(--k-line) !important; }
+.sl-markdown-content > .expressive-code { margin-block-start: 1.5rem !important; }
+.sl-markdown-content .expressive-code .title { border: 0 !important; padding-inline: var(--pad) !important; padding-block-start: 0.875rem !important; }
+.sl-markdown-content > .expressive-code .has-title .header { background: var(--k-panel) !important; border-block-start: 1px solid var(--k-line); }
+.sl-markdown-content .expressive-code .has-title pre { border-block-start: 0 !important; }
+.sl-markdown-content .expressive-code .copy { inset-inline-end: calc(var(--pad) - 0.5rem) !important; }
+.sl-markdown-content :is(li, .starlight-aside, details) .expressive-code { --ec-codePadInl: 1rem; }
+.sl-markdown-content :is(li, .starlight-aside, details) .expressive-code pre { border: 1px solid var(--k-line) !important; }
+
+/* Tables run from line to line too. */
+.sl-markdown-content > table, .sl-markdown-content > div > table { border-block-start: 1px solid var(--k-line); width: 100%; }
+.sl-markdown-content > table, .sl-markdown-content > div > table { --table-end: var(--pad); }
+.sl-markdown-content > table tbody { width: 100%; }
+.sl-markdown-content :is(th, td):first-child:not(:where(.not-content *)) { padding-inline-start: var(--pad) !important; }
+.sl-markdown-content :is(th, td):last-child:not(:where(.not-content *)) { padding-inline-end: var(--pad) !important; }
+.sl-markdown-content > div:has(> table) > p { padding-inline: var(--pad); }
+:root table[class*="_rulesTable"] th:last-child { width: 14rem; }
+:root table[class*="_rulesTable"] tbody tr:hover { background: var(--k-panel); }
+:root .sl-markdown-content .plugin-top-main { gap: 1.25rem; width: auto; }
+
+footer { margin-block-start: 3rem; }
+.pagination-links { background: var(--k-line); border-block-start: 1px solid var(--k-line); gap: 1px !important; }
+.pagination-links:empty { display: none; }
+.pagination-links a { background: var(--k-bg); border: 0 !important; padding: 1.5rem var(--pad); box-shadow: none; }
+.pagination-links a:hover { background: var(--k-sunk); }
+.credits:not(.homepage) { border-color: var(--k-line); margin-block-start: 0; }
+.sl-blog-metadata, .sl-blog-post-footer { margin-block-end: 0.5rem; }
+@media (width < 40rem) {
+	:root .sl-markdown-content .details { display: block; }
+	:root .sl-markdown-content .details :is(dt, dd):nth-of-type(2) { border-inline-start: 0; }
+	:root .sl-markdown-content .details dt:nth-of-type(2) { border-block-start: 1px solid var(--k-line); }
+	:root table[class*="_rulesTable"] th:last-child { width: 9rem; }
+}
+
+.sl-markdown-content > [class*="_pluginCards_"] { --cards-gap: 1px; background: var(--k-line); border-block-start: 1px solid var(--k-line); margin-inline: 0; margin-block-end: -2.75rem; max-width: none; }
+:root .sl-markdown-content [class*="_pluginCard_"] { background: var(--k-bg); border: 0; padding: 1.25rem var(--pad); }
+:root .sl-markdown-content [class*="_pluginCard_"]:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sl-markdown-content > .sl-blog-posts { margin-inline: 0; max-width: none; }
+.sl-markdown-content .sl-blog-preview { padding-inline: var(--pad) !important; }
+.sl-markdown-content .sl-blog-preview > * { max-width: 41rem; }
+@media (width >= 72rem) { :root[data-has-toc] .right-sidebar-container { position: relative; z-index: 1; } }

@@ -1,0 +1,372 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+/*
+One flame, drawn so large that the page only ever holds a corner of it, one step darker than the sky behind it.
+Type: Albert Sans, big and medium weight at home, with Red Hat Mono for code.
+Palette: pale sky blue, navy text, one orange button. After dark the sky is deep blue.
+Spacing and shape: large text, wide space, white panels with 14px corners. No lines around anything.
+*/
+:root {
+	--sans: "Albert Sans";
+	--display: "Albert Sans";
+	--mono: "Red Hat Mono";
+	--display-weight: 650;
+	--display-tracking: -0.03em;
+	--radius: 0.875rem;
+	--radius-small: 0.375rem;
+	--button-radius: 0.75rem;
+	--wide: 76rem;
+	--sl-text-code: 0.9375rem;
+
+	--page: #0f2036;
+	--shape: #17304e;
+	--panel: #0a1829;
+	--ink: #eff6fd;
+	--text: #c3d3e4;
+	--quiet: #93abc4;
+	--line: #29435f;
+	--edge: #52708f;
+	--accent: #ff8a2e;
+	--on-accent: #0f2036;
+	--link: #a9d2fb;
+	--tint: #1b3654;
+	--selection: #2f5278;
+	--good: #86d6a4;
+	--bad: #ff9a8f;
+	--note: #a9d2fb;
+	--tip: #86d6a4;
+	--caution: #ffc077;
+	--code-page: #0a1829;
+	--code-inline: #1d3855;
+	--code-text: #dfeaf6;
+	--code-keyword: #ff9f55;
+	--code-string: #96d8b2;
+	--code-name: #a9d2fb;
+	--code-type: #d5c1f5;
+	--code-number: #ffc68a;
+	--code-quiet: #93abc4;
+	--code-comment: #7f98b2;
+	--mark: url("./mark-dark.svg");
+	--flame: url("./flame-dark.svg");
+	--heart: url("./heart-dark.svg");
+	--header-line: transparent;
+	--search-page: var(--panel);
+}
+:root[data-theme="light"] {
+	--page: #e6f0f9;
+	--shape: #d3e4f3;
+	--panel: #ffffff;
+	--ink: #0f2747;
+	--text: #35496a;
+	--quiet: #4c607c;
+	--line: #c5d6e6;
+	--edge: #8fa8c2;
+	--accent: #ff8126;
+	--on-accent: #0f2747;
+	--link: #0f4f94;
+	--tint: #d3e4f3;
+	--selection: #ffd9ba;
+	--good: #1a653c;
+	--bad: #b5291b;
+	--note: #0f4f94;
+	--tip: #1a653c;
+	--caution: #855000;
+	--code-page: #ffffff;
+	--code-inline: #d8e6f3;
+	--code-text: #0f2747;
+	--code-keyword: #b34700;
+	--code-string: #1a653c;
+	--code-name: #0f4f94;
+	--code-type: #6a3d9c;
+	--code-number: #9c4a00;
+	--code-quiet: #536885;
+	--code-comment: #5d7089;
+	--mark: url("./mark-light.svg");
+	--flame: url("./flame-light.svg");
+	--heart: url("./heart-light.svg");
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff9a8f, 1 #0f2036, 2 #86d6a4, 3 #0f2036, 4 #21433f, 5 #86d6a4;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #b5291b, 1 #ffffff, 2 #1a653c, 3 #ffffff, 4 #c4dfd3, 5 #1f7044;
+}
+:root {
+	font-palette: --marks-dark;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+
+/* On the homepage the shape runs up behind the header. Everywhere else only the header has it, cropped to where the top of the heart meets the page. */
+:root {
+	--flame-at: left calc(50% + 24rem);
+	--flame-size: 72rem;
+}
+:root[data-has-hero] header.header {
+	background: var(--flame) var(--flame-at) top -7rem / var(--flame-size) no-repeat var(--page);
+}
+:root[data-has-hero] main {
+	background: var(--flame) var(--flame-at) top calc(-7rem - var(--sl-nav-height)) / var(--flame-size) no-repeat;
+}
+:root:not([data-has-hero]) header.header {
+	--wide: max(90rem, 114vw);
+	background: var(--flame) center top calc(var(--wide) * -0.7233) / var(--wide) no-repeat var(--page);
+}
+:root .sl-banner {
+	--sl-color-banner-bg: transparent;
+	color: var(--quiet);
+}
+
+/* Home */
+.home {
+	--install-page: var(--panel);
+}
+.home .install-command {
+	--edge: transparent;
+}
+.hero-shape .in {
+	display: grid;
+	gap: 1.75rem;
+	justify-items: start;
+	padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 9vw, 8rem);
+}
+.home .hero-shape h1 {
+	font-size: clamp(2.625rem, 1.2rem + 5.4vw, 5.25rem);
+	line-height: 0.98;
+	letter-spacing: -0.04em;
+	max-inline-size: 11.5em;
+}
+.hero-shape .tagline {
+	font-size: 1.25rem;
+}
+.hero-shape .button {
+	min-block-size: 3.25rem;
+	padding-inline: 1.5rem;
+}
+.home .button.other {
+	background: var(--panel);
+	border-color: transparent;
+}
+.home .button.other:hover {
+	background: color-mix(in oklab, var(--panel) 88%, var(--ink));
+}
+.hero-shape .button.text {
+	padding-inline: 0.5rem;
+}
+.try {
+	align-items: center;
+	display: grid;
+	gap: 2.5rem;
+}
+.try > div {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.try .button {
+	margin-block-start: 0.5rem;
+}
+.home .report {
+	background: var(--panel);
+	border-radius: 1.25rem;
+	display: grid;
+	gap: 1rem;
+	min-inline-size: 0;
+	padding: 2rem 2.25rem;
+}
+.report .said {
+	font-size: 1.125rem;
+}
+.report .line {
+	font-size: 1.375rem;
+	padding-block: 0.5rem 0.75rem;
+}
+.report .why p + p {
+	margin-block-start: 0.75rem;
+}
+.home .guide {
+	display: grid;
+	gap: 2.5rem 4rem;
+	padding-block-start: clamp(5rem, 10vw, 8rem);
+}
+.guide > div .lead,
+.book > .lead {
+	margin-block-start: 0.875rem;
+}
+.guide .features {
+	display: grid;
+	gap: 2.25rem 3rem;
+}
+.home .features h3 {
+	font-size: 1.375rem;
+	letter-spacing: -0.02em;
+}
+.features p {
+	margin-block-start: 0.375rem;
+}
+.home .book {
+	padding-block: clamp(5rem, 10vw, 8rem);
+}
+.book .rules {
+	background: var(--panel);
+	border-radius: 1.25rem;
+	display: grid;
+	gap: 2rem 3rem;
+	margin-block: 2.25rem 1.5rem;
+	padding: 2.25rem;
+}
+.book .rules li {
+	align-content: start;
+	display: grid;
+	gap: 0.25rem;
+}
+.home .rules p {
+	line-height: 1.5;
+}
+.end {
+	background: var(--heart) left calc(50% - 46rem) top 0 / 84rem no-repeat;
+	padding-block-start: 5rem;
+}
+.end .gather {
+	display: grid;
+	gap: 1.125rem;
+	justify-items: start;
+	padding-block-end: 5rem;
+}
+.home .end .gather h2 {
+	font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4rem);
+	letter-spacing: -0.035em;
+}
+.end .gather .mark {
+	inline-size: 5.5rem;
+}
+.home .end .sponsors {
+	display: grid;
+	gap: 2rem 4rem;
+	padding-block-end: 4rem;
+}
+.home .sponsors h2 {
+	font-size: 1.75rem;
+}
+.home .sponsors .lead {
+	margin-block-start: 0.5rem;
+}
+.sponsors > div:last-child {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+}
+.sponsors .small {
+	max-inline-size: 40rem;
+}
+.home .sponsor-list a {
+	background: var(--panel);
+	border-color: transparent;
+}
+@media (width >= 50rem) {
+	.try {
+		gap: clamp(2rem, 5vw, 5rem);
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+	.home :is(.guide, .end .sponsors) {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+	.guide .features {
+		grid-template-columns: 1fr 1fr;
+	}
+	.book .rules {
+		grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+	}
+}
+@media (width < 50rem) {
+	:root {
+		--flame-at: left 35vw;
+		--flame-size: 40rem;
+	}
+	:is(.home .report, .book .rules) {
+		padding: 1.5rem 1.25rem;
+	}
+	.end {
+		background-position: right -14rem top 0;
+		background-size: 46rem;
+	}
+}
+
+/* Rule pages: the examples are the white panels, and they're all there is on the sky */
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	--side-active: var(--ink);
+	--side-active-page: var(--shape);
+}
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--ink);
+}
+main h1#_top {
+	letter-spacing: -0.035em;
+}
+main .details {
+	display: grid !important;
+	gap: 0 2.5rem !important;
+	grid-auto-flow: column;
+	grid-template-columns: max-content;
+	grid-template-rows: auto auto;
+	justify-content: start;
+}
+main .details :is(dt, dd) {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.sl-markdown-content .details dt {
+	color: var(--quiet);
+	font-size: 0.9375rem;
+	font-weight: 500;
+}
+.sl-markdown-content .details a:not(.x) {
+	color: var(--ink);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+main .flint-preset {
+	background: none;
+	margin-inline-end: 1rem;
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-underline-offset: 0.2em;
+}
+.sl-markdown-content [role="tablist"] {
+	border: 0;
+	gap: 0.375rem;
+}
+.sl-markdown-content .tab > [role="tab"] {
+	border-radius: var(--button-radius);
+	box-shadow: none;
+	color: var(--text);
+	padding: 0.5rem 1rem;
+}
+.sl-markdown-content .tab > [role="tab"]:hover {
+	background: var(--hover);
+}
+.sl-markdown-content .tab [role="tab"][aria-selected="true"] {
+	background: var(--shape);
+	box-shadow: none;
+}
+:root .starlight-aside {
+	--aside-strength: 12%;
+}
+:root .pagination-links a {
+	background: var(--panel);
+	border-color: transparent;
+}
+.sl-markdown-content li[class*="_pluginCard_"] {
+	background: var(--panel);
+	border-color: transparent;
+}

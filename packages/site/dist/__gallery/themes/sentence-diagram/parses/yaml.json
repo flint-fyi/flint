@@ -1,0 +1,8 @@
+{
+	"emptydocuments": "Reports | documents(empty; YAML; ^that | contain | markers(only; document))",
+	"emptymappingkeys": "Reports | keys(empty; mapping)",
+	"emptymappingvalues": "Reports | values(empty; mapping)",
+	"emptysequenceentries": "Reports | entries(empty; sequence)",
+	"fileextensions": "Enforces | extensions(consistent; YAML; file)",
+	"numerictrailingzeros": "Reports | zeros(trailing; in:values(numeric))"
+}

@@ -1,0 +1,901 @@
+/*
+Shared by this kit's themes. Maps a short list of variables to everything the site draws: Starlight, Flint's own
+components, code, asides, tables, tabs and the playground. A theme sets the variables, then adds its own layout.
+*/
+@font-face {
+	font-family: "Flint Marks";
+	src: url("./marks.woff2") format("woff2");
+	unicode-range: U+274C, U+2705, U+2611, U+FE0F;
+}
+
+:root {
+	--sl-content-width: 46rem;
+	--sl-line-height: 1.65;
+	--sl-text-body: 1.0625rem;
+	--sl-text-code: 0.875rem;
+}
+:where(:root) {
+	--wide: 76rem;
+	--gutter: 1.5rem;
+	--radius: 0.5rem;
+	--radius-small: 0.25rem;
+	--button-radius: var(--radius);
+	--measure: 42rem;
+	--hover: color-mix(in oklab, var(--ink) 7%, transparent);
+	--header-page: var(--page);
+	--header-ink: var(--ink);
+	--header-text: var(--text);
+	--header-line: var(--line);
+	--side-ink: var(--ink);
+	--side-text: var(--text);
+	--side-line: var(--line);
+	--side-active: var(--link);
+	--side-active-page: transparent;
+}
+:root,
+:root[data-theme="light"] {
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--text);
+	--sl-color-gray-3: var(--quiet);
+	--sl-color-gray-4: var(--edge);
+	--sl-color-gray-5: var(--line);
+	--sl-color-gray-6: var(--panel);
+	--sl-color-gray-7: var(--panel);
+	--sl-color-black: var(--page);
+	--sl-color-accent-low: var(--tint);
+	--sl-color-accent: var(--link);
+	--sl-color-accent-high: var(--link);
+	--sl-color-text: var(--text);
+	--sl-color-text-accent: var(--link);
+	--sl-color-text-invert: var(--on-accent);
+	--sl-color-bg: var(--page);
+	--sl-color-bg-nav: var(--header-page);
+	--sl-color-bg-sidebar: var(--page);
+	--sl-color-bg-inline-code: var(--code-inline);
+	--sl-color-hairline: var(--line);
+	--sl-color-hairline-light: var(--line);
+	--sl-color-hairline-shade: var(--line);
+	--sl-color-banner-bg: var(--tint);
+	--sl-color-banner-text: var(--ink);
+	--sl-color-red: var(--bad);
+	--sl-font: "Flint Marks", var(--sans), ui-sans-serif, system-ui, sans-serif;
+	--__sl-font: var(--sl-font);
+	--sl-font-mono: var(--mono), ui-monospace, Menlo, monospace;
+	--__sl-font-mono: var(--sl-font-mono);
+	--sl-text-code-sm: 0.875em;
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+
+	--flint-font-display: "Flint Marks", var(--display), ui-sans-serif, system-ui, sans-serif;
+	--flint-accent-fill: var(--accent);
+	--flint-accent-fill-text: var(--on-accent);
+	--flint-button-hover-surface: var(--hover);
+	--flint-secondary: var(--link);
+	--flint-secondary-surface: var(--panel);
+	--flint-secondary-text: var(--ink);
+	--flint-paper: var(--panel);
+	--flint-pine-mark: var(--text);
+	--flint-moss: var(--quiet);
+}
+
+body {
+	font-size: var(--sl-text-body);
+}
+::selection {
+	background: var(--selection, var(--tint));
+	color: var(--ink);
+}
+:focus-visible {
+	outline: 2px solid var(--focus, var(--link));
+	outline-offset: 3px;
+	border-radius: var(--radius-small);
+}
+h1,
+h2,
+h3,
+h4,
+.site-title,
+.flint-display {
+	font-weight: var(--display-weight, 700);
+	letter-spacing: var(--display-tracking, -0.02em);
+}
+
+/* Header. Each theme draws the logo itself: a relative path in a variable is worked out from the file that uses it. */
+:root header.header {
+	background: var(--header-page);
+	border-block-end: 1px solid var(--header-line);
+}
+:root header.header :is(.site-title, .playground-link, .sl-blog-header-link) {
+	color: var(--header-ink);
+	text-decoration: none;
+}
+:root header.header :is(.playground-link, .sl-blog-header-link) {
+	font-size: 0.9375rem;
+	font-weight: 550;
+}
+:root header.header :is(.playground-link, .sl-blog-header-link):hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.35em;
+}
+:root header.header .social-icons a,
+:root header.header starlight-theme-select label {
+	color: var(--header-text);
+}
+:root header.header .social-icons a:hover,
+:root header.header starlight-theme-select label:hover {
+	color: var(--header-ink);
+}
+:root header.header .social-icons::after {
+	height: 1.25rem;
+	border-color: var(--header-line);
+}
+:root header.header .sl-blog-header-links {
+	border-color: var(--header-line);
+}
+:root header.header .site-title {
+	gap: 0.625rem;
+	font-size: 1.375rem;
+}
+:root header.header .site-title img {
+	height: 2.125rem;
+}
+:root header.header button[data-open-modal] {
+	color: var(--header-text);
+}
+@media (width >= 50rem) {
+	:root header.header button[data-open-modal] {
+		height: 2.25rem;
+		border-color: var(--header-line);
+		border-radius: var(--radius);
+		background: var(--search-page, transparent);
+	}
+	:root header.header button[data-open-modal]:hover {
+		border-color: var(--header-text);
+		color: var(--header-ink);
+	}
+}
+:root header.header button[data-open-modal] > kbd {
+	background: transparent;
+	color: inherit;
+}
+:root site-search dialog {
+	background: var(--page);
+	border-color: var(--edge);
+	border-radius: var(--radius);
+}
+:root site-search dialog::backdrop {
+	backdrop-filter: none;
+	background: rgb(0 0 0 / 0.6);
+}
+:root[data-theme="light"] site-search dialog::backdrop {
+	background: rgb(24 21 24 / 0.45);
+}
+:root .sl-banner {
+	padding-block: 0.625rem;
+	font-size: 0.9375rem;
+	font-weight: 500;
+}
+
+/* Sidebar */
+:root .sidebar-pane .large {
+	color: var(--side-ink);
+	font-size: 0.9375rem;
+}
+:root .sidebar-content a,
+:root .sidebar-content summary {
+	border-radius: var(--radius-small);
+}
+:root .sidebar-content .top-level a {
+	color: var(--side-text);
+}
+:root .sidebar-content .top-level a:hover {
+	color: var(--side-ink);
+	background: var(--side-hover, var(--hover));
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	color: var(--side-active);
+	background: var(--side-active-page);
+	font-weight: 650;
+}
+:root .sidebar-content .top-level ul li {
+	border-inline-start: 0;
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+}
+:root .sidebar-content .top-level > li + li {
+	margin-block-start: 1.25rem;
+}
+:root .sidebar-content .top-level summary {
+	color: var(--side-text);
+}
+:root .sidebar-content .starlight-sidebar-topics a {
+	color: var(--side-text);
+	font-size: 0.9375rem;
+	font-weight: 550;
+}
+:root .sidebar-content .starlight-sidebar-topics a:is(:hover, .starlight-sidebar-topics-current) {
+	color: var(--side-ink);
+}
+:root .sidebar-content .starlight-sidebar-topics::after {
+	border-color: var(--side-line);
+}
+:root .sidebar-content .starlight-sidebar-topics .starlight-sidebar-topics-icon,
+:root .sidebar-content .starlight-sidebar-topics a:is(:hover, .starlight-sidebar-topics-current) .starlight-sidebar-topics-icon {
+	background: none;
+	border: 0;
+	color: inherit;
+	padding: 0;
+	font-size: 1.0625rem;
+}
+:root .sidebar-content .starlight-sidebar-topics-current .starlight-sidebar-topics-icon.starlight-sidebar-topics-icon {
+	color: var(--side-active);
+}
+
+/* Contents */
+:root .right-sidebar-panel h2 {
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	font-weight: 650;
+}
+:root .right-sidebar-panel a {
+	color: var(--quiet);
+	font-size: 0.875rem;
+	padding-block: 0.25rem;
+	line-height: 1.4;
+}
+:root .right-sidebar-panel a:hover {
+	color: var(--ink);
+}
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--link);
+	font-weight: 600;
+}
+:root mobile-starlight-toc nav {
+	background: var(--page);
+	border-block-end: 1px solid var(--line);
+}
+:root mobile-starlight-toc summary {
+	background: transparent;
+}
+:root mobile-starlight-toc .toggle {
+	border-color: var(--edge);
+	background: transparent;
+}
+
+/* Text */
+:root {
+	--sl-text-h1: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+	--sl-text-h2: 1.75rem;
+	--sl-text-h3: 1.3125rem;
+	--sl-text-h4: 1.125rem;
+}
+main h1#_top {
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+	font-weight: var(--display-weight, 700);
+}
+.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
+	font-weight: var(--display-weight, 700);
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	margin-block-start: 3rem !important;
+}
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+	margin-block-start: 2.25rem !important;
+}
+.sl-markdown-content > :is(p, ul, ol, blockquote):not(.lede) {
+	max-inline-size: var(--measure);
+}
+.sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--link);
+	text-decoration-line: underline;
+	text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.sl-markdown-content a:hover:not(:where(.not-content *)) {
+	color: var(--link);
+	text-decoration-color: currentColor;
+	text-decoration-thickness: 2px;
+}
+.sl-markdown-content .sl-anchor-link:not(:where(.not-content *)) {
+	color: var(--quiet);
+	text-decoration: none;
+}
+.sl-markdown-content code:not(:where(.not-content *)) {
+	color: var(--ink);
+	border-radius: var(--radius-small);
+	padding-inline: 0.3em;
+}
+.sl-markdown-content blockquote:not(:where(.not-content *)) {
+	border-inline-start: 0;
+	padding-inline-start: 0;
+	color: var(--ink);
+	font-size: 1.1875rem;
+	line-height: 1.5;
+}
+.sl-markdown-content :is(strong, b, dt):not(:where(.not-content *)) {
+	color: var(--ink);
+	font-weight: 650;
+}
+.sl-markdown-content li::marker {
+	color: var(--quiet);
+}
+
+/* A rule's summary */
+main .lede {
+	color: var(--ink);
+	font-size: 1.25rem;
+	line-height: 1.5;
+	max-inline-size: 38rem;
+	text-wrap: balance;
+}
+main .flint-preset,
+.flint-preset {
+	background: var(--preset-page, var(--code-inline));
+	color: var(--preset-ink, var(--ink));
+	border-radius: var(--radius-small);
+	font-family: var(--sl-font);
+	font-size: 0.875rem;
+	font-weight: 550;
+	line-height: 1.6;
+	padding: 0 0.5rem;
+	text-decoration: none;
+}
+main a.flint-preset:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+/* Tabs */
+.sl-markdown-content [role="tablist"] {
+	border-block-end: 1px solid var(--line);
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+}
+.sl-markdown-content .tab > [role="tab"] {
+	--sl-tab-color-border: transparent;
+	color: var(--quiet);
+	font-size: 1rem;
+	font-weight: 600;
+	padding: 0.5rem 0;
+	box-shadow: 0 1px 0 var(--sl-tab-color-border);
+	white-space: nowrap;
+}
+.sl-markdown-content .tab > [role="tab"]:hover {
+	color: var(--ink);
+}
+.sl-markdown-content .tab [role="tab"][aria-selected="true"] {
+	--sl-tab-color-border: var(--ink);
+	color: var(--ink);
+	box-shadow: 0 2px 0 var(--sl-tab-color-border);
+}
+
+/* Code */
+.expressive-code {
+	--ec-brdRad: var(--radius);
+	--ec-brdWd: 1px;
+	--ec-brdCol: var(--code-line, transparent);
+	--ec-codeBg: var(--code-page);
+	--ec-codeFg: var(--code-text);
+	--ec-codeFontFml: var(--sl-font-mono);
+	--ec-codeFontSize: var(--sl-text-code);
+	--ec-codeLineHt: 1.7;
+	--ec-codePadBlk: 0.875rem;
+	--ec-codePadInl: 1.125rem;
+	--ec-codeSelBg: var(--selection, var(--tint));
+	--ec-uiFontFml: var(--sl-font);
+	--ec-focusBrd: var(--focus, var(--link));
+	--ec-frm-edBg: var(--code-page);
+	--ec-frm-trmBg: var(--code-page);
+	--ec-frm-edTabBarBg: var(--code-page);
+	--ec-frm-edTabBarBrdCol: transparent;
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-edActTabBg: var(--code-page);
+	--ec-frm-edActTabFg: var(--ink);
+	--ec-frm-edActTabIndTopCol: transparent;
+	--ec-frm-edActTabIndBtmCol: transparent;
+	--ec-frm-edActTabBrdCol: transparent;
+	--ec-frm-trmTtbBg: var(--code-page);
+	--ec-frm-trmTtbBrdBtmCol: transparent;
+	--ec-frm-inlBtnFg: var(--ink);
+	--ec-frm-inlBtnBrd: var(--edge);
+	--ec-frm-inlBtnBg: var(--ink);
+	--ec-frm-inlBtnIdleBgOpa: 0;
+	--ec-frm-inlBtnBrdOpa: 0;
+	--ec-frm-inlBtnHoverOrFocusBgOpa: 0.1;
+	--ec-frm-frameBoxShdCssVal: none;
+	--ec-frm-tooltipSuccessBg: var(--ink);
+	--ec-frm-tooltipSuccessFg: var(--page);
+	--ec-sbThumbCol: var(--edge);
+	--ec-sbThumbHoverCol: var(--quiet);
+}
+.expressive-code .frame.is-terminal > figcaption.header {
+	display: none;
+}
+.expressive-code .frame.is-terminal > figcaption + pre {
+	border-radius: var(--radius);
+	border: 1px solid var(--code-line, transparent);
+}
+.sl-markdown-content [role="tabpanel"] > .expressive-code + .expressive-code {
+	margin-block-start: 0.75rem;
+}
+.expressive-code pre:not([data-language="ansi"]) span[style*="--0:"] {
+	color: var(--code-text);
+}
+.expressive-code span:is([style*="--0:#C792EA"], [style*="--0:#E2817F"]) {
+	color: var(--code-keyword) !important;
+}
+.expressive-code span:is([style*="--0:#ECC48D"], [style*="--0:#FF869A"], [style*="--0:#C789D6"], [style*="--0:#D9F5DD"], [style*="--0:#5CA7E4"]) {
+	color: var(--code-string) !important;
+}
+.expressive-code span:is([style*="--0:#82AAFF"], [style*="--0:#82B1FF"], [style*="--0:#FAF39F"]) {
+	color: var(--code-name) !important;
+}
+.expressive-code span:is([style*="--0:#C5E478"], [style*="--0:#FFCB8B"], [style*="--0:#CAECE6"]) {
+	color: var(--code-type) !important;
+}
+.expressive-code span:is([style*="--0:#F78C6C"], [style*="--0:#FF6A83"]) {
+	color: var(--code-number) !important;
+}
+.expressive-code span:is([style*="--0:#FFD700"], [style*="--0:#DA70D6"], [style*="--0:#179FFF"], [style*="--0:#7FDBCA"]) {
+	color: var(--code-quiet) !important;
+}
+.expressive-code span:is([style*="--0:#919F9F"], [style*="--0:#889FB2"]) {
+	color: var(--code-comment) !important;
+}
+.twoslash-popup-container {
+	background: var(--page) !important;
+	border-color: var(--edge) !important;
+	border-radius: var(--radius) !important;
+}
+
+/* Tables, and the lists of rules */
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	border-color: var(--line);
+	padding-block: 0.75rem;
+}
+.sl-markdown-content th:not(:where(.not-content *)) {
+	border-color: var(--edge);
+	color: var(--quiet);
+	font-size: 0.875rem;
+	padding-block: 0.5rem;
+}
+.sl-markdown-content table[class*="_rulesTable_"] {
+	display: table;
+	table-layout: fixed;
+	--preset-width: 9.5rem;
+}
+.sl-markdown-content table[class*="_rulesTable_"] th:not(:first-child) {
+	inline-size: var(--preset-width);
+}
+.sl-markdown-content table[class*="_rulesTable_"] :is(th, td) {
+	padding: 0.75rem 0.75rem 0.75rem 0;
+	vertical-align: baseline;
+}
+.sl-markdown-content table[class*="_rulesTable_"] :is(th, td):last-child {
+	padding-inline-end: 0;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td {
+	inline-size: auto;
+	max-inline-size: none;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td code {
+	font-size: 0.9375rem;
+	overflow-wrap: anywhere;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td > code a {
+	color: var(--rule-link, var(--ink));
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+.sl-markdown-content table[class*="_rulesTable_"] tr:hover td > code a {
+	text-decoration: underline;
+}
+.sl-markdown-content table[class*="_rulesTable_"] small {
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-style: normal;
+	line-height: 1.5;
+	margin-block-start: 0.125rem;
+	max-inline-size: 36rem;
+	text-wrap: pretty;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td > code {
+	background: none;
+	padding: 0;
+}
+.sl-markdown-content table[class*="_rulesTable_"] small code {
+	font-size: 0.875em;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td[class*="_linkCell_"] a {
+	color: var(--text);
+	font-size: 0.9375rem;
+	text-decoration-color: transparent;
+}
+.sl-markdown-content table[class*="_rulesTable_"] td[class*="_linkCell_"] a:hover {
+	color: var(--ink);
+	text-decoration-color: currentColor;
+}
+.sl-markdown-content :is([class*="_unknownPlugin_"], [class*="_noneCell_"]) {
+	color: var(--quiet);
+	font-style: normal;
+}
+.plugin-top-main {
+	font-style: normal !important;
+	color: var(--ink);
+	font-size: 1.125rem;
+}
+.sl-markdown-content li[class*="_pluginCard_"] {
+	padding: 1rem 1.125rem;
+	border-radius: var(--radius);
+}
+.sl-markdown-content [class*="_name_"] a {
+	color: var(--ink) !important;
+}
+.sl-markdown-content [class*="_description_"] {
+	color: var(--text);
+	font-size: 0.9375rem;
+	line-height: 1.45;
+}
+
+/* Asides: a tinted panel whose title carries the color */
+:root .starlight-aside {
+	--aside: var(--note);
+	background: color-mix(in oklab, var(--aside) var(--aside-strength, 10%), var(--page));
+	border: 0;
+	border-radius: var(--radius);
+	color: var(--text);
+	max-inline-size: var(--measure);
+	padding: 1rem 1.25rem;
+	--sl-color-asides-text-accent: var(--aside);
+}
+:root .starlight-aside--tip {
+	--aside: var(--tip);
+}
+:root .starlight-aside--caution {
+	--aside: var(--caution);
+}
+:root .starlight-aside--danger {
+	--aside: var(--bad);
+}
+:root .starlight-aside__title {
+	color: var(--aside);
+	font-size: 1rem;
+	font-weight: 650;
+}
+:root .starlight-aside__title + .starlight-aside__content {
+	margin-block-start: 0.25rem;
+}
+:root .starlight-aside a:not(:where(.not-content *)) {
+	color: var(--ink);
+}
+
+/* Buttons and page links */
+.button {
+	align-items: center;
+	border: 1.5px solid transparent;
+	border-radius: var(--button-radius);
+	display: inline-flex;
+	font-size: 1rem;
+	font-weight: 600;
+	gap: 0.5rem;
+	justify-content: center;
+	line-height: 1.25;
+	min-block-size: 2.875rem;
+	padding: 0.5rem 1.25rem;
+	text-decoration: none;
+	transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+	white-space: nowrap;
+}
+.button.main {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+.button.main:hover {
+	background: color-mix(in oklab, var(--accent) 86%, var(--ink));
+}
+.button.other {
+	border-color: var(--edge);
+	color: var(--ink);
+}
+.button.other:hover {
+	background: var(--hover);
+	border-color: var(--ink);
+}
+.button.text {
+	color: var(--ink);
+	padding-inline: 0;
+	margin-inline: 0.5rem;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-underline-offset: 0.3em;
+}
+.button.text:hover {
+	text-decoration-color: currentColor;
+}
+:root .pagination-links a {
+	border-color: var(--line);
+	border-radius: var(--radius);
+	color: var(--quiet);
+}
+:root .pagination-links a:hover {
+	background: var(--hover);
+	border-color: var(--edge);
+}
+:root .pagination-links .link-title {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+:root .credits {
+	border-color: var(--line);
+	font-size: 0.9375rem;
+}
+
+/* Blog */
+:root .sl-blog-metadata {
+	color: var(--quiet);
+}
+:root .sl-blog-preview-title {
+	color: var(--ink);
+	font-size: 1.625rem;
+}
+:root .sl-blog-preview-link:hover .sl-blog-preview-title {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+
+/* Playground */
+:root [class*="_playground_"],
+:root[data-theme="light"] [class*="_playground_"] {
+	--playground-color-error: var(--bad);
+	--playground-syntax-comment: var(--code-comment);
+	--playground-syntax-keyword: var(--code-keyword);
+	--playground-syntax-literal: var(--code-number);
+	--playground-syntax-string: var(--code-string);
+	--playground-syntax-type: var(--code-type);
+}
+:root [class*="_viewButton_"][aria-pressed="true"] {
+	background: var(--tint);
+	border-color: transparent;
+	color: var(--ink);
+}
+:root [class*="_header_"] > [class*="_heading_"] {
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* The homepage's parts, before a theme arranges them */
+:root[data-has-hero] .main-frame {
+	padding-inline: 0;
+}
+:root[data-has-hero] main {
+	padding-block-end: 0;
+}
+.home {
+	overflow-x: clip;
+}
+.home :is(h1, h2, h3, p, ul, ol, dl, dd, figure, pre) {
+	margin: 0;
+	padding: 0;
+}
+.home ul {
+	list-style: none;
+}
+.home h1,
+.home h2,
+.home h3 {
+	color: var(--ink);
+	font-family: var(--flint-font-display);
+}
+.home h1 {
+	font-size: clamp(2.375rem, 1.2rem + 4vw, 4rem);
+	line-height: 1.05;
+}
+.home h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+	line-height: 1.12;
+}
+.home h3 {
+	font-size: 1.1875rem;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+.home .tagline,
+.home .lead {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.55;
+	max-inline-size: 36rem;
+	text-wrap: pretty;
+}
+.home code {
+	background: var(--code-inline);
+	border-radius: var(--radius-small);
+	font-size: 0.875em;
+	padding: 0.1em 0.3em;
+}
+.whole {
+	white-space: nowrap;
+}
+.home .row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.home .in {
+	inline-size: min(100% - 2 * var(--gutter), var(--wide));
+	margin-inline: auto;
+}
+.home .install-command {
+	background: var(--install-page, transparent);
+	border-color: var(--edge);
+	border-radius: var(--button-radius);
+	inline-size: min(100%, 23rem);
+}
+.home .install-command :is(.package-manager, .copy-button) {
+	background: transparent;
+	border-color: var(--line);
+	color: var(--ink);
+}
+.home .install-command .package-manager {
+	border-radius: var(--button-radius) 0 0 var(--button-radius);
+}
+.home .install-command .copy-button:hover {
+	background: var(--hover);
+	color: var(--ink);
+	filter: none;
+}
+.home .install-command code {
+	background: none;
+	border-radius: 0;
+	font-size: 0.9375rem;
+	min-block-size: 2.75rem;
+	padding: 0 0.875rem;
+}
+.home .preset {
+	color: var(--quiet);
+	font-size: 0.875rem;
+	text-decoration: none;
+}
+.home a.preset:hover {
+	text-decoration: underline;
+}
+.home .name {
+	color: var(--ink);
+	font-family: var(--sl-font-mono);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.home .name:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.home .sponsor-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.home .sponsor-list a {
+	align-items: center;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	color: var(--ink);
+	display: flex;
+	font-weight: 600;
+	gap: 0.75rem;
+	padding: 0.625rem 1.125rem 0.625rem 0.625rem;
+	text-decoration: none;
+}
+.home .sponsor-list a:hover {
+	border-color: var(--quiet);
+}
+.home .sponsor-list img {
+	block-size: 2.5rem;
+	border-radius: var(--radius-small);
+	inline-size: 2.5rem;
+}
+.home .mark {
+	aspect-ratio: 137 / 168;
+	display: block;
+	inline-size: 6rem;
+}
+.home .foot {
+	align-items: center;
+	color: var(--quiet);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 1rem 2rem;
+	justify-content: space-between;
+	padding-block: 2rem;
+}
+.home .foot a {
+	color: var(--text);
+}
+.home .foot img {
+	display: block;
+}
+:root[data-theme="light"] .home .foot img.dark,
+:root[data-theme="dark"] .home .foot img.light {
+	display: none;
+}
+
+/* What Flint prints, set as a page would set it */
+.report {
+	color: var(--text);
+	font-size: 1rem;
+	line-height: 1.55;
+}
+.report .file {
+	color: var(--quiet);
+	font-family: var(--sl-font-mono);
+	font-size: 0.875rem;
+}
+.report .said {
+	color: var(--ink);
+	font-weight: 600;
+}
+.report .said a {
+	color: var(--bad);
+	font-family: var(--sl-font-mono);
+	font-size: 0.9375em;
+	overflow-wrap: anywhere;
+}
+.report .line {
+	color: var(--ink);
+	display: flex;
+	font-family: var(--sl-font-mono);
+	font-size: 1rem;
+	gap: 1.25rem;
+}
+.report .line span {
+	color: var(--quiet);
+}
+.report .line code {
+	background: none;
+	color: var(--ink);
+	font-size: inherit;
+	padding: 0;
+	text-decoration: underline wavy var(--bad) 1.5px;
+	text-underline-offset: 0.35em;
+}
+.report .total {
+	color: var(--quiet);
+	font-size: 0.9375rem;
+}
+.report .total strong {
+	color: var(--bad);
+	font-weight: 650;
+}
+
+@media (width < 50rem) {
+	.home {
+		--gutter: 1.25rem;
+	}
+	.home h1 {
+		overflow-wrap: break-word;
+	}
+	.sl-markdown-content table[class*="_rulesTable_"] {
+		--preset-width: 7.875rem; /* as wide as "performanceStrict" needs */
+	}
+}
+[data-motion="reduced"] .button {
+	transition: none;
+}
+/* The menu on phones */
+:root #starlight__sidebar :is(li, .mobile-preferences) {
+	border-color: var(--side-line);
+}
+@media (width < 50rem) {
+	.sl-markdown-content table[class*="_rulesTable_"] td[class*="_linkCell_"] a {
+		font-size: 0.875rem;
+	}
+}

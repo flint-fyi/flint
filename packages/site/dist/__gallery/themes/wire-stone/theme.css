@@ -1,0 +1,504 @@
+@import "./fonts.css";
+@import "../../kits/render/base.css";
+/*
+A piece of flint as a precise line drawing: hidden edges dashed, a squiggle engraved around it, and one red-orange line where it would strike a spark. Drag it to turn it.
+Type: Overpass for everything, tight and heavy at large sizes; Overpass Mono for code.
+Palette: ink on white by day, white on ink by night, and one red-orange for that one line and for whatever is selected or wrong.
+Spacing: a twelve-column page with the drawing off to the right and running past the edge.
+Shape: lines only. Nothing is filled except the one button that matters; corners are square and rules are a pixel wide.
+*/
+:root {
+	color-scheme: dark;
+	--page: #0b0b0c;
+	--card: #0b0b0c;
+	--wash: #1c1c1e;
+	--code-inset: transparent;
+	--ink: #f3f3f1;
+	--text: #cbcbc8;
+	--muted: #9a9a98;
+	--line: #323234;
+	--edge: #6b6b6d;
+	--brand: #ff7a55;
+	--brand-wash: #48201a;
+	--link: #f3f3f1;
+	--link-hover: #ff7a55;
+	--button: #f3f3f1;
+	--button-text: #0b0b0c;
+	--button-hover: #ffffff;
+	--bad: #ff7a55;
+	--bad-wash: #34170f;
+	--good: #cbcbc8;
+	--good-wash: #1c1c1e;
+	--warn: #e8c47c;
+	--syn-plain: #e2e2df;
+	--syn-key: #f3f3f1;
+	--syn-name: #e2e2df;
+	--syn-string: #a9c8b5;
+	--syn-type: #aebfe0;
+	--syn-number: #dfb98c;
+	--syn-punct: #9a9a98;
+	--syn-comment: #8f8f8d;
+	--spark: #ff4b1f;
+	--logo: url("/__gallery/themes/wire-stone/logo-dark.svg");
+	--font-text: "Overpass", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Overpass", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Overpass Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 700;
+	--head-track: -0.03em;
+	--round: 0px;
+	--round-small: 0px;
+	--tab: var(--spark);
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #ffffff;
+	--wash: #f0f0ee;
+	--ink: #0b0b0c;
+	--text: #38383a;
+	--muted: #68686a;
+	--line: #d9d9d6;
+	--edge: #98989a;
+	--brand: #c6300a;
+	--brand-wash: #ffd9ce;
+	--link: #0b0b0c;
+	--link-hover: #c6300a;
+	--button: #0b0b0c;
+	--button-text: #ffffff;
+	--button-hover: #38383a;
+	--bad: #c6300a;
+	--bad-wash: #ffece6;
+	--good: #38383a;
+	--good-wash: #f0f0ee;
+	--warn: #7d5400;
+	--syn-plain: #29292b;
+	--syn-key: #0b0b0c;
+	--syn-name: #29292b;
+	--syn-string: #21664a;
+	--syn-type: #33549b;
+	--syn-number: #8c4d0c;
+	--syn-punct: #68686a;
+	--syn-comment: #6c6c6e;
+	--logo: url("/__gallery/themes/wire-stone/logo-light.svg");
+}
+
+.expressive-code .ec-line span:is([style*="--0:#C792EA"], [style*="--0:#7FDBCA"]),
+.s-key {
+	font-weight: 700;
+}
+:root .site-title {
+	font-weight: 800;
+}
+:root .site-title img {
+	block-size: 2.375rem;
+}
+:root a.sl-link-button {
+	font-weight: 600;
+}
+:root header.header {
+	border-color: var(--ink);
+}
+:root .sl-banner {
+	background: none;
+	border-color: var(--line);
+}
+
+/* The stone at the top of the contents, turned to its own angle on each page */
+.w-small {
+	block-size: 13rem;
+	display: block;
+	inline-size: 13rem;
+	margin-block-end: 1rem;
+	pointer-events: none;
+}
+.w-corner {
+	block-size: 6rem;
+	display: block;
+	flex: none;
+	inline-size: 6rem;
+	margin-block: -0.5rem;
+	pointer-events: none;
+}
+:root:not([data-has-hero]) .content-panel:first-of-type .sl-container:has(.w-corner) {
+	align-items: center;
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+}
+:root .content-panel:first-of-type .sl-container:has(.w-corner) h1 {
+	min-inline-size: 0;
+}
+@media (width >= 72rem) {
+	.w-corner {
+		display: none;
+	}
+}
+@media (width < 72rem) {
+	.w-small {
+		display: none;
+	}
+}
+
+/* Docs */
+:root .sidebar-pane {
+	border-color: var(--line);
+}
+:root #starlight__sidebar ul ul li {
+	border: 0;
+	padding-inline-start: 0;
+}
+:root #starlight__sidebar .top-level a[aria-current="page"],
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-color: var(--spark);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.3em;
+}
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current {
+	color: var(--ink);
+	font-weight: 700;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.125rem, 1.3rem + 2.6vw, 3.5rem);
+	font-weight: 800;
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+}
+:root .sl-markdown-content .sl-heading-wrapper.level-h2 {
+	border-block-start: 1px solid var(--ink);
+	padding-block-start: 1rem;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.75rem;
+}
+:root .details {
+	border-block: 1px solid var(--line);
+	padding-block: 0.875rem;
+}
+/* Both examples, one after the other */
+.k-verdicts > .tablist-wrapper {
+	display: none;
+}
+.k-verdicts > [role="tabpanel"][hidden] {
+	display: block;
+}
+.k-verdicts > [role="tabpanel"] + [role="tabpanel"] {
+	margin-block-start: 2.25rem;
+}
+.w-label {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-size: 1.125rem;
+	font-weight: 700;
+	gap: 0.5rem;
+	margin: 0 0 0.75rem;
+}
+:root .pagination-links a {
+	border-color: var(--ink);
+}
+
+/* Homepage */
+.k-home h1 {
+	font-size: clamp(2.75rem, 1.2rem + 4.3vw, 5.1rem);
+	font-weight: 800;
+	letter-spacing: -0.05em;
+	line-height: 0.94;
+	max-inline-size: 8.5em;
+}
+.k-home h2 {
+	font-size: clamp(1.875rem, 1.2rem + 2vw, 2.75rem);
+	letter-spacing: -0.04em;
+	line-height: 1.05;
+}
+:root[data-has-hero] header.header {
+	border-color: var(--line);
+}
+.k-home .k-hero {
+	align-items: center;
+	display: grid;
+	grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+	min-block-size: clamp(40rem, calc(100svh - 6.25rem), 58rem);
+	overflow: hidden;
+	padding-block: 2rem;
+	position: relative;
+}
+.k-hero .k-copy {
+	position: relative;
+	z-index: 1;
+}
+.k-hero .k-tagline {
+	margin-block: 1.5rem 1.75rem;
+	max-inline-size: 28rem;
+}
+.k-hero .install-command {
+	background: var(--page);
+	inline-size: min(100%, 28rem);
+}
+.k-hero .sl-link-button.secondary {
+	background: var(--page);
+}
+.k-hero .k-actions {
+	margin-block-start: 1rem;
+}
+.w-stone {
+	--tall: min(calc(100svh - 9.5rem), 54vw, 54rem);
+
+	align-self: stretch;
+	color: var(--ink);
+	cursor: grab;
+	position: relative;
+	touch-action: pan-y;
+	user-select: none;
+}
+.w-stone:active {
+	cursor: grabbing;
+}
+.w-stone svg {
+	block-size: var(--tall);
+	inline-size: auto;
+	inset: 50% auto auto calc(50% + 3vw);
+	max-inline-size: none;
+	overflow: visible;
+	pointer-events: none;
+	position: absolute;
+	translate: -50% -50%;
+}
+.w-stone .spark {
+	stroke: var(--spark);
+}
+.w-stone canvas {
+	pointer-events: none;
+	position: absolute;
+}
+.w-turn {
+	align-items: center;
+	color: var(--muted);
+	display: flex;
+	font-size: 0.875rem;
+	gap: 0.75rem;
+	inset: auto 0 0 auto;
+	position: absolute;
+	z-index: 1;
+}
+.w-turn input {
+	appearance: none;
+	background: linear-gradient(var(--edge), var(--edge)) center / 100% 1px no-repeat;
+	block-size: 1.5rem;
+	cursor: ew-resize;
+	inline-size: 9rem;
+	margin: 0;
+}
+.w-turn input::-webkit-slider-thumb {
+	appearance: none;
+	background: var(--page);
+	block-size: 1rem;
+	border: 1.5px solid var(--ink);
+	border-radius: 0;
+	inline-size: 0.5rem;
+}
+.w-turn input::-moz-range-thumb {
+	background: var(--page);
+	block-size: 1rem;
+	border: 1.5px solid var(--ink);
+	border-radius: 0;
+	inline-size: 0.5rem;
+}
+:root:not([data-wire]) .w-turn {
+	visibility: hidden;
+}
+
+.w-views,
+.w-rules,
+.w-try,
+.w-end {
+	padding-block: 5.5rem;
+}
+.w-views ul {
+	border-block-start: 1px solid var(--ink);
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-block-start: 2.5rem;
+}
+.w-views li {
+	border-inline-start: 1px solid var(--line);
+	padding: 1.25rem 1.5rem 0;
+}
+.w-views li:first-child {
+	border: 0;
+	padding-inline-start: 0;
+}
+.w-views li:last-child {
+	padding-inline-end: 0;
+}
+.w-views canvas {
+	block-size: 15rem;
+	display: block;
+	inline-size: 100%;
+}
+.w-views h3 {
+	font-size: 1.25rem;
+	letter-spacing: -0.02em;
+	margin-block: 1.25rem 0.375rem;
+}
+.w-views p {
+	line-height: 1.55;
+}
+.w-head {
+	display: grid;
+	gap: 1rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+}
+.w-head .k-lede {
+	margin: 0 !important;
+}
+.w-rules table {
+	border-collapse: collapse;
+	inline-size: 100%;
+	margin-block: 2.5rem 2rem;
+}
+.w-rules tbody tr {
+	border-block-start: 1px solid var(--line);
+}
+.w-rules tbody tr:first-child {
+	border-color: var(--ink);
+}
+.w-rules td {
+	color: var(--text);
+	padding: 0.5rem 2rem 0.5rem 0;
+}
+.w-rules td:first-child {
+	inline-size: 7.5rem;
+	padding-inline-end: 1.5rem;
+}
+.w-rules td:last-child {
+	padding-inline-end: 0;
+	text-align: end;
+	white-space: nowrap;
+}
+.w-rules td canvas {
+	block-size: 5.5rem;
+	display: block;
+	inline-size: 5.5rem;
+}
+.w-rules td:nth-child(2) a {
+	color: var(--ink) !important;
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.w-try {
+	align-items: center;
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.w-try .k-report {
+	border: 1px solid var(--ink);
+}
+.w-try .k-report .k-code {
+	border-block: 1px solid var(--line);
+	padding-inline: 0;
+}
+.w-end {
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+
+@media (width < 62rem) {
+	.k-home .k-hero {
+		grid-template-columns: minmax(0, 1fr);
+		min-block-size: 0;
+	}
+	.w-stone {
+		--tall: min(94vw, 30rem);
+
+		block-size: calc(var(--tall) + 3rem);
+		margin-block-start: 1rem;
+	}
+	.w-stone svg {
+		inset: 0 auto auto 56%;
+		translate: -50% 0;
+	}
+	.w-turn {
+		inset: auto auto 0 0;
+	}
+	.w-views,
+	.w-rules,
+	.w-try,
+	.w-end {
+		padding-block: 3.5rem;
+	}
+	.w-views ul {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.w-views li:nth-child(odd) {
+		border: 0;
+		padding-inline-start: 0;
+	}
+	.w-views li:nth-child(n + 3) {
+		border-block-start: 1px solid var(--line);
+	}
+	.w-views li {
+		padding-block-end: 2rem;
+	}
+	.w-head,
+	.w-try,
+	.w-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (48rem <= width < 62rem) {
+	.k-home .k-hero {
+		grid-template-columns: minmax(0, 28rem) minmax(0, 1fr);
+		min-block-size: 40rem;
+	}
+	.w-stone {
+		--tall: min(calc(100svh - 9.5rem), 58vw);
+
+		block-size: auto;
+		margin-block-start: 0;
+	}
+	.w-stone svg {
+		inset: 50% auto auto 50%;
+		translate: -50% -50%;
+	}
+	.w-turn {
+		inset: auto 0 -1.5rem auto;
+	}
+	.w-turn input {
+		inline-size: 6rem;
+	}
+}
+@media (width < 40rem) {
+	.w-views ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.w-views ul > li:nth-child(n) {
+		border-inline: 0;
+		padding-inline: 0;
+	}
+	.w-views li + li {
+		border-block-start: 1px solid var(--line);
+	}
+	.w-rules tr {
+		column-gap: 1rem;
+		display: grid;
+		grid-template-columns: 5.5rem minmax(0, 1fr);
+		padding-block: 0.75rem;
+	}
+	.w-rules td,
+	.w-rules td:first-child {
+		inline-size: auto;
+		padding: 0;
+	}
+	.w-rules td:first-child {
+		grid-row: 1 / span 3;
+	}
+	.w-rules td:last-child {
+		text-align: start;
+	}
+}

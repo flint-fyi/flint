@@ -1,0 +1,665 @@
+@import "./fonts.css";
+@import "../../kits/demo/base.css";
+/*
+You configure Flint before you've read a word about it: a board of every plugin's presets, and a real flint.config.ts beside it that writes itself as you press. Rule pages have a small piece of the same thing, with the lines that turn that rule on.
+Type: Wix Madefor Text, plain and even like a control panel's lettering, with Red Hat Mono. Palette: white and slate, with a bright cyan-blue that only ever means "on" or "press this".
+Spacing and shape: a board on a strict grid with 4px corners, next to a file that runs the full height of the window.
+*/
+:root {
+	--sans: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+	--display: var(--sans);
+	--mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--weight-heading: 600;
+	--radius: 0.375rem;
+	--radius-small: 0.25rem;
+	--radius-button: 0.25rem;
+	--mark: url("/__gallery/themes/config-builder/logo-dark.svg");
+	--gutter: clamp(1.25rem, 3vw, 3rem);
+	--sl-nav-height: 3.75rem;
+
+	--page: #10161c;
+	--surface: #1f2932;
+	--raised: #18212a;
+	--ink: #eff5f9;
+	--text: #bccad5;
+	--muted: #8b9dab;
+	--line: #26323c;
+	--line-strong: #445563;
+	--accent: #5fcbf5;
+	--accent-soft: #103a4d;
+	--button: #35bdf0;
+	--button-hover: #66cff6;
+	--button-text: #03222f;
+	--bad: #ff8a78;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23ff8a78' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #3a2020;
+	--good: #86d4a0;
+	--good-soft: #1c3a2a;
+	--code: #d3dfe8;
+	--code-keyword: #5fcbf5;
+	--code-string: #a8d99b;
+	--code-function: #eff5f9;
+	--code-type: #93b7ff;
+	--code-constant: #f3b982;
+	--code-comment: #8b9dab;
+	--code-quiet: #8b9dab;
+	--off: #1f2932;
+	--off-hover: #2b3843;
+}
+
+:root[data-theme="light"] {
+	--mark: url("/__gallery/themes/config-builder/logo-light.svg");
+
+	--page: #fff;
+	--surface: #edf2f6;
+	--raised: #f1f5f8;
+	--ink: #121c25;
+	--text: #42525f;
+	--muted: #5b6c7a;
+	--line: #dfe7ed;
+	--line-strong: #aebcc8;
+	--accent: #006f9f;
+	--accent-soft: #d3f0fc;
+	--button: #0cb0ea;
+	--button-hover: #3bc3f3;
+	--button-text: #021d29;
+	--bad: #c8321c;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23c8321c' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #ffe8e2;
+	--good: #1c7340;
+	--good-soft: #d8f0e0;
+	--code: #2b3a46;
+	--code-keyword: #006f9f;
+	--code-string: #2b6e2f;
+	--code-function: #121c25;
+	--code-type: #2b4fc0;
+	--code-constant: #9a4b00;
+	--code-comment: #5b6c7a;
+	--code-quiet: #5b6c7a;
+	--off: #e9eff4;
+	--off-hover: #d8e2ea;
+}
+
+/* Homepage */
+
+:root .b-hero {
+	display: grid;
+	grid-template-areas: "file title" "file board";
+	grid-template-columns: minmax(27rem, 40vw) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+}
+
+:root .b-tool {
+	display: contents;
+}
+
+:root .b-title {
+	grid-area: title;
+	padding: clamp(1.75rem, 5vh, 3.5rem) var(--gutter) 0;
+}
+
+:root .b-title h1 {
+	font-size: clamp(2.25rem, 3.4vw, 4rem);
+	font-weight: 600;
+	letter-spacing: -0.045em;
+	line-height: 1.05;
+	max-width: 17em;
+}
+
+:root .b-title p {
+	margin-top: 0.875rem;
+	max-width: 40rem;
+	text-wrap: pretty;
+}
+
+:root .b-title .b-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	margin-top: 1.125rem;
+}
+
+:root .b-pick {
+	grid-area: board;
+	padding: clamp(1.25rem, 3.5vh, 2.25rem) var(--gutter) 2rem;
+}
+
+:root .b-result {
+	background: var(--raised);
+	display: flex;
+	flex-direction: column;
+	grid-area: file;
+	height: calc(100vh - var(--sl-nav-height) - 2.375rem);
+	max-height: 62rem;
+	min-height: 40rem;
+	padding: 1.5rem var(--gutter) 1.25rem;
+	position: sticky;
+	top: var(--sl-nav-height);
+}
+
+:root .b-head {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	justify-content: space-between;
+	min-height: 2rem;
+}
+
+:root .b-head h2 {
+	font-size: 1.0625rem;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	line-height: 1.4;
+}
+
+:root .b-head p {
+	display: flex;
+	gap: 0.375rem;
+}
+
+:root .b-head button {
+	border-radius: var(--radius-small);
+	box-shadow: inset 0 0 0 1px var(--line-strong);
+	color: var(--ink);
+	font-size: 0.875rem;
+	font-weight: 550;
+	padding: 0.25rem 0.75rem;
+}
+
+:root .b-head button:hover {
+	background: var(--off-hover);
+}
+
+:root .b-file {
+	min-height: 0;
+}
+
+:root .b-result .b-file {
+	flex: 1;
+	margin-inline: calc(var(--gutter) * -1);
+	margin-top: 0.75rem;
+	overflow: auto;
+	scrollbar-width: thin;
+}
+
+:root .b-file .d-code {
+	font-size: 0.875rem;
+	line-height: 1.6;
+}
+
+:root .b-result .d-code {
+	font-size: clamp(0.8125rem, 1.01vw, 1.0625rem);
+	min-width: max-content;
+	overflow: visible;
+}
+
+:root .b-result .d-line {
+	display: block;
+	padding-inline: var(--gutter);
+	position: relative;
+}
+
+:root .b-result .d-line[data-new]::before {
+	animation: b-new 1400ms ease-out both;
+	background: var(--accent-soft);
+	content: "";
+	inset: 0;
+	position: absolute;
+	z-index: -1;
+}
+
+:root .b-result .d-code {
+	isolation: isolate;
+}
+
+:root[data-motion="reduced"] .b-result .d-line[data-new]::before {
+	animation: none;
+	opacity: 0;
+}
+
+@keyframes b-new {
+	from,
+	40% {
+		opacity: 1;
+	}
+
+	to {
+		opacity: 0;
+	}
+}
+
+:root .b-total {
+	align-items: baseline;
+	border-top: 1px solid var(--line-strong);
+	color: var(--ink);
+	display: flex;
+	gap: 0.75rem;
+	margin-top: 0.75rem;
+	padding-top: 0.5rem;
+}
+
+:root .b-total b {
+	font-size: clamp(4rem, 7.4vw, 8.5rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 550;
+	letter-spacing: -0.065em;
+	line-height: 1;
+}
+
+:root .b-total span {
+	font-size: 1.375rem;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+}
+
+/* The board */
+
+:root .b-board {
+	border-collapse: separate;
+	border-spacing: 0 3px;
+	display: table;
+	margin: 0.625rem 0 0;
+	table-layout: fixed;
+	width: 100%;
+}
+
+:root .b-board :is(td, th) {
+	border: 0;
+	padding: 0 0 0 3px;
+	text-align: start;
+}
+
+:root .b-board thead th {
+	color: var(--muted);
+	font-size: clamp(0.75rem, 0.95vw, 0.875rem);
+	font-weight: 500;
+	hyphens: none;
+	line-height: 1.25;
+	padding-bottom: 0.375rem;
+	padding-inline-start: 0.375rem;
+	vertical-align: bottom;
+}
+
+:root .b-board :is(thead, tbody) th:first-child {
+	padding-inline: 0 0.5rem;
+	width: 25%;
+}
+
+:root .b-board tbody th {
+	color: var(--ink);
+	font-size: clamp(0.875rem, 1.1vw, 1.0625rem);
+	font-weight: 550;
+}
+
+:root .b-board th a {
+	text-decoration: none;
+}
+
+:root .b-board th a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+:root .b-board button {
+	background: var(--off);
+	border-radius: var(--radius-small);
+	color: var(--text);
+	display: block;
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+	height: clamp(1.875rem, 4.2vh, 3rem);
+	padding: 0 0.625rem;
+	text-align: start;
+	width: 100%;
+}
+
+:root .b-board button:hover {
+	background: var(--off-hover);
+	color: var(--ink);
+}
+
+:root .b-board button[aria-pressed="true"] {
+	background: var(--button);
+	color: var(--button-text);
+	font-weight: 700;
+}
+
+:root .b-board button[aria-pressed="true"]:hover {
+	background: var(--button-hover);
+}
+
+:root .b-later {
+	color: var(--muted);
+	font-size: 0.875rem;
+	margin-top: 0.75rem;
+}
+
+/* What it turns on */
+
+:root .b-on {
+	border-top: 1px solid var(--line);
+	padding: clamp(3rem, 8vh, 5.5rem) var(--gutter);
+}
+
+:root .b-on-title {
+	align-items: end;
+	display: grid;
+	gap: 1rem 4rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+}
+
+:root :is(.b-on, .b-tune) h2 {
+	font-size: clamp(2.25rem, 4.6vw, 5rem);
+	font-weight: 600;
+	letter-spacing: -0.05em;
+	line-height: 1;
+}
+
+:root .b-on ul {
+	column-gap: 1.5rem;
+	column-rule: 1px solid var(--line);
+	columns: 5 13rem;
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	margin-top: 2.5rem;
+}
+
+:root .b-on li {
+	break-inside: avoid;
+}
+
+:root .b-on li a {
+	color: var(--ink);
+	display: block;
+	padding-block: 0.15625rem;
+	text-decoration: none;
+}
+
+:root .b-on li span {
+	color: var(--muted);
+}
+
+:root .b-on li a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+:root .b-tune {
+	align-items: center;
+	background: var(--raised);
+	display: grid;
+	gap: 2.5rem 5rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	padding: clamp(4rem, 11vh, 7.5rem) var(--gutter);
+}
+
+:root .b-tune p {
+	font-size: 1.125rem;
+	margin-top: 1.25rem;
+	max-width: 36rem;
+}
+
+:root .b-tune .d-code {
+	font-size: clamp(0.875rem, 1.25vw, 1.1875rem);
+}
+
+:root :is(.b-tune, .b-more, .b-later) p a,
+:root .b-later a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .b-more {
+	display: grid;
+	gap: 2.5rem 5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: clamp(3rem, 8vh, 5rem) var(--gutter) 2rem;
+}
+
+:root .b-more h2 {
+	font-size: 1.5rem;
+}
+
+:root .b-more p {
+	margin-top: 0.75rem;
+	max-width: 34rem;
+}
+
+:root .b-more p:last-child {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+
+:root .d-sponsors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.75rem;
+	margin-top: 0.875rem;
+}
+
+:root .d-sponsors a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 550;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+:root .d-sponsors img {
+	border-radius: var(--radius-small);
+	height: 2rem;
+	width: 2rem;
+}
+
+@media (width < 64rem) {
+	:root .b-hero {
+		grid-template-areas: "title" "board" "file";
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:root .b-result {
+		height: auto;
+		max-height: none;
+		min-height: 0;
+		position: static;
+	}
+
+	:root .b-result .b-file {
+		min-height: 20rem;
+	}
+
+	:root :is(.b-on-title, .b-tune, .b-more) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* On a phone, each plugin is a row of labelled buttons. */
+@media (width < 44rem) {
+	:root .b-board :is(table, tbody),
+	:root .b-board {
+		display: block;
+	}
+
+	/* Hundreds of names in one column are too far to scroll past. */
+	:root .b-on ul {
+		border-block: 1px solid var(--line);
+		max-height: 28rem;
+		overflow-y: auto;
+		padding-block: 0.5rem;
+	}
+
+	:root .b-board tbody th {
+		font-size: 1rem;
+	}
+
+	:root .b-board thead {
+		display: none;
+	}
+
+	:root .b-board tr {
+		border-top: 1px solid var(--line);
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		padding-block: 0.625rem;
+	}
+
+	:root .b-board tbody th:first-child {
+		width: 100%;
+	}
+
+	:root .b-board td {
+		padding: 0;
+	}
+
+	:root .b-board td:empty {
+		display: none;
+	}
+
+	:root .b-board button {
+		height: 2.25rem;
+	}
+
+	:root .b-board button::before {
+		content: attr(data-preset) " ";
+		font-weight: 550;
+	}
+}
+
+/* Rules: the lines that turn this one on. */
+
+:root .sl-markdown-content .details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.5rem;
+	margin-top: 1rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dt::after {
+	content: "";
+}
+
+:root .sl-markdown-content .details dd {
+	display: flex;
+	flex-wrap: wrap;
+	font-weight: 600;
+	gap: 0 0.875rem;
+	margin-inline-end: 1.25rem;
+}
+
+.b-rule {
+	background: var(--raised);
+	border-radius: var(--radius);
+	margin-top: 1.5rem;
+	padding: 0.875rem 1.25rem 1rem;
+}
+
+.b-rule-head {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	justify-content: space-between;
+}
+
+:root .b-rule h2:not(:where(.x *)) {
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 1rem;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+
+.b-rule [role="tablist"] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+
+.b-rule [role="tab"] {
+	background: var(--off);
+	border: 0;
+	border-radius: var(--radius-small);
+	color: var(--text);
+	cursor: pointer;
+	font: 500 0.875rem / 1.4 var(--sans);
+	padding: 0.25rem 0.75rem;
+}
+
+:root[data-theme="light"] .b-rule [role="tab"] {
+	background: #dfe8ef;
+}
+
+.b-rule [role="tab"]:hover {
+	background: var(--off-hover);
+	color: var(--ink);
+}
+
+:root .b-rule [role="tab"][aria-selected="true"] {
+	background: var(--button);
+	color: var(--button-text);
+	font-weight: 650;
+}
+
+:root .b-rule .d-code {
+	margin: 0.875rem 0 0;
+	min-height: 5rem;
+}
+
+:root .b-rule .d-line {
+	display: block;
+}
+
+.b-rule-foot {
+	color: var(--muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 0.25rem 1.25rem;
+	margin: 0.625rem 0 0;
+}
+
+.b-rule-foot a,
+.b-rule-foot button {
+	background: none;
+	border: 0;
+	color: var(--accent);
+	cursor: pointer;
+	font: inherit;
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .tablist-wrapper ul {
+	gap: 1.25rem;
+}
+
+:root .tab > [role="tab"] {
+	padding-inline: 0;
+}
+
+:root .d-messages {
+	background: var(--ec-codeBg);
+	border-radius: 0 0 var(--radius) var(--radius);
+	margin-top: calc(var(--radius) * -1);
+	padding: 0.125rem 1.125rem 0.875rem;
+	position: relative;
+}
+
+:root [data-verdict="bad"] .d-message {
+	color: var(--bad);
+}

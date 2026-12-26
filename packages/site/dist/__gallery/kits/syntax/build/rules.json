@@ -1,0 +1,5011 @@
+{
+"/rules/astro/clientonlydirectivevalues/": {
+"name": "clientOnlyDirectiveValues",
+"lede": "Reports client:only directives without a value, or with a value whose type cannot be a renderer hint string.",
+"presets": [
+"logical"
+],
+"plugin": "Astro",
+"phref": "/rules/astro/"
+},
+"/rules/astro/sethtmldirectives/": {
+"name": "setHtmlDirectives",
+"lede": "Reports using Astro's set:html directive, which injects content without escaping.",
+"presets": [
+"security"
+],
+"plugin": "Astro",
+"phref": "/rules/astro/"
+},
+"/rules/browser/alerts/": {
+"name": "alerts",
+"lede": "Reports uses of the global alert/confirm/prompt dialog APIs.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/classlisttoggles/": {
+"name": "classListToggles",
+"lede": "Prefer using classList.toggle() over conditional classList.add() and classList.remove().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/documentcookies/": {
+"name": "documentCookies",
+"lede": "Reports uses of document.cookie which can be error-prone and has security implications.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/documentdomains/": {
+"name": "documentDomains",
+"lede": "Reports uses of document.domain which relaxes same-origin protections.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/documentwrites/": {
+"name": "documentWrites",
+"lede": "Reports uses of document.write() and document.writeln() which block HTML parsing.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/eventlistenersubscriptions/": {
+"name": "eventListenerSubscriptions",
+"lede": "Prefer addEventListener over assigning to on* event handler properties.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/implicitglobals/": {
+"name": "implicitGlobals",
+"lede": "Prevents implicit global variable declarations in browser scripts.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/keyboardeventkeys/": {
+"name": "keyboardEventKeys",
+"lede": "Prefer KeyboardEvent.key over deprecated properties like keyCode, charCode, and which.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/nodeappendmethods/": {
+"name": "nodeAppendMethods",
+"lede": "Prefer modern DOM append/prepend methods over appendChild/insertBefore.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/nodedatasetaccesses/": {
+"name": "nodeDatasetAccesses",
+"lede": "Prefer using element.dataset over getAttribute/setAttribute for data-* attributes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/nodemodificationmethods/": {
+"name": "nodeModificationMethods",
+"lede": "Prefer modern DOM APIs like .replaceWith() and .before() over legacy methods like .replaceChild() and .insertBefore().",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/nodequerymethods/": {
+"name": "nodeQueryMethods",
+"lede": "Prefer modern querySelector and querySelectorAll over legacy DOM query methods.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/noderemovemethods/": {
+"name": "nodeRemoveMethods",
+"lede": "Prefer the modern node.remove() method over the legacy parentNode.removeChild(node) API.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/nodetextcontents/": {
+"name": "nodeTextContents",
+"lede": "Prefer textContent over innerText for DOM nodes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/removeeventlistenerexpressions/": {
+"name": "removeEventListenerExpressions",
+"lede": "Disallow inline function expressions in removeEventListener calls.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/scripturls/": {
+"name": "scriptUrls",
+"lede": "Reports javascript: URLs that can act as a form of eval.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/browser/windowmessagingtargetorigin/": {
+"name": "windowMessagingTargetOrigin",
+"lede": "Requires specifying the targetOrigin argument when calling window.postMessage().",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Browser",
+"phref": "/rules/browser/"
+},
+"/rules/changesets/summarycasing/": {
+"name": "summaryCasing",
+"lede": "Reports changeset summaries that don't start with the configured letter case.",
+"presets": [
+"stylistic"
+],
+"plugin": "Changesets",
+"phref": "/rules/changesets/"
+},
+"/rules/changesets/summarypunctuation/": {
+"name": "summaryPunctuation",
+"lede": "Reports changeset summaries that don't match the configured ending punctuation.",
+"presets": [
+"stylistic"
+],
+"plugin": "Changesets",
+"phref": "/rules/changesets/"
+},
+"/rules/changesets/summaryreadability/": {
+"name": "summaryReadability",
+"lede": "Reports changeset summaries that are missing or start with a conventional commit prefix.",
+"presets": [
+"logical"
+],
+"plugin": "Changesets",
+"phref": "/rules/changesets/"
+},
+"/rules/css/hexcolorvalidity/": {
+"name": "hexColorValidity",
+"lede": "Reports hex colors with invalid values.",
+"presets": [
+"logical"
+],
+"plugin": "CSS",
+"phref": "/rules/css/"
+},
+"/rules/flint/getstartsourcefile/": {
+"name": "getStartSourceFile",
+"lede": "Requires passing sourceFile to getStart() for better performance.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/invalidcodelines/": {
+"name": "invalidCodeLines",
+"lede": "Reports cases for invalid code that isn't formatted across lines.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/missingplaceholders/": {
+"name": "missingPlaceholders",
+"lede": "Reports context.report() calls missing data for message placeholders.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/nodepropertyinchecks/": {
+"name": "nodePropertyInChecks",
+"lede": "Disallows using the in operator to check properties on TypeScript nodes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/placeholderformats/": {
+"name": "placeholderFormats",
+"lede": "Reports and auto-fixes message placeholders that are not formatted as {{ placeholder }}.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/pluginruleordering/": {
+"name": "pluginRuleOrdering",
+"lede": "Reports Flint plugin rules arrays that are not sorted alphabetically.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/rulecreationmethods/": {
+"name": "ruleCreationMethods",
+"lede": "Reports plugin rules created directly with language instead of through RuleCreator.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/strictpresetsupersets/": {
+"name": "strictPresetSupersets",
+"lede": "Reports rules in a base preset that are missing from that preset's Strict variant.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/testcaseduplicates/": {
+"name": "testCaseDuplicates",
+"lede": "Reports test cases that are identical to previous test cases.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/testcasenameduplicates/": {
+"name": "testCaseNameDuplicates",
+"lede": "Reports test cases that have the same name as a previous test case.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/testcasenonstaticcode/": {
+"name": "testCaseNonStaticCode",
+"lede": "Test case code should be a static string literal.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/testcaseonlyflags/": {
+"name": "testCaseOnlyFlags",
+"lede": "Reports test cases that are marked only: true.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/testshorthands/": {
+"name": "testShorthands",
+"lede": "Test cases with only a code property can use string shorthand syntax instead of object literal syntax.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/flint/unusedmessageids/": {
+"name": "unusedMessageIds",
+"lede": "Reports message IDs defined in the messages object that are never used in recognized report calls.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Flint",
+"phref": "/rules/flint/"
+},
+"/rules/json/keyduplicates/": {
+"name": "keyDuplicates",
+"lede": "Reports unnecessary duplicate keys that override previous values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSON",
+"phref": "/rules/json/"
+},
+"/rules/json/keynormalization/": {
+"name": "keyNormalization",
+"lede": "Reports object keys that are not normalized using Unicode normalization forms.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSON",
+"phref": "/rules/json/"
+},
+"/rules/json/valuesafety/": {
+"name": "valueSafety",
+"lede": "Reports JSON values that are unsafe for data interchange.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSON",
+"phref": "/rules/json/"
+},
+"/rules/jsx/accesskeys/": {
+"name": "accessKeys",
+"lede": "Disallow the use of the accessKey / accesskey attribute on JSX elements.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/alttexts/": {
+"name": "altTexts",
+"lede": "Reports elements that require alt text but are missing it.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/anchorambiguoustext/": {
+"name": "anchorAmbiguousText",
+"lede": "Reports anchor elements with ambiguous text that doesn't describe the link destination.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/anchorcontent/": {
+"name": "anchorContent",
+"lede": "Reports anchor elements without accessible content.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/anchorvalidity/": {
+"name": "anchorValidity",
+"lede": "Reports invalid usage of anchor elements.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariaactivedescendanttabindex/": {
+"name": "ariaActiveDescendantTabIndex",
+"lede": "Reports elements with aria-activedescendant without tabIndex.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariahiddenfocusables/": {
+"name": "ariaHiddenFocusables",
+"lede": "Reports elements with aria-hidden='true' that are focusable.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariaprops/": {
+"name": "ariaProps",
+"lede": "Reports invalid ARIA properties.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariaproptypes/": {
+"name": "ariaPropTypes",
+"lede": "Reports ARIA properties with invalid value types.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariarolevalidity/": {
+"name": "ariaRoleValidity",
+"lede": "Reports invalid or abstract ARIA roles.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/ariaunsupportedelements/": {
+"name": "ariaUnsupportedElements",
+"lede": "Reports ARIA attributes on elements that don't support them.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/autocomplete/": {
+"name": "autocomplete",
+"lede": "Ensure the autocomplete attribute is correct and suitable for the form field.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/autofocusprops/": {
+"name": "autoFocusProps",
+"lede": "Reports autoFocus props that are not set to false.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/booleanvalues/": {
+"name": "booleanValues",
+"lede": "Prefer shorthand boolean attributes over explicit {true} values in JSX.",
+"presets": [
+"stylistic"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/bracedstatements/": {
+"name": "bracedStatements",
+"lede": "Disallow unnecessary JSX curly braces around literals and JSX elements.",
+"presets": [
+"stylistic"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/buttontypes/": {
+"name": "buttonTypes",
+"lede": "Reports button elements without an explicit type attribute.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/childrenprops/": {
+"name": "childrenProps",
+"lede": "Reports usage of the children prop.",
+"presets": [
+"stylistic"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/clickeventkeyevents/": {
+"name": "clickEventKeyEvents",
+"lede": "Reports onClick without keyboard event handlers.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/commenttextnodes/": {
+"name": "commentTextNodes",
+"lede": "Reports JSX text nodes that contain comment syntax but are rendered as text.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/distractingelements/": {
+"name": "distractingElements",
+"lede": "Reports distracting elements like <marquee> and <blink>.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/elementchildrenvalidity/": {
+"name": "elementChildrenValidity",
+"lede": "Reports void DOM elements that have children, which is invalid HTML.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/headingcontents/": {
+"name": "headingContents",
+"lede": "Reports heading elements without accessible content.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/htmllangs/": {
+"name": "htmlLangs",
+"lede": "Reports <html> elements without a lang prop.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/iframetitles/": {
+"name": "iframeTitles",
+"lede": "Reports <iframe> elements without a title prop.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/interactiveelementroles/": {
+"name": "interactiveElementRoles",
+"lede": "Reports interactive elements with non-interactive ARIA roles.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/interactiveelementsfocusable/": {
+"name": "interactiveElementsFocusable",
+"lede": "Reports interactive elements that are not focusable via keyboard.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/labelassociatedcontrols/": {
+"name": "labelAssociatedControls",
+"lede": "Reports <label> elements without an associated control element.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/langvalidity/": {
+"name": "langValidity",
+"lede": "Reports invalid lang attribute values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/mediacaptions/": {
+"name": "mediaCaptions",
+"lede": "Reports media elements without captions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/mouseeventkeyevents/": {
+"name": "mouseEventKeyEvents",
+"lede": "Reports mouse events without corresponding keyboard events.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/noninteractiveelementinteractions/": {
+"name": "nonInteractiveElementInteractions",
+"lede": "Reports non-interactive elements with interactive event handlers.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/noninteractiveelementroles/": {
+"name": "nonInteractiveElementRoles",
+"lede": "Reports non-interactive elements with interactive ARIA roles.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/noninteractiveelementtabindexes/": {
+"name": "nonInteractiveElementTabIndexes",
+"lede": "Reports non-interactive elements with positive or zero tabIndex values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/roleredundancies/": {
+"name": "roleRedundancies",
+"lede": "Reports redundant ARIA roles on elements with implicit roles.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/rolerequiredariaprops/": {
+"name": "roleRequiredAriaProps",
+"lede": "Reports ARIA roles missing their required ARIA properties.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/rolesupportedariaprops/": {
+"name": "roleSupportedAriaProps",
+"lede": "Reports ARIA properties that are not supported by an element's role.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/roletags/": {
+"name": "roleTags",
+"lede": "Reports ARIA roles that have semantic HTML element equivalents.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/scopeprops/": {
+"name": "scopeProps",
+"lede": "Reports scope props on non-th elements.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/staticelementinteractions/": {
+"name": "staticElementInteractions",
+"lede": "Reports static elements with event handlers that lack ARIA roles.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/svgtitles/": {
+"name": "svgTitles",
+"lede": "Reports <svg> elements without a <title> child element.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/tabindexpositivevalues/": {
+"name": "tabIndexPositiveValues",
+"lede": "Reports positive tabIndex values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/unescapedentities/": {
+"name": "unescapedEntities",
+"lede": "Disallow unescaped HTML entities in JSX text that may cause rendering issues.",
+"presets": [
+"stylistic"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/jsx/unnecessaryfragments/": {
+"name": "unnecessaryFragments",
+"lede": "Disallow unnecessary JSX fragments that wrap a single child or have no children.",
+"presets": [
+"stylistic"
+],
+"plugin": "JSX",
+"phref": "/rules/jsx/"
+},
+"/rules/md/bareurls/": {
+"name": "bareUrls",
+"lede": "Reports bare URLs that should be formatted as autolinks or links.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/definitioncontents/": {
+"name": "definitionContents",
+"lede": "Reports definitions with empty URLs or only empty fragments.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/definitionduplicates/": {
+"name": "definitionDuplicates",
+"lede": "Reports duplicate definition identifiers (case-insensitive).",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/definitionuses/": {
+"name": "definitionUses",
+"lede": "Reports unused reference definitions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/fencedcodelanguages/": {
+"name": "fencedCodeLanguages",
+"lede": "Reports fenced code blocks without a language specified.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/headingincrements/": {
+"name": "headingIncrements",
+"lede": "Reports heading levels incrementing by more than one.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/headingrootduplicates/": {
+"name": "headingRootDuplicates",
+"lede": "Reports multiple H1 headings in the same document.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/imagealttexts/": {
+"name": "imageAltTexts",
+"lede": "Reports images without alternative text.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/imagecontents/": {
+"name": "imageContents",
+"lede": "Reports images with empty URLs or only empty fragments.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/labelreferences/": {
+"name": "labelReferences",
+"lede": "Reports missing label references.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/labelreferencevalidity/": {
+"name": "labelReferenceValidity",
+"lede": "Reports invalid label references with whitespace.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/linkcontents/": {
+"name": "linkContents",
+"lede": "Reports links with empty URLs or only empty fragments.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/linkfragments/": {
+"name": "linkFragments",
+"lede": "Reports link fragments that don't exist in the document.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/mediasyntaxreversals/": {
+"name": "mediaSyntaxReversals",
+"lede": "Reports reversed link and image syntax in Markdown.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/referencelikeurls/": {
+"name": "referenceLikeUrls",
+"lede": "Reports resource links/images with URLs that match definition identifiers.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/md/tablecolumncounts/": {
+"name": "tableColumnCounts",
+"lede": "Reports table rows with column counts that don't match the header.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Markdown",
+"phref": "/rules/md/"
+},
+"/rules/node/assertstrict/": {
+"name": "assertStrict",
+"lede": "Prefer strict assertion mode from Node.js for better error messages and behavior.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/assertstyles/": {
+"name": "assertStyles",
+"lede": "Prefer assert.ok() over assert() for explicit intent and better readability.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/blobreadingmethods/": {
+"name": "blobReadingMethods",
+"lede": "Prefer direct Blob reading methods over wrapping in Response for simpler code.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/bufferallocators/": {
+"name": "bufferAllocators",
+"lede": "Prefer modern Buffer allocation methods over the deprecated Buffer constructor.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/consolespaces/": {
+"name": "consoleSpaces",
+"lede": "Disallow leading or trailing spaces in console method string arguments.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/eventclasses/": {
+"name": "eventClasses",
+"lede": "Prefer EventTarget over EventEmitter for cross-platform compatibility.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/exportsassignments/": {
+"name": "exportsAssignments",
+"lede": "Prevent assignment to the exports variable in CommonJS modules.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/filepathsfromimportmeta/": {
+"name": "filePathsFromImportMeta",
+"lede": "Prefer import.meta.dirname and import.meta.filename over legacy file path techniques.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/jsonfilereads/": {
+"name": "jsonFileReads",
+"lede": "Prefer reading JSON files as buffers when using JSON.parse for better performance.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/nodeprotocols/": {
+"name": "nodeProtocols",
+"lede": "Prefer the node: protocol prefix for Node.js built-in modules for clarity and consistency.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/node/processexits/": {
+"name": "processExits",
+"lede": "Prevent direct use of process.exit() for better error handling and testing.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Node.js",
+"phref": "/rules/node/"
+},
+"/rules/package-json/attribution/": {
+"name": "attribution",
+"lede": "Enforces that package.json declares author or contributor attribution.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/authorpresence/": {
+"name": "authorPresence",
+"lede": "Enforces that the author property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/authorvalidity/": {
+"name": "authorValidity",
+"lede": "Enforces that the author property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/binnamecasing/": {
+"name": "binNameCasing",
+"lede": "Enforce that names for bin properties are in kebab case.",
+"presets": [
+"stylistic"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/binpresence/": {
+"name": "binPresence",
+"lede": "Enforces that the bin property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/binvalidity/": {
+"name": "binValidity",
+"lede": "Enforces that the bin property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/browserpresence/": {
+"name": "browserPresence",
+"lede": "Enforces that the browser property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/browservalidity/": {
+"name": "browserValidity",
+"lede": "Enforces that the browser property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/bugspresence/": {
+"name": "bugsPresence",
+"lede": "Enforces that the bugs property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/bugsvalidity/": {
+"name": "bugsValidity",
+"lede": "Enforces that the bugs property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/bundledependenciespresence/": {
+"name": "bundleDependenciesPresence",
+"lede": "Enforces that the bundleDependencies property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/bundledependenciesvalidity/": {
+"name": "bundleDependenciesValidity",
+"lede": "Enforces that the bundleDependencies (also: bundledDependencies) property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/configpresence/": {
+"name": "configPresence",
+"lede": "Enforces that the config property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/configvalidity/": {
+"name": "configValidity",
+"lede": "Enforces that the config property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/contributorspresence/": {
+"name": "contributorsPresence",
+"lede": "Enforces that the contributors property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/contributorsvalidity/": {
+"name": "contributorsValidity",
+"lede": "Enforces that the contributors property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/cpupresence/": {
+"name": "cpuPresence",
+"lede": "Enforces that the cpu property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/cpuvalidity/": {
+"name": "cpuValidity",
+"lede": "Enforces that the cpu property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/dependenciespresence/": {
+"name": "dependenciesPresence",
+"lede": "Enforces that the dependencies property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/dependenciesvalidity/": {
+"name": "dependenciesValidity",
+"lede": "Enforces that the dependencies property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/dependencyuniqueness/": {
+"name": "dependencyUniqueness",
+"lede": "Reports dependency names that are declared more than once in package.json.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/descriptionpresence/": {
+"name": "descriptionPresence",
+"lede": "Enforces that the description property is present.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/descriptionvalidity/": {
+"name": "descriptionValidity",
+"lede": "Enforces that the description property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/devdependenciespresence/": {
+"name": "devDependenciesPresence",
+"lede": "Enforces that the devDependencies property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/devdependenciesvalidity/": {
+"name": "devDependenciesValidity",
+"lede": "Enforces that the devDependencies property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/devenginespresence/": {
+"name": "devEnginesPresence",
+"lede": "Enforces that the devEngines property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/devenginesvalidity/": {
+"name": "devEnginesValidity",
+"lede": "Enforces that the devEngines property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/directoriespresence/": {
+"name": "directoriesPresence",
+"lede": "Enforces that the directories property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/directoriesvalidity/": {
+"name": "directoriesValidity",
+"lede": "Enforces that the directories property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/emptyfields/": {
+"name": "emptyFields",
+"lede": "Reports empty package.json fields that do not add package metadata.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/enginespresence/": {
+"name": "enginesPresence",
+"lede": "Enforces that the engines property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/enginesvalidity/": {
+"name": "enginesValidity",
+"lede": "Enforces that the engines property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/exportspresence/": {
+"name": "exportsPresence",
+"lede": "Enforces that the exports property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/exportssubpathsstyle/": {
+"name": "exportsSubpathsStyle",
+"lede": "Enforce consistent root exports subpath style in package.json.",
+"presets": [
+"stylistic"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/exportsvalidity/": {
+"name": "exportsValidity",
+"lede": "Enforces that the exports property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/filespresence/": {
+"name": "filesPresence",
+"lede": "Enforces that the files property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/filesredundancy/": {
+"name": "filesRedundancy",
+"lede": "Reports package.json files entries that npm already includes.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/filesvalidity/": {
+"name": "filesValidity",
+"lede": "Enforces that the files property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/fundingpresence/": {
+"name": "fundingPresence",
+"lede": "Enforces that the funding property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/fundingvalidity/": {
+"name": "fundingValidity",
+"lede": "Enforces that the funding property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/gypfilepresence/": {
+"name": "gypfilePresence",
+"lede": "Enforces that the gypfile property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/gypfilevalidity/": {
+"name": "gypfileValidity",
+"lede": "Enforces that the gypfile property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/homepagepresence/": {
+"name": "homepagePresence",
+"lede": "Enforces that the homepage property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/homepagevalidity/": {
+"name": "homepageValidity",
+"lede": "Enforces that the homepage property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/keywordspresence/": {
+"name": "keywordsPresence",
+"lede": "Enforces that the keywords property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/keywordsvalidity/": {
+"name": "keywordsValidity",
+"lede": "Enforces that the keywords property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/libcpresence/": {
+"name": "libcPresence",
+"lede": "Enforces that the libc property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/libcvalidity/": {
+"name": "libcValidity",
+"lede": "Enforces that the libc property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/licensepresence/": {
+"name": "licensePresence",
+"lede": "Enforces that the license property is present.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/licensevalidity/": {
+"name": "licenseValidity",
+"lede": "Enforces that the license property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/mainpresence/": {
+"name": "mainPresence",
+"lede": "Enforces that the main property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/mainvalidity/": {
+"name": "mainValidity",
+"lede": "Enforces that the main property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/manpresence/": {
+"name": "manPresence",
+"lede": "Enforces that the man property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/manvalidity/": {
+"name": "manValidity",
+"lede": "Enforces that the man property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/modulepresence/": {
+"name": "modulePresence",
+"lede": "Enforces that the module property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/modulevalidity/": {
+"name": "moduleValidity",
+"lede": "Enforces that the module property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/namepresence/": {
+"name": "namePresence",
+"lede": "Enforces that the name property is present.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/namevalidity/": {
+"name": "nameValidity",
+"lede": "Enforces that the name property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/optionaldependenciespresence/": {
+"name": "optionalDependenciesPresence",
+"lede": "Enforces that the optionalDependencies property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/optionaldependenciesvalidity/": {
+"name": "optionalDependenciesValidity",
+"lede": "Enforces that the optionalDependencies property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/ospresence/": {
+"name": "osPresence",
+"lede": "Enforces that the os property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/osvalidity/": {
+"name": "osValidity",
+"lede": "Enforces that the os property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/packagemanagerpresence/": {
+"name": "packageManagerPresence",
+"lede": "Enforces that the packageManager property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/packagemanagervalidity/": {
+"name": "packageManagerValidity",
+"lede": "Enforces that the packageManager property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciesinstallation/": {
+"name": "peerDependenciesInstallation",
+"lede": "Enforces that peer dependencies are installed through devDependencies.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciesmetapresence/": {
+"name": "peerDependenciesMetaPresence",
+"lede": "Enforces that the peerDependenciesMeta property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciesmetarelationship/": {
+"name": "peerDependenciesMetaRelationship",
+"lede": "Enforces that any dependencies declared in peerDependenciesMeta are also defined in the package's peerDependencies.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciesmetavalidity/": {
+"name": "peerDependenciesMetaValidity",
+"lede": "Enforces that the peerDependenciesMeta property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciespresence/": {
+"name": "peerDependenciesPresence",
+"lede": "Enforces that the peerDependencies property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/peerdependenciesvalidity/": {
+"name": "peerDependenciesValidity",
+"lede": "Enforces that the peerDependencies property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/privatepackageproperties/": {
+"name": "privatePackageProperties",
+"lede": "Reports package.json properties that do not apply to private packages.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/privatepresence/": {
+"name": "privatePresence",
+"lede": "Enforces that the private property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/privatevalidity/": {
+"name": "privateValidity",
+"lede": "Enforces that the private property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/propertyorder/": {
+"name": "propertyOrder",
+"lede": "Enforces that package properties are declared in a consistent order.",
+"presets": [
+"sorting"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/publishconfigpresence/": {
+"name": "publishConfigPresence",
+"lede": "Enforces that the publishConfig property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/publishconfigredundancy/": {
+"name": "publishConfigRedundancy",
+"lede": "Reports publishConfig.access fields that do not affect unscoped packages.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/publishconfigvalidity/": {
+"name": "publishConfigValidity",
+"lede": "Enforces that the publishConfig property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/repositorydirectoryvalidity/": {
+"name": "repositoryDirectoryValidity",
+"lede": "Enforce that repository.directory matches the package.json file directory.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/repositorypresence/": {
+"name": "repositoryPresence",
+"lede": "Enforces that the repository property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/repositoryshorthand/": {
+"name": "repositoryShorthand",
+"lede": "Enforces using an object locator for repository.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/repositoryvalidity/": {
+"name": "repositoryValidity",
+"lede": "Enforces that the repository property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/scriptsnamecasing/": {
+"name": "scriptsNameCasing",
+"lede": "Enforce that names for scripts properties are in kebab case.",
+"presets": [
+"stylistic"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/scriptspresence/": {
+"name": "scriptsPresence",
+"lede": "Enforces that the scripts property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/scriptsvalidity/": {
+"name": "scriptsValidity",
+"lede": "Enforces that the scripts property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/sideeffectspresence/": {
+"name": "sideEffectsPresence",
+"lede": "Enforces that the sideEffects property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/sideeffectsvalidity/": {
+"name": "sideEffectsValidity",
+"lede": "Enforces that the sideEffects property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/typepresence/": {
+"name": "typePresence",
+"lede": "Enforces that the type property is present.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/typespresence/": {
+"name": "typesPresence",
+"lede": "Enforces that the types property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/typevalidity/": {
+"name": "typeValidity",
+"lede": "Enforces that the type property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/versionpresence/": {
+"name": "versionPresence",
+"lede": "Enforces that the version property is present.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/versionvalidity/": {
+"name": "versionValidity",
+"lede": "Enforces that the version property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/workspacespresence/": {
+"name": "workspacesPresence",
+"lede": "Enforces that the workspaces property is present.",
+"presets": [],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/package-json/workspacesvalidity/": {
+"name": "workspacesValidity",
+"lede": "Enforces that the workspaces property is valid.",
+"presets": [
+"logical"
+],
+"plugin": "PackageJSON",
+"phref": "/rules/package-json/"
+},
+"/rules/spelling/cspell/": {
+"name": "spelling",
+"lede": "Runs the CSpell spell checker on any source code file.",
+"presets": [
+"logical"
+],
+"plugin": "Spelling",
+"phref": "/rules/spelling/"
+},
+"/rules/svelte/rawspecialelements/": {
+"name": "rawSpecialElements",
+"lede": "Reports raw special Svelte elements that should use the svelte: prefix.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Svelte",
+"phref": "/rules/svelte/"
+},
+"/rules/ts/accessorpairgroups/": {
+"name": "accessorPairGroups",
+"lede": "Reports getter and setter accessors for the same property that are not adjacent.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/accessorpairtypes/": {
+"name": "accessorPairTypes",
+"lede": "Reports mismatched types between getter and setter accessor pairs.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/accessorthisrecursion/": {
+"name": "accessorThisRecursion",
+"lede": "Reports recursive access to this within getters and setters.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/anyarguments/": {
+"name": "anyArguments",
+"lede": "Reports calling a function with a value typed as any as an argument.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/anyassignments/": {
+"name": "anyAssignments",
+"lede": "Reports assigning a value with type any to variables and properties.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/anycalls/": {
+"name": "anyCalls",
+"lede": "Reports calling a value with type any.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/anymemberaccess/": {
+"name": "anyMemberAccess",
+"lede": "Reports member access on a value with type any.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/anyreturns/": {
+"name": "anyReturns",
+"lede": "Reports returning a value with type any from a function.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arguments/": {
+"name": "arguments",
+"lede": "Reports using the arguments object instead of rest parameters.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraycallbackreturns/": {
+"name": "arrayCallbackReturns",
+"lede": "Reports missing return statements in callbacks of array methods.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayconstructors/": {
+"name": "arrayConstructors",
+"lede": "Reports using the Array constructor to create arrays instead of array literal syntax.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraydeleteunnecessarycounts/": {
+"name": "arrayDeleteUnnecessaryCounts",
+"lede": "Reports using .length or Infinity as the deleteCount or skipCount argument of Array#splice() or Array#toSpliced().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayelementdeletions/": {
+"name": "arrayElementDeletions",
+"lede": "Reports using the delete operator on array values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayemptycallbackslots/": {
+"name": "arrayEmptyCallbackSlots",
+"lede": "Reports array methods with callbacks that will never be invoked on arrays with empty slots.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayexistencechecksconsistency/": {
+"name": "arrayExistenceChecksConsistency",
+"lede": "Reports inconsistent styles for checking element existence using index methods.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayfilteredfinds/": {
+"name": "arrayFilteredFinds",
+"lede": "Reports using .filter() when only the first or last matching element is needed.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayfinds/": {
+"name": "arrayFinds",
+"lede": "Reports using .filter()[0] instead of .find() when looking for a single element.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayflatmapmethods/": {
+"name": "arrayFlatMapMethods",
+"lede": "Reports using .map().flat() when .flatMap() can be used.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayflatmethods/": {
+"name": "arrayFlatMethods",
+"lede": "Reports legacy techniques to flatten arrays instead of using .flat().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayflatunnecessarydepths/": {
+"name": "arrayFlatUnnecessaryDepths",
+"lede": "Reports using 1 as the depth argument of .flat() since it is the default.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayincludes/": {
+"name": "arrayIncludes",
+"lede": "Reports using .indexOf() comparisons that can be replaced with .includes().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayincludesmethods/": {
+"name": "arrayIncludesMethods",
+"lede": "Reports using Array#some() with simple equality checks that can be replaced with .includes().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayindexofmethods/": {
+"name": "arrayIndexOfMethods",
+"lede": "Reports using .findIndex() or .findLastIndex() with simple equality checks that can be replaced with .indexOf() or .lastIndexOf().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayloops/": {
+"name": "arrayLoops",
+"lede": "Reports using .forEach() when a for-of loop can be used.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraymapidentities/": {
+"name": "arrayMapIdentities",
+"lede": "Reports using .flatMap() with an identity function that returns its argument unchanged.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraymutablereverses/": {
+"name": "arrayMutableReverses",
+"lede": "Reports .reverse() calls on arrays that mutate the original array.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraymutablesorts/": {
+"name": "arrayMutableSorts",
+"lede": "Reports .sort() calls on arrays that mutate the original array.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayreducetypearguments/": {
+"name": "arrayReduceTypeArguments",
+"lede": "Reports Array#reduce calls using type assertions on initial values instead of type arguments.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraysliceunnecessaryend/": {
+"name": "arraySliceUnnecessaryEnd",
+"lede": "Reports unnecessary end argument in .slice() calls when it equals the length or is Infinity.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraysomemethods/": {
+"name": "arraySomeMethods",
+"lede": "Reports patterns that can be replaced with .some() for checking array element existence.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayternaryspreadingconsistency/": {
+"name": "arrayTernarySpreadingConsistency",
+"lede": "Reports inconsistent types when spreading a ternary in an array literal.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arraytypes/": {
+"name": "arrayTypes",
+"lede": "Reports array type syntax that doesn't match the configured style.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/arrayunnecessarylengthchecks/": {
+"name": "arrayUnnecessaryLengthChecks",
+"lede": "Reports unnecessary array length checks before .some() or .every() calls.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/asconstassertions/": {
+"name": "asConstAssertions",
+"lede": "Reports using explicit literal types when as const can be used.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/assignmentoperatorshorthands/": {
+"name": "assignmentOperatorShorthands",
+"lede": "Prefer logical assignment operator shorthand expressions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/asyncfunctionawaits/": {
+"name": "asyncFunctionAwaits",
+"lede": "Reports async functions that do not use await.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/asyncpromiseexecutors/": {
+"name": "asyncPromiseExecutors",
+"lede": "Reports using async functions as Promise executor functions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/asyncunnecessarypromisewrappers/": {
+"name": "asyncUnnecessaryPromiseWrappers",
+"lede": "Reports unnecessary Promise.resolve() or Promise.reject() in async contexts.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/ataccesses/": {
+"name": "atAccesses",
+"lede": "Prefer using .at() for accessing elements at negative indices.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/builtincoercions/": {
+"name": "builtinCoercions",
+"lede": "Reports functions that wrap native coercion functions like String, Number, BigInt, Boolean, or Symbol.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/builtinconstructornews/": {
+"name": "builtinConstructorNews",
+"lede": "Enforces using new for constructors that require it, and disallows new for primitive coercion functions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/casedeclarations/": {
+"name": "caseDeclarations",
+"lede": "Reports lexical declarations in case clauses without wrapping them in blocks.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/caseduplicates/": {
+"name": "caseDuplicates",
+"lede": "Reports switch statements with duplicate case clause test expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/casefallthroughs/": {
+"name": "caseFallthroughs",
+"lede": "Reports switch case clauses that fall through unexpectedly.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/catchcallbacktypes/": {
+"name": "catchCallbackTypes",
+"lede": "Reports Promise catch callback parameters that are not typed as unknown.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/caughtvariablenames/": {
+"name": "caughtVariableNames",
+"lede": "Enforces a consistent naming convention for catch clause error variables.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/chainedassignments/": {
+"name": "chainedAssignments",
+"lede": "Reports using chained assignment expressions (e.g., a = b = c).",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/charatcomparisons/": {
+"name": "charAtComparisons",
+"lede": "Reports comparing charAt() results with strings longer than one character.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/classassignments/": {
+"name": "classAssignments",
+"lede": "Reports reassigning class declarations.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/classfielddeclarations/": {
+"name": "classFieldDeclarations",
+"lede": "Reports assigning literal values to this in constructors instead of using class field declarations.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/classliteralproperties/": {
+"name": "classLiteralProperties",
+"lede": "Reports getters that return literal values instead of using readonly class fields.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/classmemberduplicates/": {
+"name": "classMemberDuplicates",
+"lede": "Reports duplicate class member names that will be overwritten.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/classmethodsthis/": {
+"name": "classMethodsThis",
+"lede": "Reports class methods that do not use this.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/combinedpushes/": {
+"name": "combinedPushes",
+"lede": "Reports consecutive array.push() calls that could be combined into a single call.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/consecutivenonnullassertions/": {
+"name": "consecutiveNonNullAssertions",
+"lede": "Reports unnecessary extra non-null assertions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/consolecalls/": {
+"name": "consoleCalls",
+"lede": "Reports calls to console methods.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/constantassignments/": {
+"name": "constantAssignments",
+"lede": "Reports attempting to reassign variables declared with const.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/constructorgenericcalls/": {
+"name": "constructorGenericCalls",
+"lede": "Reports inconsistent placement of type arguments in constructor calls.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/constructorreturns/": {
+"name": "constructorReturns",
+"lede": "Reports returning values from constructor functions.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/constructorsupers/": {
+"name": "constructorSupers",
+"lede": "Reports constructors of derived classes that do not call super(), and constructors of non-derived classes that call super().",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/dateconstructorclones/": {
+"name": "dateConstructorClones",
+"lede": "Prefer passing a Date directly to the Date constructor when cloning, rather than calling getTime().",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/datenowtimestamps/": {
+"name": "dateNowTimestamps",
+"lede": "Prefer the shorter Date.now() to get the number of milliseconds since the Unix Epoch.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/debuggerstatements/": {
+"name": "debuggerStatements",
+"lede": "Reports using debugger statements.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/defaultcaselast/": {
+"name": "defaultCaseLast",
+"lede": "Reports switch statements where the default clause is not last.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/defaultparameterlast/": {
+"name": "defaultParameterLast",
+"lede": "Enforce default parameters to be last.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/deletes/": {
+"name": "deletes",
+"lede": "Reports using the delete operator.",
+"presets": [
+"performanceStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/deprecated/": {
+"name": "deprecated",
+"lede": "Disallow using code marked as @deprecated.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/destructuringconsistency/": {
+"name": "destructuringConsistency",
+"lede": "Use destructured variables over properties for consistency.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/duplicatearguments/": {
+"name": "duplicateArguments",
+"lede": "Reports functions with duplicate parameter names in their signatures.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/dynamicdeletes/": {
+"name": "dynamicDeletes",
+"lede": "Disallow using the delete operator on computed key expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/elseifduplicates/": {
+"name": "elseIfDuplicates",
+"lede": "Reports duplicate conditions in if-else-if chains that make code unreachable.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/elsereturns/": {
+"name": "elseReturns",
+"lede": "Reports unnecessary else blocks following if statements that always return or throw.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyblocks/": {
+"name": "emptyBlocks",
+"lede": "Reports empty block statements that should contain code.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptydestructures/": {
+"name": "emptyDestructures",
+"lede": "Reports using empty destructuring patterns that destructure no values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyenums/": {
+"name": "emptyEnums",
+"lede": "Reports empty enum declarations with no members.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyexports/": {
+"name": "emptyExports",
+"lede": "Reports empty export statements that don't make a file a module.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyfiles/": {
+"name": "emptyFiles",
+"lede": "Reports files that contain no meaningful code.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyfunctions/": {
+"name": "emptyFunctions",
+"lede": "Reports empty functions that should contain code or a comment.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptymoduleattributes/": {
+"name": "emptyModuleAttributes",
+"lede": "Reports empty import/export attributes that serve no purpose.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptyobjecttypes/": {
+"name": "emptyObjectTypes",
+"lede": "Reports empty object type literals and empty interfaces that are often used incorrectly.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptystaticblocks/": {
+"name": "emptyStaticBlocks",
+"lede": "Reports empty static initialization blocks within class declarations.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/emptytypeparameterlists/": {
+"name": "emptyTypeParameterLists",
+"lede": "Reports empty type parameter lists in type aliases and interfaces.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/enuminitializers/": {
+"name": "enumInitializers",
+"lede": "Reports enum members without explicit initial values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/enummemberliterals/": {
+"name": "enumMemberLiterals",
+"lede": "Requires all enum members to be literal values.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/enumvalueconsistency/": {
+"name": "enumValueConsistency",
+"lede": "Reports enums that contain both string and number members.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/enumvalueduplicates/": {
+"name": "enumValueDuplicates",
+"lede": "Reports enum members with duplicate values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/equalityoperatornegations/": {
+"name": "equalityOperatorNegations",
+"lede": "Reports negated expressions on the left side of equality checks.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/equalityoperators/": {
+"name": "equalityOperators",
+"lede": "Enforces consistent use of strict equality operators (=== and !==) over loose equality operators (== and !=) for non-nullish comparisons.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/errormessages/": {
+"name": "errorMessages",
+"lede": "Requires a message value when creating a built-in error.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/errorsubclassproperties/": {
+"name": "errorSubclassProperties",
+"lede": "Reports incorrect Error subclass definitions that don't follow best practices.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/errorunnecessarycapturestacktraces/": {
+"name": "errorUnnecessaryCaptureStackTraces",
+"lede": "Reports unnecessary Error.captureStackTrace() calls in Error subclass constructors.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/escapesequencecasing/": {
+"name": "escapeSequenceCasing",
+"lede": "Reports escape sequences with lowercase hexadecimal characters.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/evals/": {
+"name": "evals",
+"lede": "Reports uses of the eval function.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/evolvingvariabletypes/": {
+"name": "evolvingVariableTypes",
+"lede": "Reports variables declared without type annotation or initializer.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/exceptionassignments/": {
+"name": "exceptionAssignments",
+"lede": "Reports reassigning exception parameters in catch clauses.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/explicitanys/": {
+"name": "explicitAnys",
+"lede": "Reports explicit uses of the any type.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/exponentiationoperators/": {
+"name": "exponentiationOperators",
+"lede": "Prefers the ** operator over Math.pow().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/exportfromimports/": {
+"name": "exportFromImports",
+"lede": "Reports imports that are re-exported and could use export...from syntax instead.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/exportmutables/": {
+"name": "exportMutables",
+"lede": "Reports exporting mutable bindings (let or var).",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/exportuniquenames/": {
+"name": "exportUniqueNames",
+"lede": "Reports duplicate export names in a module.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/extraneousclasses/": {
+"name": "extraneousClasses",
+"lede": "Reports classes used as static namespaces.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/fetchmethodbodies/": {
+"name": "fetchMethodBodies",
+"lede": "Disallow providing a body with GET or HEAD fetch requests.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/finallystatementsafety/": {
+"name": "finallyStatementSafety",
+"lede": "Reports control flow statements in finally blocks that can override control flow in try/catch blocks.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/fordirections/": {
+"name": "forDirections",
+"lede": "Reports for loops with counter variables that move in the wrong direction.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/forinarrays/": {
+"name": "forInArrays",
+"lede": "Reports iterating over an array with a for-in loop.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/foringuards/": {
+"name": "forInGuards",
+"lede": "Reports for-in loops without an if statement to filter inherited properties.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functionapplyspreads/": {
+"name": "functionApplySpreads",
+"lede": "Prefer the spread operator over .apply() calls.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functionassignments/": {
+"name": "functionAssignments",
+"lede": "Reports reassigning variables declared with function declarations.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functioncurryingredundancy/": {
+"name": "functionCurryingRedundancy",
+"lede": "Reports using .apply() or .call() or  when the context (this value) provides no benefit.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functiondeclarationstyles/": {
+"name": "functionDeclarationStyles",
+"lede": "Reports functions that don't match the configured style (declaration vs expression).",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functionnamematches/": {
+"name": "functionNameMatches",
+"lede": "Reports function names that don't match the variable or property they're assigned to.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/functionnewcalls/": {
+"name": "functionNewCalls",
+"lede": "Reports using the Function constructor to create functions from strings.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/generatorfunctionyields/": {
+"name": "generatorFunctionYields",
+"lede": "Reports generator functions that do not yield values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/getterreturns/": {
+"name": "getterReturns",
+"lede": "Reports getter functions that do not return values.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/globalassignments/": {
+"name": "globalAssignments",
+"lede": "Reports attempting to assign to read-only global variables such as undefined, NaN, Infinity, Object, etc.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/globalobjectcalls/": {
+"name": "globalObjectCalls",
+"lede": "Reports calling global objects like Math, JSON, or Reflect as functions.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/globalthisaliases/": {
+"name": "globalThisAliases",
+"lede": "Reports using window, self, or global instead of globalThis.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/impliedevals/": {
+"name": "impliedEvals",
+"lede": "Reports using string arguments in setTimeout, setInterval, setImmediate, execScript, or the Function constructor.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/importednamespacedynamicaccesses/": {
+"name": "importedNamespaceDynamicAccesses",
+"lede": "Disallow computed member access on imported namespace identifiers.",
+"presets": [
+"performanceStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/importemptyblocks/": {
+"name": "importEmptyBlocks",
+"lede": "Reports empty named import blocks.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/importtypesideeffects/": {
+"name": "importTypeSideEffects",
+"lede": "Reports imports that use inline type qualifiers on all specifiers when a top-level type qualifier should be used instead.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/indexedobjecttypes/": {
+"name": "indexedObjectTypes",
+"lede": "Reports indexed object types that don't match the configured style.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/instanceofarrays/": {
+"name": "instanceOfArrays",
+"lede": "Reports using instanceof Array instead of Array.isArray().",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/irregularwhitespaces/": {
+"name": "irregularWhitespaces",
+"lede": "Reports irregular whitespace characters that can cause issues with code parsing and display.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/isnancomparisons/": {
+"name": "isNaNComparisons",
+"lede": "Reports comparisons with NaN, which should use Number.isNaN() instead.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/literalconstructorwrappers/": {
+"name": "literalConstructorWrappers",
+"lede": "Prefers literal syntax over constructor function calls for primitive values.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/loopawaits/": {
+"name": "loopAwaits",
+"lede": "Reports using await expressions inside loops.",
+"presets": [
+"performanceStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/loopfunctions/": {
+"name": "loopFunctions",
+"lede": "Reports function declarations and expressions inside loops that reference variables modified by the loop.",
+"presets": [
+"performanceStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/mathmethods/": {
+"name": "mathMethods",
+"lede": "Prefer modern Math methods over legacy patterns.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/meaninglessvoidoperators/": {
+"name": "meaninglessVoidOperators",
+"lede": "Reports using the void operator on expressions that are already void or undefined.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/misleadingvoidexpressions/": {
+"name": "misleadingVoidExpressions",
+"lede": "Require expressions of type void to appear in statement position.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/modulespecifierlists/": {
+"name": "moduleSpecifierLists",
+"lede": "Require non-empty specifier lists in import and export statements.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/multilineambiguities/": {
+"name": "multilineAmbiguities",
+"lede": "Reports ambiguous multiline expressions that could be misinterpreted.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nameddefaultexports/": {
+"name": "namedDefaultExports",
+"lede": "Reports anonymous functions and classes as the default export.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/namespacedeclarations/": {
+"name": "namespaceDeclarations",
+"lede": "Reports using legacy namespace declarations.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/namespaceimplicitambientimports/": {
+"name": "namespaceImplicitAmbientImports",
+"lede": "Reports declared namespaces that implicitly export all members.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nativeobjectextensions/": {
+"name": "nativeObjectExtensions",
+"lede": "Reports extending the prototype of native JavaScript objects.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/negativeindexlengthmethods/": {
+"name": "negativeIndexLengthMethods",
+"lede": "Prefer negative index over .length - index for at, slice, splice, and similar methods.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/negativezerocomparisons/": {
+"name": "negativeZeroComparisons",
+"lede": "Reports comparisons with -0 that may not behave as expected.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nestedstandaloneifs/": {
+"name": "nestedStandaloneIfs",
+"lede": "Reports if statements that are the only statement inside an else block or inside another if without an else.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/newdefinitions/": {
+"name": "newDefinitions",
+"lede": "Reports misleading constructor and new definitions in interfaces and classes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/newexpressions/": {
+"name": "newExpressions",
+"lede": "Reports standalone new expressions that don't use the constructed object.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/newnativenonconstructors/": {
+"name": "newNativeNonConstructors",
+"lede": "Disallows using new with global non-constructor functions like Symbol and BigInt.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nonnullabletypeassertions/": {
+"name": "nonNullableTypeAssertions",
+"lede": "Reports type assertions that can be replaced with non-null assertions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nonnullassertednullishcoalesces/": {
+"name": "nonNullAssertedNullishCoalesces",
+"lede": "Reports non-null assertions on the left side of nullish coalescing operators.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nonnullassertedoptionalchains/": {
+"name": "nonNullAssertedOptionalChains",
+"lede": "Reports non-null assertions on optional chain expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nonnullassertionplacement/": {
+"name": "nonNullAssertionPlacement",
+"lede": "Reports confusing placement of non-null assertions next to comparison or assignment operators.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nullishcheckstyle/": {
+"name": "nullishCheckStyle",
+"lede": "Enforces consistent equality operator usage when comparing with null or undefined.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/nullishcoalescingoperators/": {
+"name": "nullishCoalescingOperators",
+"lede": "Prefer nullish coalescing operator (??) over logical OR (||) for nullish values.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numbermethodranges/": {
+"name": "numberMethodRanges",
+"lede": "Reports when number method arguments are outside their valid range.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numberstaticmethods/": {
+"name": "numberStaticMethods",
+"lede": "Reports using legacy global functions instead of Number static methods.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numericerasingoperations/": {
+"name": "numericErasingOperations",
+"lede": "Reports operations that always result in zero, such as multiplication by zero.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numericliteralparsing/": {
+"name": "numericLiteralParsing",
+"lede": "Reports parseInt calls with binary, hexadecimal, or octal strings that can be replaced with numeric literals.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numericprecision/": {
+"name": "numericPrecision",
+"lede": "Reports numeric literals that lose precision when converted to JavaScript numbers.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/numericseparatorgroups/": {
+"name": "numericSeparatorGroups",
+"lede": "Reports numeric literals with inconsistent separator grouping.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectassignspreads/": {
+"name": "objectAssignSpreads",
+"lede": "Prefer object spread syntax over Object.assign() when the first argument is an object literal.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectcalls/": {
+"name": "objectCalls",
+"lede": "Prefer {} object literal notation or Object.create instead of calling or constructing Object.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectentriesmethods/": {
+"name": "objectEntriesMethods",
+"lede": "Prefer Object.fromEntries() over reduce patterns that build objects from key-value pairs.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objecthasowns/": {
+"name": "objectHasOwns",
+"lede": "Prefer Object.hasOwn() over Object.prototype.hasOwnProperty.call() for checking own properties.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectkeyduplicates/": {
+"name": "objectKeyDuplicates",
+"lede": "Reports unnecessary duplicate keys that override previous values.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectproto/": {
+"name": "objectProto",
+"lede": "Reports using the deprecated proto property to access or modify an object's prototype.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectprototypebuiltins/": {
+"name": "objectPrototypeBuiltIns",
+"lede": "Reports direct calls to Object.prototype methods on object instances.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectshorthand/": {
+"name": "objectShorthand",
+"lede": "Object property and method definitions can use shorthand syntax when the key matches the value identifier or when a function expression is assigned.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objectspreadunnecessaryfallbacks/": {
+"name": "objectSpreadUnnecessaryFallbacks",
+"lede": "Reports empty object fallbacks in object spread expressions that have no effect.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/objecttypedefinitions/": {
+"name": "objectTypeDefinitions",
+"lede": "Prefer interface declarations over type aliases for object types.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/octalescapes/": {
+"name": "octalEscapes",
+"lede": "Reports using octal escape sequences in string literals.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/operatorassignmentshorthand/": {
+"name": "operatorAssignmentShorthand",
+"lede": "Prefer assignment operator shorthand where possible.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/overloadsignaturesadjacent/": {
+"name": "overloadSignaturesAdjacent",
+"lede": "Require that function overload signatures be consecutive.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/parameterreassignments/": {
+"name": "parameterReassignments",
+"lede": "Disallow reassignment of function parameters.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/parseintradixes/": {
+"name": "parseIntRadixes",
+"lede": "Reports parseInt calls that are missing or have an invalid radix parameter.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/propertyaccessnotation/": {
+"name": "propertyAccessNotation",
+"lede": "Reports bracket notation property access when dot notation can be used.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/recursiononlyarguments/": {
+"name": "recursionOnlyArguments",
+"lede": "Reports function parameters that are only used in recursive calls.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/redundanttypeconstituents/": {
+"name": "redundantTypeConstituents",
+"lede": "Reports union and intersection type constituents that are redundant or override other types.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexallglobalflags/": {
+"name": "regexAllGlobalFlags",
+"lede": "Reports matchAll() and replaceAll() calls with regex arguments missing the global flag.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexambiguousinvalidity/": {
+"name": "regexAmbiguousInvalidity",
+"lede": "Reports regex patterns that use ambiguous or invalid syntax from Annex B.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcharacterclasses/": {
+"name": "regexCharacterClasses",
+"lede": "Reports regex alternations that can be simplified to character classes.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcharacterclassranges/": {
+"name": "regexCharacterClassRanges",
+"lede": "Reports character class elements that can be simplified to ranges.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcharacterclasssetoperations/": {
+"name": "regexCharacterClassSetOperations",
+"lede": "Reports lookarounds that can be replaced with character class set operations.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexconcisecharacterclassnegations/": {
+"name": "regexConciseCharacterClassNegations",
+"lede": "Reports negated character classes that can use shorthand escapes.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcontradictoryassertions/": {
+"name": "regexContradictoryAssertions",
+"lede": "Reports elements in regular expressions that contradict assertions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcontrolcharacterescapes/": {
+"name": "regexControlCharacterEscapes",
+"lede": "Reports control characters that are not escaped using standard escape sequences.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexcontrolcharacters/": {
+"name": "regexControlCharacters",
+"lede": "Reports control characters in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexdigitmatchers/": {
+"name": "regexDigitMatchers",
+"lede": "Reports character classes with multiple adjacent characters that could use a range instead.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexdollarescapes/": {
+"name": "regexDollarEscapes",
+"lede": "Reports replacement strings with unescaped $ that should use $$.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexduplicatecharacterclasscharacters/": {
+"name": "regexDuplicateCharacterClassCharacters",
+"lede": "Reports duplicate characters in regular expression character classes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptyalternatives/": {
+"name": "regexEmptyAlternatives",
+"lede": "Reports empty alternatives in regular expressions that may indicate a mistake.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptycapturinggroups/": {
+"name": "regexEmptyCapturingGroups",
+"lede": "Reports capturing groups that only capture empty strings.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptycharacterclasses/": {
+"name": "regexEmptyCharacterClasses",
+"lede": "Reports character classes that match no characters.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptygroups/": {
+"name": "regexEmptyGroups",
+"lede": "Reports empty groups in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptylazyquantifiers/": {
+"name": "regexEmptyLazyQuantifiers",
+"lede": "Reports lazy quantifiers at the end of regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptylookaroundsassertions/": {
+"name": "regexEmptyLookaroundsAssertions",
+"lede": "Reports empty lookahead and lookbehind assertions in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexemptystringliterals/": {
+"name": "regexEmptyStringLiterals",
+"lede": "Reports empty string literals in character classes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexescapebackspaces/": {
+"name": "regexEscapeBackspaces",
+"lede": "Reports escape backspace ([\\b]) in character classes.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexexecutors/": {
+"name": "regexExecutors",
+"lede": "Reports String.prototype.match calls that can be replaced with RegExp.prototype.exec.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexgraphemestringliterals/": {
+"name": "regexGraphemeStringLiterals",
+"lede": "Reports string literals inside character classes with the v flag that contain multiple graphemes.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexhexadecimalescapes/": {
+"name": "regexHexadecimalEscapes",
+"lede": "Reports regex character escapes that can be expressed more consistently using hexadecimal escapes.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexignorecaseflags/": {
+"name": "regexIgnoreCaseFlags",
+"lede": "Reports regex patterns that can be simplified by using the i (ignore case) flag.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexinvisiblecharacters/": {
+"name": "regexInvisibleCharacters",
+"lede": "Reports invisible characters in regex patterns that should use escape sequences instead.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexlettercasing/": {
+"name": "regexLetterCasing",
+"lede": "Reports inconsistent letter casing in regex sequences.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexliterals/": {
+"name": "regexLiterals",
+"lede": "Use a regular expression literal when the pattern is static.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexlookaroundassertions/": {
+"name": "regexLookaroundAssertions",
+"lede": "Reports capturing groups at pattern boundaries that can be replaced with lookaround assertions.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexlookaroundquantifieroptimizations/": {
+"name": "regexLookaroundQuantifierOptimizations",
+"lede": "Reports non-constant quantifiers in lookaround assertions that could be simplified.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexmatchnotation/": {
+"name": "regexMatchNotation",
+"lede": "Reports inconsistent notations for matching any character in regular expressions.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexmisleadingcapturinggroups/": {
+"name": "regexMisleadingCapturingGroups",
+"lede": "Reports capturing groups that capture less text than their pattern suggests.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexmisleadingquantifiers/": {
+"name": "regexMisleadingQuantifiers",
+"lede": "Reports quantifiers whose minimum implies they must match but whose element can match empty.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexmisleadingunicodecharacters/": {
+"name": "regexMisleadingUnicodeCharacters",
+"lede": "Reports characters in regex character classes that appear as single visual characters but are made of multiple code points.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexnamedbackreferences/": {
+"name": "regexNamedBackreferences",
+"lede": "Reports backreferences that do not use the name of their referenced capturing group.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexnamedcapturegroups/": {
+"name": "regexNamedCaptureGroups",
+"lede": "Reports capturing groups in regular expressions that do not have a name.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexnamedreplacements/": {
+"name": "regexNamedReplacements",
+"lede": "Reports indexed references in replacement strings that should use named references.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexnonstandardflags/": {
+"name": "regexNonStandardFlags",
+"lede": "Reports non-standard regular expression flags.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexobscureranges/": {
+"name": "regexObscureRanges",
+"lede": "Reports obscure character ranges in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexoctalescapes/": {
+"name": "regexOctalEscapes",
+"lede": "Reports octal escape sequences in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexplusquantifiers/": {
+"name": "regexPlusQuantifiers",
+"lede": "Reports quantifiers {1,} in regular expressions that should use + instead.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexpredefinedassertions/": {
+"name": "regexPredefinedAssertions",
+"lede": "Reports regex lookarounds that can be replaced with predefined assertions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexquestionquantifiers/": {
+"name": "regexQuestionQuantifiers",
+"lede": "Reports quantifiers {0,1} in regular expressions that should use ? instead.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexrepeatquantifiers/": {
+"name": "regexRepeatQuantifiers",
+"lede": "Reports consecutive identical elements in regular expressions that should use quantifiers.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexresultarraygroups/": {
+"name": "regexResultArrayGroups",
+"lede": "Reports indexed access on regex result arrays when named capturing groups should be used.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexsetoperationoptimizations/": {
+"name": "regexSetOperationOptimizations",
+"lede": "Reports set operations in regular expressions that can be simplified.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexstandalonebackslashes/": {
+"name": "regexStandaloneBackslashes",
+"lede": "Reports standalone backslashes in regex patterns that look like incomplete escape sequences.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexstarquantifiers/": {
+"name": "regexStarQuantifiers",
+"lede": "Reports quantifiers {0,} in regular expressions that should use * instead.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexsuperlinearbacktracking/": {
+"name": "regexSuperLinearBacktracking",
+"lede": "Reports regular expressions with exponential or polynomial backtracking.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexsuperlinearmoves/": {
+"name": "regexSuperLinearMoves",
+"lede": "Reports quantifiers that can cause quadratic regex matching time.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regextestmethods/": {
+"name": "regexTestMethods",
+"lede": "Reports match() and exec() calls that should use RegExp.prototype.test() for boolean checks.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunicodecodepointescapes/": {
+"name": "regexUnicodeCodepointEscapes",
+"lede": "Reports surrogate pair escapes in regular expressions that can be replaced with Unicode codepoint escapes.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunicodeescapes/": {
+"name": "regexUnicodeEscapes",
+"lede": "Enforces consistent Unicode escape style in regex patterns by preferring codepoint escapes.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunicodeflag/": {
+"name": "regexUnicodeFlag",
+"lede": "Require regex patterns to have the unicode ('u') or unicodeSets ('v') flag for proper Unicode character handling.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunicodeproperties/": {
+"name": "regexUnicodeProperties",
+"lede": "Reports inconsistent Unicode property names in regular expressions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessaryassertions/": {
+"name": "regexUnnecessaryAssertions",
+"lede": "Reports assertions in regular expressions that always reject.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarybackreferences/": {
+"name": "regexUnnecessaryBackreferences",
+"lede": "Reports backreferences in regular expressions that will always match empty or fail.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarycharacterclasses/": {
+"name": "regexUnnecessaryCharacterClasses",
+"lede": "Reports character classes that wrap a single element that does not require brackets.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarycharacterranges/": {
+"name": "regexUnnecessaryCharacterRanges",
+"lede": "Reports character class ranges that span only one or two characters.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarydisjunctions/": {
+"name": "regexUnnecessaryDisjunctions",
+"lede": "Reports single-character alternatives in string disjunctions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarydollarreplacements/": {
+"name": "regexUnnecessaryDollarReplacements",
+"lede": "Reports replacement string references to capturing groups that do not exist in the pattern.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessaryescapes/": {
+"name": "regexUnnecessaryEscapes",
+"lede": "Reports unnecessary escape sequences in regular expressions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarylookaroundassertions/": {
+"name": "regexUnnecessaryLookaroundAssertions",
+"lede": "Reports unnecessary nested lookaround assertions in regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarynestedassertions/": {
+"name": "regexUnnecessaryNestedAssertions",
+"lede": "Reports trivially nested assertions in regular expressions that can be simplified.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarynestedquantifiers/": {
+"name": "regexUnnecessaryNestedQuantifiers",
+"lede": "Reports trivially nested quantifiers in regular expressions that can be simplified.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarynoncapturinggroups/": {
+"name": "regexUnnecessaryNonCapturingGroups",
+"lede": "Reports non-capturing groups that can be removed without changing the meaning of the regex.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarynumericquantifiers/": {
+"name": "regexUnnecessaryNumericQuantifiers",
+"lede": "Reports numeric quantifiers like '{n,n}' that can be simplified to '{n}'.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessaryoptionalassertions/": {
+"name": "regexUnnecessaryOptionalAssertions",
+"lede": "Reports assertions inside optional quantifiers that have no effect.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessaryreferentialbackreferences/": {
+"name": "regexUnnecessaryReferentialBackreferences",
+"lede": "Reports backreferences that may reference a capturing group that was not matched.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunnecessarysetoperands/": {
+"name": "regexUnnecessarySetOperands",
+"lede": "Reports unnecessary operands in regular expression character class set operations.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunusedcapturinggroups/": {
+"name": "regexUnusedCapturingGroups",
+"lede": "Reports capturing groups in regular expressions that are never referenced.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunusedflags/": {
+"name": "regexUnusedFlags",
+"lede": "Reports regular expression flags that have no effect on the pattern.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunusedlazyquantifiers/": {
+"name": "regexUnusedLazyQuantifiers",
+"lede": "Reports lazy quantifiers that have no effect because the quantifier is constant.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexunusedquantifiers/": {
+"name": "regexUnusedQuantifiers",
+"lede": "Reports quantifiers that match exactly once, making them unnecessary.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexvalidity/": {
+"name": "regexValidity",
+"lede": "Reports invalid regular expressions.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexwordmatchers/": {
+"name": "regexWordMatchers",
+"lede": "Reports character classes that match word characters and could use \\w or \\W instead.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/regexzeroquantifiers/": {
+"name": "regexZeroQuantifiers",
+"lede": "Reports quantifiers with a maximum of zero, which are useless.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/requireimports/": {
+"name": "requireImports",
+"lede": "Reports CommonJS require() imports in favor of ES module imports.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/responsejsonmethods/": {
+"name": "responseJsonMethods",
+"lede": "Prefer Response.json() over new Response(JSON.stringify(...)) for JSON responses.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/restrictedidentifiers/": {
+"name": "restrictedIdentifiers",
+"lede": "Disallows specific identifier names in binding positions.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/restrictedimports/": {
+"name": "restrictedImports",
+"lede": "Restricts specified modules from being imported.",
+"presets": [],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/returnassignments/": {
+"name": "returnAssignments",
+"lede": "Reports using assignment expressions in return statements.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/returnthistypes/": {
+"name": "returnThisTypes",
+"lede": "Enforce that this is used when only this type is returned.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/selfassignments/": {
+"name": "selfAssignments",
+"lede": "Reports self-assignments which have no effect and are likely errors.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/sequences/": {
+"name": "sequences",
+"lede": "Reports using the comma operator in expressions.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/setsizelengthchecks/": {
+"name": "setSizeLengthChecks",
+"lede": "Prefer Set.size over spreading into an array and accessing .length.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/setterreturns/": {
+"name": "setterReturns",
+"lede": "Reports return statements with values inside setters.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/shadowedrestrictednames/": {
+"name": "shadowedRestrictedNames",
+"lede": "Reports variable declarations that shadow JavaScript's restricted names.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/singlevariabledeclarations/": {
+"name": "singleVariableDeclarations",
+"lede": "Enforces one variable per declaration statement.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/sizecomparisonoperators/": {
+"name": "sizeComparisonOperators",
+"lede": "Enforce consistent style for .length and .size checks.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/sparsearrays/": {
+"name": "sparseArrays",
+"lede": "Reports array literals with holes (sparse arrays).",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/spreadaccumulators/": {
+"name": "spreadAccumulators",
+"lede": "Reports spread operations that accumulate values in loops, causing quadratic time complexity.",
+"presets": [
+"performanceStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/stringcasemismatches/": {
+"name": "stringCaseMismatches",
+"lede": "Reports string case method calls compared against literals with mismatched casing.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/stringcodepoints/": {
+"name": "stringCodePoints",
+"lede": "Reports usage of charCodeAt and fromCharCode instead of their codePoint equivalents.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/stringslicemethods/": {
+"name": "stringSliceMethods",
+"lede": "Reports usage of substring instead of slice for string operations.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/stringstartsendswith/": {
+"name": "stringStartsEndsWith",
+"lede": "Reports regex patterns that can be replaced with endsWith or startsWith.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/structuredclonemethods/": {
+"name": "structuredCloneMethods",
+"lede": "Reports JSON.parse(JSON.stringify()) patterns that can use structuredClone.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/symboldescriptions/": {
+"name": "symbolDescriptions",
+"lede": "Reports Symbol() calls without description arguments.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/thisaliases/": {
+"name": "thisAliases",
+"lede": "Reports assigning this to a variable.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/thisbeforesuper/": {
+"name": "thisBeforeSuper",
+"lede": "Reports using this or super before calling super() in derived class constructors.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/throwerrors/": {
+"name": "throwErrors",
+"lede": "Reports throwing values that are not Error objects.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/toplevelawaits/": {
+"name": "topLevelAwaits",
+"lede": "Reports top-level await expressions in files that export values.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/tripleslashreferences/": {
+"name": "tripleSlashReferences",
+"lede": "Reports triple-slash reference directives.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/tripleslashreferencevalidity/": {
+"name": "tripleSlashReferenceValidity",
+"lede": "Reports invalid triple-slash reference directives.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/tscomments/": {
+"name": "tsComments",
+"lede": "Reports problematic TypeScript comment directives or requires descriptions after directives.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/tslintcomments/": {
+"name": "tslintComments",
+"lede": "Reports TSLint disable/enable comments.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/typeassertionstyles/": {
+"name": "typeAssertionStyles",
+"lede": "Reports angle-bracket type assertions.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/typeimports/": {
+"name": "typeImports",
+"lede": "Reports imports that do not match the configured type import style.",
+"presets": [
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/typeofcomparisons/": {
+"name": "typeofComparisons",
+"lede": "Reports typeof expressions that compare impossible string literals.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unassignedvariables/": {
+"name": "unassignedVariables",
+"lede": "Reports variables that are declared but never assigned a value.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/undefinedtypeofchecks/": {
+"name": "undefinedTypeofChecks",
+"lede": "Reports typeof undefined checks.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/undefinedvariables/": {
+"name": "undefinedVariables",
+"lede": "Reports using variables that are not defined.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unicodeboms/": {
+"name": "unicodeBOMs",
+"lede": "Reports files with Unicode Byte Order Marks (BOMs).",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarybinds/": {
+"name": "unnecessaryBinds",
+"lede": "Reports unnecessary .bind() calls.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryblocks/": {
+"name": "unnecessaryBlocks",
+"lede": "Reports standalone block statements that don't create a meaningful scope.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarybooleancasts/": {
+"name": "unnecessaryBooleanCasts",
+"lede": "Reports unnecessary boolean casts.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarycatches/": {
+"name": "unnecessaryCatches",
+"lede": "Reports catch clauses that only rethrow the caught error without modification.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarycomparisons/": {
+"name": "unnecessaryComparisons",
+"lede": "Reports comparisons that are always true, always false, or can be simplified.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryconcatenation/": {
+"name": "unnecessaryConcatenation",
+"lede": "Reports string concatenation using the + operator when both operands are string literals.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryescapes/": {
+"name": "unnecessaryEscapes",
+"lede": "Reports unnecessary escape sequences in string literals and template strings.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarymathclamps/": {
+"name": "unnecessaryMathClamps",
+"lede": "Reports unnecessary Math.min and Math.max calls with constant arguments or incorrect clamping patterns.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessarynumericfractions/": {
+"name": "unnecessaryNumericFractions",
+"lede": "Reports numeric literals with unnecessary zero fractions or dangling dots.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryrenames/": {
+"name": "unnecessaryRenames",
+"lede": "Renames that don't change the identifier name are unnecessary.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryternaries/": {
+"name": "unnecessaryTernaries",
+"lede": "Reports ternary expressions that can be simplified to boolean expressions or logical operators",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unnecessaryusestricts/": {
+"name": "unnecessaryUseStricts",
+"lede": "Reports unnecessary \"use strict\" directives in ES modules and classes.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/unsafenegations/": {
+"name": "unsafeNegations",
+"lede": "Reports negating the left operand of in or instanceof relations.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/variabledeletions/": {
+"name": "variableDeletions",
+"lede": "Reports attempting to delete variables with the delete operator.",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/voidoperator/": {
+"name": "voidOperator",
+"lede": "Reports using the void operator.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/withstatements/": {
+"name": "withStatements",
+"lede": "Reports using with statements",
+"presets": [
+"javascript"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/ts/wrapperobjects/": {
+"name": "wrapperObjects",
+"lede": "Flags using new with Boolean, Number, or String, which creates wrapper objects instead of primitives.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "TypeScript",
+"phref": "/rules/ts/"
+},
+"/rules/vitest/afterallpaddinglines/": {
+"name": "afterAllPaddingLines",
+"lede": "Enforces padding around afterAll blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/aftereachpaddinglines/": {
+"name": "afterEachPaddingLines",
+"lede": "Enforces padding around afterEach blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/allpaddinglines/": {
+"name": "allPaddingLines",
+"lede": "Enforces padding around Vitest blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/beforeallpaddinglines/": {
+"name": "beforeAllPaddingLines",
+"lede": "Enforces padding around beforeAll blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/beforeeachpaddinglines/": {
+"name": "beforeEachPaddingLines",
+"lede": "Enforces padding around beforeEach blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/conditionalexpects/": {
+"name": "conditionalExpects",
+"lede": "Enforces that expect statements aren't conditionally executed.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/describepaddinglines/": {
+"name": "describePaddingLines",
+"lede": "Enforces padding around describe blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/expectgrouppaddinglines/": {
+"name": "expectGroupPaddingLines",
+"lede": "Enforces padding around expect groups.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/hookduplicates/": {
+"name": "hookDuplicates",
+"lede": "Reports duplicate lifecycle hooks in the same scope.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/hooksbeforetestcases/": {
+"name": "hooksBeforeTestCases",
+"lede": "Enforces that all lifecycle hooks should come before all test cases.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/nodetestimports/": {
+"name": "nodeTestImports",
+"lede": "Reports importing from node:test.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/testcasepaddinglines/": {
+"name": "testCasePaddingLines",
+"lede": "Enforces padding around test blocks.",
+"presets": [],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/testcaseswithindescribes/": {
+"name": "testCasesWithinDescribes",
+"lede": "Reports importing from node:test.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vitest/tohavelengthmatchers/": {
+"name": "toHaveLengthMatchers",
+"lede": "Reports equality matchers on .length that could use toHaveLength().",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "Vitest",
+"phref": "/rules/vitest/"
+},
+"/rules/vue/vforkeys/": {
+"name": "vForKeys",
+"lede": "Reports v-for directives without a valid key binding.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "Vue.js",
+"phref": "/rules/vue/"
+},
+"/rules/yaml/blockmappings/": {
+"name": "blockMappings",
+"lede": "Prefer block-style mappings over flow-style mappings.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/blocksequences/": {
+"name": "blockSequences",
+"lede": "Prefer block style sequences over flow style sequences.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/emptydocuments/": {
+"name": "emptyDocuments",
+"lede": "Reports empty YAML documents that contain only document markers.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/emptymappingkeys/": {
+"name": "emptyMappingKeys",
+"lede": "Reports empty mapping keys.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/emptymappingvalues/": {
+"name": "emptyMappingValues",
+"lede": "Reports empty mapping values.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/emptysequenceentries/": {
+"name": "emptySequenceEntries",
+"lede": "Reports empty sequence entries.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/fileextensions/": {
+"name": "fileExtensions",
+"lede": "Enforces consistent YAML file extensions.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/numerictrailingzeros/": {
+"name": "numericTrailingZeros",
+"lede": "Reports trailing zeros in numeric values.",
+"presets": [
+"stylistic",
+"stylisticStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/plainscalars/": {
+"name": "plainScalars",
+"lede": "Prefer plain style scalars over quoted scalars.",
+"presets": [
+"stylisticStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+},
+"/rules/yaml/stringmappingkeys/": {
+"name": "stringMappingKeys",
+"lede": "Enforces mapping keys to be strings.",
+"presets": [
+"logical",
+"logicalStrict"
+],
+"plugin": "YAML",
+"phref": "/rules/yaml/"
+}
+}

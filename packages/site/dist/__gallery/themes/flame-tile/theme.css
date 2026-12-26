@@ -1,0 +1,516 @@
+@import "./fonts.css";
+@import "../../kits/refined/base.css";
+/*
+Flint as an app: one flat orange tile with the flame on it, set on pale gray, and everything else kept out of its way.
+Type: Red Hat Display, black and wide-shouldered, for names and headings. Red Hat Text for reading. JetBrains Mono for code.
+Palette: gray page, white where there's code, near-black ink, one orange. In the dark, charcoal instead of black. The big tile is that orange turned up by day and burnt down after dark.
+Spacing: compact and grid-like, 1.5rem between tiles.
+Shape: the tile's own corner, about a quarter of its side, at every size: the logo, each plugin's little tile, and one big one behind Flint's output.
+*/
+:root {
+	--page: #1a1c20;
+	--surface: #26292e;
+	--raised: #26292e;
+	--ink: #f6f6f7;
+	--text: #c8ccd2;
+	--muted: #969ca7;
+	--line: #33373e;
+	--line-strong: #50555f;
+	--accent: #ff9152;
+	--accent-soft: #38291f;
+	--button: #f26419;
+	--button-hover: #ff7a33;
+	--button-text: #17130f;
+	--bad: #ff8d7a;
+	--good: #8ecb9c;
+	--report-page: #1a1c20;
+	--report-text: #c8ccd2;
+	--tile-page: #8b380b;
+	--tile-text: #ffdcc4;
+	--tile-button: #fff4e8;
+	--tile-button-hover: #ffffff;
+	--tile-button-text: #3a1504;
+
+	--code: #e2e5ea;
+	--code-keyword: #ff9d66;
+	--code-string: #a9cf9f;
+	--code-function: #9fc3ee;
+	--code-type: #c9b8f0;
+	--code-constant: #edc07c;
+	--code-comment: #8d939d;
+	--code-quiet: #9ca2ac;
+
+	--mark: url("/__gallery/themes/flame-tile/mark-tile.svg");
+	--sans: "Red Hat Text", "Helvetica Neue", Arial, sans-serif;
+	--display: "Red Hat Display", "Helvetica Neue", Arial, sans-serif;
+	--mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--radius: 14px;
+	--radius-small: 10px;
+	--radius-button: 12px;
+	--weight-heading: 800;
+	--weight-title: 900;
+	--tracking-heading: -0.015em;
+	--tracking-title: -0.025em;
+	--sl-nav-height: 4rem;
+	--sl-text-h2: 1.75rem;
+}
+:root[data-theme="light"] {
+	--page: #eceef1;
+	--surface: #ffffff;
+	--raised: #ffffff;
+	--ink: #17191d;
+	--text: #3f444d;
+	--muted: #5d636e;
+	--line: #d3d8df;
+	--line-strong: #aab1bc;
+	--accent: #ab3a05;
+	--accent-soft: #fbe3d4;
+	--bad: #b32c17;
+	--good: #1d7040;
+	--report-page: #ffffff;
+	--report-text: #3f444d;
+	--tile-page: #ffa566;
+	--tile-text: #3d1f0a;
+	--tile-button: #17130f;
+	--tile-button-hover: #35291f;
+	--tile-button-text: #ffffff;
+
+	--code: #22262d;
+	--code-keyword: #b03c05;
+	--code-string: #2b6b36;
+	--code-function: #22569b;
+	--code-type: #5d42a0;
+	--code-constant: #865000;
+	--code-comment: #666d79;
+	--code-quiet: #666d78;
+}
+
+/* Header: a white search field in the middle, no line under it. */
+
+:root header.header {
+	border-block-end: 0;
+}
+
+:root .site-title {
+	font-size: 1.375rem;
+	font-weight: 900;
+	gap: 0.75rem;
+}
+
+:root .site-title img {
+	height: 2.25rem;
+}
+
+@media (width >= 50rem) {
+	:root site-search button[data-open-modal] {
+		max-width: none;
+		width: 100%;
+	}
+
+	:root header.header > .header > :has(> site-search) {
+		max-width: 26rem;
+	}
+}
+
+/* Rule pages: the plugin's own flame on a small tile beside the title, with its name over it. */
+
+:root .content-panel h1 {
+	font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+	margin-top: 1.25rem;
+}
+
+:root:not([data-refined]) .content-panel h1,
+:root:not([data-refined]) .details {
+	visibility: hidden;
+}
+
+:root .rule-title {
+	align-items: center;
+	display: grid;
+	gap: 0 1.125rem;
+	grid-template-columns: auto minmax(0, 1fr);
+	margin-top: 1.5rem;
+}
+
+:root .rule-title h1 {
+	margin-top: 0.125rem;
+}
+
+:root .plugin-tile {
+	border-radius: 24%;
+	display: grid;
+	height: var(--tile, 4.75rem);
+	place-items: center;
+	width: var(--tile, 4.75rem);
+}
+
+:root .rule-title .plugin-tile {
+	align-self: start;
+	grid-row: 1 / 3;
+}
+
+:root .plugin-tile svg {
+	height: 72%;
+	width: auto;
+}
+
+:root .rule-title .plugin-name {
+	color: var(--muted);
+	font-size: 1rem;
+	font-weight: 500;
+	justify-self: start;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+:root .rule-title .plugin-name:hover {
+	color: var(--accent);
+	text-decoration: underline;
+}
+
+:root .sl-markdown-content .details {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 0.5rem;
+	margin-top: 1.125rem;
+}
+
+:root .sl-markdown-content .details + * {
+	margin-top: 1.75rem;
+}
+
+:root .sl-markdown-content .details > :is(dt, dd:not(.presets)) {
+	display: none;
+}
+
+:root .sl-markdown-content .details .presets {
+	gap: 0.5rem;
+}
+
+:root .sl-markdown-content .details .presets::before {
+	color: var(--muted);
+	content: "Presets";
+	margin-inline-end: 0.25rem;
+}
+
+:root .sl-markdown-content .details .flint-preset {
+	background: var(--surface);
+	border-radius: 8px;
+	color: var(--ink);
+	font-weight: 500;
+	padding: 0.25rem 0.75rem;
+	text-decoration: none;
+}
+
+:root .sl-markdown-content .details .flint-preset:hover {
+	background: var(--accent-soft);
+	color: var(--ink);
+}
+
+/* Incorrect and Correct: one white switch, then white code. */
+:root .tablist-wrapper ul:has([data-verdict]) {
+	border: 0;
+	display: inline-flex;
+	gap: 0;
+}
+
+:root .tab > [role="tab"][data-verdict] {
+	border-radius: 10px;
+	font-size: 1rem;
+	padding: 0.5rem 1.125rem;
+}
+
+:root .tab > [role="tab"][data-verdict][aria-selected="true"] {
+	background: var(--ink);
+	box-shadow: none;
+	color: var(--page);
+}
+
+:root .sl-markdown-content code:not(:where(.not-content *)) {
+	background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+:root .plugin-top-main {
+	--tile: 5.5rem;
+}
+
+:root .plugin-top-main .plugin-tile {
+	flex-shrink: 0;
+}
+
+:root .sl-markdown-content [class*="_pluginCard_"] {
+	--tile: 3.25rem;
+}
+
+:root [class*="_pluginCard_"] .plugin-tile {
+	flex-shrink: 0;
+}
+
+:root [class*="_playground_"] {
+	--pane: var(--surface);
+}
+
+/* Homepage */
+
+:root .hero .copy {
+	gap: 0;
+}
+
+:root .hero .mark {
+	padding: 0;
+}
+
+:root .hero .mark img {
+	inline-size: clamp(7rem, 26vw, 21rem);
+}
+
+:root .hero h1 {
+	font-size: clamp(4rem, 2rem + 8vw, 8rem);
+	font-weight: 900;
+	letter-spacing: -0.045em;
+	line-height: 0.86;
+	margin-inline-start: -0.05em;
+}
+
+:root .hero .headline {
+	color: var(--ink);
+	font-family: var(--display);
+	font-size: clamp(1.375rem, 1rem + 1.25vw, 1.875rem);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+	margin: 1.5rem 0 0;
+	max-width: 30rem;
+	text-wrap: balance;
+}
+
+:root .hero .tagline {
+	font-size: 1.0625rem;
+	margin-top: 0.75rem;
+	max-width: 34rem;
+}
+
+:root .install-command {
+	background: var(--surface);
+	border-color: transparent;
+}
+
+:root .hero .install-command {
+	margin-top: 1.75rem;
+}
+
+:root .hero .actions {
+	margin-top: 0.75rem;
+}
+
+:root a.sl-link-button.secondary {
+	background: var(--surface);
+	border-color: transparent;
+}
+
+:root a.sl-link-button.secondary:hover {
+	background: var(--surface);
+	border-color: var(--line-strong);
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) {
+	border: 0;
+	padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) h2 {
+	font-size: clamp(1.875rem, 1.25rem + 2.2vw, 2.75rem);
+	font-weight: 900;
+	line-height: 1.06;
+}
+
+/* The tile again, at its largest, with Flint's report on it. */
+:root[data-theme] .try-it-out {
+	--text: var(--tile-text);
+	--button: var(--tile-button);
+	--button-hover: var(--tile-button-hover);
+	--button-text: var(--tile-button-text);
+	--focus: var(--ink);
+
+	background: var(--tile-page);
+	border-radius: clamp(24px, 4vw, 48px);
+	padding: clamp(1.75rem, 5vw, 4rem);
+}
+
+:root .try-it-out a.sl-link-button.primary {
+	background: var(--button);
+	border-color: var(--button);
+	color: var(--button-text);
+}
+
+:root .try-it-out .terminal {
+	--text: var(--report-text);
+	--code-pad-block: 1.5rem;
+	--code-pad-inline: 1.75rem;
+	--code-surface: var(--report-page);
+	--radius: 20px;
+}
+
+:root .pack {
+	padding-bottom: 0;
+}
+
+:root .pack .intro {
+	margin: 0;
+	max-width: none;
+	text-align: start;
+}
+
+:root .pack .feature {
+	gap: 0;
+	padding: 0;
+}
+
+:root .pack .feature .icon {
+	display: none;
+}
+
+:root .pack .grid {
+	gap: 2.25rem 3rem;
+}
+
+:root .pack .feature h3 {
+	font-size: 1.375rem;
+	font-weight: 800;
+}
+
+:root .pack .feature p {
+	font-size: 1rem;
+}
+
+:root .trail-map {
+	gap: 2.5rem;
+	grid-template-columns: 100%;
+}
+
+:root .trail-map .rules {
+	background: var(--line);
+	border-radius: 20px;
+	gap: 1px;
+	overflow: hidden;
+}
+
+:root .trail-map .rule {
+	background: var(--surface);
+	border: 0;
+	border-radius: 0;
+	padding: 1.375rem 1.5rem 1.5rem;
+}
+
+:root .trail-map .rule-heading {
+	flex-direction: column;
+	gap: 0;
+}
+
+:root .gather h2 {
+	margin-top: 0.75rem;
+}
+
+:root .sponsors {
+	max-width: none;
+	margin-inline: 0;
+	padding-top: 0;
+}
+
+:root .sponsors h2 {
+	font-size: 1.5rem;
+}
+
+:root .sponsors > p {
+	max-width: 44rem;
+}
+
+:root .sponsors .tagline {
+	font-size: 1.0625rem;
+}
+
+:root .sponsors .sponsor {
+	background: var(--surface);
+	border-color: transparent;
+	border-radius: 18px;
+	padding: 0.875rem;
+}
+
+:root .sponsors .sponsor:hover {
+	background: var(--surface);
+	border-color: var(--line-strong);
+}
+
+:root .sponsors .avatar {
+	border-radius: 24%;
+	height: 3.5rem;
+	width: 3.5rem;
+}
+
+@media (width >= 50rem) {
+	:root {
+		--sl-content-pad-x: 2rem;
+		--sl-nav-pad-x: 2rem;
+		--sl-sidebar-pad-x: 2rem;
+	}
+
+	:root .hero {
+		align-items: center;
+		gap: clamp(2.5rem, 5vw, 5rem);
+		grid-template-columns: auto minmax(0, 1fr);
+		padding-block: clamp(3rem, 9vh, 6rem);
+	}
+
+	:root .hero .art {
+		order: -1;
+	}
+
+	:root .try-it-out .content {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+
+	:root .pack {
+		display: grid;
+		gap: 3rem 4rem;
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.7fr);
+	}
+
+	:root .pack .grid {
+		margin-top: 0.5rem;
+	}
+
+	:root .trail-map .copy {
+		display: grid;
+		gap: 0 4rem;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+	}
+
+	:root .trail-map .copy .lede {
+		margin-top: 0.25rem;
+		max-width: 44rem;
+	}
+
+	:root .trail-map .copy .actions {
+		grid-column: 2;
+	}
+
+	:root .trail-map .rules {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (width >= 66rem) {
+	:root .trail-map .rules {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+/* The editor is the white sheet here, with gray on either side. */
+:root[data-theme="light"] [class*="_playground_"] {
+	--pane: #eceef1;
+	--sl-color-bg: #ffffff;
+	--sl-color-black: #ffffff;
+	--sl-color-gray-6: #eceef1;
+	--sl-color-gray-7: #eceef1;
+}

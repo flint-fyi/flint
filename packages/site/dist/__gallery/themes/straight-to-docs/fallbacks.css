@@ -1,0 +1,28 @@
+/* Written by kits/docs/fallbacks.py */
+@font-face {
+	ascent-override: 94.0%;
+	descent-override: 31.3%;
+	font-family: "Sofia Sans Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 95.8%;
+	src: local("Arial");
+}
+@font-face {
+	ascent-override: 99.6%;
+	descent-override: 33.2%;
+	font-family: "Sofia Sans Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 90.3%;
+	src: local("Arial Bold");
+}
+@font-face {
+	ascent-override: 100.9%;
+	descent-override: 33.6%;
+	font-family: "Sofia Sans Condensed Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 89.2%;
+	src: local("Arial Narrow Bold");
+}

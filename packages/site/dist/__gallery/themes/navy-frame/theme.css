@@ -1,0 +1,791 @@
+@import "./fonts.css";
+@import "../../kits/refined/base.css";
+@import "../../kits/refined/nav-left.css";
+/*
+A navy frame around a plain page: header, title and footer are navy, and what you read is on the page between them. By day the frame is navy let down to a clear blue tint with navy lettering, by night it's navy itself, and in both a thick line runs along its inside edge, stepping down around the title.
+Type: Hanken Grotesk, even and open, in bold for headings. JetBrains Mono for code.
+Palette: one navy at two strengths, white (or slate in the dark), and coral, which is only ever something to press or the place you are.
+Spacing: everything starts from the left, 3rem in from the sidebar, with 6rem between sections.
+Shape: near-square 4px corners, big flat areas. Flint's report hangs across the frame's edge, with the flame standing on it.
+*/
+:root {
+	--frame: #15234b;
+	--frame-deep: #101b3c;
+	--frame-surface: #22336a;
+	--frame-line: #34467a;
+	--frame-line-strong: #6173a8;
+	--frame-ink: #ffffff;
+	--frame-text: #c9d3ec;
+	--frame-muted: #a3b0d0;
+	--frame-accent: #ffa18a;
+	--edge: #7f97d6;
+	--edge-width: 5px;
+	--coral: #ff7a5c;
+
+	--page: #1d222c;
+	--surface: #272d39;
+	--raised: #272d39;
+	--ink: #f3f5f9;
+	--text: #c6ccd7;
+	--muted: #98a1b0;
+	--line: #353d4b;
+	--line-strong: #535d6e;
+	--accent: #ff957c;
+	--accent-soft: #3b2f33;
+	--button: #ff7a5c;
+	--button-hover: #ff9379;
+	--button-text: #1a1020;
+	--bad: #ff957c;
+	--good: #8bcfa8;
+
+	--code: #dfe4ec;
+	--code-keyword: #ff9d86;
+	--code-string: #a5d3a9;
+	--code-function: #9dbff5;
+	--code-type: #b5c8ee;
+	--code-constant: #ebc182;
+	--code-comment: #909aaa;
+	--code-quiet: #a0a9b7;
+
+	--mark: url("/__gallery/themes/navy-frame/mark-navy.svg");
+	--sans: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--radius: 4px;
+	--radius-small: 4px;
+	--radius-button: 4px;
+	--weight-heading: 700;
+	--weight-title: 750;
+	--tracking-heading: -0.018em;
+	--tracking-title: -0.028em;
+	--sl-nav-height: 4rem;
+}
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f2f4f9;
+	--raised: #ffffff;
+	--ink: #15234b;
+	--text: #3a4560;
+	--muted: #5d6881;
+	--line: #dfe4ee;
+	--line-strong: #b0bacd;
+	--accent: #bc3a1d;
+	--accent-soft: #fde9e3;
+	--bad: #bc3a1d;
+	--good: #1e7549;
+
+	--code: #1f2b49;
+	--code-keyword: #b73d1f;
+	--code-string: #24693f;
+	--code-function: #2450a8;
+	--code-type: #34549a;
+	--code-constant: #875000;
+	--code-comment: #636e87;
+	--code-quiet: #5f6a83;
+
+	--frame: #c3d2f3;
+	--frame-deep: #b0c3ec;
+	--frame-surface: #dce6fa;
+	--frame-line: #93a9d9;
+	--frame-line-strong: #5b70a8;
+	--frame-ink: #15234b;
+	--frame-text: #2c3c69;
+	--frame-muted: #3f4f7b;
+	--frame-accent: #9c2d10;
+	--edge: #15234b;
+	--coral: #e0492a;
+	--mark: url("/__gallery/themes/navy-frame/mark-light.svg");
+}
+
+/* Everything on the frame reads its colors from here. */
+:root :is(header.header, .sl-banner, .content-panel:has(> .sl-container > h1), .hero, .gather, .sponsors, .credits, main > .content-panel > .sl-container > footer:has(.homepage)) {
+	--ink: var(--frame-ink);
+	--text: var(--frame-text);
+	--muted: var(--frame-muted);
+	--line: var(--frame-line);
+	--line-strong: var(--frame-line-strong);
+	--accent: var(--frame-accent);
+	--focus: var(--frame-ink);
+	--page: var(--frame);
+	--surface: var(--frame-surface);
+	color: var(--text);
+}
+
+/* Header */
+
+:root header.header {
+	background: var(--frame);
+	border-block-end: 0;
+}
+
+:root .right-group :is(.section-link, .playground-link, .sl-blog-header-link)[aria-current] {
+	color: var(--ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--coral);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.45em;
+}
+
+:root .sl-menu-button {
+	color: var(--ink);
+}
+
+:root starlight-theme-select option {
+	background-color: var(--frame);
+}
+
+/* The search opens over the page, so it goes back to the page's colors. */
+:root site-search dialog {
+	--accent: #ff957c;
+	--focus: var(--accent);
+	--ink: #f3f5f9;
+	--line: #353d4b;
+	--line-strong: #535d6e;
+	--muted: #98a1b0;
+	--page: #1d222c;
+	--surface: #272d39;
+	--text: #c6ccd7;
+	color: var(--text);
+}
+
+:root[data-theme="light"] site-search dialog {
+	--accent: #bc3a1d;
+	--ink: #15234b;
+	--line: #dfe4ee;
+	--line-strong: #b0bacd;
+	--muted: #5d6881;
+	--page: #ffffff;
+	--surface: #f2f4f9;
+	--text: #3a4560;
+}
+
+:root .sl-banner {
+	background: var(--frame-deep);
+	color: var(--frame-text);
+}
+
+/*
+The frame's inside edge. Under the header it's a fixed line that the title's band and the hero slide over, so it follows them down
+and closes up again behind them.
+*/
+main::before {
+	background: var(--edge);
+	content: "";
+	height: var(--edge-width);
+	inset-block-start: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height));
+	inset-inline: 0;
+	pointer-events: none;
+	position: fixed;
+	z-index: 1;
+}
+
+:root :is(.sl-banner, .hero),
+:root[data-has-sidebar] .content-panel:has(> .sl-container > h1) {
+	position: relative;
+	z-index: 2;
+}
+
+:root :is(.hero, .gather, .content-panel:has(> .sl-container > h1), .credits:not(.homepage))::after {
+	border-image: linear-gradient(var(--edge), var(--edge)) fill 0 / 0 / 0 100vmax;
+	content: "";
+	height: var(--edge-width);
+	inset-block-end: 0;
+	inset-inline: 0;
+	pointer-events: none;
+	position: absolute;
+}
+
+:root :is(.gather, .credits:not(.homepage)) {
+	position: relative;
+}
+
+:root :is(.gather, .credits:not(.homepage))::after {
+	inset-block: 0 auto;
+}
+
+:root mobile-starlight-toc nav {
+	--accent: var(--frame-accent);
+	--ink: var(--frame-ink);
+	--muted: var(--frame-muted);
+	--page: var(--frame);
+	--line: var(--frame-line-strong);
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--frame-text);
+	border-block-end: 0;
+}
+
+:root .sidebar-pane {
+	border-block-start: var(--edge-width) solid var(--edge);
+}
+
+@media (width >= 50rem) {
+	:root mobile-starlight-toc nav {
+		border-inline-start: var(--edge-width) solid var(--edge);
+	}
+
+	:root mobile-starlight-toc summary {
+		padding-inline-start: calc(var(--sl-content-pad-x) - var(--edge-width));
+	}
+
+	:root[data-has-sidebar] .content-panel:has(> .sl-container > h1) {
+		border-inline-start: var(--edge-width) solid var(--edge);
+		padding-inline-start: calc(var(--sl-content-pad-x) - var(--edge-width));
+	}
+}
+
+/* The band that holds the title. It runs from the sidebar to the edge of the window. */
+
+:root .content-panel:has(> .sl-container > h1) {
+	background: var(--frame);
+	box-shadow: 0 0 0 100vmax var(--frame);
+	clip-path: inset(0 -100vmax 0 0);
+	padding-block: 2.5rem;
+}
+
+:root .content-panel h1 {
+	color: var(--ink);
+	font-size: clamp(2rem, 1.5rem + 2vw, 2.875rem);
+	margin-top: 0;
+}
+
+:root .content-panel + .content-panel {
+	padding-block: 1.75rem 0;
+}
+
+:root:not([data-refined]) :is(.sl-markdown-content > .lede, .details) {
+	visibility: hidden;
+}
+
+:root .content-panel h1 ~ .lede {
+	color: var(--text);
+	font-size: 1.25rem;
+	line-height: 1.5;
+	margin: 0.75rem 0 0;
+	max-width: 40rem;
+	text-wrap: pretty;
+}
+
+:root .content-panel h1 ~ .lede code {
+	background: var(--surface);
+	border-radius: 4px;
+	color: var(--ink);
+	font-family: var(--mono);
+	font-size: 0.875em;
+	padding: 0.125em 0.3125em;
+}
+
+:root h1 ~ .details {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 0.25rem 0.625rem;
+	line-height: 1.5;
+	margin: 1.25rem 0 0;
+}
+
+:root h1 ~ .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root h1 ~ .details dd {
+	font-weight: 600;
+	margin-inline-end: 1.5rem;
+}
+
+:root h1 ~ .details .presets {
+	align-items: baseline;
+	gap: 0 0.75rem;
+}
+
+:root h1 ~ .details a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}
+
+:root h1 ~ .details a:hover {
+	text-decoration-color: var(--coral);
+}
+
+/* Incorrect and Correct as two halves of one bar. */
+:root .tablist-wrapper ul:has([data-verdict]) {
+	background: var(--surface);
+	border: 0;
+	border-radius: var(--radius);
+	display: grid;
+	grid-auto-columns: 1fr;
+	grid-auto-flow: column;
+	padding: 0;
+}
+
+:root .tab > [role="tab"][data-verdict] {
+	border-radius: var(--radius);
+	flex: 1;
+	font-size: 1rem;
+	justify-content: center;
+	padding: 0.6875rem 1rem;
+}
+
+:root .tab > [role="tab"][data-verdict][aria-selected="true"] {
+	background: var(--frame);
+	box-shadow: inset 0 calc(-1 * var(--edge-width)) 0 var(--edge);
+	color: var(--frame-ink);
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] tbody tr:first-child td {
+	border-top: 1px solid var(--line);
+}
+
+/* The footer closes the frame. */
+:root .credits:not(.homepage) {
+	background: var(--frame);
+	border: 0;
+	box-shadow: 0 0 0 100vmax var(--frame);
+	clip-path: inset(0 -100vmax);
+	margin-top: 6rem;
+	padding: 2.5rem 0;
+	text-align: start;
+}
+
+:root .content-panel:has(.credits) .meta:empty,
+:root footer .pagination-links:empty {
+	display: none;
+}
+
+/* Homepage */
+
+:root[data-has-hero] .content-panel {
+	overflow-x: clip;
+	padding-block: 0;
+}
+
+:root:is([data-has-hero], [data-has-sidebar]) main {
+	padding-bottom: 0;
+}
+
+:root :is(.hero, .gather, .sponsors, footer:has(.homepage)) {
+	background: var(--frame);
+	box-shadow: 0 0 0 100vmax var(--frame);
+	clip-path: inset(-1px -100vmax);
+}
+
+:root .hero .copy {
+	gap: 0;
+}
+
+:root .hero h1 {
+	font-size: clamp(2.25rem, 1rem + 3.1vw, 3.5rem);
+	font-weight: 750;
+	letter-spacing: -0.034em;
+	line-height: 1.06;
+	text-wrap: wrap;
+}
+
+:root .hero .tagline {
+	margin-top: 1.5rem;
+	max-width: 32rem;
+}
+
+:root .hero .install-command {
+	margin-top: 2rem;
+}
+
+:root .hero .actions {
+	gap: 0.5rem;
+	margin-top: 0.875rem;
+}
+
+:root .hero .actions a.sl-link-button {
+	font-size: 0.9375rem;
+	padding-inline: 0.75rem;
+}
+
+:root .hero .mark {
+	padding: 0;
+}
+
+:root .hero .mark img {
+	inline-size: 8rem;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) {
+	border: 0;
+	padding: clamp(3.5rem, 7vw, 6rem) 0;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) h2 {
+	font-size: clamp(1.875rem, 1.25rem + 1.8vw, 2.5rem);
+	line-height: 1.12;
+}
+
+:root .try-it-out .terminal {
+	--code-pad-block: 1.375rem;
+	--code-pad-inline: 1.75rem;
+	--code-surface: var(--raised);
+}
+
+:root .try-it-out .terminal .frame {
+	box-shadow: 0 1px 2px rgb(10 18 45 / 16%), 0 18px 48px rgb(10 18 45 / 18%);
+}
+
+:root .pack {
+	border-top: 1px solid var(--line);
+}
+
+:root .pack .intro {
+	margin: 0;
+	text-align: start;
+}
+
+:root .pack .feature {
+	gap: 1rem;
+	padding: 0;
+}
+
+:root .pack .feature .icon {
+	display: none;
+}
+
+:root .pack .grid {
+	gap: 0;
+	margin-top: 2rem;
+}
+
+:root .pack .feature {
+	border-top: 1px solid var(--line);
+	padding: 1.5rem 0;
+}
+
+:root .pack .feature h3 {
+	font-size: 1.25rem;
+	line-height: 1.35;
+}
+
+:root .pack .feature p {
+	font-size: 1.0625rem;
+	margin: 0;
+}
+
+:root .trail-map {
+	background: var(--surface);
+	box-shadow: 0 0 0 100vmax var(--surface);
+	clip-path: inset(0 -100vmax);
+	gap: 3rem;
+	grid-template-columns: 100%;
+}
+
+:root .trail-map .rules {
+	gap: 2.25rem 3rem;
+}
+
+:root .trail-map .rule {
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+}
+
+:root .trail-map a.sl-link-button.secondary {
+	background: var(--page);
+}
+
+:root :is(.trail-map, .gather, .sponsors) {
+	margin-top: 0;
+}
+
+:root .gather {
+	align-items: start;
+	padding-bottom: clamp(2.5rem, 5vw, 4rem);
+	text-align: start;
+}
+
+:root .gather img {
+	display: none;
+}
+
+:root .sponsors {
+	align-items: start;
+	margin: 0;
+	max-width: none;
+	padding-block: 0 2.5rem;
+}
+
+:root .sponsors h2 {
+	font-size: 1.5rem;
+	letter-spacing: -0.018em;
+}
+
+:root .sponsors :is(h2, p) {
+	max-width: 44rem;
+	text-align: start;
+}
+
+:root .sponsors .tagline {
+	margin-top: -0.875rem;
+}
+
+:root .sponsors :is(.sponsors-list, .flanked-link-button-area) {
+	justify-content: start;
+}
+
+:root .sponsors .sponsors-list {
+	padding: 0;
+}
+
+:root .sponsors .sponsor {
+	background: var(--surface);
+	border-color: transparent;
+	border-radius: 4px;
+	padding: 0.875rem;
+}
+
+:root .sponsors .sponsor:hover {
+	background: var(--surface);
+	border-color: var(--line-strong);
+}
+
+:root .sponsors .avatar {
+	border-radius: 4px;
+	height: 3rem;
+	width: 3rem;
+}
+
+:root .sponsors .flanked-link-button-area a.sl-link-button.primary {
+	background: transparent;
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+
+:root .sponsors .flanked-link-button-area a.sl-link-button.primary:hover {
+	background: var(--surface);
+	border-color: var(--ink);
+}
+
+:root footer:has(.homepage) {
+	align-items: center;
+	border-top: 1px solid var(--frame-line);
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	margin-block-start: 0 !important;
+	padding-block: 1.5rem;
+	row-gap: 0;
+}
+
+:root footer:has(.homepage) .meta:empty {
+	display: none;
+}
+
+:root .credits.homepage {
+	padding: 0;
+}
+
+:root footer:has(.homepage) .netlify {
+	margin-inline-start: auto;
+}
+
+@media (width >= 50rem) {
+	:root {
+		--sl-content-pad-x: 3rem;
+		--sl-nav-pad-x: 2rem;
+		--sl-sidebar-pad-x: 2rem;
+	}
+
+	:root[data-has-hero] {
+		--sl-content-pad-x: 2rem;
+	}
+
+	/* The report starts inside the navy, under the flame, and ends on the page. */
+	:root {
+		--overlap: 17.5rem;
+		--halves: minmax(0, 0.92fr) minmax(0, 1.08fr);
+	}
+
+	:root .hero {
+		align-items: stretch;
+		gap: clamp(2.5rem, 5vw, 4rem);
+		grid-template-columns: var(--halves);
+		padding-block: clamp(3rem, 8vh, 4.5rem);
+	}
+
+	:root .hero .art {
+		align-items: end;
+		justify-items: end;
+		margin-bottom: calc(var(--overlap) - clamp(3rem, 8vh, 4.5rem));
+		padding-inline-end: 2.5rem;
+	}
+
+	:root .hero .mark img {
+		display: block;
+		inline-size: 8.5rem;
+		margin-bottom: -0.3rem;
+	}
+
+	:root .try-it-out {
+		padding-top: 0;
+	}
+
+	:root .try-it-out .content {
+		column-gap: clamp(2.5rem, 5vw, 4rem);
+		grid-template-areas:
+			"heading terminal"
+			"aside terminal"
+			"button terminal";
+		grid-template-columns: var(--halves);
+		grid-template-rows: auto auto 1fr;
+	}
+
+	:root .try-it-out h2 {
+		padding-top: clamp(3rem, 6vw, 5rem);
+	}
+
+	:root .try-it-out .terminal {
+		align-self: start;
+		margin-top: calc(-1 * var(--overlap));
+		position: relative;
+		z-index: 3;
+	}
+
+	:root .pack {
+		display: grid;
+		gap: 4rem;
+		grid-template-columns: var(--halves);
+	}
+
+	:root .pack .grid {
+		grid-template-columns: 100%;
+		margin-top: 0;
+	}
+
+	:root .pack .feature:first-child {
+		border-top: 0;
+		padding-top: 0.25rem;
+	}
+
+	:root .trail-map .copy {
+		align-items: end;
+		display: grid;
+		gap: 0 4rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	:root .trail-map .copy h2 {
+		grid-column: 1 / -1;
+	}
+
+	:root .trail-map .copy .lede {
+		max-width: 42rem;
+	}
+
+	:root .trail-map .rules {
+		grid-template-columns: repeat(3, 1fr);
+	}
+}
+
+@media (50rem <= width < 60rem) {
+	:root .trail-map .rules {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+/* Title across the top, then the page with its contents beside it. */
+@media (width >= 72rem) {
+	:root[data-has-toc] .main-frame > .lg\:sl-flex {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+	}
+
+	:root[data-has-toc] :is(.main-pane, main) {
+		display: contents;
+	}
+
+	:root[data-has-toc] .content-panel:has(> .sl-container > h1) {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		padding-inline-end: 0;
+	}
+
+	:root[data-has-toc] .content-panel + .content-panel {
+		grid-column: 1;
+		grid-row: 2;
+		min-width: 0;
+	}
+
+	:root[data-has-toc] .content-panel > .sl-container {
+		margin-inline: 0;
+	}
+
+	/* The footer starts at the sidebar, with the same edge down its side as the title has. */
+	:root[data-has-toc] .credits:not(.homepage) {
+		clip-path: inset(0 -100vmax 0 calc(-1 * var(--sl-content-pad-x)));
+	}
+
+	:root[data-has-toc] .credits:not(.homepage)::before {
+		background: var(--edge);
+		content: "";
+		inset-block: 0;
+		inset-inline-start: calc(-1 * var(--sl-content-pad-x));
+		position: absolute;
+		width: var(--edge-width);
+	}
+
+	:root[data-has-toc] .right-sidebar-container {
+		grid-column: 2;
+		grid-row: 2;
+		margin-bottom: 8rem;
+		width: auto;
+	}
+
+	:root[data-has-toc] .right-sidebar {
+		height: auto;
+		max-height: calc(100vh - var(--sl-nav-height));
+		padding-top: 0.75rem;
+		position: sticky;
+		top: var(--sl-nav-height);
+	}
+
+	:root[data-has-toc] .content-panel > .sl-container:has(> .details) {
+		align-items: start;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 18rem;
+		max-width: none;
+	}
+
+	:root[data-has-toc] h1 ~ .details {
+		align-content: start;
+		display: grid;
+		gap: 0;
+		grid-column: 2;
+		grid-row: 1 / 3;
+		grid-template-columns: 100%;
+		margin: 0.375rem 0 0;
+		padding-inline: var(--sl-sidebar-pad-x);
+	}
+
+	:root[data-has-toc] h1 ~ .details dd + dt {
+		margin-top: 0.75rem;
+	}
+
+	:root[data-has-toc] h1 ~ .details dd {
+		margin-inline-end: 0;
+	}
+}
+
+@media (width < 30rem) {
+	:root h1 ~ .details {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	:root h1 ~ .details dd {
+		margin-inline-end: 0;
+	}
+}
+
+:root .tablist-wrapper ul:has([data-verdict]):has(li:nth-child(3)) {
+	grid-auto-columns: auto;
+}

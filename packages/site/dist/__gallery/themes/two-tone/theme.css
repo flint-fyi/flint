@@ -1,0 +1,403 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+/*
+Flint explains itself in sentences. Each section is one big light statement: the first sentence in ink, the rest in gray, read straight on. Under it is one real sample, set just as large, straight on the page.
+Type: Figtree 300 for statements, 400 for text. Palette: pure white and pure black, one gray, deep teal for links only.
+Spacing: a third of a window between statements, everything on one left edge. Shape: none. No panels, lines or cards.
+*/
+:root {
+	--font-text: "Figtree", "Avenir Next", system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 400;
+	--head-track: -0.022em;
+	--round: 0px;
+	--round-small: 0px;
+
+	--page: #000000;
+	--card: #000000;
+	--wash: #17191a;
+	--ink: #ffffff;
+	--text: #c9cdcf;
+	--muted: #8d9396;
+	--line: #242728;
+	--edge: #43484a;
+	--brand: #5fcfc2;
+	--brand-wash: #0c3b38;
+	--button: #ffffff;
+	--button-text: #000000;
+	--button-hover: #d5dadb;
+	--bad: #ff8a80;
+	--good: #5fcfc2;
+	--warn: #e8c069;
+	--syn-plain: #ffffff;
+	--syn-key: #8d9396;
+	--syn-punct: #8d9396;
+	--syn-string: #5fcfc2;
+	--syn-name: #ffffff;
+	--syn-type: #ffffff;
+	--syn-number: #5fcfc2;
+	--syn-comment: #8d9396;
+}
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--card: #ffffff;
+	--wash: #f0f3f3;
+	--ink: #000000;
+	--text: #33383a;
+	--muted: #6b7275;
+	--line: #e3e7e8;
+	--edge: #b4bbbd;
+	--brand: #00706b;
+	--brand-wash: #cdeae7;
+	--button: #000000;
+	--button-text: #ffffff;
+	--button-hover: #33383a;
+	--bad: #c22b1f;
+	--good: #00706b;
+	--warn: #825a00;
+	--syn-plain: #000000;
+	--syn-key: #6b7275;
+	--syn-punct: #6b7275;
+	--syn-string: #00706b;
+	--syn-name: #000000;
+	--syn-type: #000000;
+	--syn-number: #00706b;
+	--syn-comment: #6b7275;
+}
+
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+
+:root header.header {
+	border: 0;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+	padding-inline: clamp(1.25rem, 3.2vw, 3.5rem);
+	text-align: start;
+}
+:root site-search button[data-open-modal] {
+	border-color: transparent;
+	padding-inline: 0;
+}
+:root site-search button[data-open-modal]:hover {
+	border-color: transparent;
+}
+
+/* The statement */
+.k-say {
+	color: var(--muted);
+	font-size: clamp(1.875rem, 0.9rem + 3.9vw, 4rem);
+	font-weight: 300;
+	letter-spacing: -0.028em;
+	line-height: 1.12;
+	max-inline-size: 21em;
+	text-wrap: pretty;
+}
+.k-say :is(h1, h2, p) {
+	color: inherit;
+	display: inline;
+	font: inherit;
+	letter-spacing: inherit;
+}
+.k-home .k-say :is(h1, h2),
+.k-say h1 {
+	color: var(--ink);
+	font: inherit;
+	letter-spacing: inherit;
+	text-wrap: inherit;
+}
+.k-home .k-say p {
+	color: var(--muted);
+}
+
+.k-home > section {
+	padding-block: clamp(4.5rem, 11vw, 10rem) 0;
+}
+.k-home > .k-hero {
+	padding-block-start: clamp(2.5rem, 5vw, 4.5rem);
+}
+.k-start {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.25rem 2.5rem;
+	margin-block-start: clamp(2rem, 4vw, 3.5rem);
+}
+.k-start > p,
+.k-next {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.125rem;
+	gap: 0.5rem 1.75rem;
+}
+:root .k-start .install-command {
+	border-color: var(--ink);
+	inline-size: min(100%, 25rem);
+}
+.k-next {
+	margin-block-start: 2.5rem !important;
+}
+
+/* The sample */
+.k-large,
+.k-home .k-output {
+	margin-block-start: clamp(2rem, 4.5vw, 4rem);
+}
+.k-home .k-large .k-code {
+	font-size: clamp(0.8125rem, 0.4rem + 1.5vw, 1.625rem);
+	line-height: 1.6;
+	padding-block-end: 0.5rem;
+}
+.k-found {
+	--wave: 6px;
+	font-size: 1.125rem;
+	margin-block-start: 1.75rem !important;
+}
+.k-home .k-found {
+	color: var(--bad);
+}
+.k-found a {
+	margin-inline-start: 0.75rem;
+}
+/* The code speaks the same way: what Flint reports is ink, and the rest is gray. */
+.k-large .k-squiggle {
+	--wave: 7px;
+}
+.k-large pre:has(.k-squiggle) :is(code, span) {
+	color: var(--muted);
+}
+.k-large pre .k-squiggle,
+.k-large pre .k-squiggle span {
+	color: var(--ink);
+}
+.k-home .k-output {
+	background: none;
+	border: 0;
+}
+.k-home .k-output .expressive-code pre {
+	padding-inline: 0 !important;
+}
+.k-home .k-output .expressive-code pre > code {
+	font-size: clamp(0.75rem, 0.55rem + 0.6vw, 1.0625rem);
+}
+.k-home .k-output .expressive-code .code {
+	padding-inline: 0 !important;
+}
+.k-home .k-rules {
+	display: grid;
+	font-size: clamp(1.25rem, 0.9rem + 1.3vw, 2rem);
+	font-weight: 300;
+	gap: 0.75em;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+	margin-block-start: clamp(2rem, 4.5vw, 4rem);
+	max-inline-size: 34em;
+}
+.k-home .k-rules li {
+	color: var(--muted);
+}
+.k-home .k-rules li a {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.k-home .k-rules li a:hover {
+	color: var(--brand);
+}
+.k-sponsors ul {
+	margin-block-start: clamp(2rem, 4.5vw, 4rem);
+}
+.k-home .k-sponsors li a {
+	font-size: 1.5rem;
+	font-weight: 300;
+}
+.k-small {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	max-inline-size: 42rem;
+}
+.k-footer {
+	padding-block-start: clamp(5rem, 11vw, 10rem);
+}
+.k-footer footer {
+	border: 0;
+}
+
+/* Reading */
+:root .content-panel h1,
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.5rem);
+	font-weight: 300;
+	letter-spacing: -0.028em;
+	line-height: 1.12;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 2rem;
+	font-weight: 300;
+	letter-spacing: -0.024em;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h2) {
+	margin-block-start: 4.5rem;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.375rem;
+	font-weight: 400;
+}
+:root .sidebar-pane {
+	border: 0;
+}
+
+/* Rules: the name and its description are the statement, across the text and the contents. */
+:root:not([data-ready-two-tone]) main:has(.details) {
+	visibility: hidden;
+}
+.k-statement h1::after {
+	content: ".";
+}
+:root .k-statement p.lede {
+	color: var(--muted);
+	font-size: inherit;
+	line-height: inherit;
+}
+.k-statement code {
+	color: var(--ink);
+}
+.k-facts.details {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem;
+	gap: 0.25rem 0.625rem;
+	margin: 2rem 0 0;
+}
+.k-facts.details dd {
+	margin-inline-end: 1.75rem;
+}
+:root .k-facts a,
+:root .k-facts .flint-preset {
+	color: var(--brand);
+	font-family: inherit;
+	font-size: inherit;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.k-facts .presets {
+	display: flex;
+	flex-wrap: wrap;
+}
+@media (width >= 72rem) {
+	:root[data-ready-two-tone="rule"] .main-frame > div {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 15rem;
+	}
+	:root[data-ready-two-tone="rule"] :is(.main-pane, main) {
+		display: contents;
+	}
+	:root[data-ready-two-tone="rule"] main > .content-panel:first-child {
+		grid-column: 1 / -1;
+		padding-block: 3.5rem 2rem;
+	}
+	:root[data-ready-two-tone="rule"] main > .content-panel:first-child .sl-container {
+		margin-inline: 0;
+		max-inline-size: none;
+	}
+	:root[data-ready-two-tone="rule"] main > .content-panel:last-child {
+		grid-area: 2 / 1;
+	}
+	:root[data-ready-two-tone="rule"] main > .content-panel:last-child > .sl-container {
+		margin-inline: 0;
+	}
+	:root[data-ready-two-tone="rule"] .right-sidebar-container {
+		grid-area: 2 / 2;
+		inline-size: auto;
+		margin: 0;
+	}
+	:root[data-ready-two-tone="rule"] .right-sidebar {
+		block-size: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 1rem);
+		padding-block-start: 1rem;
+		position: sticky;
+	}
+	:root[data-ready-two-tone="rule"] .right-sidebar .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+}
+
+:root .k-statement {
+	font-size: clamp(1.875rem, 1.1rem + 2.7vw, 3.5rem);
+	max-inline-size: 18em;
+}
+:root .k-statement h1:is(h1) {
+	font-size: inherit;
+	line-height: inherit;
+}
+:root .k-statement code {
+	font-family: inherit;
+}
+
+/* Two words in one line: the one you're reading is ink and the other gray, like the statements. */
+:root .k-verdicts [role="tablist"] {
+	border: 0;
+	gap: 0.625rem;
+}
+:root .k-verdicts [role="tab"],
+:root .k-verdicts [role="tab"][aria-selected="true"] {
+	border: 0;
+	font-size: 1.75rem;
+	font-weight: 300;
+	letter-spacing: -0.02em;
+	padding: 0.25rem 0;
+}
+:root .k-verdicts [role="tab"] {
+	text-decoration: none;
+}
+:root .k-verdicts .k-mark {
+	display: none;
+}
+:root .k-verdicts [role="tabpanel"] {
+	margin-block-start: 0.75rem;
+}
+:root .sl-markdown-content .expressive-code pre {
+	border: 0;
+}
+:root .sl-markdown-content .expressive-code pre:not([data-language="ansi"]) .code {
+	padding-inline: 0;
+}
+
+:root .sl-markdown-content :is(p, li, dd, h2, h3, h4) code:not(:where(.not-content *)) {
+	background: none;
+	color: var(--ink);
+	padding: 0;
+}
+:root .starlight-aside {
+	background: none;
+	border: 0;
+	padding: 0;
+}
+:root .plugin-top-main {
+	color: var(--muted);
+	font-size: 1.5rem;
+	font-style: normal;
+	font-weight: 300;
+	letter-spacing: -0.015em;
+	line-height: 1.35;
+}
+@media (width < 50rem) {
+	:root main > .content-panel:has(.k-statement) {
+		padding-block-start: 2.25rem;
+	}
+	.k-facts.details {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+}

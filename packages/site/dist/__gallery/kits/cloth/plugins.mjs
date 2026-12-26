@@ -1,0 +1,23 @@
+// Every plugin on the site, in the order its menu has them, with the two colors of its own logo.
+export const plugins = [
+	["json", "JSON", "#3f3fc4", "#e8cfae"],
+	["md", "Markdown", "#5b6570", "#2ba4e0"],
+	["package-json", "PackageJSON", "#f98717", "#df2afc"],
+	["ts", "TypeScript", "#2d78c7", "#c5dcf6"],
+	["yaml", "YAML", "#cc1718", "#40e0d0"],
+	["browser", "Browser", "#e85d0d", "#2ca6e0"],
+	["flint", "Flint", "#f2b04f", "#ab1b1b"],
+	["jsx", "JSX", "#4fcdf0", "#f3df49"],
+	["node", "Node", "#3c873a", "#8fd96a"],
+	["spelling", "Spelling", "#b51a00", "#f5ec02"],
+	["astro", "Astro", "#d83333", "#f041ff"],
+	["changesets", "Changesets", "#0088cc", "#8fdcff"],
+	["css", "CSS", "#66309a", "#5b8bff"],
+	["next", "Next", "#5a5a5a", "#c9ced6"],
+	["nuxt", "Nuxt", "#4a6582", "#00dc81"],
+	["react", "React", "#0a7ea5", "#57c4dc"],
+	["solid", "SolidJS", "#90c3e8", "#446b9e"],
+	["svelte", "Svelte", "#ff3e00", "#fdba32"],
+	["vitest", "Vitest", "#729b1b", "#fcc72b"],
+	["vue", "Vue", "#3fb984", "#5f87f2"],
+].map(([slug, name, first, second], index) => ({ first, index, name, second, slug }));

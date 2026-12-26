@@ -1,0 +1,665 @@
+@import "./fonts.css";
+@import "../../kits/glow/base.css";
+@import "../../kits/glow/nav-left.css";
+/*
+Heat Map. Flat bands with hard edges, cold to hot, fill the first screen and warm up where the pointer has been. The same scale then colors the presets.
+Type: Special Gothic throughout, plain and very large on the bands.
+Palette: white and a cool black, with ice, lemon and coral. At night midnight, violet and deep red.
+Spacing: tight inside the bands, open between them. Shape: flat color meeting flat color. No borders, corners or shadows.
+*/
+
+:root {
+	--page: #0a0b1c;
+	--surface: #15162d;
+	--raised: #14152b;
+	--ink: #f7f3ff;
+	--text: #c2bfd8;
+	--muted: #9a97b5;
+	--line: #262845;
+	--line-strong: #55577c;
+	--accent: #ff9c85;
+	--accent-soft: #431566;
+	--button: #f7f3ff;
+	--button-hover: #ffd9cf;
+	--button-text: #14152b;
+	--bad: #ffb3a3;
+	--good: #a5d8ff;
+	--code: #ece8fa;
+	--code-keyword: #ffab98;
+	--code-string: #ffe08f;
+	--code-function: #a5d0ff;
+	--code-type: #d4b3ff;
+	--code-constant: #ffe08f;
+	--code-comment: #aaa6c6;
+	--code-quiet: #aaa6c6;
+	--mark: url("/__gallery/themes/heat-map/logo-dark.svg");
+	--heat: url("./heat-dark.avif");
+	--heat-0: #11153f;
+	--heat-1: #211758;
+	--heat-2: #3b1566;
+	--heat-3: #5d1462;
+	--heat-4: #861848;
+	--heat-5: #a4242f;
+	--hot: #46143c;
+	--cold: #11173f;
+
+	--sans: "Special Gothic", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--radius: 0px;
+	--radius-small: 0px;
+	--radius-button: 0px;
+	--weight-heading: 500;
+	--weight-title: 500;
+	--tracking-heading: -0.015em;
+	--tracking-title: -0.03em;
+	--sl-text-h1: 3.5rem;
+	--sl-text-h2: 1.875rem;
+}
+
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f1f5f8;
+	--raised: #ffffff;
+	--ink: #16181d;
+	--text: #43474f;
+	--muted: #60656f;
+	--line: #e1e6ea;
+	--line-strong: #a9b1ba;
+	--accent: #a82c1a;
+	--accent-soft: #ffe99c;
+	--button: #16181d;
+	--button-hover: #3a3e47;
+	--button-text: #ffffff;
+	--bad: #a3230f;
+	--good: #1b5f86;
+	--code: #16181d;
+	--code-keyword: #a3230f;
+	--code-string: #7a4b00;
+	--code-function: #1b5a86;
+	--code-type: #6a3aa0;
+	--code-constant: #7a4b00;
+	--code-comment: #555b66;
+	--code-quiet: #555b66;
+	--mark: url("/__gallery/themes/heat-map/logo-light.svg");
+	--heat: url("./heat-light.avif");
+	--heat-0: #d6eef7;
+	--heat-1: #d5f1e6;
+	--heat-2: #f7f5b8;
+	--heat-3: #ffe08f;
+	--heat-4: #ffc698;
+	--heat-5: #ffa99b;
+	--hot: #ffe2d6;
+	--cold: #e0f1fa;
+}
+
+/* Homepage */
+
+.k-hero {
+	align-content: space-between;
+	display: grid;
+	gap: 3rem;
+	min-height: clamp(42rem, 100svh, 66rem);
+	padding-block: 7.5rem 2rem;
+}
+
+.k-hero .k-field {
+	background: var(--heat) center / cover no-repeat;
+}
+
+:root[data-has-hero] header.header :is(.playground-link, .sl-blog-header-link, .section-link, .social-icons a, starlight-theme-select label) {
+	color: var(--ink);
+}
+
+.k-hero > :not(.k-field) {
+	position: relative;
+}
+
+.k-hero h1 {
+	font-size: clamp(3rem, 8.6vw, 9rem);
+	font-weight: 500;
+	letter-spacing: -0.04em;
+	line-height: 0.93;
+	margin-inline-start: -0.04em;
+}
+
+.k-hero .k-copy {
+	align-items: end;
+	display: grid;
+	gap: 2rem 4rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.k-hero .k-copy > div {
+	display: grid;
+	gap: 0.875rem;
+	justify-items: stretch;
+}
+
+.k-hero .install-command {
+	max-inline-size: none;
+}
+
+.k-home .k-tagline {
+	color: var(--ink);
+	font-size: 1.375rem;
+	line-height: 1.4;
+	max-width: 31rem;
+}
+
+.k-home .k-hero .k-banner {
+	color: var(--ink);
+	font-size: 0.9375rem;
+}
+
+.k-home a.sl-link-button.secondary {
+	border-color: var(--ink) !important;
+}
+
+.k-home a.sl-link-button.secondary:hover {
+	background: var(--page);
+}
+
+.k-home h2 {
+	font-size: clamp(2.5rem, 6.4vw, 6rem);
+	letter-spacing: -0.035em;
+	line-height: 0.96;
+}
+
+.k-words {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+}
+
+.k-home .k-words > p,
+.k-home .k-gather p {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+}
+
+/* The presets, coldest first, as bands from one side of the window to the other. */
+.k-rules {
+	padding-block: 9rem 7rem;
+}
+
+.k-rules .k-words {
+	align-items: end;
+	column-gap: 4rem;
+	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+
+.k-rules > ul {
+	margin-block: 4.5rem 2.5rem;
+	margin-inline: calc(-1 * max(1.5rem, (100vw - var(--wide)) / 2));
+}
+
+.k-rules li {
+	background: var(--band);
+}
+
+.k-rules li:nth-child(1) { --band: var(--heat-0); }
+.k-rules li:nth-child(2) { --band: var(--heat-1); }
+.k-rules li:nth-child(3) { --band: var(--heat-2); }
+.k-rules li:nth-child(4) { --band: var(--heat-3); }
+.k-rules li:nth-child(5) { --band: var(--heat-4); }
+.k-rules li:nth-child(6) { --band: var(--heat-5); }
+
+.k-home .k-rules li a {
+	align-items: baseline;
+	color: var(--ink) !important;
+	display: grid;
+	gap: 0.25rem 3rem;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) 5rem;
+	padding: 1.25rem max(1.5rem, (100vw - var(--wide)) / 2) 1.375rem;
+	text-decoration: none;
+}
+
+.k-rules .k-name,
+.k-rules .k-count {
+	font-size: 2.5rem;
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
+.k-rules .k-count {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+.k-rules .k-says {
+	line-height: 1.45;
+}
+
+.k-rules li a:hover .k-name {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.15em;
+}
+
+.k-rules li a:focus-visible {
+	outline-color: var(--ink);
+	outline-offset: -4px;
+}
+
+/* A report set straight on the bands. */
+.k-try {
+	--code-comment: var(--ink);
+	--code-keyword: var(--ink);
+	--code-quiet: var(--ink);
+
+	align-items: end;
+	display: grid;
+	gap: 5rem;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+	min-height: 46rem;
+	padding-block: 5rem;
+}
+
+.k-try .k-field {
+	background: var(--heat) right 85% / max(150%, 100rem) auto no-repeat;
+}
+
+.k-try > :not(.k-field) {
+	position: relative;
+}
+
+.k-home .k-try :is(.k-report > *, .k-report p, .k-words p) {
+	color: var(--ink);
+}
+
+.k-home .k-report-message {
+	font-size: clamp(1.75rem, 4vw, 3.5rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.02;
+	margin-block: 0.5rem 1.75rem;
+}
+
+.k-home .k-report-rule {
+	font-weight: 600;
+	margin-block-start: 1.5rem;
+}
+
+.k-home .k-report-code {
+	display: flex;
+	font-size: 1.25rem;
+	gap: 1.5rem;
+	margin-block-end: 1.75rem;
+}
+
+.k-home .k-try .k-squiggle {
+	text-decoration-color: currentColor;
+}
+
+.k-report-line {
+	line-height: 1.9;
+}
+
+.k-home .k-report-more {
+	display: grid;
+	gap: 0.75rem;
+	max-width: 37rem;
+}
+
+.k-home .k-report-end {
+	font-weight: 600;
+	margin-block-start: 1.5rem;
+}
+
+.k-try h2 {
+	font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+}
+
+.k-features {
+	padding-block: 9rem 6rem;
+}
+
+.k-features dl {
+	margin-block-start: 4rem;
+}
+
+.k-features dl > div {
+	border-top: 1px solid var(--line);
+	display: grid;
+	gap: 0.5rem 3rem;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) 5rem;
+	padding-block: 1.5rem 2.25rem;
+}
+
+.k-features dt {
+	color: var(--ink);
+	font-size: 2rem;
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.1;
+}
+
+.k-home .k-features dd {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	max-width: 34rem;
+}
+
+.k-gather {
+	background: var(--heat-3);
+	display: grid;
+	gap: 5rem;
+	padding-block: 3.5rem 4rem;
+}
+
+.k-home .k-gather h2 {
+	font-size: clamp(3rem, 10.5vw, 11rem);
+	letter-spacing: -0.045em;
+	line-height: 0.9;
+	margin-inline-start: -0.04em;
+}
+
+.k-gather > div {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem 4rem;
+	justify-content: space-between;
+}
+
+.k-gather p {
+	max-width: 30rem;
+}
+
+.k-home .k-gather p {
+	color: var(--ink);
+}
+
+.k-home .k-sponsors {
+	align-items: center;
+	display: grid;
+	gap: 1.5rem 3rem;
+	grid-template-columns: 1fr auto auto;
+	padding-block: 4rem 2.5rem;
+}
+
+.k-home .k-sponsors h2 {
+	font-size: 1.25rem;
+	letter-spacing: -0.015em;
+	line-height: 1.3;
+}
+
+@media (width < 64rem) {
+	.k-hero {
+		min-height: min(100svh, 50rem);
+		padding-block: 6rem 1.5rem;
+	}
+
+	.k-hero h1 {
+		font-size: clamp(3rem, 13.5vw, 7rem);
+	}
+
+	.k-hero .k-copy,
+	.k-rules .k-words,
+	.k-try,
+	.k-features dl > div,
+	.k-home .k-sponsors {
+		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.k-home .k-tagline {
+		font-size: 1.1875rem;
+	}
+
+	.k-rules,
+	.k-features {
+		padding-block: 4.5rem;
+	}
+
+	.k-rules > ul {
+		margin-block: 2.5rem 2rem;
+		margin-inline: -1.25rem;
+	}
+
+	.k-home .k-rules li a {
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding: 1rem 1.25rem 1.125rem;
+	}
+
+	.k-rules .k-name,
+	.k-rules .k-count {
+		font-size: 1.625rem;
+	}
+
+	.k-rules .k-says {
+		grid-area: 2 / 1 / auto / -1;
+	}
+
+	.k-try {
+		gap: 3rem;
+		min-height: 0;
+		padding-block: 3.5rem;
+	}
+
+	.k-features dl {
+		margin-block-start: 2rem;
+	}
+
+	.k-features dl > div {
+		gap: 0.5rem;
+		padding-block: 1.25rem 1.5rem;
+	}
+
+	.k-features dt {
+		font-size: 1.5rem;
+	}
+
+	.k-gather {
+		gap: 2.5rem;
+		padding-block: 3rem;
+	}
+}
+
+/* Every other page: the title is plain, and under it runs the page's own band. On a rule's page it's as cold or hot as its preset. */
+
+:root .main-frame {
+	overflow-x: clip;
+}
+
+:root:not([data-has-hero]) header.header {
+	border: 0;
+}
+
+:root .sidebar-pane {
+	background: none;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+}
+
+:root main > .content-panel:first-of-type:has(.k-title) {
+	padding-block: 3.5rem 0;
+}
+
+:root main > .content-panel:has(.k-title) + .content-panel {
+	padding-block-start: 2.25rem;
+}
+
+:root .content-panel .k-title h1 {
+	font-size: clamp(2.75rem, 6vw, 5.5rem);
+	line-height: 0.95;
+	margin-top: 0;
+}
+
+:root .k-title .lede {
+	color: var(--ink);
+	font-size: 1.375rem;
+	line-height: 1.4;
+	max-width: 36em;
+}
+
+:root .k-title .details,
+:root .k-title:not(:has(.details))::after {
+	background: var(--heat) var(--spot, 45% 40%) / 100rem auto no-repeat;
+	margin-block: 2.25rem 0;
+	margin-inline: calc(-1 * var(--sl-content-pad-x)) calc(-1 * var(--sl-content-pad-x) - max(0px, (100vw - 88rem) / 2));
+}
+
+:root .k-title .details {
+	align-items: end;
+	min-height: 7rem;
+	padding: 1.25rem var(--sl-content-pad-x);
+}
+
+:root .k-title:not(:has(.details))::after {
+	content: "";
+	display: block;
+	height: 4.5rem;
+}
+
+:root .k-title .details > :is(dt, dd) {
+	color: var(--ink);
+	font-size: 1.0625rem;
+}
+
+:root .k-title .details dd a {
+	font-weight: 600;
+	text-decoration-color: currentColor !important;
+}
+
+:root:has(.k-title [data-preset="logicalStrict"]) { --spot: 100% 78%; }
+:root:has(.k-title :is([data-preset="logical"], [data-preset="security"])) { --spot: 60% 67%; }
+:root:has(.k-title [data-preset="performanceStrict"]) { --spot: 60% 58%; }
+:root:has(.k-title [data-preset="stylisticStrict"]) { --spot: 100% 12%; }
+:root:has(.k-title [data-preset="stylistic"]) { --spot: 0% 40%; }
+:root:has(.k-title :is([data-preset="javascript"], [data-preset="sorting"])) { --spot: 40% 0%; }
+
+/* The list: each rule lies on its preset's band. Rules that aren't made yet have none. */
+:root [class*="_rulesTable_"] {
+	border-collapse: collapse;
+}
+
+:root [class*="_rulesTable_"] tbody tr {
+	background: var(--band, transparent);
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] :is(td, th) {
+	border-bottom: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
+	padding: 0.75rem 1.125rem;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] th {
+	padding-inline-start: 0;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] tr:not(:has([class*="_linkCell_"] a)) td:first-child {
+	padding-inline-start: 0;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] tr:has([class*="_linkCell_"] a) :is(td, td > code a, small, small code, [class*="_linkCell_"] a) {
+	color: var(--ink);
+}
+
+:root tr:has(:is(a[href$="#logicalstrict"], a[href$="#securitystrict"])) { --band: var(--heat-5); }
+:root tr:has(:is(a[href$="#logical"], a[href$="#security"])) { --band: var(--heat-4); }
+:root tr:has(a[href$="#performancestrict"]) { --band: var(--heat-3); }
+:root tr:has(a[href$="#stylisticstrict"]) { --band: var(--heat-2); }
+:root tr:has(a[href$="#stylistic"]) { --band: var(--heat-1); }
+:root tr:has(:is(a[href$="#javascript"], a[href$="#sorting"])) { --band: var(--heat-0); }
+
+/* The table of presets is the key to the list, in the same colors. */
+:root .sl-markdown-content table:not([class]) tr:has(a[href^="#"]) td {
+	background: var(--band, transparent);
+	border: 0;
+	color: var(--ink);
+	padding-inline-start: 1.125rem;
+}
+
+:root .sl-markdown-content table:not([class]) tr:has(a[href^="#"]) td a:not(:where(.not-content *)) {
+	color: var(--ink);
+}
+
+/* Incorrect is hot and Correct is cold, tab and panel as one shape. */
+:root starlight-tabs:has(> [data-verdict]) {
+	--code-surface: transparent;
+	--code-pad-block: 0.75rem;
+	--code-pad-inline: 1.5rem;
+	--sl-color-bg-inline-code: transparent;
+}
+
+:root .tablist-wrapper {
+	margin: 0;
+	overflow: visible;
+	padding: 0;
+}
+
+:root .tablist-wrapper ul {
+	border: 0;
+}
+
+:root .tab > [role="tab"] {
+	padding: 0.75rem 1.5rem;
+}
+
+:root .tab > [role="tab"]:is(:hover, [aria-selected="true"]) {
+	background: var(--surface);
+	box-shadow: none;
+}
+
+:root starlight-tabs:has(> [data-verdict]) .tab {
+	flex: 1;
+}
+
+:root starlight-tabs:has(> [data-verdict]) .tab > [role="tab"] {
+	font-size: 1.25rem;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
+	padding: 1rem 1.5rem;
+	width: 100%;
+}
+
+:root starlight-tabs [role="tab"][data-verdict="bad"][aria-selected="true"],
+:root starlight-tabs > [data-verdict="bad"] {
+	background: var(--hot);
+}
+
+:root starlight-tabs [role="tab"][data-verdict="good"][aria-selected="true"],
+:root starlight-tabs > [data-verdict="good"] {
+	background: var(--cold);
+}
+
+:root starlight-tabs > [data-verdict] {
+	margin-top: 0;
+	padding-block: 0.75rem 1.25rem;
+}
+
+:root [data-verdict] .expressive-code,
+:root [data-verdict] .expressive-code + .expressive-code {
+	margin-block: 0;
+}
+
+:root [data-verdict] .k-message {
+	margin: -0.125rem var(--code-pad-inline) 0.75rem;
+}
+
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+@media (width < 50rem) {
+	:root main > .content-panel:first-of-type:has(.k-title) {
+		padding-block-start: 2.25rem;
+	}
+
+	:root starlight-tabs:has(> [data-verdict]) {
+		--code-pad-inline: 1rem;
+	}
+
+	:root starlight-tabs:has(> [data-verdict]) .tab > [role="tab"] {
+		padding: 0.75rem 1rem;
+	}
+
+	:root .sl-markdown-content [class*="_rulesTable_"] :is(td, th) {
+		padding: 0.625rem 0.75rem;
+	}
+}

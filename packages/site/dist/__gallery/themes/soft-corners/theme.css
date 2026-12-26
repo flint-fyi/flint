@@ -1,0 +1,681 @@
+@import "./fonts.css";
+@import "../../kits/refined/base.css";
+/*
+The friendly one: rounded blocks of peach, sky and mint on white, and not a single line drawn anywhere.
+Type: Nunito Sans, which keeps today's Nunito's open shapes and squares off its ends. Red Hat Mono for code, for its round bowls.
+Palette: peach, sky and mint, each with a deep partner in the dark, and one clear blue to press. On rule pages the colors mean something: sky is facts, peach is incorrect, mint is correct.
+Spacing: blocks sit 1rem apart and hold 3 to 5rem of padding, so space separates things where other sites have borders.
+Shape: 28px corners on blocks, 14px on what's inside them, and round ends on what you press.
+*/
+:root {
+	--peach: #432a29;
+	--sky: #1c3349;
+	--mint: #1a3a31;
+
+	--page: #151a22;
+	--surface: #212834;
+	--raised: #212834;
+	--ink: #f4f6f8;
+	--text: #cad1da;
+	--muted: #9ba6b4;
+	--line: #2b3340;
+	--line-strong: #4d5868;
+	--accent: #94c6f2;
+	--accent-soft: #1c3349;
+	--button: #94c6f2;
+	--button-hover: #b1d6f6;
+	--button-text: #0d1b29;
+	--bad: #ffab8c;
+	--bad-soft: var(--peach);
+	--good: #92d6b2;
+	--good-soft: var(--mint);
+
+	--code: #e3e8ee;
+	--code-keyword: #94c6f2;
+	--code-string: #9bd8b8;
+	--code-function: #ffb898;
+	--code-type: #c5bdf0;
+	--code-constant: #f0c98c;
+	--code-comment: #98a3b1;
+	--code-quiet: #a7b1be;
+
+	--mark: url("/__gallery/themes/soft-corners/mark-dark.svg");
+	--squiggle: #8fbfe8;
+	--squiggle-drop: 18px;
+	--squiggle-width: 18;
+	--sans: "Nunito Sans", "Avenir Next", "Segoe UI", sans-serif;
+	--display: var(--sans);
+	--mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--radius: 14px;
+	--radius-small: 14px;
+	--radius-button: 999px;
+	--block-radius: clamp(20px, 3vw, 32px);
+	--weight-heading: 800;
+	--weight-title: 850;
+	--tracking-heading: -0.015em;
+	--tracking-title: -0.025em;
+	--sl-nav-height: 4.25rem;
+	--sl-text-h2: 1.75rem;
+}
+:root[data-theme="light"] {
+	--peach: #ffeadf;
+	--sky: #e4f0fb;
+	--mint: #e1f4e9;
+
+	--page: #ffffff;
+	--surface: #f2f4f7;
+	--raised: #ffffff;
+	--ink: #1c2938;
+	--text: #3f4c5b;
+	--muted: #5c6877;
+	--line: #e8ecf1;
+	--line-strong: #b3bfcc;
+	--accent: #1f5c94;
+	--accent-soft: #e4f0fb;
+	--button: #245f96;
+	--button-hover: #194a78;
+	--button-text: #ffffff;
+	--bad: #a83f16;
+	--good: #1d6b44;
+
+	--code: #253343;
+	--code-keyword: #1f5c94;
+	--code-string: #1d6b44;
+	--code-function: #a43c12;
+	--code-type: #5f489e;
+	--code-constant: #855000;
+	--code-comment: #5f6b79;
+	--code-quiet: #5c6877;
+
+	--mark: url("/__gallery/themes/soft-corners/mark-light.svg");
+	--squiggle: #2f5d8a;
+}
+
+/* Header */
+
+:root header.header {
+	border-block-end: 0;
+}
+
+:root .site-title {
+	font-size: 1.375rem;
+	font-weight: 850;
+}
+
+:root .site-title img {
+	height: 2.25rem;
+}
+
+:root site-search button[data-open-modal] {
+	border-radius: 999px;
+	height: 2.75rem;
+	padding-inline: 1.125rem;
+}
+
+:root site-search button[data-open-modal]:hover {
+	background: var(--sky);
+	border-color: transparent;
+}
+
+:root .social-icons::after {
+	display: none;
+}
+
+:root .sl-blog-header-links {
+	border: 0;
+}
+
+:root .starlight-sidebar-topics::after {
+	display: none;
+}
+
+:root .right-group :is(.playground-link, .sl-blog-header-link) {
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+:root site-search dialog {
+	border: 0;
+	border-radius: var(--block-radius);
+}
+
+/* Sidebar: where you are is a soft pill. */
+
+:root .starlight-sidebar-topics {
+	gap: 0.25rem;
+}
+
+:root .starlight-sidebar-topics a {
+	border-radius: 999px;
+	font-size: 1rem;
+	font-weight: 700;
+	padding: 0.4375rem 0.875rem;
+}
+
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current {
+	background: var(--sky);
+	font-weight: 700;
+}
+
+:root #starlight__sidebar .top-level a,
+:root #starlight__sidebar .top-level summary,
+:root #starlight__sidebar .top-level > li > a,
+:root #starlight__sidebar .top-level > li > details > summary {
+	border-radius: 999px;
+	font-size: 0.9375rem;
+	padding: 0.3125rem 0.875rem;
+}
+
+:root #starlight__sidebar .top-level > li > :is(a, details) > .large,
+:root #starlight__sidebar .top-level summary .large {
+	font-size: 0.9375rem;
+	font-weight: 800;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+	padding-inline-start: 0;
+}
+
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	background: var(--sky);
+	color: var(--ink);
+	font-weight: 700;
+}
+
+:root .right-sidebar-panel h2 {
+	font-weight: 800;
+}
+
+:root .right-sidebar-panel a[aria-current="true"] {
+	font-weight: 700;
+}
+
+/* Reading */
+
+:root .content-panel h1 {
+	font-size: clamp(2.125rem, 1.5rem + 2.2vw, 3rem);
+	margin-top: 1rem;
+}
+
+:root .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	border: 0;
+}
+
+:root .sl-markdown-content table:not(:where(.not-content *)) {
+	border-collapse: separate;
+	border-spacing: 0 2px;
+}
+
+:root .sl-markdown-content tbody td:not(:where(.not-content *)),
+:root .sl-markdown-content [class*="_rulesTable_"] tbody td {
+	background: var(--surface);
+	padding: 0.75rem 1.125rem;
+}
+
+:root .sl-markdown-content th:not(:where(.not-content *)) {
+	padding-inline: 1.125rem;
+}
+
+:root .sl-markdown-content tbody td:first-child {
+	border-start-start-radius: 4px;
+	border-end-start-radius: 4px;
+}
+
+:root .sl-markdown-content tbody td:last-child {
+	border-start-end-radius: 4px;
+	border-end-end-radius: 4px;
+}
+
+:root .sl-markdown-content tbody tr:first-child td:first-child {
+	border-start-start-radius: 18px;
+}
+
+:root .sl-markdown-content tbody tr:first-child td:last-child {
+	border-start-end-radius: 18px;
+}
+
+:root .sl-markdown-content tbody tr:last-child td:first-child {
+	border-end-start-radius: 18px;
+}
+
+:root .sl-markdown-content tbody tr:last-child td:last-child {
+	border-end-end-radius: 18px;
+}
+
+:root .starlight-aside {
+	border-radius: 22px;
+	padding: 1.125rem 1.5rem;
+}
+
+:root .starlight-aside--tip {
+	background: var(--mint);
+	--aside: var(--good);
+}
+
+:root .starlight-aside--note {
+	background: var(--sky);
+}
+
+:root .starlight-aside--danger,
+:root .starlight-aside--caution {
+	background: var(--peach);
+}
+
+:root .starlight-aside__title {
+	font-weight: 800;
+}
+
+:root .sl-markdown-content [class*="_pluginCard_"],
+:root .sl-markdown-content [class*="_pluginCard_"]:last-child {
+	background: var(--surface);
+	border: 0;
+	border-radius: 20px;
+	margin-top: 0.5rem;
+	padding: 1rem 1.25rem;
+}
+
+:root .sl-link-card,
+:root .pagination-links a {
+	background: var(--surface);
+	border: 0;
+	border-radius: 20px;
+	padding: 1rem 1.25rem;
+}
+
+:root .sl-link-card:hover,
+:root .pagination-links a:hover {
+	background: var(--sky);
+}
+
+:root .credits {
+	border: 0;
+}
+
+/* Rule pages: facts, then Incorrect, then Correct, each a block of its own color. */
+
+:root:not([data-refined]) .sl-markdown-content starlight-tabs {
+	visibility: hidden;
+}
+
+:root .sl-markdown-content .details {
+	background: var(--sky);
+	border-radius: 22px;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1rem;
+	gap: 0.25rem 0.75rem;
+	margin-top: 1.5rem;
+	padding: 1rem 1.5rem;
+}
+
+:root .sl-markdown-content .details + * {
+	margin-top: 1.75rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--ink);
+	font-weight: 800;
+}
+
+:root .sl-markdown-content .details dd {
+	margin-inline-end: 1.75rem;
+}
+
+:root .details .presets {
+	gap: 0 0.875rem;
+}
+
+:root [data-stacked] > [role="group"] {
+	--code-surface: var(--page);
+	--code-pad-block: 0.875rem;
+	--code-pad-inline: 1.25rem;
+
+	border-radius: 28px;
+	margin-top: 1rem;
+	padding: 1.25rem;
+}
+
+:root [data-stacked] > [data-verdict="bad"] {
+	background: var(--peach);
+}
+
+:root [data-stacked] > [data-verdict="good"] {
+	background: var(--mint);
+}
+
+:root [data-stacked] .verdict {
+	font-size: 1.1875rem;
+	font-weight: 800;
+	padding: 0.125rem 0.5rem 0.875rem;
+}
+
+:root [data-stacked] [data-verdict="bad"] > .verdict {
+	color: var(--bad);
+}
+
+:root [data-stacked] [data-verdict="good"] > .verdict {
+	color: var(--good);
+}
+
+:root [data-stacked] .verdict + .expressive-code {
+	margin-top: 0;
+}
+
+:root[data-theme] [data-stacked] [data-verdict] .expressive-code + .expressive-code {
+	margin-top: 0.5rem;
+}
+
+:root .tab > [role="tab"] {
+	border-radius: 999px;
+	font-weight: 700;
+	padding: 0.4375rem 1rem;
+}
+
+:root .tablist-wrapper ul {
+	border: 0;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	background: var(--sky);
+	box-shadow: none;
+}
+
+/* Homepage: a stack of blocks */
+
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	font-size: 0.9375rem;
+	padding-block: 0 0.75rem;
+}
+
+:root[data-has-hero] .content-panel {
+	padding-top: 0;
+}
+
+:root .hero,
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) {
+	border: 0;
+	border-radius: var(--block-radius);
+	margin: 0;
+	max-width: none;
+	padding: clamp(2.5rem, 6vw, 5rem) clamp(1.5rem, 5vw, 4.5rem);
+}
+
+:root .hero {
+	background: var(--peach);
+	display: flex;
+	flex-direction: column-reverse;
+	gap: 1.5rem;
+	justify-items: center;
+	margin-bottom: -0.5rem;
+	padding-block: clamp(2.5rem, 7vh, 4rem) clamp(3rem, 9vh, 5rem);
+	text-align: center;
+}
+
+:root .hero .copy {
+	align-items: center;
+	gap: 0;
+}
+
+:root .hero .art,
+:root .hero .copy {
+	width: 100%;
+}
+
+:root .hero .mark {
+	padding: 0;
+}
+
+:root .hero .mark img {
+	inline-size: 7.5rem;
+}
+
+:root .hero h1 {
+	font-size: clamp(2.25rem, 1.25rem + 3.6vw, 4rem);
+	font-weight: 850;
+	letter-spacing: -0.032em;
+	line-height: 1.06;
+	max-width: 17em;
+}
+
+:root .hero .tagline {
+	margin-top: 1.25rem;
+	max-width: 40rem;
+}
+
+:root .hero .install-command {
+	margin-top: 2rem;
+	text-align: start;
+}
+
+:root .install-command {
+	background: var(--page);
+	border-color: transparent;
+}
+
+:root .install-command .package-manager {
+	border-color: transparent;
+}
+
+:root .hero .actions {
+	justify-content: center;
+	margin-top: 1rem;
+}
+
+:root a.sl-link-button {
+	font-weight: 700;
+	min-height: 3rem;
+	padding-inline: 1.375rem;
+}
+
+:root .install-command code {
+	min-block-size: 3rem;
+}
+
+:root a.sl-link-button.secondary {
+	background: var(--page);
+	border-color: transparent;
+}
+
+:root a.sl-link-button.secondary:hover {
+	background: var(--page);
+	border-color: transparent;
+	color: var(--accent);
+}
+
+:root .sl-markdown-content > section {
+	margin-top: 1rem;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) h2 {
+	font-size: clamp(1.875rem, 1.25rem + 1.9vw, 2.625rem);
+	font-weight: 850;
+	line-height: 1.12;
+}
+
+:root .try-it-out {
+	background: var(--sky);
+}
+
+:root .try-it-out .terminal {
+	--code-pad-block: 1.5rem;
+	--code-pad-inline: 1.75rem;
+	--code-surface: var(--page);
+	--radius: 22px;
+}
+
+:root .pack {
+	background: var(--mint);
+}
+
+:root .pack .intro {
+	max-width: 48rem;
+}
+
+:root .pack .grid {
+	gap: 2.5rem 4rem;
+	margin-top: 3rem;
+}
+
+:root .pack .feature {
+	gap: 1.125rem;
+	padding: 0;
+}
+
+:root .pack .feature .icon {
+	background: var(--page);
+	block-size: 3rem;
+	border-radius: 16px;
+	color: var(--good);
+	inline-size: 3rem;
+}
+
+:root .pack .feature .icon svg {
+	height: 1.5rem;
+	width: 1.5rem;
+}
+
+:root .pack .feature h3 {
+	font-size: 1.3125rem;
+}
+
+:root .pack .feature p {
+	font-size: 1.0625rem;
+	margin-top: 0.25rem;
+}
+
+:root .trail-map {
+	background: var(--surface);
+}
+
+:root .trail-map .rules {
+	gap: 0.625rem;
+}
+
+:root .trail-map .rule {
+	background: var(--page);
+	border: 0;
+	border-radius: 18px;
+	padding: 1.125rem 1rem 1.125rem 1.125rem;
+}
+
+:root .gather {
+	background: var(--peach);
+}
+
+:root .gather img {
+	inline-size: 5rem;
+}
+
+:root .sponsors {
+	background: var(--sky);
+}
+
+:root .sponsors > p {
+	max-width: 44rem;
+}
+
+:root .sponsors .sponsor {
+	background: var(--page);
+	border: 0;
+	border-radius: 20px;
+	padding: 0.875rem 1.125rem;
+}
+
+:root .sponsors .sponsor:hover {
+	background: var(--page);
+}
+
+:root .sponsors .sponsor:hover .name {
+	color: var(--accent);
+}
+
+:root .sponsors .avatar {
+	border-radius: 14px;
+	height: 3.25rem;
+	width: 3.25rem;
+}
+
+:root [class*="_playground_"] [class*="_viewButton_"] {
+	border-radius: 999px;
+}
+
+@media (width >= 50rem) {
+	:root {
+		--sl-content-pad-x: 2rem;
+		--sl-nav-pad-x: 2rem;
+		--sl-sidebar-pad-x: 1.125rem;
+	}
+
+	:root .gather {
+		align-items: start;
+		gap: 0.5rem 3rem;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		justify-content: start;
+		text-align: start;
+	}
+
+	:root .gather img {
+		grid-row: 1 / 3;
+		inline-size: 7rem;
+	}
+
+	:root .gather :is(h2, p) {
+		grid-column: 2;
+	}
+
+	:root .gather h2 {
+		align-self: end;
+	}
+
+	:root .gather .actions {
+		align-self: center;
+		flex-direction: column;
+		grid-column: 3;
+		grid-row: 1 / 3;
+		margin: 0;
+	}
+
+	:root .trail-map {
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+		gap: 2.5rem;
+	}
+
+	:root .try-it-out .content {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+}
+
+@media (width < 30rem) {
+	:root .sl-markdown-content .details {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	:root .sl-markdown-content .details dd {
+		margin-inline-end: 0;
+	}
+}
+
+:root mobile-starlight-toc .toggle {
+	background: var(--surface);
+	border-color: transparent;
+	border-radius: 999px;
+}
+
+:root .top-level > li:has(.sl-blog-mobile-link) {
+	border: 0;
+}
+
+@media (width < 50rem) {
+	:root .sl-markdown-content [class*="_rulesTable_"] :is(th, tbody td) {
+		padding-inline: 0.875rem;
+	}
+
+	:root .sl-markdown-content [class*="_rulesTable_"] td > code {
+		font-size: 0.8125rem;
+	}
+}

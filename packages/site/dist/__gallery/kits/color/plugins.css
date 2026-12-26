@@ -1,0 +1,245 @@
+/* Written by plugins.py. */
+:root {
+	--p-json: #5f6a76;
+	--t-json: #5f6a76;
+	--i-json: #ffffff;
+	--p-md: #434e59;
+	--t-md: #434e59;
+	--i-md: #ffffff;
+	--p-package-json: #a83fc2;
+	--t-package-json: #a83fc2;
+	--i-package-json: #ffffff;
+	--p-ts: #3273c2;
+	--t-ts: #3273c2;
+	--i-ts: #ffffff;
+	--p-yaml: #0b7d89;
+	--t-yaml: #0b7d89;
+	--i-yaml: #ffffff;
+	--p-browser: #5362c0;
+	--t-browser: #5362c0;
+	--i-browser: #ffffff;
+	--p-flint: #ad5c0a;
+	--t-flint: #ad5c0a;
+	--i-flint: #ffffff;
+	--p-jsx: #8a6c04;
+	--t-jsx: #8a6c04;
+	--i-jsx: #ffffff;
+	--p-node: #3a7f38;
+	--t-node: #3a7f38;
+	--i-node: #ffffff;
+	--p-spelling: #b62a2c;
+	--t-spelling: #b62a2c;
+	--i-spelling: #ffffff;
+	--p-astro: #ca2f77;
+	--t-astro: #ca2f77;
+	--i-astro: #ffffff;
+	--p-changesets: #31618f;
+	--t-changesets: #31618f;
+	--i-changesets: #ffffff;
+	--p-css: #7a45b0;
+	--t-css: #7a45b0;
+	--i-css: #ffffff;
+	--p-next: #4b4b4d;
+	--t-next: #4b4b4d;
+	--i-next: #ffffff;
+	--p-nuxt: #4a6480;
+	--t-nuxt: #4a6480;
+	--i-nuxt: #ffffff;
+	--p-react: #0a7999;
+	--t-react: #0a7999;
+	--i-react: #ffffff;
+	--p-solid: #4a72a7;
+	--t-solid: #4a72a7;
+	--i-solid: #ffffff;
+	--p-svelte: #d03a0a;
+	--t-svelte: #d03a0a;
+	--i-svelte: #ffffff;
+	--p-vitest: #617817;
+	--t-vitest: #617817;
+	--i-vitest: #ffffff;
+	--p-vue: #167f5f;
+	--t-vue: #167f5f;
+	--i-vue: #ffffff;
+}
+:root[data-theme="light"] {
+	--p-json: #5f6873;
+	--t-json: #bec8d6;
+	--i-json: #21272f;
+	--p-md: #323a42;
+	--t-md: #97a7b7;
+	--i-md: #1d262f;
+	--p-package-json: #9a2ab5;
+	--t-package-json: #e89ef3;
+	--i-package-json: #431949;
+	--p-ts: #2867b2;
+	--t-ts: #85baff;
+	--i-ts: #092d58;
+	--p-yaml: #0a7580;
+	--t-yaml: #5adfde;
+	--i-yaml: #023536;
+	--p-browser: #3f4eae;
+	--t-browser: #a5acfe;
+	--i-browser: #1f1f52;
+	--p-flint: #a85600;
+	--t-flint: #ffb15e;
+	--i-flint: #442600;
+	--p-jsx: #836600;
+	--t-jsx: #f8d63b;
+	--i-jsx: #372d00;
+	--p-node: #357a33;
+	--t-node: #7eda82;
+	--i-node: #003909;
+	--p-spelling: #a3161a;
+	--t-spelling: #ff8482;
+	--i-spelling: #4a0d11;
+	--p-astro: #c4216c;
+	--t-astro: #fe94bf;
+	--i-astro: #501330;
+	--p-changesets: #17395c;
+	--t-changesets: #85afd8;
+	--i-changesets: #0f2943;
+	--p-css: #66309a;
+	--t-css: #c9a8fb;
+	--i-css: #372053;
+	--p-next: #111111;
+	--t-next: #dedede;
+	--i-next: #262626;
+	--p-nuxt: #34495e;
+	--t-nuxt: #afc7e1;
+	--i-nuxt: #212f3e;
+	--p-react: #08708f;
+	--t-react: #6fd4f5;
+	--i-react: #013441;
+	--p-solid: #446b9e;
+	--t-solid: #bad7fc;
+	--i-solid: #1e2f44;
+	--p-svelte: #cf3200;
+	--t-svelte: #ff8e61;
+	--i-svelte: #4a1500;
+	--p-vitest: #5a7012;
+	--t-vitest: #c2e559;
+	--i-vitest: #283300;
+	--p-vue: #13795a;
+	--t-vue: #5ed8a9;
+	--i-vue: #003726;
+}
+:root:has(link[rel="canonical"][href*="/rules/json/"]) {
+	--plugin: var(--p-json);
+	--tile: var(--t-json);
+	--tile-ink: var(--i-json);
+	--emblem: var(--e-json);
+}
+:root:has(link[rel="canonical"][href*="/rules/md/"]) {
+	--plugin: var(--p-md);
+	--tile: var(--t-md);
+	--tile-ink: var(--i-md);
+	--emblem: var(--e-md);
+}
+:root:has(link[rel="canonical"][href*="/rules/package-json/"]) {
+	--plugin: var(--p-package-json);
+	--tile: var(--t-package-json);
+	--tile-ink: var(--i-package-json);
+	--emblem: var(--e-package-json);
+}
+:root:has(link[rel="canonical"][href*="/rules/ts/"]) {
+	--plugin: var(--p-ts);
+	--tile: var(--t-ts);
+	--tile-ink: var(--i-ts);
+	--emblem: var(--e-ts);
+}
+:root:has(link[rel="canonical"][href*="/rules/yaml/"]) {
+	--plugin: var(--p-yaml);
+	--tile: var(--t-yaml);
+	--tile-ink: var(--i-yaml);
+	--emblem: var(--e-yaml);
+}
+:root:has(link[rel="canonical"][href*="/rules/browser/"]) {
+	--plugin: var(--p-browser);
+	--tile: var(--t-browser);
+	--tile-ink: var(--i-browser);
+	--emblem: var(--e-browser);
+}
+:root:has(link[rel="canonical"][href*="/rules/flint/"]) {
+	--plugin: var(--p-flint);
+	--tile: var(--t-flint);
+	--tile-ink: var(--i-flint);
+	--emblem: var(--e-flint);
+}
+:root:has(link[rel="canonical"][href*="/rules/jsx/"]) {
+	--plugin: var(--p-jsx);
+	--tile: var(--t-jsx);
+	--tile-ink: var(--i-jsx);
+	--emblem: var(--e-jsx);
+}
+:root:has(link[rel="canonical"][href*="/rules/node/"]) {
+	--plugin: var(--p-node);
+	--tile: var(--t-node);
+	--tile-ink: var(--i-node);
+	--emblem: var(--e-node);
+}
+:root:has(link[rel="canonical"][href*="/rules/spelling/"]) {
+	--plugin: var(--p-spelling);
+	--tile: var(--t-spelling);
+	--tile-ink: var(--i-spelling);
+	--emblem: var(--e-spelling);
+}
+:root:has(link[rel="canonical"][href*="/rules/astro/"]) {
+	--plugin: var(--p-astro);
+	--tile: var(--t-astro);
+	--tile-ink: var(--i-astro);
+	--emblem: var(--e-astro);
+}
+:root:has(link[rel="canonical"][href*="/rules/changesets/"]) {
+	--plugin: var(--p-changesets);
+	--tile: var(--t-changesets);
+	--tile-ink: var(--i-changesets);
+	--emblem: var(--e-changesets);
+}
+:root:has(link[rel="canonical"][href*="/rules/css/"]) {
+	--plugin: var(--p-css);
+	--tile: var(--t-css);
+	--tile-ink: var(--i-css);
+	--emblem: var(--e-css);
+}
+:root:has(link[rel="canonical"][href*="/rules/next/"]) {
+	--plugin: var(--p-next);
+	--tile: var(--t-next);
+	--tile-ink: var(--i-next);
+	--emblem: var(--e-next);
+}
+:root:has(link[rel="canonical"][href*="/rules/nuxt/"]) {
+	--plugin: var(--p-nuxt);
+	--tile: var(--t-nuxt);
+	--tile-ink: var(--i-nuxt);
+	--emblem: var(--e-nuxt);
+}
+:root:has(link[rel="canonical"][href*="/rules/react/"]) {
+	--plugin: var(--p-react);
+	--tile: var(--t-react);
+	--tile-ink: var(--i-react);
+	--emblem: var(--e-react);
+}
+:root:has(link[rel="canonical"][href*="/rules/solid/"]) {
+	--plugin: var(--p-solid);
+	--tile: var(--t-solid);
+	--tile-ink: var(--i-solid);
+	--emblem: var(--e-solid);
+}
+:root:has(link[rel="canonical"][href*="/rules/svelte/"]) {
+	--plugin: var(--p-svelte);
+	--tile: var(--t-svelte);
+	--tile-ink: var(--i-svelte);
+	--emblem: var(--e-svelte);
+}
+:root:has(link[rel="canonical"][href*="/rules/vitest/"]) {
+	--plugin: var(--p-vitest);
+	--tile: var(--t-vitest);
+	--tile-ink: var(--i-vitest);
+	--emblem: var(--e-vitest);
+}
+:root:has(link[rel="canonical"][href*="/rules/vue/"]) {
+	--plugin: var(--p-vue);
+	--tile: var(--t-vue);
+	--tile-ink: var(--i-vue);
+	--emblem: var(--e-vue);
+}

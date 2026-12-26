@@ -1,0 +1,995 @@
+@import "./fonts.css";
+@import "../../kits/wayfinding/base.css";
+/*
+A walking map of Flint: every plugin is a summit exactly as high as it has rules, the headline lies on the lake, and every rule has its place on the path up.
+Type: Proza Libre throughout, a sturdy pen-shaped sans like the lettering on good maps, with its italic only for water. Red Hat Mono for code.
+Palette by day: white and leaf-green ground, lake blue, slate-violet rock, magenta paths. By night the same land under a moon: deep teal ground, navy water, violet rock, pink paths, lit windows.
+Spacing: the map runs edge to edge, and everything under it is set like the margin of a sheet: wide columns, hairlines, lists that line up.
+Shape: square corners. A link is a path, so it's underlined with the path's dashes.
+*/
+:root {
+	color-scheme: dark;
+	--page: #0f2023;
+	--card: #142a2d;
+	--wash: #1b3538;
+	--ink: #eff7f2;
+	--text: #c8d8d2;
+	--muted: #97afa8;
+	--line: #26444a;
+	--edge: #55777a;
+	--brand: #ff9ac8;
+	--brand-wash: #55253f;
+	--button: #ff9ac8;
+	--button-text: #2b0d1c;
+	--button-hover: #ffc2de;
+	--bad: #ff9a9a;
+	--bad-wash: #47262c;
+	--good: #93d9a5;
+	--good-wash: #1c4033;
+	--warn: #f2cc7d;
+	--syn-plain: #e2eeea;
+	--syn-key: #ff9ac8;
+	--syn-name: #eff7f2;
+	--syn-string: #9adcab;
+	--syn-type: #8ccaf4;
+	--syn-number: #f4c98c;
+	--syn-punct: #97afa8;
+	--syn-comment: #93aaa4;
+	--logo: url("/__gallery/themes/contour-map/logo-dark.svg");
+	--map: url("map-dark.svg");
+	--relief: url("relief-dark.webp");
+	--halo: #15312f;
+	--halo-water: #0f3c63;
+	--water: #0f3c63;
+	--water-text: #a7d7f8;
+	--grid-text: #8cc0e2;
+	--ground: #1a3d38;
+	--ground-line: #5fae92;
+	--font-text: "Proza Libre", "Trebuchet MS", "Gill Sans", sans-serif;
+	--font-head: "Proza Libre", "Trebuchet MS", "Gill Sans", sans-serif;
+	--font-code: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 600;
+	--head-track: -0.015em;
+	--round: 0;
+	--round-small: 0;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #f6faf1;
+	--wash: #eaf3e0;
+	--ink: #14281f;
+	--text: #35493f;
+	--muted: #566a5f;
+	--line: #d3e0c9;
+	--edge: #8fa587;
+	--brand: #b01560;
+	--brand-wash: #fadbe9;
+	--button: #b01560;
+	--button-text: #ffffff;
+	--button-hover: #8a0c49;
+	--bad: #b3202c;
+	--bad-wash: #fbe2e2;
+	--good: #23693a;
+	--good-wash: #deefda;
+	--warn: #7f5806;
+	--syn-plain: #22382d;
+	--syn-key: #a3135a;
+	--syn-name: #14281f;
+	--syn-string: #2c6b30;
+	--syn-type: #17598f;
+	--syn-number: #8a4b05;
+	--syn-punct: #5b6f64;
+	--syn-comment: #5e7266;
+	--logo: url("/__gallery/themes/contour-map/logo-light.svg");
+	--map: url("map-light.svg");
+	--relief: url("relief-light.webp");
+	--halo: #f1f7e4;
+	--halo-water: #d7eefa;
+	--water: #d7eefa;
+	--water-text: #15608f;
+	--grid-text: #1f6595;
+	--ground: #dcedc6;
+	--ground-line: #6f9750;
+}
+
+:root .site-title {
+	font-size: 1.375rem;
+}
+:root .site-title img {
+	block-size: 2.25rem;
+}
+:root .sl-banner {
+	background: var(--page);
+	color: var(--muted);
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root a.sl-link-button {
+	font-weight: 400;
+}
+:root a.sl-link-button {
+	font-size: 0.9375rem;
+	padding: 0.6875rem 1.125rem;
+}
+:root a.sl-link-button.primary {
+	font-weight: 600;
+}
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link),
+.k-home :is(p, li, dd, td) a:not(.sl-link-button, .flint-preset, .k-squiggle, [data-plugin], .m-shoal) {
+	text-decoration-color: currentColor;
+	text-decoration-line: underline;
+	text-decoration-style: dashed;
+}
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link):hover,
+.k-home :is(p, li, dd, td) a:not(.sl-link-button, .flint-preset, .k-squiggle, [data-plugin], .m-shoal):hover {
+	text-decoration-style: solid;
+}
+:root .sl-markdown-content table a:not(:where(.not-content *)):not(.flint-preset, :hover) {
+	text-decoration-color: transparent;
+}
+
+/* A piece of the map with one point of it in the middle */
+.m-crop,
+.m-swatch,
+.m-ground-by-the-lake {
+	--k: 2;
+
+	display: block;
+	overflow: hidden;
+	position: relative;
+}
+:is(.m-crop, .m-swatch, .m-ground-by-the-lake)::before {
+	aspect-ratio: 1280 / 920;
+	background: var(--map) 0 0 / 100% 100%, var(--relief) 0 0 / 100% 100%;
+	content: "";
+	inline-size: calc(1280px * var(--k));
+	inset: 50% auto auto 50%;
+	position: absolute;
+	transform: translate(calc(-1px * var(--x) * var(--k)), calc(-1px * var(--y) * var(--k)));
+}
+
+/* The sheet */
+.k-home > .k-hero {
+	border-block-end: 1px solid var(--edge);
+	container-type: inline-size;
+	padding: 0;
+	position: relative;
+}
+.m-window {
+	overflow: hidden;
+}
+.m-land {
+	--u: calc(100cqi / 1280);
+
+	background: var(--map) 0 0 / 100% 100%, var(--relief) 0 0 / 100% 100%;
+	block-size: calc(920 * var(--u));
+	inline-size: calc(1280 * var(--u));
+	position: relative;
+}
+.m-walk {
+	block-size: 100%;
+	display: block;
+	inline-size: 100%;
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+.m-walk path {
+	fill: none;
+	opacity: 0;
+	stroke: var(--brand);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 3.2;
+}
+.m-walk [data-route] {
+	display: none;
+}
+.m-walk g path {
+	transition: opacity 0.35s calc(var(--at) * 1s) linear;
+}
+.m-walk g {
+	transition: opacity 0.9s linear;
+}
+.m-walk g[data-on] path {
+	opacity: 1;
+}
+.m-walk g[data-off] {
+	opacity: 0;
+}
+.m-square {
+	fill: var(--brand);
+	fill-opacity: 0.09;
+	opacity: 0;
+	stroke: var(--brand);
+	stroke-width: 1.2;
+	transition: opacity 1s linear;
+}
+.m-square[data-on] {
+	opacity: 1;
+}
+:root .k-home .m-land :is(.m-summit, .m-place, .m-shoal) {
+	--dot: 0.625rem;
+
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-size: clamp(0.8125rem, calc(13.5 * var(--u)), 1.125rem);
+	gap: 0.25rem;
+	inset: calc(var(--y) * var(--u)) auto auto calc(var(--x) * var(--u));
+	line-height: 1.1;
+	padding: 0.25rem;
+	position: absolute;
+	text-decoration: none;
+	text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 4px var(--halo), 0 0 5px var(--halo);
+	transform: translate(calc(-0.25rem - var(--dot) / 2), -50%);
+	transition: color 0.2s;
+	white-space: nowrap;
+}
+:root .k-home .m-land [data-side="left"] {
+	flex-direction: row-reverse;
+	transform: translate(calc(-100% + 0.25rem + var(--dot) / 2), -50%);
+}
+.m-summit::before {
+	background: currentColor;
+	block-size: var(--dot);
+	clip-path: polygon(50% 5%, 100% 95%, 0 95%);
+	content: "";
+	flex: none;
+	inline-size: var(--dot);
+}
+.m-land .m-summit b {
+	font-weight: 600;
+}
+:root .k-home .m-land .m-summit[data-side="left"] {
+	--halo: var(--halo-water);
+}
+.m-land .m-summit[data-side="left"] span {
+	order: -1;
+}
+:root .k-home .m-land .m-summit[data-plugin="ts"] {
+	--dot: 0.875rem;
+	--halo: var(--halo-peak, var(--page));
+
+	font-size: clamp(1.125rem, calc(21 * var(--u)), 1.75rem);
+}
+:root .k-home .m-land .m-summit[data-plugin="package-json"] {
+	font-size: clamp(1rem, calc(17 * var(--u)), 1.4375rem);
+}
+:root .k-home .m-land .m-summit[data-plugin="jsx"] {
+	font-size: clamp(0.9375rem, calc(15.5 * var(--u)), 1.3125rem);
+}
+:root .k-home .m-land .m-place {
+	--dot: 0px;
+
+	gap: 0;
+	margin-block-start: calc(-22 * var(--u));
+	margin-inline-start: 0.5rem;
+}
+:root .k-home .m-land .m-shoal {
+	--halo: var(--halo-water);
+
+	color: var(--water-text);
+	font-style: italic;
+}
+.m-shoal::before {
+	background: radial-gradient(circle, currentColor 0.8px, transparent 1.2px) 0 0 / 5px 5px;
+	block-size: 10px;
+	border: 1px dotted currentColor;
+	border-radius: 50%;
+	content: "";
+	flex: none;
+	inline-size: 10px;
+}
+:root .k-home .m-land a:is(:hover, :focus-visible, [data-on]) {
+	color: var(--brand);
+}
+.m-letters,
+.m-numbers {
+	color: var(--grid-text);
+	font-size: 0.8125rem;
+	inset: 0;
+	line-height: 1;
+	pointer-events: none;
+	position: absolute;
+	z-index: 1;
+}
+.m-letters span,
+.m-numbers span {
+	position: absolute;
+	text-shadow: 0 0 3px var(--halo), 0 0 3px var(--halo), 0 0 5px var(--halo);
+}
+.m-letters span {
+	inset: 0.375rem auto auto calc(var(--at) * 100cqi / 1280);
+	transform: translateX(-50%);
+}
+.m-numbers span {
+	inset: calc(var(--at) * 100cqi / 1280) auto auto 0.5rem;
+	transform: translateY(-50%);
+}
+.k-hero .k-copy {
+	display: grid;
+	justify-items: start;
+}
+:root .k-home .k-hero h1 {
+	letter-spacing: -0.025em;
+}
+.k-hero .k-tagline {
+	color: var(--ink);
+}
+:root .k-hero .install-command {
+	background: var(--page);
+	border-color: var(--edge);
+}
+:root .k-hero a.sl-link-button.secondary {
+	background: var(--page);
+}
+:root .k-hero a.sl-link-button.secondary:hover {
+	background: var(--wash);
+}
+@media (width >= 68rem) {
+	.k-hero .k-copy {
+		gap: calc(22 * 100cqi / 1280);
+		inline-size: calc(596 * 100cqi / 1280);
+		inset: calc(112 * 100cqi / 1280) auto auto calc(84 * 100cqi / 1280);
+		position: absolute;
+		z-index: 1;
+	}
+	:root .k-home .k-hero h1 {
+		font-size: calc(52 * 100cqi / 1280);
+		line-height: 1.08;
+	}
+	.k-hero .k-tagline {
+		font-size: clamp(1.0625rem, calc(17.5 * 100cqi / 1280), 1.5rem);
+		line-height: 1.5;
+		max-width: 34em;
+	}
+	:root .k-hero .install-command {
+		inline-size: 25rem;
+	}
+}
+@media (width < 68rem) {
+	.k-hero .k-copy {
+		background: var(--water);
+		gap: 1.25rem;
+		padding: 2rem clamp(1.25rem, 5vw, 3rem) 2.25rem;
+	}
+	.m-window {
+		block-size: 27rem;
+		border-block-start: 1px solid var(--edge);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.m-land {
+		--u: 0.75px;
+
+		margin-block-start: -3.25rem;
+	}
+	.m-letters,
+	.m-numbers {
+		display: none;
+	}
+	:root .k-hero .install-command {
+		inline-size: 100%;
+		max-inline-size: 26rem;
+	}
+}
+
+/* The margin of the sheet */
+.k-home > .m-margin {
+	display: grid;
+	gap: 0.5rem 2rem;
+	grid-template-columns: repeat(4, 1fr);
+	padding-block: 1rem;
+}
+@media (width < 72rem) {
+	.k-home > .m-margin {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+@media (width < 45rem) {
+	.k-home > .m-margin {
+		grid-template-columns: 1fr;
+	}
+}
+.m-margin p {
+	align-items: center;
+	color: var(--text);
+	display: grid;
+	font-size: 0.875rem;
+	gap: 0.75rem;
+	grid-template-columns: 2.75rem 1fr;
+	line-height: 1.4;
+}
+.m-margin svg {
+	block-size: 1.25rem;
+	inline-size: 2.75rem;
+}
+.m-margin path {
+	fill: none;
+	stroke-width: 1.5;
+}
+.m-margin .m-peak {
+	fill: var(--ink);
+}
+.m-line {
+	stroke: var(--ground-line);
+}
+.m-dash {
+	stroke: var(--brand);
+	stroke-dasharray: 5 3;
+}
+.m-boat {
+	stroke: var(--grid-text);
+	stroke-dasharray: 1.5 3.5;
+	stroke-linecap: round;
+}
+
+.k-home > :is(.m-rules, .m-climb, .m-key, .m-try, .k-sponsors) {
+	padding-block: clamp(3.5rem, 7vw, 6rem) 0;
+}
+@media (width >= 60rem) {
+	.k-home > .m-rules {
+		display: grid;
+		gap: 2rem clamp(3rem, 7vw, 6.5rem);
+		grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+	}
+}
+.m-index {
+	align-content: start;
+	columns: 2;
+	column-gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+:root .k-home .m-index a {
+	align-items: baseline;
+	border-block-end: 1px solid var(--line);
+	color: var(--ink);
+	display: grid;
+	gap: 0.625rem;
+	grid-template-columns: auto minmax(0, 1fr) 1.75rem 2.25rem;
+	line-height: 1.3;
+	padding-block: 0.625rem;
+	text-decoration: none;
+}
+:root .k-home .m-index a:hover {
+	border-color: var(--brand);
+	color: var(--brand);
+}
+.m-index b {
+	font-weight: 600;
+	text-align: end;
+}
+.m-ref {
+	color: var(--grid-text);
+	font-size: 0.875rem;
+}
+.m-index li {
+	break-inside: avoid;
+}
+
+@media (width < 40rem) {
+	.m-index {
+		margin-block-start: 1.5rem;
+	}
+	:root .k-home .m-index a {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	.m-ref {
+		display: none;
+	}
+}
+
+/* The walk up TypeScript, from the side */
+.m-profile {
+	block-size: 21rem;
+	margin-block-start: 5rem;
+	margin-inline: calc(-1 * var(--gutter));
+	position: relative;
+}
+.m-profile svg {
+	block-size: 100%;
+	display: block;
+	inline-size: 100%;
+}
+.m-profile path {
+	fill: none;
+	vector-effect: non-scaling-stroke;
+}
+.m-profile .m-ground {
+	fill: var(--ground);
+}
+.m-profile .m-top {
+	stroke: var(--brand);
+	stroke-linejoin: round;
+	stroke-width: 2;
+}
+.m-levels {
+	stroke: var(--line);
+}
+.m-heights span {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	inset: auto auto calc(var(--h) * 100% + 0.125rem) 0.5rem;
+	line-height: 1.2;
+	position: absolute;
+}
+.m-stop {
+	border-inline-start: 1px solid var(--ink);
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	inset: auto auto calc(var(--h) * 100%) calc(var(--l) * 1%);
+	padding-block-end: var(--post, 3.25rem);
+	position: absolute;
+	text-decoration: none;
+}
+.m-stop::after {
+	background: var(--page);
+	block-size: 0.625rem;
+	border: 2px solid var(--brand);
+	border-radius: 50%;
+	content: "";
+	inline-size: 0.625rem;
+	inset: auto auto -0.3125rem calc(-0.3125rem - 0.5px);
+	position: absolute;
+}
+.m-stop span {
+	display: block;
+	line-height: 1.2;
+	padding-inline-start: 0.375rem;
+}
+.m-stop:hover {
+	color: var(--brand);
+}
+.m-stop:not([data-step="4"]) {
+	border-inline-end: 1px solid var(--ink);
+	border-inline-start: 0;
+	transform: translateX(-100%);
+}
+.m-stop:not([data-step="4"])::after {
+	inset-inline: auto calc(-0.3125rem - 0.5px);
+}
+.m-stop:not([data-step="4"]) span {
+	padding-inline: 0 0.375rem;
+}
+.m-stop[data-step="1"] {
+	--post: 1.75rem;
+}
+.m-stop[data-step="2"] {
+	--post: 3.25rem;
+}
+.m-stop[data-step="3"] {
+	--post: 4.5rem;
+}
+.m-stop[data-step="4"] {
+	--post: 2.5rem;
+}
+.m-stop[data-step="5"] {
+	--post: 1.25rem;
+}
+.m-stop[data-step="6"] {
+	--post: 3.25rem;
+}
+.m-stops {
+	display: grid;
+	gap: 2rem clamp(2rem, 4vw, 3.5rem);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+	margin-block-start: 2.25rem !important;
+}
+.m-stops li {
+	column-gap: 0.875rem;
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+}
+.m-stops li > * {
+	grid-column: 2;
+	justify-self: start;
+}
+.m-stops .m-high {
+	color: var(--ground-line);
+	font-weight: 600;
+	grid-column: 1;
+	grid-row: 1;
+	line-height: 1.55rem;
+}
+:root[data-theme="light"] .m-stops .m-high {
+	color: #4c7029;
+}
+.k-home .m-stops h3 {
+	font-size: 1.0625rem;
+	letter-spacing: 0;
+	line-height: 1.55rem;
+}
+:root .k-home .m-stops h3 a {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+:root .k-home .m-stops h3 a:hover {
+	color: var(--brand);
+	text-decoration: underline dashed 1px;
+	text-underline-offset: 0.2em;
+}
+.m-stops p {
+	line-height: 1.5;
+	margin-block: 0.25rem 0.5rem;
+}
+@media (width < 60rem) {
+	.m-profile {
+		block-size: 13rem;
+	}
+	.m-stop {
+		border: 0 !important;
+		padding: 0;
+	}
+	.m-stop span {
+		display: none;
+	}
+}
+
+/* The legend */
+.m-key dl {
+	display: grid;
+	gap: 2.25rem clamp(2rem, 5vw, 5rem);
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+	margin-block-start: 2.5rem;
+}
+.m-key dl > div {
+	--side: clamp(7rem, 14vw, 11rem);
+
+	align-items: center;
+	column-gap: 1.5rem;
+	display: grid;
+	grid-template-columns: var(--side) minmax(0, 1fr);
+	grid-template-rows: 1fr auto auto 1fr;
+}
+.m-key dt {
+	color: var(--ink);
+	align-self: end;
+	display: contents;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+.m-key dt > b {
+	grid-column: 2;
+	grid-row: 2;
+}
+.m-key dd {
+	grid-column: 2;
+	grid-row: 3;
+	line-height: 1.55;
+	margin-block-start: 0.25rem;
+}
+.m-swatch {
+	block-size: var(--side);
+	border: 1px solid var(--edge);
+	grid-row: 1 / 5;
+	inline-size: var(--side);
+}
+.m-key-camp {
+	--k: 2.4;
+	--x: 446;
+	--y: 628;
+}
+.m-key-path {
+	--k: 1.9;
+	--x: 884;
+	--y: 556;
+}
+.m-key-wood {
+	--k: 1.9;
+	--x: 692;
+	--y: 732;
+}
+.m-key-height {
+	--k: 2;
+	--x: 262;
+	--y: 838;
+}
+
+.k-home > .m-try {
+	align-items: center;
+	display: grid;
+	gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+}
+@media (width >= 60rem) {
+	.k-home > .m-try {
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	}
+}
+.m-try .k-report {
+	border: 1px solid var(--edge);
+}
+:root .m-try .k-report .k-code {
+	background: var(--page);
+	border: 1px solid var(--line);
+}
+
+/* The campsite by the lake */
+.k-home > .m-camp {
+	border-block: 1px solid var(--edge);
+	display: grid;
+	margin-block-start: clamp(3.5rem, 7vw, 6rem);
+	padding: 0;
+}
+.m-camp .k-gather {
+	padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter);
+}
+.m-ground-by-the-lake {
+	--k: 2.1;
+	--x: 500;
+	--y: 612;
+
+	min-block-size: 17rem;
+}
+@media (width >= 60rem) {
+	.k-home > .m-camp {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	}
+	.m-camp .k-gather {
+		padding-inline: max(clamp(1.25rem, 2vw, 1.5rem), calc((100vw - 81rem) / 2)) 3rem;
+	}
+	.m-ground-by-the-lake {
+		border-inline-start: 1px solid var(--edge);
+	}
+}
+.k-home > .k-sponsors {
+	padding-block: clamp(3rem, 5vw, 4.5rem);
+}
+@media (width >= 60rem) {
+	.k-home > .k-sponsors {
+		align-items: start;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+		grid-template-rows: auto auto auto 1fr;
+	}
+	.k-sponsors > :is(h2, .k-lede) {
+		grid-column: 1;
+		padding-inline-end: 2rem;
+	}
+	.k-sponsors > :is(ul, p:not(.k-lede)) {
+		grid-column: 2;
+	}
+	.k-sponsors > ul {
+		grid-row: 1 / 3;
+		margin-block: 0.25rem 1.5rem;
+	}
+}
+.k-sponsors > p:not(.k-lede, :last-child) {
+	max-width: 44rem;
+}
+
+/* Other pages: where you are, along the top */
+.m-band {
+	--k: 1.5;
+
+	block-size: var(--band);
+	border-block-end: 1px solid var(--edge);
+	inset: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height)) 0 auto;
+	pointer-events: none;
+	position: absolute;
+}
+.m-here {
+	block-size: 1.5rem;
+	border: 3px solid var(--brand);
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px var(--halo), inset 0 0 0 2px var(--halo);
+	inline-size: 1.5rem;
+	inset: 50% auto auto 50%;
+	margin: -0.75rem;
+	position: absolute;
+	transform: translate(var(--dx), var(--dy));
+}
+:root:not([data-has-hero]) .main-frame {
+	--band: 8.5rem;
+
+	position: relative;
+}
+:root:not([data-has-hero]):has(.right-sidebar, .sl-markdown-content) .main-frame > .lg\:sl-flex {
+	padding-block-start: var(--band);
+}
+.m-way {
+	align-items: baseline;
+	color: var(--muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 0.25rem 1.25rem;
+	justify-content: space-between;
+	margin-block: 0.625rem 0.75rem;
+}
+.m-way b {
+	color: var(--ink);
+	font-weight: 600;
+}
+.m-next {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 1rem 2rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	margin-block-start: 3rem;
+	padding-block-start: 1.25rem;
+}
+.m-next a {
+	color: var(--ink);
+	display: grid;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.m-next a:hover {
+	color: var(--brand);
+}
+.m-next span {
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+.m-next a + a {
+	text-align: end;
+}
+
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0.25rem;
+}
+:root .lede {
+	font-size: 1.1875rem;
+}
+
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) .right-sidebar-container {
+		position: relative;
+	}
+	:root:not([data-has-hero]) .right-sidebar {
+		block-size: calc(100dvh - var(--sl-nav-height));
+		inset-block-start: var(--sl-nav-height);
+		padding-block-start: 1.5rem;
+		position: sticky;
+	}
+}
+/* The contents are a path with a stop at each heading */
+.right-sidebar-panel nav {
+	position: relative;
+}
+.m-route {
+	--w: 1.75rem;
+
+	inset: 0 auto auto 0;
+	pointer-events: none;
+	position: absolute;
+}
+.m-route svg {
+	display: block;
+	overflow: visible;
+}
+.m-route path {
+	fill: none;
+	stroke: var(--brand);
+	stroke-linejoin: round;
+}
+.m-route .m-ahead path {
+	opacity: 0.75;
+	stroke-dasharray: 4.5 3.5;
+	stroke-width: 1.5;
+}
+.m-walked {
+	inset: 0;
+	overflow: hidden;
+	position: absolute;
+	transform: translateY(calc(var(--done) * 1px - 100%));
+}
+.m-walked svg {
+	transform: translateY(calc(100% - var(--done) * 1px));
+}
+.m-walked path {
+	stroke-width: 3;
+}
+.m-route i {
+	background: var(--page);
+	block-size: 0.6875rem;
+	border: 1.5px solid var(--brand);
+	border-radius: 50%;
+	inline-size: 0.6875rem;
+	margin: -0.34375rem;
+	position: absolute;
+}
+.m-route i[data-sub] {
+	block-size: 0.4375rem;
+	inline-size: 0.4375rem;
+	margin: -0.21875rem;
+}
+.m-route i[data-past] {
+	background: var(--brand);
+}
+@media (width >= 72rem) {
+	:root[data-m-route] .right-sidebar-panel nav ul a {
+		padding-inline-start: calc(1.875rem + 0.75rem * var(--depth, 0));
+	}
+}
+
+/* Presets are waymarks: one shape and color for each */
+:root {
+	--mark-logical: var(--brand);
+	--mark-stylistic: var(--grid-text);
+	--mark-other: var(--ground-line);
+}
+:root .flint-preset::before,
+:root .sl-markdown-content td:first-child > strong > a[href^="#"]::before {
+	background: var(--mark-other);
+	block-size: 0.625rem;
+	content: "";
+	display: inline-block;
+	inline-size: 0.625rem;
+	margin-inline-end: 0.4375rem;
+}
+:root .flint-preset[data-preset^="logical"]::before,
+:root .sl-markdown-content td:first-child > strong > a[href^="#logical"]::before {
+	background: var(--mark-logical);
+}
+:root .flint-preset[data-preset^="stylistic"]::before,
+:root .sl-markdown-content td:first-child > strong > a[href^="#stylistic"]::before {
+	background: var(--mark-stylistic);
+}
+:root .flint-preset:is([data-preset="logical"], [data-preset="stylistic"])::before,
+:root .sl-markdown-content td:first-child > strong > a:is([href="#logical"], [href="#stylistic"])::before {
+	border-radius: 50%;
+}
+:root .flint-preset[data-preset$="Strict"]::before,
+:root .sl-markdown-content td:first-child > strong > a[href$="strict"]::before {
+	block-size: 0.5625rem;
+	inline-size: 0.5625rem;
+	margin-inline: 0.0625rem 0.4375rem;
+	rotate: 45deg;
+}
+:root:root:root .flint-preset {
+	background: none;
+	white-space: nowrap;
+}
+
+[data-motion="reduced"] .m-walk * {
+	transition-delay: 0s !important;
+}
+@media (hover: none) {
+	.m-hint {
+		display: none;
+	}
+}
+@media (width < 40rem) {
+	.k-home .m-index {
+		margin-block-start: 1.75rem;
+	}
+}
+
+/* The strip runs the whole way across, and the sidebar starts below it. It moves up with the strip until it's under the header. */
+@supports (animation-timeline: scroll()) {
+	@media (width >= 72rem) {
+		:root:not([data-has-hero]):has(.sl-markdown-content) .sidebar-pane {
+			animation: m-settle linear both;
+			animation-range: 0 8.5rem;
+			animation-timeline: scroll(root);
+		}
+		:root:not([data-has-hero]):has(.sl-markdown-content) .sidebar-content {
+			padding-block-end: 11.5rem;
+		}
+	}
+}
+@keyframes m-settle {
+	from {
+		transform: translateY(8.5rem);
+	}
+	to {
+		transform: none;
+	}
+}
+@supports not (animation-timeline: scroll()) {
+	@media (width >= 50rem) {
+		:root[data-has-sidebar] .m-band {
+			inset-inline-start: calc(var(--flint-frame-offset) + var(--sl-sidebar-width));
+		}
+	}
+}
+
+:root:not([data-has-hero]):has(.sl-blog-posts) .main-frame > .lg\:sl-flex {
+	padding-block-start: calc(var(--band) + 1.75rem);
+}

@@ -1,0 +1,72 @@
+/*
+The site's sidebar as a menu that opens over the page at every width, as it already does on phones.
+Goes with keepMenu() in kit.js. A theme places the button with --menu-inset and the menu with --menu-panel-inset.
+*/
+@media (width >= 50rem) {
+	:root[data-has-sidebar] {
+		--sl-content-inline-start: 0rem;
+	}
+
+	:root[data-has-sidebar] header.header {
+		padding-inline-end: var(--sl-nav-pad-x);
+	}
+
+	:root .sl-menu-button.sl-menu-button {
+		align-items: center;
+		background: none;
+		box-shadow: none;
+		box-sizing: border-box;
+		color: var(--ink);
+		cursor: pointer;
+		display: flex;
+		font-family: var(--sans);
+		font-size: 0.9375rem;
+		font-weight: 500;
+		gap: 0.5rem;
+		height: 2.25rem;
+		inset: var(--menu-inset);
+		justify-content: center;
+		padding: 0;
+		position: fixed;
+		width: auto;
+		z-index: calc(var(--sl-z-index-navbar) + 1);
+	}
+
+	:root .sl-menu-button.sl-menu-button .sr-only {
+		clip-path: none;
+		clip: auto;
+		font: inherit;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		position: static;
+		width: auto;
+	}
+
+	:root .sl-menu-button.sl-menu-button svg {
+		flex: none;
+		font-size: 1.125rem;
+	}
+
+	:root[data-has-sidebar] .sidebar-pane:not(:popover-open) {
+		display: none;
+	}
+
+	:root .sidebar-pane:popover-open {
+		background: var(--raised);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		box-shadow: var(--sl-shadow-lg);
+		box-sizing: border-box;
+		height: auto;
+		inset: var(--menu-panel-inset);
+		max-height: var(--menu-panel-height, calc(100vh - 6rem));
+		scrollbar-gutter: auto;
+		width: var(--menu-panel-width, 20rem);
+	}
+
+	:root .sidebar-pane:popover-open .sidebar-content {
+		height: auto;
+		padding-block-end: 1rem;
+	}
+}

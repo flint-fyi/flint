@@ -1,0 +1,413 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+@import "../../kits/color/plugins.css";
+@import "../../kits/color/emblems.css";
+/*
+Twenty plugins, twenty colors, twenty emblems, and a gray site that stays out of their way.
+Type: Geologica, light for reading and semibold for headings, with Sometype Mono.
+Palette: white, or charcoal, and black. Every color on a page belongs to the plugin the page is about: a bright tile with ink of the same hue by day, a deep tile with white by night.
+Spacing and shape: a grid of flat square tiles at home. The same tile sits beside a plugin's name wherever it's written.
+*/
+:root {
+	--sans: "Geologica";
+	--display: "Geologica";
+	--mono: "Sometype Mono";
+	--display-weight: 600;
+	--display-tracking: -0.03em;
+	--radius: 0.25rem;
+	--radius-small: 0.1875rem;
+	--button-radius: 0.25rem;
+	--wide: 78rem;
+	--sl-text-body: 1rem;
+	--sl-line-height: 1.7;
+	--sl-text-code: 0.9375rem;
+
+	--page: #18191a;
+	--panel: #232425;
+	--ink: #f4f4f3;
+	--text: #cacbcb;
+	--quiet: #9b9d9e;
+	--line: #333537;
+	--edge: #5b5e60;
+	--accent: #f4f4f3;
+	--on-accent: #18191a;
+	--link: #f4f4f3;
+	--tint: #2a2c2d;
+	--good: #86cb8e;
+	--bad: #ff8d7a;
+	--note: #a3c4ee;
+	--tip: #86cb8e;
+	--caution: #ecc06c;
+	--code-page: #212223;
+	--code-inline: #2d2f30;
+	--code-text: #e8e8e7;
+	--code-keyword: color-mix(in oklab, var(--plugin, #ad5c0a) 45%, #ffffff);
+	--code-string: #b6d3a4;
+	--code-name: #f4f4f3;
+	--code-type: #b9c6d8;
+	--code-number: #e8c58c;
+	--code-quiet: #9b9d9e;
+	--code-comment: #8f9192;
+	--mark: url("./mark-dark.svg");
+	--mine: color-mix(in oklab, var(--plugin, #888888) 45%, #ffffff);
+}
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--panel: #f4f4f4;
+	--ink: #1b1b1c;
+	--text: #434445;
+	--quiet: #696b6c;
+	--line: #e1e2e2;
+	--edge: #a9abac;
+	--accent: #1b1b1c;
+	--on-accent: #ffffff;
+	--link: #1b1b1c;
+	--tint: #eeeeee;
+	--good: #2a7039;
+	--bad: #b52a17;
+	--note: #2b5a94;
+	--tip: #2a7039;
+	--caution: #835400;
+	--code-page: #f5f5f5;
+	--code-inline: #ededed;
+	--code-text: #1b1b1c;
+	--code-keyword: var(--plugin, #a85600);
+	--code-string: #42681f;
+	--code-name: #1b1b1c;
+	--code-type: #4a5a70;
+	--code-number: #86540a;
+	--code-quiet: #65676a;
+	--code-comment: #6b6d6f;
+	--mark: url("./mark-light.svg");
+	--mine: var(--plugin, #1b1b1c);
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff8d7a, 1 #18191a, 2 #86cb8e, 3 #18191a, 4 #2f3a31, 5 #86cb8e;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #b52a17, 1 #ffffff, 2 #2a7039, 3 #ffffff, 4 #dbe9de, 5 #2a7039;
+}
+:root {
+	font-palette: --marks-dark;
+	font-weight: 350;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+:root .sl-banner {
+	font-weight: 400;
+}
+
+/* A plugin's emblem, in its color, wherever it's named */
+:is(.top-level a[href="/rules/json/"], [class*="_linkCell_"] a[href="/rules/json/"], [class*="_name_"] a[href="/rules/json/"], .details dd a[href="/rules/json/"], a[data-plugin="json"]) { --own: var(--t-json); --owned: var(--i-json); --drawn: var(--e-json); }
+:is(.top-level a[href="/rules/md/"], [class*="_linkCell_"] a[href="/rules/md/"], [class*="_name_"] a[href="/rules/md/"], .details dd a[href="/rules/md/"], a[data-plugin="md"]) { --own: var(--t-md); --owned: var(--i-md); --drawn: var(--e-md); }
+:is(.top-level a[href="/rules/package-json/"], [class*="_linkCell_"] a[href="/rules/package-json/"], [class*="_name_"] a[href="/rules/package-json/"], .details dd a[href="/rules/package-json/"], a[data-plugin="package-json"]) { --own: var(--t-package-json); --owned: var(--i-package-json); --drawn: var(--e-package-json); }
+:is(.top-level a[href="/rules/ts/"], [class*="_linkCell_"] a[href="/rules/ts/"], [class*="_name_"] a[href="/rules/ts/"], .details dd a[href="/rules/ts/"], a[data-plugin="ts"]) { --own: var(--t-ts); --owned: var(--i-ts); --drawn: var(--e-ts); }
+:is(.top-level a[href="/rules/yaml/"], [class*="_linkCell_"] a[href="/rules/yaml/"], [class*="_name_"] a[href="/rules/yaml/"], .details dd a[href="/rules/yaml/"], a[data-plugin="yaml"]) { --own: var(--t-yaml); --owned: var(--i-yaml); --drawn: var(--e-yaml); }
+:is(.top-level a[href="/rules/browser/"], [class*="_linkCell_"] a[href="/rules/browser/"], [class*="_name_"] a[href="/rules/browser/"], .details dd a[href="/rules/browser/"], a[data-plugin="browser"]) { --own: var(--t-browser); --owned: var(--i-browser); --drawn: var(--e-browser); }
+:is(.top-level a[href="/rules/flint/"], [class*="_linkCell_"] a[href="/rules/flint/"], [class*="_name_"] a[href="/rules/flint/"], .details dd a[href="/rules/flint/"], a[data-plugin="flint"]) { --own: var(--t-flint); --owned: var(--i-flint); --drawn: var(--e-flint); }
+:is(.top-level a[href="/rules/jsx/"], [class*="_linkCell_"] a[href="/rules/jsx/"], [class*="_name_"] a[href="/rules/jsx/"], .details dd a[href="/rules/jsx/"], a[data-plugin="jsx"]) { --own: var(--t-jsx); --owned: var(--i-jsx); --drawn: var(--e-jsx); }
+:is(.top-level a[href="/rules/node/"], [class*="_linkCell_"] a[href="/rules/node/"], [class*="_name_"] a[href="/rules/node/"], .details dd a[href="/rules/node/"], a[data-plugin="node"]) { --own: var(--t-node); --owned: var(--i-node); --drawn: var(--e-node); }
+:is(.top-level a[href="/rules/spelling/"], [class*="_linkCell_"] a[href="/rules/spelling/"], [class*="_name_"] a[href="/rules/spelling/"], .details dd a[href="/rules/spelling/"], a[data-plugin="spelling"]) { --own: var(--t-spelling); --owned: var(--i-spelling); --drawn: var(--e-spelling); }
+:is(.top-level a[href="/rules/astro/"], [class*="_linkCell_"] a[href="/rules/astro/"], [class*="_name_"] a[href="/rules/astro/"], .details dd a[href="/rules/astro/"], a[data-plugin="astro"]) { --own: var(--t-astro); --owned: var(--i-astro); --drawn: var(--e-astro); }
+:is(.top-level a[href="/rules/changesets/"], [class*="_linkCell_"] a[href="/rules/changesets/"], [class*="_name_"] a[href="/rules/changesets/"], .details dd a[href="/rules/changesets/"], a[data-plugin="changesets"]) { --own: var(--t-changesets); --owned: var(--i-changesets); --drawn: var(--e-changesets); }
+:is(.top-level a[href="/rules/css/"], [class*="_linkCell_"] a[href="/rules/css/"], [class*="_name_"] a[href="/rules/css/"], .details dd a[href="/rules/css/"], a[data-plugin="css"]) { --own: var(--t-css); --owned: var(--i-css); --drawn: var(--e-css); }
+:is(.top-level a[href="/rules/next/"], [class*="_linkCell_"] a[href="/rules/next/"], [class*="_name_"] a[href="/rules/next/"], .details dd a[href="/rules/next/"], a[data-plugin="next"]) { --own: var(--t-next); --owned: var(--i-next); --drawn: var(--e-next); }
+:is(.top-level a[href="/rules/nuxt/"], [class*="_linkCell_"] a[href="/rules/nuxt/"], [class*="_name_"] a[href="/rules/nuxt/"], .details dd a[href="/rules/nuxt/"], a[data-plugin="nuxt"]) { --own: var(--t-nuxt); --owned: var(--i-nuxt); --drawn: var(--e-nuxt); }
+:is(.top-level a[href="/rules/react/"], [class*="_linkCell_"] a[href="/rules/react/"], [class*="_name_"] a[href="/rules/react/"], .details dd a[href="/rules/react/"], a[data-plugin="react"]) { --own: var(--t-react); --owned: var(--i-react); --drawn: var(--e-react); }
+:is(.top-level a[href="/rules/solid/"], [class*="_linkCell_"] a[href="/rules/solid/"], [class*="_name_"] a[href="/rules/solid/"], .details dd a[href="/rules/solid/"], a[data-plugin="solid"]) { --own: var(--t-solid); --owned: var(--i-solid); --drawn: var(--e-solid); }
+:is(.top-level a[href="/rules/svelte/"], [class*="_linkCell_"] a[href="/rules/svelte/"], [class*="_name_"] a[href="/rules/svelte/"], .details dd a[href="/rules/svelte/"], a[data-plugin="svelte"]) { --own: var(--t-svelte); --owned: var(--i-svelte); --drawn: var(--e-svelte); }
+:is(.top-level a[href="/rules/vitest/"], [class*="_linkCell_"] a[href="/rules/vitest/"], [class*="_name_"] a[href="/rules/vitest/"], .details dd a[href="/rules/vitest/"], a[data-plugin="vitest"]) { --own: var(--t-vitest); --owned: var(--i-vitest); --drawn: var(--e-vitest); }
+:is(.top-level a[href="/rules/vue/"], [class*="_linkCell_"] a[href="/rules/vue/"], [class*="_name_"] a[href="/rules/vue/"], .details dd a[href="/rules/vue/"], a[data-plugin="vue"]) { --own: var(--t-vue); --owned: var(--i-vue); --drawn: var(--e-vue); }
+:is(.top-level, [class*="_linkCell_"], [class*="_name_"], .details dd) a[href^="/rules/"][href$="/"]:not(.flint-preset, [href*="implementing"])::before {
+	background:
+		var(--drawn) center / 78% no-repeat,
+		var(--own);
+	background-blend-mode: normal;
+	block-size: 1.125rem;
+	border-radius: 0.1875rem;
+	content: "";
+	display: inline-block;
+	flex: none;
+	inline-size: 1.125rem;
+	margin-inline-end: 0.5rem;
+	vertical-align: -0.2rem;
+}
+
+/* Home */
+.home .button:not(.text) {
+	padding-inline: 1rem;
+}
+.home .button.text {
+	margin-inline: 0.25rem;
+}
+.home .head {
+	align-items: start;
+	display: grid;
+	gap: 1.5rem 2.5rem;
+	padding-block: 3.5rem 3rem;
+}
+.home .head h1 {
+	font-size: clamp(2.125rem, 1.3rem + 2.7vw, 3.375rem);
+	line-height: 1.08;
+}
+.head > div:last-child {
+	display: grid;
+	gap: 1.25rem;
+	justify-items: start;
+}
+.head .tagline {
+	font-size: 1.0625rem;
+}
+.group {
+	display: grid;
+	gap: 1rem 2rem;
+}
+.group + .group {
+	margin-block-start: 1.75rem;
+}
+.home .group h2 {
+	font-size: 1.125rem;
+	letter-spacing: -0.015em;
+}
+.group h2 a {
+	color: inherit;
+	text-decoration: none;
+}
+.group h2 a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.group p {
+	color: var(--quiet);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	margin-block-start: 0.25rem;
+}
+.group ul {
+	display: grid;
+	gap: 0.375rem;
+	grid-template-columns: repeat(2, 1fr);
+}
+.group li a {
+	background: var(--own);
+	border-radius: var(--radius);
+	block-size: 7.5rem;
+	color: var(--owned);
+	display: grid;
+	font-weight: 500;
+	padding: 0.875rem;
+	text-decoration: none;
+	transition: background-color 0.15s;
+}
+.group li a::before {
+	background: var(--drawn) center / contain no-repeat;
+	block-size: 2.25rem;
+	content: "";
+	inline-size: 2.25rem;
+}
+.group li span {
+	align-self: end;
+}
+.group li a:hover {
+	background: color-mix(in oklab, var(--own) 86%, #000000);
+}
+.group li a:hover span {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.home :is(.try, .guide, .book, .gather, .sponsors) {
+	padding-block-start: 5.5rem;
+}
+.try {
+	display: grid;
+	gap: 2rem 4rem;
+}
+.try > div {
+	align-content: start;
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.home h2 {
+	font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
+}
+.home .report {
+	border-block: 1px solid var(--line);
+	display: grid;
+	gap: 1rem;
+	padding-block: 1.5rem;
+}
+.report .line {
+	background: var(--code-page);
+	border-radius: var(--radius);
+	padding: 1rem 1.25rem;
+}
+.report .why p + p {
+	margin-block-start: 0.75rem;
+}
+:is(.guide, .book) > .lead {
+	margin-block-start: 0.625rem;
+}
+.guide .features {
+	display: grid;
+	gap: 2rem 4rem;
+	margin-block-start: 2rem;
+}
+.features p {
+	margin-block-start: 0.25rem;
+}
+.book .row {
+	margin-block-start: 1.5rem;
+}
+.book .rules {
+	display: grid;
+	gap: 0 4rem;
+	margin-block-start: 2rem;
+}
+.book .rules li {
+	align-content: start;
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0 0.875rem;
+	grid-template-columns: 2.25rem 1fr max-content;
+	padding-block: 1.125rem;
+}
+.book .rules li::before {
+	background:
+		var(--e-ts) center / 72% no-repeat,
+		var(--t-ts);
+	block-size: 2.25rem;
+	border-radius: var(--radius);
+	content: "";
+	grid-row: 1 / 3;
+	margin-block-start: 0.25rem;
+}
+.book .rules p {
+	grid-column: 2 / -1;
+	grid-row: 2;
+	line-height: 1.55;
+}
+.gather {
+	align-items: center;
+	display: grid;
+	gap: 1.25rem 2rem;
+	justify-items: start;
+}
+.gather .mark {
+	inline-size: 5rem;
+}
+.gather .lead {
+	margin-block-start: 0.5rem;
+}
+.home .sponsors {
+	display: grid;
+	gap: 1.5rem 4rem;
+	padding-block-end: 2.5rem;
+}
+.home .sponsors h2 {
+	font-size: 1.5rem;
+}
+.sponsors .lead {
+	font-size: 1rem;
+	margin-block-start: 0.5rem;
+}
+.sponsors > div:last-child {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+}
+.sponsors .small {
+	max-inline-size: 42rem;
+}
+@media (width < 50rem) {
+	.group li:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+@media (width >= 50rem) {
+	.home .head {
+		grid-template-columns: 1fr 1fr;
+	}
+	.try {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+	:is(.guide .features, .book .rules) {
+		grid-template-columns: 1fr 1fr;
+	}
+	.group ul {
+		grid-template-columns: repeat(5, 1fr);
+	}
+	.home .sponsors {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+}
+@media (width >= 64rem) {
+	.group {
+		grid-template-columns: 11rem minmax(0, 1fr);
+	}
+	.gather {
+		grid-template-columns: auto 1fr auto;
+	}
+}
+
+/* A plugin's pages: its tile beside the title, and its color for whatever's current */
+:root:has(main :is(.details, .plugin-top-main, .plugin-top-focused)) main > .content-panel:first-child .sl-container {
+	align-items: center;
+	display: grid;
+	gap: 0 1.125rem;
+	grid-template-columns: auto minmax(0, 1fr);
+	margin-block-start: 1rem;
+}
+:root:has(main :is(.details, .plugin-top-main, .plugin-top-focused)) main > .content-panel:first-child .sl-container::before {
+	background:
+		var(--emblem) center / 66% no-repeat,
+		var(--tile);
+	block-size: 3.75rem;
+	border-radius: 0.375rem;
+	content: "";
+	inline-size: 3.75rem;
+}
+:root:has(main :is(.details, .plugin-top-main, .plugin-top-focused)) main h1#_top {
+	margin: 0;
+}
+.plugin-top-main > svg {
+	display: none !important;
+}
+main .details {
+	align-items: baseline;
+	display: grid !important;
+	gap: 0.375rem 1.5rem !important;
+	grid-template-columns: max-content minmax(0, 1fr);
+}
+main .details :is(dt, dd) {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.sl-markdown-content .details dt {
+	color: var(--quiet);
+	font-weight: 400;
+}
+main .flint-preset {
+	margin-inline-end: 0.375rem;
+}
+:root {
+	--side-active: var(--mine);
+}
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--mine);
+}
+.sl-markdown-content .tab [role="tab"][aria-selected="true"] {
+	--sl-tab-color-border: var(--mine);
+}
+.sl-markdown-content :is(strong, b, dt):not(:where(.not-content *)) {
+	font-weight: 550;
+}

@@ -1,0 +1,62 @@
+/* The site's menu, behind a button on wide screens too. Needs popover.js. */
+@media (width >= 50rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) {
+		--sl-content-inline-start: 0px;
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) .header > .header {
+		padding-inline-start: 7.75rem;
+	}
+	:root:not([data-has-hero]) .sl-menu-button.sl-menu-button {
+		align-items: center;
+		background: transparent;
+		block-size: 2.5rem;
+		border: 1px solid var(--edge);
+		color: var(--ink);
+		display: flex;
+		font-size: 0.9375rem;
+		font-weight: 550;
+		gap: 0.5rem;
+		inline-size: auto;
+		inset: calc((var(--sl-nav-height) - 2.5rem) / 2) auto auto 1.5rem;
+		padding: 0 0.75rem;
+	}
+	:root:not([data-has-hero]) .sl-menu-button:hover {
+		background: var(--wash);
+	}
+	:root:not([data-has-hero]) .sidebar-pane:not(:popover-open) {
+		display: none;
+	}
+	:root:not([data-has-hero]) .sidebar-pane:popover-open {
+		background: var(--page);
+		border-inline-end: 1px solid var(--line);
+		box-shadow: 1.5rem 0 3rem -2rem rgb(0 0 0 / 40%);
+		inline-size: 20rem;
+		inset-inline-start: 0;
+		padding-inline: 0.5rem;
+	}
+	:root:not([data-has-hero]) .main-frame {
+		padding-inline: 0;
+	}
+}
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) .sl-menu-button .sr-only {
+		block-size: auto;
+		clip: auto;
+		clip-path: none;
+		font-size: inherit;
+		inline-size: auto;
+		margin: 0;
+		order: 2;
+		overflow: visible;
+		position: static;
+	}
+}
+@media (50rem <= width < 72rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) .header > .header {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		padding-inline-start: 4rem;
+	}
+	:root:not([data-has-hero]) .content-panel .sl-container {
+		margin-inline: auto;
+	}
+}

@@ -1,0 +1,62 @@
+/*
+Shared by 26, 27 and 28: gives code, terminal output and asides the theme's own inks, and drops today's rounded, bordered chrome.
+A theme sets --code-* and --aside-* for both modes. Everything here is a plain rule, so the theme can override it.
+*/
+.expressive-code {
+	--ec-brdRad: 0px;
+	--ec-brdWd: 0px;
+	--ec-codeBg: var(--code-page);
+	--ec-codeFontFml: var(--sl-font-mono);
+	--ec-codeFontSize: var(--code-size, 0.94rem);
+	--ec-codePadInl: 1.15rem;
+	--ec-codeFg: var(--code-text);
+	--ec-frm-inlBtnFg: var(--code-text);
+	--ec-frm-edBg: var(--code-page);
+	--ec-frm-trmBg: var(--code-page);
+}
+.expressive-code .frame { box-shadow: none; }
+.expressive-code .frame pre { background: var(--code-page) !important; }
+.expressive-code .frame .header .title { background: transparent !important; border: 0 !important; color: var(--sl-color-white); font-family: var(--sl-font); font-weight: 650; padding-inline-start: 0; }
+.expressive-code .frame .header .title::after { display: none; }
+.expressive-code .frame.has-title .header, .expressive-code .frame.is-terminal .header { background: transparent; border: 0; }
+.expressive-code .frame .header::before { background: none !important; border: 0 !important; }
+.expressive-code .frame.is-terminal .header::before, .expressive-code .frame.is-terminal .header::after { display: none; }
+.expressive-code .frame.is-terminal:not(.has-title) .header { display: none; }
+
+.ec-line .code {
+	color: var(--code-text);
+	span:is([style*="--0"], [style*="--1"]) { color: var(--code-text); }
+	span:is([style*="#C792EA"], [style*="#8844AE"], [style*="#C789D6"], [style*="#7C5686"], [style*="#d0a4ed"], [style*="#753a96"]) { color: var(--code-keyword); font-weight: var(--code-keyword-weight, inherit); }
+	span:is([style*="#ECC48D"], [style*="#984E4D"], [style*="#5CA7E4"], [style*="#3A688F"], [style*="#eec998"], [style*="#6b3736"]) { color: var(--code-string); }
+	span:is([style*="#82AAFF"], [style*="#3B61B0"], [style*="#C5E478"], [style*="#91b4ff"], [style*="#325295"]) { color: var(--code-name); }
+	span:is([style*="#F78C6C"], [style*="#AA0982"], [style*="#FF6A83"], [style*="#A24848"], [style*="#FF869A"], [style*="#954F5A"], [style*="#E2817F"], [style*="#B23834"]) { color: var(--code-literal); }
+	span:is([style*="#919F9F"], [style*="#5F636F"], [style*="#5D6376"], [style*="#889FB2"], [style*="#4D667B"]) { color: var(--code-comment); }
+}
+pre[data-language="ansi"] .ec-line .code {
+	span:is([style*="#787878"], [style*="#505050"], [style*="#b9c4d6"], [style*="#575656"], [style*="#bbbbbb"], [style*="#5a5a5a"], [style*="#aaaaaa"], [style*="#939393"], [style*="#899aab"]) { color: var(--code-comment); }
+	span:is([style*="#aa0000"], [style*="#ef5350"], [style*="#c82828"], [style*="#c64f4f"], [style*="#ff7777"], [style*="#ff4949"], [style*="#ff9999"], [style*="#ff9b92"], [style*="#962900"], [style*="#ffcccc"], [style*="#eb8c8c"], [style*="#ccaaaa"], [style*="#e16767"]) { color: var(--code-bad); }
+	span:is([style*="#eeaa77"], [style*="#be783c"], [style*="#d08c59"]) { color: var(--code-literal); }
+	span:is([style*="#005cb8"], [style*="#8bd2ff"], [style*="#bbeeff"], [style*="#81a1c1"], [style*="#004c78"], [style*="#007acc"], [style*="#aabbee"], [style*="#bbccff"], [style*="#75a8b9"], [style*="#00805a"], [style*="#aaccaa"], [style*="#a3be8c"], [style*="#82a482"], [style*="#21c7a8"]) { color: var(--code-name); }
+	a { color: inherit; }
+}
+
+.starlight-aside { --sl-color-asides-text-accent: var(--aside-title); --sl-color-asides-border: transparent; background: var(--aside-page); border: 0; border-radius: 0; color: var(--sl-color-gray-1); padding: 1rem 1.25rem; }
+.starlight-aside__title { color: var(--aside-title); font-family: var(--flint-font-display); }
+.starlight-aside a { color: inherit !important; }
+.starlight-aside code { background: transparent !important; color: inherit !important; }
+
+:root { --sl-text-body: 1.0625rem; --sl-line-height: 1.65; }
+.sl-markdown-content { max-inline-size: none; }
+.sl-markdown-content > :is(p, ul, ol, blockquote, dl, .starlight-aside, details) { max-inline-size: 42rem; }
+a.sl-link-button, site-search > button, .pagination-links a, .sl-link-card { border-radius: 0; }
+.sl-markdown-content code:not(:where(.not-content *)) { border-radius: 0; }
+:is(a, button, summary, select, [role="tab"], [tabindex]):focus-visible { outline: 3px solid var(--sl-color-text-accent); outline-offset: 3px; }
+html { overflow-x: clip; }
+:root[data-theme] [class*="_playground_"] {
+	--playground-syntax-comment: var(--code-comment);
+	--playground-syntax-keyword: var(--code-keyword);
+	--playground-syntax-literal: var(--code-literal);
+	--playground-syntax-string: var(--code-string);
+	--playground-syntax-type: var(--code-name);
+}
+[class*="_playground_"] :is(button, a, [role="tab"], li, div) { border-radius: 0 !important; }

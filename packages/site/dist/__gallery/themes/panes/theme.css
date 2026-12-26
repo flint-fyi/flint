@@ -1,0 +1,801 @@
+@import "./fonts.css";
+@import "../../kits/glow/base.css";
+@import "../../kits/glow/nav-left.css";
+/*
+Panes. Big translucent sheets of flat color, all leaning at the same fourteen degrees. Where two cross, the color is the two multiplied.
+Type: SUSE throughout, heavy and large in headings.
+Palette: white and a green ink, with mint, sky and lemon sheets. At night bottle green, ink blue and petrol, added together instead.
+Spacing: loose, in steps of 1.5rem. Shape: the lean. It cuts the sections, the selected tab and the examples. Nothing is rounded.
+*/
+
+:root {
+	--page: #0a1211;
+	--surface: #10201e;
+	--raised: #13231f;
+	--ink: #effaf6;
+	--text: #b9cdc7;
+	--muted: #8fa69f;
+	--line: #21332f;
+	--line-strong: #4a635c;
+	--accent: #7fe3c2;
+	--accent-soft: #0d3b2e;
+	--button: #7fe3c2;
+	--button-hover: #a9f1d8;
+	--button-text: #06221a;
+	--bad: #ffa08f;
+	--good: #7fe3c2;
+	--code: #e3f1ec;
+	--code-keyword: #7fe3c2;
+	--code-string: #f2dc8a;
+	--code-function: #9fd0ff;
+	--code-type: #9fd0ff;
+	--code-constant: #f2dc8a;
+	--code-comment: #9db5ae;
+	--code-quiet: #9db5ae;
+	--mark: url("/__gallery/themes/panes/logo-dark.svg");
+	--green: #0d3b2e;
+	--blue: #14264f;
+	--third: #0b4250;
+	--cross: screen;
+	--lean: skewX(-14deg);
+
+	--sans: "SUSE", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--radius: 0px;
+	--radius-small: 0px;
+	--radius-button: 0px;
+	--weight-heading: 700;
+	--weight-title: 700;
+	--tracking-heading: -0.02em;
+	--tracking-title: -0.035em;
+	--sl-text-h1: 3.5rem;
+	--sl-text-h2: 1.875rem;
+}
+
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f0f7f5;
+	--raised: #ffffff;
+	--ink: #0d2b2a;
+	--text: #3c5554;
+	--muted: #597170;
+	--line: #dbe7e4;
+	--line-strong: #a3bbb7;
+	--accent: #0b6b52;
+	--accent-soft: #d5f5e4;
+	--button: #0d3b36;
+	--button-hover: #175a52;
+	--button-text: #ffffff;
+	--bad: #b02a1c;
+	--good: #0b6b52;
+	--code: #0d2b2a;
+	--code-keyword: #0b6b52;
+	--code-string: #8a4a00;
+	--code-function: #1d5a9e;
+	--code-type: #1d5a9e;
+	--code-constant: #8a4a00;
+	--code-comment: #4d6665;
+	--code-quiet: #4d6665;
+	--mark: url("/__gallery/themes/panes/logo-light.svg");
+	--green: #bdf0d4;
+	--blue: #bfe3ff;
+	--third: #fff3a3;
+	--cross: multiply;
+}
+
+/* Homepage */
+
+.k-home {
+	overflow-x: clip;
+}
+
+.k-hero {
+	align-content: space-between;
+	display: grid;
+	gap: 3rem;
+	isolation: isolate;
+	min-height: clamp(42rem, 100svh, 64rem);
+	padding-block: 8.5rem 5.25rem;
+}
+
+.k-hero .k-field {
+	isolation: isolate;
+	z-index: -1;
+}
+
+.k-field i {
+	inset-block: 0;
+	mix-blend-mode: var(--cross);
+	position: absolute;
+	transform: var(--lean);
+}
+
+.k-pane-a {
+	--reach: 34;
+
+	background: var(--green);
+	inset-inline: 9% 34%;
+}
+
+.k-pane-b {
+	--reach: -46;
+
+	background: var(--blue);
+	inset-inline: 45% 9%;
+}
+
+.k-pane-c {
+	--reach: 70;
+
+	background: var(--third);
+	inset-inline: 76% -24%;
+}
+
+.k-pane-d {
+	--reach: -90;
+
+	background: var(--third);
+	inset-inline: 26% 62%;
+}
+
+:root[data-has-hero] header.header :is(.playground-link, .sl-blog-header-link, .section-link, .social-icons a, starlight-theme-select label) {
+	color: var(--ink);
+}
+
+.k-hero h1 {
+	font-size: clamp(2.875rem, 8vw, 8rem);
+	font-weight: 700;
+	letter-spacing: -0.045em;
+	line-height: 0.92;
+	order: 2;
+}
+
+.k-hero .k-copy {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+	justify-self: end;
+	max-width: 30rem;
+}
+
+.k-home .k-tagline {
+	color: var(--ink);
+	font-size: 1.375rem;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.k-home .k-hero .k-banner {
+	color: var(--ink);
+	inset-block-end: 1.75rem;
+	inset-inline: var(--edge);
+	padding: 0;
+	position: absolute;
+}
+
+.k-home a.sl-link-button.secondary {
+	border-color: currentColor !important;
+}
+
+.k-home a.sl-link-button.secondary:hover {
+	background: var(--page);
+}
+
+.k-home h2 {
+	font-size: clamp(2.375rem, 5.4vw, 4.75rem);
+	letter-spacing: -0.04em;
+	line-height: 0.96;
+}
+
+.k-words {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+}
+
+.k-home .k-words > p {
+	font-size: 1.1875rem;
+}
+
+/* The rules, by plugin. */
+.k-rules {
+	padding-block: 9rem 7rem;
+}
+
+.k-rules .k-words {
+	align-items: end;
+	column-gap: 4rem;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.k-switch {
+	display: block;
+	isolation: isolate;
+	margin-block-start: 4rem;
+	position: relative;
+}
+
+.k-switch ul[role="tablist"] {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0;
+	margin-inline-start: 1rem;
+}
+
+.k-switch [role="tab"] {
+	color: var(--ink) !important;
+	display: block;
+	font-size: 1.1875rem;
+	font-weight: 600;
+	padding: 0.875rem 1.75rem;
+	position: relative;
+	text-decoration: none;
+}
+
+.k-switch [role="tab"]::before {
+	content: "";
+	inset: 0;
+	position: absolute;
+	transform: var(--lean);
+	transform-origin: bottom;
+	z-index: -1;
+}
+
+.k-switch [role="tab"]:hover::before {
+	background: var(--surface);
+}
+
+.k-switch [role="tab"][aria-selected="true"]::before {
+	background: var(--blue);
+}
+
+:root .k-switch > [role="tabpanel"] {
+	margin: 0;
+}
+
+/* One sheet from the first tab to past the window's edge. */
+.k-switch [role="tabpanel"] {
+	display: grid;
+	gap: 2rem 4rem;
+	grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+	margin: 0;
+	min-height: 30rem;
+	padding: 3rem 0 3.5rem 3.5rem;
+	position: relative;
+}
+
+.k-switch [role="tabpanel"][hidden] {
+	display: none;
+}
+
+.k-switch [role="tabpanel"]::before,
+.k-switch [role="tabpanel"]::after {
+	content: "";
+	inset-block: 0;
+	mix-blend-mode: var(--cross);
+	position: absolute;
+	transform: var(--lean);
+	transform-origin: top;
+	z-index: -1;
+}
+
+.k-switch [role="tabpanel"]::before {
+	background: var(--blue);
+	inset-inline: 1rem -50vw;
+}
+
+.k-switch [role="tabpanel"]::after {
+	background: var(--green);
+	inset-inline: 23rem -50vw;
+}
+
+.k-plugin {
+	align-content: start;
+	display: grid;
+	gap: 1rem;
+}
+
+.k-home .k-plugin p {
+	color: var(--ink);
+	max-width: 14.5rem;
+}
+
+.k-home .k-plugin .k-total {
+	font-size: 7rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.06em;
+	line-height: 0.8;
+	margin-block-end: 0.5rem;
+	max-width: none;
+}
+
+.k-plugin a {
+	font-weight: 600;
+}
+
+.k-switch [role="tabpanel"] ul {
+	align-content: start;
+	display: grid;
+	gap: 1.375rem;
+	padding-inline-start: 3rem;
+}
+
+.k-switch li > a:not([role="tab"]) {
+	color: var(--ink) !important;
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+}
+
+.k-switch li > a:not([role="tab"]):hover {
+	text-decoration: underline;
+}
+
+.k-home .k-switch li p {
+	color: var(--ink);
+	line-height: 1.45;
+}
+
+/* Four sheets in a row, each lying a little over the last. */
+.k-features {
+	padding-block: 5rem 8rem;
+}
+
+.k-features > ul {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	isolation: isolate;
+	margin-block-start: 3.5rem;
+	margin-inline: 2rem 1rem;
+}
+
+.k-features li {
+	padding: 2.5rem 0.25rem 9rem 4.75rem;
+	position: relative;
+}
+
+.k-features li:nth-child(even) {
+	margin-block-start: 5rem;
+	padding-block-end: 4rem;
+}
+
+.k-features li > i {
+	background: var(--sheet);
+	inset: 0 -2rem 0 1.25rem;
+	mix-blend-mode: var(--cross);
+	position: absolute;
+	transform: var(--lean);
+	z-index: -1;
+}
+
+.k-features li:nth-child(1) { --sheet: var(--third); }
+.k-features li:nth-child(2) { --sheet: var(--green); }
+.k-features li:nth-child(3) { --sheet: var(--blue); }
+.k-features li:nth-child(4) { --sheet: var(--third); }
+
+.k-features h3 {
+	font-size: 1.625rem;
+	letter-spacing: -0.025em;
+	line-height: 1.05;
+	margin-block-end: 1rem;
+}
+
+.k-home .k-features li p {
+	color: var(--ink);
+	line-height: 1.5;
+}
+
+/* A sheet from the window's left edge, with the report on it. */
+.k-try {
+	align-items: center;
+	display: grid;
+	gap: 5rem;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	isolation: isolate;
+	padding-block: 5rem;
+}
+
+.k-try .k-words {
+	order: 2;
+}
+
+.k-try::before {
+	background: var(--green);
+	content: "";
+	inset-block: 0;
+	inset-inline: -20vw 40%;
+	mix-blend-mode: var(--cross);
+	position: absolute;
+	transform: var(--lean);
+	z-index: -1;
+}
+
+.k-home .k-report > * {
+	color: var(--ink);
+}
+
+.k-home .k-report-message {
+	font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.08;
+	margin-block: 0.5rem 1.5rem;
+}
+
+.k-home .k-report-rule {
+	font-weight: 600;
+	margin-block-start: 1.25rem;
+}
+
+.k-home .k-report-code {
+	display: flex;
+	font-size: 1.125rem;
+	gap: 1.5rem;
+	margin-block-end: 1.5rem;
+}
+
+.k-report-line {
+	color: var(--code-quiet);
+	line-height: 1.9;
+}
+
+.k-home .k-report-more {
+	display: grid;
+	gap: 0.75rem;
+	max-width: 36rem;
+}
+
+.k-home .k-report-end {
+	font-weight: 600;
+	margin-block-start: 1.5rem;
+}
+
+.k-gather {
+	align-items: end;
+	display: grid;
+	gap: 2rem 4rem;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	isolation: isolate;
+	margin-block-start: 8rem;
+	padding-block: 6rem;
+}
+
+.k-gather::before,
+.k-gather::after {
+	content: "";
+	inset-block: 0;
+	mix-blend-mode: var(--cross);
+	position: absolute;
+	transform: var(--lean);
+	z-index: -1;
+}
+
+.k-gather::before {
+	background: var(--third);
+	inset-inline: 52% -20vw;
+}
+
+.k-gather::after {
+	background: var(--blue);
+	inset-inline: 30% 32%;
+}
+
+.k-gather > div {
+	display: grid;
+	gap: 1.5rem;
+}
+
+.k-home .k-gather p {
+	color: var(--ink);
+	font-size: 1.1875rem;
+}
+
+.k-home .k-sponsors {
+	align-items: center;
+	display: grid;
+	gap: 1.5rem 3rem;
+	grid-template-columns: 1fr auto auto;
+	padding-block: 5rem 2.5rem;
+}
+
+.k-home .k-sponsors h2 {
+	font-size: 1.25rem;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+
+@media (width < 64rem) {
+	.k-hero {
+		align-content: start;
+		gap: 2rem;
+		min-height: 0;
+		padding-block: 6.5rem 6rem;
+	}
+
+	.k-hero h1 {
+		font-size: clamp(2.75rem, 12.5vw, 5rem);
+		order: 0;
+	}
+
+	.k-hero .k-copy {
+		justify-self: start;
+	}
+
+	.k-home .k-tagline {
+		font-size: 1.1875rem;
+	}
+
+	.k-pane-a {
+		inset-inline: -30% 30%;
+	}
+
+	.k-pane-b {
+		inset-inline: 40% -30%;
+	}
+
+	.k-pane-d {
+		inset-inline: 10% 60%;
+	}
+
+	.k-pane-c {
+		display: none;
+	}
+
+	.k-rules,
+	.k-features {
+		padding-block: 4.5rem;
+	}
+
+	.k-rules .k-words,
+	.k-try,
+	.k-gather,
+	.k-home .k-sponsors {
+		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.k-switch {
+		margin-block-start: 2rem;
+	}
+
+	.k-switch ul[role="tablist"] {
+		margin-inline-start: 0;
+	}
+
+	.k-switch [role="tab"] {
+		font-size: 1rem;
+		padding: 0.625rem 0.9375rem;
+	}
+
+	.k-switch [role="tabpanel"] {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+		padding: 2rem 0 2.5rem;
+	}
+
+	.k-switch [role="tabpanel"]::before {
+		inset-inline: -50vw;
+	}
+
+	.k-switch [role="tabpanel"]::after {
+		inset-inline: 45% -100vw;
+	}
+
+	.k-switch [role="tabpanel"] ul {
+		padding: 0;
+	}
+
+	.k-home .k-plugin .k-total {
+		font-size: 5rem;
+	}
+
+	.k-features > ul {
+		grid-template-columns: minmax(0, 1fr);
+		margin-block-start: 2rem;
+		margin-inline: 0;
+	}
+
+	.k-features li:nth-child(n) {
+		margin: 0;
+		padding: 2rem 1rem 2rem 3rem;
+	}
+
+	.k-features li:nth-child(even) {
+		padding-inline: 4.5rem 0;
+	}
+
+	.k-features li > i {
+		inset: 0 0.75rem -0.75rem;
+	}
+
+	.k-features li:nth-child(even) > i {
+		inset-inline: 2.25rem -4rem;
+	}
+
+	.k-try {
+		padding-block: 0;
+	}
+
+	.k-try .k-words {
+		order: 0;
+	}
+
+	.k-try .k-report {
+		isolation: isolate;
+		padding-block: 2rem;
+		position: relative;
+	}
+
+	.k-try::before {
+		display: none;
+	}
+
+	.k-try .k-report::before {
+		background: var(--green);
+		content: "";
+		inset-block: 0;
+		inset-inline: -50vw 0;
+		position: absolute;
+		transform: var(--lean);
+		z-index: -1;
+	}
+
+	.k-gather {
+		margin-block-start: 4rem;
+		padding-block: 4rem;
+	}
+}
+
+/* Every other page: a sheet from the window's top behind the title, and one behind each example. */
+
+:root:not([data-has-hero]) header.header {
+	background: var(--page);
+	border: 0;
+}
+
+:root .sidebar-pane {
+	background: none;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+}
+
+:root main > .content-panel:first-of-type:has(.k-title) {
+	isolation: isolate;
+	overflow-x: clip;
+	padding-block: 3.5rem 3rem;
+	position: relative;
+}
+
+:root main > .content-panel:first-of-type:has(.k-title)::before {
+	background: var(--green);
+	content: "";
+	inset: 0 7% 0 -20rem;
+	position: absolute;
+	transform: var(--lean);
+	z-index: -1;
+}
+
+:root .content-panel .k-title h1 {
+	font-size: clamp(2.5rem, 4.9vw, 4.5rem);
+	line-height: 0.98;
+	margin: 0;
+	max-width: 14em;
+}
+
+:root .k-title .lede {
+	color: var(--ink);
+	font-size: 1.3125rem;
+	max-width: 32em;
+}
+
+:root .k-title .lede code:not(:where(.not-content *)) {
+	background: none;
+	padding: 0;
+}
+
+:root main > .content-panel:has(.k-title) + .content-panel {
+	padding-block-start: 2.5rem;
+}
+
+:root .k-title .k-facts .details dt {
+	color: var(--ink);
+}
+
+:root .k-title .k-facts .details dd a {
+	text-decoration-color: currentColor !important;
+}
+
+:root .verdict {
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	margin-block: 1.75rem 0.75rem;
+}
+
+:root starlight-tabs[data-stacked] {
+	--code-surface: transparent;
+	--code-pad-block: 1.125rem;
+	--code-pad-inline: 1.5rem;
+	--sl-color-bg-inline-code: transparent;
+}
+
+:root [data-verdict] .expressive-code {
+	isolation: isolate;
+	margin-block: 0 !important;
+	overflow: clip;
+	position: relative;
+}
+
+:root [data-verdict] .expressive-code + .expressive-code {
+	margin-block-start: 0.375rem !important;
+}
+
+/* The left side stands on the column. The right side leans. */
+:root [data-verdict] .expressive-code::before {
+	background: var(--sheet);
+	content: "";
+	inset: 0 0 0 -30rem;
+	position: absolute;
+	transform: var(--lean);
+	transform-origin: top right;
+	z-index: -1;
+}
+
+:root [data-verdict] .expressive-code .k-message {
+	margin: -0.625rem var(--code-pad-inline) 0;
+}
+
+:root [data-verdict] .expressive-code .k-message:last-child {
+	padding-block-end: 1rem;
+}
+
+:root [data-verdict="bad"] {
+	--sheet: var(--third);
+}
+
+:root [data-verdict="good"] {
+	--sheet: var(--blue);
+}
+
+/* Tabs of anything else: the selected one is a leaning sheet. */
+:root .tablist-wrapper ul {
+	border: 0;
+}
+
+:root .tab > [role="tab"] {
+	isolation: isolate;
+	padding: 0.5rem 1.375rem;
+	position: relative;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	box-shadow: none;
+}
+
+:root .tab > [role="tab"][aria-selected="true"]::before {
+	background: var(--blue);
+	content: "";
+	inset: 0;
+	position: absolute;
+	transform: var(--lean);
+	z-index: -1;
+}
+
+:root .right-sidebar-panel a[aria-current="true"] {
+	font-weight: 700;
+}
+
+@media (width < 50rem) {
+	:root main > .content-panel:first-of-type:has(.k-title) {
+		padding-block: 2.5rem 2rem;
+	}
+
+	:root starlight-tabs[data-stacked] {
+		--code-pad-inline: 1rem;
+	}
+}

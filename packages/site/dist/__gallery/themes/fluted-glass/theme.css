@@ -1,0 +1,566 @@
+@import "./fonts.css";
+@import "../../kits/glow/base.css";
+@import "../../kits/glow/nav-left.css";
+/*
+Fluted Glass. A wall of vertical glass ribs with slow color behind it takes the right of the window, floor to ceiling. The words get the plain left.
+Type: Manrope throughout, medium weight, headings tight and only a little heavier than the text.
+Palette: warm white and plum ink. Peach, rose and sky belong to the glass. At night it's wine, plum and deep blue on a violet black.
+Spacing: everything hangs from the glass's left edge. Shape: the rib, a tall thin bar with a rounded end: in the hero, the chart, and beside the contents.
+*/
+
+:root {
+	--page: #110e19;
+	--surface: #1d1828;
+	--raised: #1a1524;
+	--ink: #faf4f6;
+	--text: #c6bcc8;
+	--muted: #a094a6;
+	--line: #302939;
+	--line-strong: #5a4f66;
+	--accent: #ff9fb0;
+	--accent-soft: #3b1c2f;
+	--button: #fbd9d3;
+	--button-hover: #fff0ec;
+	--button-text: #24101c;
+	--bad: #ff8f94;
+	--good: #a8d6c0;
+	--code: #ece3ea;
+	--code-keyword: #ff9fb0;
+	--code-string: #ffc79f;
+	--code-function: #9cc4ff;
+	--code-type: #cfb6ff;
+	--code-constant: #ffc79f;
+	--code-comment: #a094a6;
+	--code-quiet: #a094a6;
+	--mark: url("/__gallery/themes/fluted-glass/logo-dark.svg");
+	--glass: url("./glass-dark.avif");
+
+	--sans: "Manrope", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--radius: 12px;
+	--radius-small: 8px;
+	--radius-button: 999px;
+	--weight-heading: 600;
+	--weight-title: 600;
+	--tracking-heading: -0.03em;
+	--tracking-title: -0.05em;
+	--sl-text-h1: 3.25rem;
+	--sl-text-h2: 1.75rem;
+}
+
+:root[data-theme="light"] {
+	--page: #fffdfb;
+	--surface: #f8f1ef;
+	--raised: #ffffff;
+	--ink: #2a1626;
+	--text: #5b4a58;
+	--muted: #7a6775;
+	--line: #eee1df;
+	--line-strong: #c9b4b8;
+	--accent: #b02a50;
+	--accent-soft: #fde4e4;
+	--button: #2a1626;
+	--button-hover: #45233d;
+	--button-text: #fffdfb;
+	--bad: #b8243f;
+	--good: #226b52;
+	--code: #33202f;
+	--code-keyword: #b02a50;
+	--code-string: #a34a12;
+	--code-function: #22609f;
+	--code-type: #7443ac;
+	--code-constant: #a34a12;
+	--code-comment: #7a6775;
+	--code-quiet: #7a6775;
+	--mark: url("/__gallery/themes/fluted-glass/logo-light.svg");
+	--glass: url("./glass-light.avif");
+}
+
+/* Homepage */
+
+.k-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr);
+	min-height: clamp(42rem, 100svh, 62rem);
+	padding-block: 7rem 3rem;
+}
+
+/* From just past the words to the window's edge, and from under the header to the bottom of the screen. */
+.k-hero .k-field {
+	background: var(--glass) left center / cover no-repeat;
+	inset: 4rem 0 0 calc(max(1.5rem, (100% - var(--wide)) / 2) + 31rem);
+}
+
+.k-hero .k-copy {
+	align-content: center;
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+	position: relative;
+}
+
+.k-hero h1 {
+	font-size: clamp(2.75rem, 4.7vw, 4rem);
+	font-weight: 600;
+	letter-spacing: -0.055em;
+	line-height: 1.04;
+}
+
+.k-home .k-tagline {
+	font-size: 1.125rem;
+	max-width: 25rem;
+}
+
+.k-more {
+	display: flex;
+	gap: 1.5rem;
+}
+
+.k-home .k-more a {
+	color: var(--ink);
+	font-size: 1rem;
+	font-weight: 600;
+	text-decoration-color: var(--line-strong);
+}
+
+.k-home .k-more a:hover {
+	text-decoration-color: currentColor;
+}
+
+.k-home .install-command {
+	border-radius: 999px;
+	overflow: hidden;
+}
+
+.k-home h2 {
+	font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+	font-weight: 600;
+	letter-spacing: -0.05em;
+	line-height: 1.05;
+}
+
+.k-rules {
+	padding-block: 8rem 6rem;
+}
+
+.k-rules .k-words {
+	display: grid;
+	gap: 1.5rem 4rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+}
+
+.k-rules .k-words h2 {
+	max-width: 9em;
+}
+
+.k-rules .k-words p {
+	align-self: end;
+}
+
+/* The chart: a pane of glass for each plugin, one rib for every twelve of its rules. */
+.k-rules ol {
+	--rule: min(0.245vw, 3.25px);
+
+	display: grid;
+	gap: 0.75rem;
+	list-style: none;
+	margin-block: 4.5rem 3.5rem;
+}
+
+.k-rules ol li {
+	align-items: center;
+	display: grid;
+	gap: 1.5rem;
+	grid-template-columns: 7.5rem auto 1fr;
+	line-height: 1.2;
+}
+
+.k-rules ol a {
+	color: var(--ink) !important;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.k-rules ol a:hover {
+	text-decoration: underline;
+}
+
+.k-bar {
+	background: var(--glass) calc(var(--from) * -12 * var(--rule)) 42% / calc(300 * var(--rule)) 40rem;
+	border-radius: 0 6px 6px 0;
+	height: 3rem;
+	width: calc(var(--rules) * var(--rule));
+}
+
+.k-rules .k-count {
+	color: var(--ink);
+	font-size: 1.375rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+}
+
+.k-features {
+	padding-block: 6rem;
+}
+
+.k-features > h2 {
+	margin-block-end: 3.5rem;
+	max-width: 10em;
+}
+
+.k-pair {
+	align-items: center;
+	display: grid;
+	gap: 5rem;
+	grid-template-columns: minmax(0, 27.5rem) minmax(0, 1fr);
+}
+
+.k-pair-back {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+	margin-block-start: 5rem;
+}
+
+.k-item + .k-item {
+	margin-block-start: 3rem;
+}
+
+.k-item h3 {
+	font-size: 1.75rem;
+	letter-spacing: -0.04em;
+	line-height: 1.15;
+	margin-block-end: 0.75rem;
+}
+
+.k-home .k-item p {
+	font-size: 1.125rem;
+}
+
+.k-home .k-config,
+.k-report {
+	background: var(--surface);
+	border-radius: 20px;
+	padding: 2.25rem 2.5rem;
+}
+
+.k-config figcaption,
+.k-home :is(.k-report-file, .k-report-end) {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+.k-config .k-code {
+	font-size: 1.0625rem;
+	line-height: 1.75;
+	margin-block-start: 1.25rem;
+}
+
+.k-home .k-report-rule {
+	margin-block-start: 1.25rem;
+	font-weight: 600;
+}
+
+.k-home .k-report-rule a {
+	color: var(--accent);
+}
+
+.k-home .k-report-message {
+	color: var(--ink);
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.25;
+	margin-block-start: 0.25rem;
+}
+
+.k-home .k-report-code {
+	display: flex;
+	font-size: 1.0625rem;
+	gap: 1.5rem;
+	margin-block: 1.25rem;
+}
+
+.k-report-line {
+	color: var(--muted);
+	line-height: 1.9;
+}
+
+.k-home .k-report-more {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.k-home .k-report-more b {
+	color: var(--ink);
+}
+
+.k-home .k-report-end {
+	margin-block-start: 1.25rem;
+}
+
+/* The glass comes back on the other side. */
+.k-gather {
+	display: grid;
+	grid-template-columns: 1fr minmax(0, 32rem);
+	margin-block-start: 3rem;
+	min-height: 32rem;
+}
+
+.k-gather .k-field {
+	background: var(--glass) 30% 60% / cover no-repeat;
+	inset-inline-end: calc(max(1.5rem, (100% - var(--wide)) / 2) + 36rem);
+}
+
+.k-gather .k-words {
+	align-content: center;
+	display: grid;
+	gap: 1.5rem;
+	grid-column: 2;
+	padding-block: 4rem;
+}
+
+.k-home .k-gather p {
+	font-size: 1.1875rem;
+}
+
+.k-home .k-sponsors {
+	align-items: center;
+	display: grid;
+	gap: 1.5rem 3rem;
+	grid-template-columns: 1fr auto auto;
+	padding-block: 4rem 2.5rem;
+}
+
+.k-home .k-sponsors h2 {
+	font-size: 1.1875rem;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+
+@media (width < 64rem) {
+	.k-hero {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+		padding-block: 21rem 3rem;
+	}
+
+	.k-hero .k-field {
+		height: 15rem;
+		inset: 3.5rem 0 auto;
+	}
+
+	.k-rules,
+	.k-features {
+		padding-block: 4rem;
+	}
+
+	.k-rules .k-words,
+	.k-pair,
+	.k-home .k-sponsors {
+		gap: 2rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.k-rules ol {
+		gap: 0.625rem;
+		margin-block: 2.5rem;
+	}
+
+	.k-rules ol li {
+		gap: 0.75rem;
+		grid-template-columns: 6rem auto 1fr;
+	}
+
+	.k-rules ol a {
+		font-size: 0.9375rem;
+	}
+
+	.k-rules ol {
+		--rule: 0.17vw;
+	}
+
+	.k-rules .k-count {
+		font-size: 1.0625rem;
+	}
+
+	.k-bar {
+		height: 2rem;
+	}
+
+	.k-features > h2 {
+		margin-block-end: 2rem;
+	}
+
+	.k-home .k-config,
+	.k-report {
+		border-radius: 14px;
+		padding: 1.25rem;
+	}
+
+	.k-config .k-code {
+		font-size: 0.875rem;
+	}
+
+	.k-gather {
+		grid-template-columns: minmax(0, 1fr);
+		margin: 0;
+		min-height: 0;
+		padding-block: 13rem 2rem;
+	}
+
+	.k-gather .k-field {
+		height: 11rem;
+		inset: 0 0 auto;
+	}
+
+	.k-gather .k-words {
+		grid-column: 1;
+		padding-block: 0;
+	}
+}
+
+/* Every other page: the glass is a thin strip down the window's right edge, and the contents light up a piece of it. */
+
+:root .sidebar-pane {
+	background: none;
+}
+
+:root:not([data-has-hero]) header.header {
+	border: 0;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+}
+
+:root .tablist-wrapper ul {
+	border: 0;
+	display: inline-flex;
+	gap: 0.25rem;
+	background: var(--surface);
+	border-radius: 999px;
+	padding: 0.25rem;
+}
+
+:root .tab > [role="tab"] {
+	border-radius: 999px;
+	padding: 0.5rem 1.25rem;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	background: var(--button);
+	box-shadow: none;
+	color: var(--button-text);
+}
+
+:root {
+	--strip: 4.5rem;
+}
+
+:root main > .content-panel:has(.k-facts) {
+	padding-block-end: 2.25rem;
+}
+
+/* Where there's no room beside the text, the strip lies along the top. */
+@media (width < 72rem) {
+	:root:not([data-has-hero]) main::before {
+		background: var(--glass) 40% 40% / 75rem auto no-repeat;
+		content: "";
+		display: block;
+		height: 2.5rem;
+	}
+
+	:root:not([data-has-hero]) .content-panel .k-title h1 {
+		margin-top: 1.5rem;
+	}
+}
+
+@media (width >= 72rem) {
+	:root[data-has-toc] {
+		--toc: 19rem;
+	}
+
+	:root[data-has-toc] body::before {
+		background: var(--glass) -190px center / 400px 100% no-repeat;
+		content: "";
+		inset: 4rem 0 0 auto;
+		pointer-events: none;
+		position: fixed;
+		width: var(--strip);
+	}
+
+	:root .content-panel .k-title h1 {
+		font-size: clamp(2.75rem, 4.3vw, 4rem);
+		line-height: 1.03;
+	}
+
+	:root[data-has-toc] main > .content-panel:first-of-type:has(.k-title) {
+		margin-inline-end: 0;
+	}
+
+	:root .k-title .lede {
+		font-size: 1.3125rem;
+	}
+
+	:root .right-sidebar {
+		height: calc(100dvh - 4rem);
+		padding-top: 0;
+		position: sticky;
+		top: 4rem;
+	}
+
+	:root .right-sidebar-panel {
+		padding: 2.25rem 0 0;
+	}
+
+	/* On wide windows the column of contents reaches the strip at the window's edge. */
+	:root[data-has-toc] .right-sidebar-container {
+		--beyond: max(0px, (100vw - 88rem) / 2);
+
+		margin-inline-end: calc(-1 * var(--beyond));
+		width: calc(var(--toc) + var(--beyond));
+	}
+
+	:root .right-sidebar-panel a {
+		padding-inline-end: calc(var(--strip) + 1.75rem);
+		position: relative;
+	}
+
+	:root .right-sidebar-panel h2 {
+		margin-block-end: 0.5rem;
+	}
+
+	/* A bright lens on the strip, level with where you are. */
+	:root .right-sidebar-panel a::after {
+		background: #fff;
+		border-radius: 999px;
+		content: "";
+		height: 0.375rem;
+		inset-block-start: calc(50% - 0.1875rem);
+		inset-inline-end: 0;
+		opacity: 0;
+		position: absolute;
+		transform: scaleX(0.4);
+		transform-origin: right;
+		transition:
+			opacity 260ms ease-out,
+			transform 260ms ease-out;
+		width: calc(var(--strip) + 0.875rem);
+	}
+
+	:root[data-theme="light"] .right-sidebar-panel a::after {
+		background: var(--ink);
+	}
+
+	:root .right-sidebar-panel a[aria-current="true"] {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	:root .right-sidebar-panel a[aria-current="true"]::after {
+		opacity: 1;
+		transform: none;
+	}
+}

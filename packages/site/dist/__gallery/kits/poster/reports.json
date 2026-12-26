@@ -1,0 +1,730 @@
+{
+ "ts/anyassignments": {
+  "name": "anyAssignments",
+  "bad": [
+   {
+    "code": "const value = someFunction() as any;",
+    "reports": [
+     {
+      "b": 6,
+      "e": 35,
+      "m": "Unsafe assignment of a value of type `any`.",
+      "s": [
+       "Assigning a value of type `any` or a similar unsafe type defeats TypeScript's type safety guarantees.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Ensure the assigned value has a well-defined, specific type."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "const data = Object.create(null);",
+    "reports": [
+     {
+      "b": 6,
+      "e": 32,
+      "m": "Unsafe assignment of a value of type `any`.",
+      "s": [
+       "Assigning a value of type `any` or a similar unsafe type defeats TypeScript's type safety guarantees.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Ensure the assigned value has a well-defined, specific type."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "const items = [] as any[];",
+    "reports": [
+     {
+      "b": 6,
+      "e": 25,
+      "m": "Unsafe assignment of a value of type `any[]`.",
+      "s": [
+       "Assigning a value of type `any` or a similar unsafe type defeats TypeScript's type safety guarantees.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Ensure the assigned value has a well-defined, specific type."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "const [first, second] = getArray() as any[];",
+    "reports": [
+     {
+      "b": 6,
+      "e": 21,
+      "m": "Unsafe array destructuring of a value of type `any[]`.",
+      "s": [
+       "Destructuring an `any[]` array defeats TypeScript's type safety guarantees.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Ensure the array has a well-defined, specific element type."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "const value: Set<string> = new Set<any>();",
+    "reports": [
+     {
+      "b": 6,
+      "e": 41,
+      "m": "Unsafe assignment of type `Set<any>` to variable of type `Set<string>`.",
+      "s": [
+       "The variable's declared type does not safely accept the value being assigned.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Adjust the type of the variable to match the assigned value, if appropriate.",
+       "Otherwise, refine the assigned value to ensure it matches the expected type."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "const items: string[] = [...(getItems() as any[])];",
+    "reports": [
+     {
+      "b": 6,
+      "e": 50,
+      "m": "Unsafe assignment of type `any[]` to variable of type `string[]`.",
+      "s": [
+       "The variable's declared type does not safely accept the value being assigned.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Adjust the type of the variable to match the assigned value, if appropriate.",
+       "Otherwise, refine the assigned value to ensure it matches the expected type."
+      ],
+      "fix": null
+     },
+     {
+      "b": 25,
+      "e": 49,
+      "m": "Unsafe spread of type `any[]` into array of type `string[]`.",
+      "s": [
+       "Spreading an `any[]` into a typed array defeats TypeScript's type safety guarantees.",
+       "This can allow unexpected types to propagate through your codebase, potentially causing runtime errors."
+      ],
+      "g": [
+       "Ensure the spread array has compatible element types."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "const value: any = someFunction() as any;"
+   },
+   {
+    "code": "const value: unknown = someFunction() as any;"
+   },
+   {
+    "code": "const items: any[] = [] as any[];"
+   },
+   {
+    "code": "const value: Set<any> = new Set<any>();"
+   },
+   {
+    "code": "const items: unknown[] = [...(getItems() as any[])];"
+   }
+  ]
+ },
+ "ts/arrayincludes": {
+  "name": "arrayIncludes",
+  "bad": [
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\narray.indexOf(value) !== -1;",
+    "reports": [
+     {
+      "b": 60,
+      "e": 87,
+      "m": "Prefer the cleaner `.includes()` over `.indexOf()` with a binary comparison.",
+      "s": [
+       "Using `.includes()` is more readable and expressive than comparing `.indexOf()` against `-1` or `0`.",
+       "ES2015 added `String.prototype.includes()` and ES2016 added `Array.prototype.includes()` for this purpose."
+      ],
+      "g": [
+       "Replace the `.indexOf()` comparison with `.includes()`."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\narray.indexOf(value) === -1;",
+    "reports": [
+     {
+      "b": 60,
+      "e": 87,
+      "m": "Prefer the cleaner `.includes()` over `.indexOf()` with a binary comparison.",
+      "s": [
+       "Using `.includes()` is more readable and expressive than comparing `.indexOf()` against `-1` or `0`.",
+       "ES2015 added `String.prototype.includes()` and ES2016 added `Array.prototype.includes()` for this purpose."
+      ],
+      "g": [
+       "Replace the `.indexOf()` comparison with `.includes()`."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\narray.indexOf(value) > -1;",
+    "reports": [
+     {
+      "b": 60,
+      "e": 85,
+      "m": "Prefer the cleaner `.includes()` over `.indexOf()` with a binary comparison.",
+      "s": [
+       "Using `.includes()` is more readable and expressive than comparing `.indexOf()` against `-1` or `0`.",
+       "ES2015 added `String.prototype.includes()` and ES2016 added `Array.prototype.includes()` for this purpose."
+      ],
+      "g": [
+       "Replace the `.indexOf()` comparison with `.includes()`."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\narray.indexOf(value) >= 0;",
+    "reports": [
+     {
+      "b": 60,
+      "e": 85,
+      "m": "Prefer the cleaner `.includes()` over `.indexOf()` with a binary comparison.",
+      "s": [
+       "Using `.includes()` is more readable and expressive than comparing `.indexOf()` against `-1` or `0`.",
+       "ES2015 added `String.prototype.includes()` and ES2016 added `Array.prototype.includes()` for this purpose."
+      ],
+      "g": [
+       "Replace the `.indexOf()` comparison with `.includes()`."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "declare const str: string;\nstr.indexOf(\"test\") !== -1;",
+    "reports": [
+     {
+      "b": 27,
+      "e": 53,
+      "m": "Prefer the cleaner `.includes()` over `.indexOf()` with a binary comparison.",
+      "s": [
+       "Using `.includes()` is more readable and expressive than comparing `.indexOf()` against `-1` or `0`.",
+       "ES2015 added `String.prototype.includes()` and ES2016 added `Array.prototype.includes()` for this purpose."
+      ],
+      "g": [
+       "Replace the `.indexOf()` comparison with `.includes()`."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\narray.includes(value);"
+   },
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\n!array.includes(value);"
+   },
+   {
+    "code": "declare const str: string;\nstr.includes(\"test\");"
+   },
+   {
+    "code": "declare const array: number[];\ndeclare const value: number;\nconst index = array.indexOf(value);"
+   }
+  ]
+ },
+ "ts/casefallthroughs": {
+  "name": "caseFallthroughs",
+  "bad": [
+   {
+    "code": "switch (value) {\n  case 1:\n    doSomething();\n  case 2:\n    doSomethingElse();\n    break;\n}",
+    "reports": [
+     {
+      "b": 19,
+      "e": 23,
+      "m": "This case falls through to the next case without a break, return, or throw statement.",
+      "s": [
+       "Fallthrough in switch statements is often unintentional and can lead to bugs.",
+       "If fallthrough is intentional, add a comment containing 'falls through' to indicate this."
+      ],
+      "g": [
+       "Add a `break` statement at the end of this case.",
+       "Add a `return` or `throw` statement if appropriate.",
+       "If fallthrough is intentional, add a `// falls through` comment."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "switch (value) {\n  case 1:\n    if (condition) {\n      break;\n    }\n  case 2:\n    break;\n}",
+    "reports": [
+     {
+      "b": 19,
+      "e": 23,
+      "m": "This case falls through to the next case without a break, return, or throw statement.",
+      "s": [
+       "Fallthrough in switch statements is often unintentional and can lead to bugs.",
+       "If fallthrough is intentional, add a comment containing 'falls through' to indicate this."
+      ],
+      "g": [
+       "Add a `break` statement at the end of this case.",
+       "Add a `return` or `throw` statement if appropriate.",
+       "If fallthrough is intentional, add a `// falls through` comment."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "switch (value) {\n  case 1:\n    doSomething();\n    break;\n  case 2:\n    doSomethingElse();\n    break;\n}"
+   },
+   {
+    "code": "switch (value) {\n  case 1:\n  case 2:\n    doSomething();\n    break;\n}"
+   },
+   {
+    "code": "switch (value) {\n  case 1:\n    doSomething();\n  // falls through\n  case 2:\n    doSomethingElse();\n    break;\n}"
+   },
+   {
+    "code": "switch (value) {\n  case 1:\n    return first();\n  case 2:\n    return second();\n}"
+   }
+  ]
+ },
+ "ts/debuggerstatements": {
+  "name": "debuggerStatements",
+  "bad": [
+   {
+    "code": "function doubleValues(values: number[]) {\n  debugger;\n  return values.map((value) => value * 2);\n}",
+    "reports": [
+     {
+      "b": 44,
+      "e": 53,
+      "m": "Debugger statements should not be used in production code.",
+      "s": [
+       "The `debugger` statement causes the JavaScript runtime to pause execution and start a debugger if one is available, such as when browser developer tools are open.",
+       "This can be useful during development, but should not be left in production code."
+      ],
+      "g": [
+       "Remove the `debugger` statement before shipping this code to users."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "function doubleValues(values: number[]) {\n  return values.map((value) => value * 2);\n}"
+   }
+  ]
+ },
+ "ts/deprecated": {
+  "name": "deprecated",
+  "bad": [
+   {
+    "code": "/** @deprecated Use newFunction instead */\nfunction oldFunction() {\n  return \"old\";\n}\n\noldFunction();",
+    "reports": [
+     {
+      "b": 87,
+      "e": 98,
+      "m": "This is deprecated.",
+      "s": [
+       "The @deprecated JSDoc tag indicates this code should no longer be used.",
+       "Deprecated code may be removed in future versions."
+      ],
+      "g": [
+       "Find a non-deprecated alternative."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "class Example {\n  /** @deprecated Use newMethod instead */\n  oldMethod() {}\n\n  test() {\n    this.oldMethod();\n  }\n}",
+    "reports": [
+     {
+      "b": 97,
+      "e": 106,
+      "m": "This is deprecated.",
+      "s": [
+       "The @deprecated JSDoc tag indicates this code should no longer be used.",
+       "Deprecated code may be removed in future versions."
+      ],
+      "g": [
+       "Find a non-deprecated alternative."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "/** @deprecated Use NewClass instead */\nclass OldClass {}\n\nconst instance = new OldClass();",
+    "reports": [
+     {
+      "b": 80,
+      "e": 88,
+      "m": "This is deprecated.",
+      "s": [
+       "The @deprecated JSDoc tag indicates this code should no longer be used.",
+       "Deprecated code may be removed in future versions."
+      ],
+      "g": [
+       "Find a non-deprecated alternative."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "function newFunction() {\n  return \"new\";\n}\n\nnewFunction();"
+   },
+   {
+    "code": "class Example {\n  newMethod() {}\n\n  test() {\n    this.newMethod();\n  }\n}"
+   },
+   {
+    "code": "/** @deprecated This is deprecated but not used */\nfunction unused() {}\n\nfunction active() {}\nactive();"
+   }
+  ]
+ },
+ "ts/forinarrays": {
+  "name": "forInArrays",
+  "bad": [
+   {
+    "code": "const values = [\"a\", \"b\", \"c\"];\n\nfor (const key in values) {\n  console.log(values[key]);\n}",
+    "reports": [
+     {
+      "b": 33,
+      "e": 58,
+      "m": "For-in loops over arrays have surprising behavior that often leads to bugs.",
+      "s": [
+       "A for-in loop (`for (const i in o)`) iterates over all enumerable properties of an object, including those that are not array indices.",
+       "This can lead to unexpected behavior when used with arrays, as it may include properties that are not part of the array's numeric indices.",
+       "It also returns the index key (`i`) as a string, which is not the expected numeric type for array indices."
+      ],
+      "g": [
+       "Use a construct more suited for arrays, such as a for-of loop (`for (const i of o)`)."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "const values = [\"a\", \"b\", \"c\"];\n\nfor (const value of values) {\n  console.log(value);\n}"
+   }
+  ]
+ },
+ "ts/unnecessarycomparisons": {
+  "name": "unnecessaryComparisons",
+  "bad": [
+   {
+    "code": "if (value === value) {\n  // Always true\n}",
+    "reports": [
+     {
+      "b": 4,
+      "e": 19,
+      "m": "Comparing a value to itself is unnecessary and likely indicates a logic error.",
+      "s": [
+       "Self-comparisons always evaluate to the same result for a given operator.",
+       "This pattern often indicates a copy-paste error or typo where different variables were intended."
+      ],
+      "g": [
+       "Verify that you intended to compare two different values."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "if (value < value) {\n  // Always false\n}",
+    "reports": [
+     {
+      "b": 4,
+      "e": 17,
+      "m": "Comparing a value to itself is unnecessary and likely indicates a logic error.",
+      "s": [
+       "Self-comparisons always evaluate to the same result for a given operator.",
+       "This pattern often indicates a copy-paste error or typo where different variables were intended."
+      ],
+      "g": [
+       "Verify that you intended to compare two different values."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// Can never be true: no value is both <= 400 AND > 500\nif (x <= 400 && x > 500) {\n  // Unreachable code\n}",
+    "reports": [
+     {
+      "b": 60,
+      "e": 79,
+      "m": "This range comparison can never be true.",
+      "s": [
+       "The upper bound x <= 400 and lower bound x > 500 create an impossible range.",
+       "No value can satisfy both conditions simultaneously."
+      ],
+      "g": [
+       "Check if the comparison operators or values are correct.",
+       "This may indicate swapped values or operators."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// Impossible boundary condition\nif (x < 5 && x >= 5) {\n  // Never executes\n}",
+    "reports": [
+     {
+      "b": 37,
+      "e": 52,
+      "m": "This range comparison can never be true.",
+      "s": [
+       "The upper bound x < 5 and lower bound x >= 5 create an impossible range.",
+       "No value can satisfy both conditions simultaneously."
+      ],
+      "g": [
+       "Check if the comparison operators or values are correct.",
+       "This may indicate swapped values or operators."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// Can be simplified to: x <= y\nif (x === y || x < y) {\n  // ...\n}",
+    "reports": [
+     {
+      "b": 36,
+      "e": 52,
+      "m": "This comparison can be simplified to `<=`.",
+      "s": [
+       "The combined comparisons are equivalent to a single `<=` comparison."
+      ],
+      "g": [
+       "Replace with a single `<=` comparison for clearer intent."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// Can be simplified to: x >= y\nif (x === y || x > y) {\n  // ...\n}",
+    "reports": [
+     {
+      "b": 36,
+      "e": 52,
+      "m": "This comparison can be simplified to `>=`.",
+      "s": [
+       "The combined comparisons are equivalent to a single `>=` comparison."
+      ],
+      "g": [
+       "Replace with a single `>=` comparison for clearer intent."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// x <= 299 is redundant when x < 200 is already checked\nif (x < 200 && x <= 299) {\n  // The second check adds nothing\n}",
+    "reports": [
+     {
+      "b": 72,
+      "e": 80,
+      "m": "The check `x <= 299` is redundant when `x < 200` is also checked.",
+      "s": [
+       "When `x < 200` is true, `x <= 299` is automatically satisfied."
+      ],
+      "g": [
+       "Remove the redundant check `x <= 299`."
+      ],
+      "fix": null
+     }
+    ]
+   },
+   {
+    "code": "// x >= 50 is redundant when x > 100 is already checked\nif (x > 100 && x >= 50) {\n  // ...\n}",
+    "reports": [
+     {
+      "b": 71,
+      "e": 78,
+      "m": "The check `x >= 50` is redundant when `x > 100` is also checked.",
+      "s": [
+       "When `x > 100` is true, `x >= 50` is automatically satisfied."
+      ],
+      "g": [
+       "Remove the redundant check `x >= 50`."
+      ],
+      "fix": null
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "if (value === otherValue) {\n  // Compare different values\n}"
+   },
+   {
+    "code": "// Use Number.isNaN() for NaN checks\nif (Number.isNaN(value)) {\n  // ...\n}"
+   },
+   {
+    "code": "// Valid range: x is between 400 and 500\nif (x >= 400 && x <= 500) {\n  // ...\n}"
+   },
+   {
+    "code": "// Valid narrow range\nif (x > 5 && x < 10) {\n  // ...\n}"
+   },
+   {
+    "code": "// Use the simpler combined operator\nif (x <= y) {\n  // ...\n}"
+   },
+   {
+    "code": "if (x >= y) {\n  // ...\n}"
+   },
+   {
+    "code": "// Just use the stronger constraint\nif (x < 200) {\n  // ...\n}"
+   },
+   {
+    "code": "// Or use both bounds when they're actually needed\nif (x > 100 && x < 200) {\n  // Valid range check\n}"
+   }
+  ]
+ },
+ "ts/unnecessaryternaries": {
+  "name": "unnecessaryTernaries",
+  "bad": [
+   {
+    "code": "const isActive = status === \"active\" ? true : false;",
+    "reports": [
+     {
+      "b": 17,
+      "e": 51,
+      "m": "This ternary expression can be simplified to a boolean expression.",
+      "s": [
+       "Using a ternary to return true or false based on a condition is redundant.",
+       "The condition itself already evaluates to a boolean value."
+      ],
+      "g": [
+       "Simplify to a boolean expression."
+      ],
+      "fix": [
+       {
+        "b": 17,
+        "e": 51,
+        "t": "status === \"active\""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "const isInactive = status === \"active\" ? false : true;",
+    "reports": [
+     {
+      "b": 19,
+      "e": 53,
+      "m": "This ternary expression can be simplified to a boolean expression.",
+      "s": [
+       "Using a ternary to return true or false based on a condition is redundant.",
+       "The condition itself already evaluates to a boolean value."
+      ],
+      "g": [
+       "Simplify to a boolean expression."
+      ],
+      "fix": [
+       {
+        "b": 19,
+        "e": 53,
+        "t": "!(status === \"active\")"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "const result = value ? value : defaultValue;",
+    "reports": [
+     {
+      "b": 15,
+      "e": 43,
+      "m": "This ternary expression can be simplified to a logical operator.",
+      "s": [
+       "Using a ternary where the consequent matches the condition is redundant.",
+       "A logical OR operator (`||`) expresses the same logic more clearly."
+      ],
+      "g": [
+       "Replace with logical OR operator."
+      ],
+      "fix": [
+       {
+        "b": 15,
+        "e": 43,
+        "t": "value || defaultValue"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "code": "const result = !value ? alternative : value;",
+    "reports": [
+     {
+      "b": 15,
+      "e": 43,
+      "m": "This ternary expression can be simplified to a logical operator.",
+      "s": [
+       "Using a ternary where the consequent matches the condition is redundant.",
+       "A logical OR operator (`||`) expresses the same logic more clearly."
+      ],
+      "g": [
+       "Replace with logical OR operator."
+      ],
+      "fix": [
+       {
+        "b": 15,
+        "e": 43,
+        "t": "value || alternative"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "good": [
+   {
+    "code": "const isActive = status === \"active\";"
+   },
+   {
+    "code": "const isInactive = !(status === \"active\");"
+   },
+   {
+    "code": "const result = value || defaultValue;"
+   },
+   {
+    "code": "const result = value || alternative;"
+   }
+  ]
+ }
+}

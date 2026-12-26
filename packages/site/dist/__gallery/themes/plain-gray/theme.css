@@ -1,0 +1,629 @@
+@import "./fonts.css";
+@import "../../kits/refined/base.css";
+@import "../../kits/refined/nav-left.css";
+/*
+No color but the flame's. What matters is big, what's next to it is close, and what's separate is far away.
+Type: Libre Franklin set tight, from 13px to 112px, in three weights. Sometype Mono for code, where bold does the work of syntax colors.
+Palette: black, white and four grays. The flame's red appears once on a rule page: on the word Incorrect and its squiggle.
+Spacing: a twelve-column page. Sections are 8rem apart, with one hairline between them.
+Shape: nothing has a background unless you can press it. Code sits on the page between hairlines.
+*/
+:root {
+	--page: #101010;
+	--surface: #1d1d1d;
+	--raised: #1a1a1a;
+	--ink: #fafafa;
+	--text: #c4c4c4;
+	--muted: #949494;
+	--line: #303030;
+	--line-strong: #5a5a5a;
+	--accent: #fafafa;
+	--accent-soft: #2a2a2a;
+	--button: #fafafa;
+	--button-hover: #d6d6d6;
+	--button-text: #101010;
+	--bad: #ff6a4d;
+	--good: #fafafa;
+
+	--code: #dedede;
+	--code-keyword: #fafafa;
+	--code-string: #a8a8a8;
+	--code-function: #fafafa;
+	--code-type: #dedede;
+	--code-constant: #fafafa;
+	--code-comment: #8a8a8a;
+	--code-quiet: #9a9a9a;
+
+	--mark: url("/__gallery/themes/plain-gray/mark-dark.svg");
+	--sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "Sometype Mono", ui-monospace, Menlo, monospace;
+	--radius: 2px;
+	--radius-small: 2px;
+	--radius-button: 2px;
+	--weight-heading: 700;
+	--weight-title: 700;
+	--tracking-heading: -0.03em;
+	--tracking-title: -0.05em;
+	--sl-nav-height: 3.25rem;
+	--sl-text-body: 1rem;
+	--sl-text-h2: 1.5rem;
+	--sl-text-h3: 1.125rem;
+	--sl-line-height: 1.6;
+}
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f3f3f3;
+	--raised: #ffffff;
+	--ink: #0f0f0f;
+	--text: #3d3d3d;
+	--muted: #686868;
+	--line: #dedede;
+	--line-strong: #a0a0a0;
+	--accent: #0f0f0f;
+	--accent-soft: #ebebeb;
+	--button: #0f0f0f;
+	--button-hover: #3d3d3d;
+	--button-text: #ffffff;
+	--bad: #cf2a12;
+	--good: #0f0f0f;
+
+	--code: #2b2b2b;
+	--code-keyword: #0f0f0f;
+	--code-string: #666666;
+	--code-function: #0f0f0f;
+	--code-type: #2b2b2b;
+	--code-constant: #0f0f0f;
+	--code-comment: #747474;
+	--code-quiet: #6e6e6e;
+
+	--mark: url("/__gallery/themes/plain-gray/mark-light.svg");
+}
+
+/* Header: words only. */
+
+:root header.header {
+	border-block-end: 0;
+}
+
+:root .site-title {
+	font-size: 1.125rem;
+	letter-spacing: -0.035em;
+}
+
+:root .site-title img {
+	height: 1.75rem;
+}
+
+:root .right-group :is(.playground-link, .sl-blog-header-link, .section-link) {
+	font-size: 0.875rem;
+	letter-spacing: -0.005em;
+}
+
+:root .right-group :is(.playground-link, .sl-blog-header-link, .section-link)[aria-current] {
+	font-weight: 700;
+}
+
+:root site-search button[data-open-modal] {
+	background: none;
+	padding-inline: 0;
+}
+
+:root site-search button[data-open-modal]:hover {
+	border-color: transparent;
+}
+
+:root site-search button[data-open-modal] > kbd {
+	margin-inline-start: 0.25rem;
+}
+
+@media (width >= 50rem) {
+	:root site-search button[data-open-modal] {
+		width: auto;
+	}
+}
+
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	font-size: 0.8125rem;
+	padding-inline: calc(var(--flint-frame-offset, 0px) + var(--sl-content-pad-x));
+	text-align: start;
+}
+
+/* Links can't be told by color, so their underlines are plain to see. */
+:root .sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-color: var(--line-strong);
+}
+
+:root .sl-markdown-content code:not(:where(.not-content *)) {
+	background: none;
+	font-size: 0.9375em;
+	font-weight: 600;
+	padding: 0;
+}
+
+:root #starlight__sidebar .top-level a[aria-current="page"],
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+	padding-inline-start: 0;
+}
+
+:root #starlight__sidebar .top-level ul a {
+	padding-inline-start: 0;
+}
+
+:root .starlight-aside {
+	background: none;
+	border-block: 1px solid var(--line);
+	border-radius: 0;
+	padding-inline: 0;
+}
+
+:root .starlight-aside .starlight-aside__icon {
+	color: var(--ink);
+}
+
+/* Code: weight instead of color, and hairlines instead of boxes. */
+
+:root .expressive-code {
+	--code-pad-inline: 0px;
+	--code-surface: transparent;
+	--sl-text-code: 0.9375rem;
+}
+
+:root .expressive-code .ec-line :is(span[style*="--0:#C792EA"], span[style="--1:#8844AE"]) {
+	font-weight: 700;
+}
+
+:root .sl-markdown-content .expressive-code .frame {
+	border-block: 1px solid var(--line);
+	border-radius: 0;
+}
+
+:root .sl-markdown-content .expressive-code + .expressive-code {
+	margin-top: 0;
+}
+
+:root .sl-markdown-content .expressive-code + .expressive-code .frame {
+	border-top: 0;
+}
+
+/* Rule pages */
+
+:root .content-panel h1 {
+	font-size: clamp(2.25rem, 1.25rem + 3.6vw, 4rem);
+	line-height: 1;
+	margin-inline-start: -0.04em;
+	margin-top: 1.5rem;
+}
+
+:root .sl-markdown-content .lede {
+	color: var(--ink);
+	font-size: 1.375rem;
+	letter-spacing: -0.015em;
+	line-height: 1.4;
+	margin-top: 0.75rem;
+}
+
+:root .sl-markdown-content .details {
+	display: grid;
+	font-size: 0.9375rem;
+	gap: 0.125rem 2rem;
+	grid-template-columns: minmax(6rem, auto) 1fr;
+	grid-template-rows: auto auto;
+	justify-content: start;
+	margin-top: 1.5rem;
+}
+
+:root .sl-markdown-content .details > dt {
+	color: var(--muted);
+	font-size: 0.8125rem;
+	font-weight: 400;
+	grid-row: 1;
+}
+
+:root .sl-markdown-content .details > dd {
+	font-weight: 700;
+	grid-row: 2;
+}
+
+:root .sl-markdown-content .details .presets {
+	gap: 0 1rem;
+}
+
+:root .sl-markdown-content .details a {
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+}
+
+:root .sl-markdown-content .details + * {
+	margin-top: 2.5rem;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h2:not(:first-child) {
+	margin-top: 4rem;
+}
+
+/* Every example is on the page at once. Incorrect is heavy and red, Correct is light. */
+:root:not([data-refined]) .sl-markdown-content starlight-tabs {
+	visibility: hidden;
+}
+
+:root [data-stacked] > [role="group"] + [role="group"] {
+	margin-top: 2.5rem;
+}
+
+:root [data-stacked] .verdict {
+	font-size: 1.125rem;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	padding-bottom: 0.875rem;
+}
+
+:root [data-stacked] [data-verdict="bad"] > .verdict {
+	color: var(--bad);
+	font-weight: 700;
+	text-decoration: underline wavy 1.5px;
+	text-underline-offset: 0.25em;
+}
+
+:root [data-stacked] .verdict + .expressive-code {
+	margin-top: 0;
+}
+
+:root [data-stacked] .verdict code {
+	font-family: var(--mono);
+	font-size: 0.9em;
+}
+
+:root .plugin-top-main [class*="_coloredLogo_"] {
+	--coloredLogoSize: 4.5rem;
+	filter: grayscale(1);
+}
+
+:root [class*="_pluginCard_"] [class*="_coloredLogo_"] {
+	filter: grayscale(1);
+}
+
+:root .credits {
+	filter: grayscale(1);
+	text-align: start;
+}
+
+:root .netlify {
+	margin-inline: 0;
+	filter: grayscale(1);
+}
+
+/* Homepage */
+
+:root[data-has-hero] .content-panel {
+	padding-top: 0;
+}
+
+:root .hero {
+	display: block;
+	padding-block: clamp(1.5rem, 5vh, 3rem) clamp(4rem, 12vh, 7rem);
+	position: relative;
+}
+
+:root .hero .art {
+	display: none;
+}
+
+:root .hero .copy {
+	gap: 0;
+}
+
+:root .hero h1 {
+	font-size: clamp(2.75rem, 0.75rem + 8.4vw, 8.25rem);
+	font-weight: 700;
+	letter-spacing: -0.062em;
+	line-height: 0.92;
+	margin-inline-start: -0.05em;
+	text-wrap: wrap;
+}
+
+:root .hero .copy::before {
+	aspect-ratio: 137 / 182;
+	background: var(--mark) center / contain no-repeat;
+	content: "";
+	margin-bottom: clamp(1.25rem, 3.5vh, 2rem);
+	width: clamp(3.5rem, 6.5vw, 5.25rem);
+}
+
+:root .hero .tagline {
+	font-size: 1.1875rem;
+	letter-spacing: -0.012em;
+	line-height: 1.45;
+	margin-top: 2.5rem;
+	max-width: 34rem;
+}
+
+:root .hero .install-command {
+	margin-top: 2rem;
+}
+
+:root .hero .actions {
+	column-gap: 1.75rem;
+	margin-top: 1rem;
+}
+
+:root a.sl-link-button {
+	letter-spacing: -0.01em;
+}
+
+:root a.sl-link-button.secondary,
+:root a.sl-link-button.minimal {
+	border: 0;
+	color: var(--ink);
+	padding-inline: 0;
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.3em;
+}
+
+:root a.sl-link-button.secondary:hover,
+:root a.sl-link-button.minimal:hover {
+	background: none;
+	text-decoration-color: var(--ink);
+}
+
+:root :is(.trail-map, .gather) .actions {
+	column-gap: 1.75rem;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) {
+	border: 0;
+	border-top: 1px solid var(--line);
+	padding: 1.5rem 0 clamp(4rem, 10vw, 8rem);
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) h2 {
+	font-size: clamp(2rem, 1.25rem + 2.4vw, 3.25rem);
+	letter-spacing: -0.05em;
+	line-height: 1;
+}
+
+:root[data-theme] :is(.try-it-out .aside, .pack .lede, .trail-map .lede, .gather p, .sponsors .tagline) {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	margin-top: 1.25rem;
+	max-width: 27rem;
+}
+
+:root .try-it-out .expressive-code {
+	--code-pad-block: 0px;
+	--output-size: 0.875rem;
+}
+
+:root .try-it-out .expressive-code pre > code {
+	padding-top: 1.25rem;
+}
+
+:root .pack .intro {
+	margin: 0;
+	text-align: start;
+}
+
+:root .pack .grid {
+	gap: 0;
+	margin-top: 2.5rem;
+}
+
+:root .pack .feature {
+	border-top: 1px solid var(--line);
+	padding: 1.25rem 0 1.5rem;
+}
+
+:root .pack .feature:first-child {
+	border-top: 0;
+	padding-top: 0;
+}
+
+:root .pack .feature .icon {
+	display: none;
+}
+
+:root .pack .feature h3 {
+	font-size: 1.5rem;
+	line-height: 1.15;
+}
+
+:root .pack .feature p {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	margin: 0.375rem 0 0;
+}
+
+:root .trail-map {
+	grid-template-columns: 100%;
+}
+
+:root .trail-map .rules {
+	display: block;
+}
+
+:root .trail-map .rule {
+	border: 0;
+	border-radius: 0;
+	border-top: 1px solid var(--line);
+	padding: 0.75rem 0;
+}
+
+:root .trail-map .rule:first-child {
+	border-top: 0;
+	padding-top: 0.25rem;
+}
+
+:root .trail-map .rule-name {
+	font-size: 0.9375rem;
+	font-weight: 700;
+}
+
+:root .gather {
+	align-items: start;
+	gap: 0;
+	text-align: start;
+}
+
+:root .gather .actions {
+	margin-top: 2rem;
+}
+
+:root .gather img {
+	display: none;
+}
+
+:root .sponsors {
+	align-items: start;
+	gap: 0;
+	margin: 0;
+	max-width: none;
+}
+
+:root .sponsors :is(h2, p) {
+	text-align: start;
+}
+
+:root .sponsors > p:not(.tagline) {
+	font-size: 0.9375rem;
+	margin-block: 1.75rem 1.5rem;
+	max-width: 42rem;
+}
+
+:root .sponsors :is(.sponsors-list, .flanked-link-button-area) {
+	justify-content: start;
+}
+
+:root .sponsors .sponsors-list {
+	gap: 1.25rem 3rem;
+	padding: 2rem 0 0;
+}
+
+:root .sponsors .sponsor {
+	border: 0;
+	padding: 0;
+	width: auto;
+}
+
+:root .sponsors .name {
+	filter: grayscale(1);
+}
+
+:root .sponsors .sponsor:hover {
+	background: none;
+}
+
+:root .sponsors .sponsor:hover .name {
+	text-decoration: underline;
+}
+
+:root .sponsors .avatar {
+	border-radius: 2px;
+	filter: grayscale(1);
+	height: 3rem;
+	width: 3rem;
+}
+
+@media (width >= 50rem) {
+	:root {
+		--sl-content-pad-x: 2rem;
+		--sl-nav-pad-x: 2rem;
+		--sl-sidebar-pad-x: 2rem;
+		--twelfths: minmax(0, 5fr) minmax(0, 7fr);
+	}
+
+	/* The headline has the whole width, then words at the left and things to press at the right. */
+	:root .hero .copy {
+		display: grid;
+		gap: 0 3rem;
+		grid-template-columns: var(--twelfths);
+	}
+
+	:root .hero .copy::before {
+		grid-column: 1 / -1;
+	}
+
+	:root .hero h1 {
+		grid-column: 1 / -1;
+	}
+
+	:root .hero .tagline {
+		grid-column: 1;
+		grid-row: 3 / 5;
+		margin-top: 3rem;
+	}
+
+	:root .hero .install-command {
+		grid-column: 2;
+		margin-top: 3rem;
+	}
+
+	:root .hero .actions {
+		grid-column: 2;
+	}
+
+	:root .try-it-out .content {
+		column-gap: 3rem;
+		grid-template-areas:
+			"heading terminal"
+			"aside terminal"
+			"button terminal";
+		grid-template-columns: var(--twelfths);
+		grid-template-rows: auto auto 1fr;
+	}
+
+	:root .try-it-out .terminal {
+		align-self: start;
+	}
+
+	:root .pack {
+		display: grid;
+		gap: 3rem;
+		grid-template-columns: var(--twelfths);
+	}
+
+	:root .pack .grid {
+		grid-template-columns: 100%;
+		margin: 0;
+	}
+
+	:root .pack .feature .body {
+		align-items: baseline;
+		display: grid;
+		gap: 2rem;
+		grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+	}
+
+	:root .pack .feature p {
+		margin: 0;
+	}
+
+	:root .trail-map {
+		gap: 3rem;
+		grid-template-columns: var(--twelfths);
+	}
+
+	:root .trail-map .rule {
+		align-items: baseline;
+		display: grid;
+		gap: 2rem;
+		grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+	}
+
+	:root .trail-map .rule p {
+		margin: 0;
+	}
+
+	:root .trail-map .rule-heading {
+		flex-direction: column;
+	}
+}

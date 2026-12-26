@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0}canvas{display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+	import { createStone } from "/__gallery/themes/hand-axe/stone.js";
+	// Draws the stone at a given size and view, for look.py's friends and the still pictures.
+	globalThis.shoot = async ({ background, height, mode, ratio = 1, width, ...view }) => {
+		const old = document.querySelector("canvas");
+		const canvas = document.createElement("canvas");
+		old.replaceWith(canvas);
+		canvas.width = width * ratio;
+		canvas.height = height * ratio;
+		canvas.style.cssText = `width:${width}px;height:${height}px`;
+		document.body.style.background = background ?? "transparent";
+		const draw = await createStone(canvas, { mode, options: { preserveDrawingBuffer: true } });
+		draw({ x: width / 2, y: height / 2, height: height * 0.94, ...view, ...(view.tall ? { height: view.tall } : {}) });
+	};
+	globalThis.ready = true;
+</script>

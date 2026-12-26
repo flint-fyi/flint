@@ -1,0 +1,1 @@
+{"group":"core","rules":[["keyduplicates","keyDuplicates",[0,1]],["keynormalization","keyNormalization",[0,1]],["valuesafety","valueSafety",[0,1]]]}

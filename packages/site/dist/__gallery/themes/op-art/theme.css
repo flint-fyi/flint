@@ -1,0 +1,552 @@
+@import "./fonts.css";
+@import "../../kits/optics/base.css";
+@import "../../kits/optics/popover.css";
+/*
+A flame, a heart and a squiggle that nobody drew: upright stripes swerve around them, and the eye does the rest.
+Type: Jost, the geometry of 1960s exhibition posters, light and large in headings and regular in text; Fragment Mono for code.
+Palette: black on white, or white on near-black. The one color is red, and only what Flint reports gets it.
+Spacing: wide, plain margins, so that each striped picture has quiet around it.
+Shape: stripes always stand upright, because then scrolling past them moves nothing but the bends. Bars and rules are square-ended, and grow in even steps.
+*/
+:root {
+	color-scheme: dark;
+	--page: #0c0c0c;
+	--card: #171717;
+	--wash: #222222;
+	--code-inset: #1c1c1c;
+	--ink: #f2f2f2;
+	--text: #cbcbcb;
+	--muted: #9d9d9d;
+	--line: #2e2e2e;
+	--edge: #6c6c6c;
+	--brand: #f2f2f2;
+	--brand-wash: #3d3d3d;
+	--button: #f2f2f2;
+	--button-text: #0c0c0c;
+	--button-hover: #ffffff;
+	--bad: #ff6b5e;
+	--bad-wash: #391713;
+	--good: #f2f2f2;
+	--good-wash: #222222;
+	--warn: #d9d9d9;
+	--syn-plain: #cbcbcb;
+	--syn-key: #ffffff;
+	--syn-name: #f2f2f2;
+	--syn-string: #a8a8a8;
+	--syn-type: #f2f2f2;
+	--syn-number: #cbcbcb;
+	--syn-punct: #9d9d9d;
+	--syn-comment: #8f8f8f;
+	--logo: url("/__gallery/themes/op-art/logo-dark.svg");
+	--font-text: "Jost", "Century Gothic", Futura, sans-serif;
+	--font-head: "Jost", "Century Gothic", Futura, sans-serif;
+	--font-code: "Fragment Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 400;
+	--head-track: -0.025em;
+	--round: 0;
+	--round-small: 0;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #f4f4f4;
+	--wash: #ebebeb;
+	--code-inset: #ffffff;
+	--ink: #000000;
+	--text: #333333;
+	--muted: #636363;
+	--line: #dcdcdc;
+	--edge: #8a8a8a;
+	--brand: #000000;
+	--brand-wash: #d4d4d4;
+	--button: #000000;
+	--button-text: #ffffff;
+	--button-hover: #333333;
+	--bad: #cf1f12;
+	--bad-wash: #fbe5e2;
+	--good: #000000;
+	--good-wash: #ebebeb;
+	--warn: #333333;
+	--syn-plain: #333333;
+	--syn-key: #000000;
+	--syn-name: #000000;
+	--syn-string: #5e5e5e;
+	--syn-type: #000000;
+	--syn-number: #333333;
+	--syn-punct: #636363;
+	--syn-comment: #6b6b6b;
+	--logo: url("/__gallery/themes/op-art/logo-light.svg");
+}
+
+/* Code without color: words of the language are bold. */
+.expressive-code .ec-line span:is([style*="--0:#C792EA"], [style*="--0:#CAECE6"], [style*="--0:#E2817F"], [style*="--0:#FF6363"], [style^="--1:#8844AE"], [style*="--0:#7FDBCA"]),
+.s-key {
+	font-weight: 700;
+}
+
+:root body {
+	font-size: 1.125rem;
+}
+:root header.header {
+	border-block-end: 0;
+}
+:root .site-title {
+	font-size: 1.5rem;
+	font-weight: 500;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root starlight-theme-select label,
+:root site-search button[data-open-modal] {
+	font-size: 1.0625rem;
+	font-weight: 400;
+}
+:root .right-group a[aria-current] {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.4em;
+}
+:root a.sl-link-button {
+	border-width: 1.5px;
+	font-size: 1.125rem;
+	font-weight: 500;
+}
+:root a.sl-link-button.secondary {
+	border-color: var(--ink);
+}
+:root .install-command {
+	background: var(--page);
+	border: 1.5px solid var(--ink);
+}
+:root .install-command .package-manager {
+	background: var(--page);
+}
+:root .install-command select {
+	font-size: 1rem;
+}
+
+/* Reading */
+:root .sl-markdown-content {
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+:root .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+}
+:root .details {
+	font-size: 1.0625rem;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem);
+	font-weight: 300;
+	letter-spacing: -0.035em;
+	line-height: 1.05;
+}
+:root:not([data-has-hero]) main > .content-panel:first-of-type {
+	padding-block-end: 1.25rem;
+}
+:root .starlight-aside--danger {
+	--aside: var(--ink);
+}
+:root main .sl-markdown-content img[src*="/logo"] {
+	filter: grayscale(1);
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 2rem;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.5rem;
+}
+:root .sl-markdown-content h4:not(:where(.not-content *)) {
+	font-size: 1.1875rem;
+	font-weight: 500;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0;
+}
+:root starlight-tabs [role="tab"] {
+	font-size: 1.125rem;
+	font-weight: 500;
+}
+:root starlight-tabs [role="tab"][aria-selected="true"] {
+	border-block-end-width: 4px;
+}
+:root .sl-markdown-content table:not(:where(.not-content *)),
+:root [class*="_rulesTable_"] small {
+	font-size: 1.0625rem;
+}
+
+/* Docs: five stripes run down the edge of the window and swell beside the section you're in */
+.o-spine {
+	block-size: 100%;
+	inline-size: 5.75rem;
+	inset: 0 auto 0 0;
+	overflow: hidden;
+	pointer-events: none;
+	position: fixed;
+}
+.o-spine svg {
+	block-size: 1px;
+	fill: var(--ink);
+	inline-size: 4rem;
+	inset: 0 auto auto 0;
+	overflow: visible;
+	position: absolute;
+	transform: translateY(var(--bulge, 20rem));
+	transition: transform 900ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (width < 72rem) {
+	.o-spine {
+		display: none;
+	}
+}
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) header.header {
+		padding-inline-start: 0;
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) .sl-menu-button.sl-menu-button {
+		inset-inline-start: 6.5rem;
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) .header > .header {
+		padding-inline-start: 12.75rem;
+	}
+	:root:not([data-has-hero], [data-has-sidebar]) .header > .header {
+		padding-inline-start: 6.5rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .main-frame > .lg\:sl-flex {
+		padding-inline-start: 6.5rem;
+	}
+	:root:not([data-has-hero], [data-has-toc]) .main-frame:not(:has([class*="_playground_"])) {
+		padding-inline-start: 6.5rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar-container {
+		inline-size: 16rem;
+		order: 0;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar {
+		inline-size: 16rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .main-pane.main-pane {
+		--sl-content-margin-inline: auto;
+
+		inline-size: calc(100% - 16rem);
+		order: 1;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar-panel .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+	:root .right-sidebar h2 {
+		font-size: 1.0625rem;
+		font-weight: 500;
+	}
+	:root .right-sidebar-panel a {
+		font-size: 1.0625rem;
+		line-height: 1.3;
+		padding-block: 0.3125rem;
+	}
+	:root .right-sidebar-panel a[aria-current="true"] {
+		font-weight: 600;
+	}
+}
+
+/* Homepage */
+.o-field {
+	container-type: size;
+	overflow: hidden;
+	pointer-events: none;
+	position: absolute;
+}
+.o-field svg {
+	block-size: 100%;
+	fill: var(--ink);
+	inset: 0 auto auto 0;
+	overflow: visible;
+	position: absolute;
+}
+.o-field canvas {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	position: absolute;
+}
+.o-field:has(canvas) svg {
+	visibility: hidden;
+}
+.k-home h1 {
+	font-size: clamp(2.75rem, 1.35rem + 3.1vw, 5.25rem);
+	font-weight: 300;
+	letter-spacing: -0.045em;
+	line-height: 0.98;
+}
+.k-home h2 {
+	font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+	font-weight: 300;
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+}
+.k-home .k-tagline,
+.k-home .k-lede {
+	font-size: 1.25rem;
+	line-height: 1.5;
+}
+.k-home .k-hero {
+	--copy: clamp(22rem, 29.8vw, 31rem);
+
+	display: grid;
+	min-block-size: min(calc(100svh - 4rem), 66rem);
+	overflow: clip;
+	position: relative;
+}
+.k-hero .o-field {
+	inset: 0 0 0 calc(var(--gutter) + var(--copy) + 1.5rem);
+}
+.k-hero .o-field svg {
+	inline-size: auto;
+	inset-inline-start: calc(61cqw - 43.3cqh);
+}
+.k-hero .k-copy {
+	align-self: center;
+	inline-size: var(--copy);
+	padding-block: 2.5rem;
+	position: relative;
+}
+.k-hero .k-tagline {
+	margin-block: 1.5rem 1.75rem !important;
+}
+.k-hero .install-command {
+	margin-block: 0 1rem;
+}
+.k-hero .o-more {
+	column-gap: 1.5rem;
+	margin-block-start: 0.5rem;
+}
+:root .k-hero .o-more a.sl-link-button {
+	border: 0;
+	font-weight: 400;
+	padding: 0.25rem 0;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}
+:root .k-hero .o-more a.sl-link-button:hover {
+	background: none;
+	text-decoration-thickness: 2px;
+}
+.k-home > section:not(.k-hero, .k-gather) {
+	padding-block: clamp(4rem, 9vw, 8rem);
+}
+
+.o-try {
+	align-items: start;
+	display: grid;
+	gap: 3rem 6rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.o-try .k-report {
+	background: none;
+	border-block: 6px solid var(--ink);
+	gap: 1.5rem;
+	padding: 1.5rem 0 1.75rem;
+}
+.k-home .o-try .k-message {
+	font-size: 1.625rem;
+	font-weight: 400;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+}
+.o-try .k-code {
+	background: none;
+	font-size: clamp(2rem, 1rem + 3.5vw, 3.5rem);
+	letter-spacing: -0.05em;
+	line-height: 1.3;
+	overflow: visible;
+	padding: 0;
+}
+.o-try .k-squiggle::after {
+	--wave: 0.15em;
+
+	inset-block-end: -0.1em;
+}
+.o-try .k-more,
+.o-try figcaption {
+	font-size: 1.0625rem;
+}
+
+.o-features ul {
+	display: grid;
+	gap: 4rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-block-start: 3.5rem;
+}
+.o-features li {
+	align-items: end;
+	display: grid;
+	gap: 1.75rem;
+	grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+}
+.o-study {
+	aspect-ratio: 1;
+	display: block;
+	fill: var(--ink);
+	inline-size: 100%;
+}
+.o-features h3 {
+	font-size: 1.75rem;
+	font-weight: 400;
+	line-height: 1.1;
+}
+.o-features li p {
+	font-size: 1.125rem;
+	line-height: 1.45;
+	margin-block-start: 0.625rem;
+}
+
+.o-head {
+	display: grid;
+	gap: 2rem 6rem;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.o-head .k-lede {
+	margin-block-start: 0.25rem !important;
+}
+.o-rules ul {
+	margin-block-start: 4rem;
+}
+/* The bars between the rules thicken in even steps. */
+.o-rules li {
+	align-items: baseline;
+	border-block-start: var(--bar) solid var(--ink);
+	display: grid;
+	gap: 0.25rem 3rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 6rem;
+	padding-block: 1.125rem 1.5rem;
+}
+.o-rule {
+	color: var(--ink);
+	font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+	font-weight: 300;
+	letter-spacing: -0.025em;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+.o-rule:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.18em;
+}
+.o-rules li p {
+	font-size: 1.125rem;
+	line-height: 1.4;
+}
+.o-rules .flint-preset {
+	justify-self: end;
+}
+
+.k-gather {
+	align-items: center;
+	display: grid;
+	min-block-size: 32rem;
+	overflow: clip;
+	position: relative;
+}
+.k-gather .o-field {
+	inset: 0 40% 0 0;
+}
+.k-gather .o-field svg {
+	inset-inline-start: calc(56cqw - 83cqh);
+}
+.k-gather .k-copy {
+	margin-inline-start: 62%;
+	padding-block: 3rem;
+	position: relative;
+}
+.k-sponsors {
+	display: grid;
+	gap: 1.5rem 6rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.k-sponsors > :not(h2) {
+	grid-column: 2;
+	margin: 0 !important;
+}
+.k-sponsors h2 {
+	font-size: clamp(2rem, 1.2rem + 2vw, 2.875rem);
+	grid-row: 1 / span 4;
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 80rem) {
+	.o-features li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (width < 60rem) {
+	.k-home .k-hero {
+		display: block;
+		min-block-size: 0;
+	}
+	.k-hero .o-field {
+		block-size: min(96vw, 32rem);
+		inset: auto;
+		margin-inline: calc(var(--gutter) * -1);
+		position: relative;
+	}
+	.k-hero .o-field svg {
+		inset-inline-start: calc(54cqw - 43.3cqh);
+	}
+	.k-hero .k-copy {
+		inline-size: auto;
+		padding-block: 2rem 1rem;
+	}
+	.o-try,
+	.o-head,
+	.k-sponsors {
+		gap: 2rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.k-sponsors > :not(h2) {
+		grid-column: 1;
+	}
+	.k-sponsors h2 {
+		grid-row: auto;
+	}
+	.o-rules li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.o-rules .flint-preset {
+		justify-self: start;
+	}
+	.k-gather {
+		display: block;
+		min-block-size: 0;
+	}
+	.k-gather .o-field {
+		block-size: 17rem;
+		inset: auto;
+		margin-inline: calc(var(--gutter) * -1);
+		position: relative;
+	}
+	.k-gather .k-copy {
+		margin: 0;
+	}
+}
+@media (width < 40rem) {
+	.o-features ul {
+		gap: 3rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.o-study {
+		inline-size: min(100%, 15rem);
+	}
+}

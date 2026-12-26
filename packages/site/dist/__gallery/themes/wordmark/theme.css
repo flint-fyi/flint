@@ -1,0 +1,438 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+/*
+A name, as large as the window allows. "Flint" stands on the fold in outline and fills with color from the bottom as you scroll into it. Every page's own title does the same: one line, the page's full width, however long it is.
+Type: Bricolage Grotesque 800 for names only, Atkinson Hyperlegible Next for everything else. Palette: pale lilac-gray and indigo by day, indigo-black and lilac by night.
+Spacing: tight inside a name, generous around it. Shape: 14px corners on code, outlines of 2px.
+*/
+:root {
+	--font-text: "Atkinson Hyperlegible Next", Verdana, system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-name: "Bricolage Grotesque", "Arial Black", sans-serif;
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 700;
+	--head-track: -0.015em;
+	--round: 14px;
+	--round-small: 8px;
+	--round-button: 8px;
+
+	--page: #120e2b;
+	--card: #1d1841;
+	--wash: #1d1841;
+	--ink: #f1eeff;
+	--text: #cbc5e6;
+	--muted: #a199c8;
+	--line: #2f2860;
+	--edge: #5a5196;
+	--brand: #c3b5ff;
+	--brand-wash: #392f7c;
+	--button: #c3b5ff;
+	--button-text: #120e2b;
+	--button-hover: #ded6ff;
+	--bad: #ff9aa8;
+	--good: #8fdcb8;
+	--warn: #f0cb80;
+	--syn-plain: #f1eeff;
+	--syn-key: #b3a2ff;
+	--syn-punct: #a199c8;
+	--syn-string: #8fdcd4;
+	--syn-name: #f1eeff;
+	--syn-type: #f3c6ea;
+	--syn-number: #f3c6ea;
+	--syn-comment: #a199c8;
+}
+:root[data-theme="light"] {
+	--page: #f0eef7;
+	--card: #e3dff1;
+	--wash: #e3dff1;
+	--ink: #17104a;
+	--text: #3f3966;
+	--muted: #625b8a;
+	--line: #d3cde8;
+	--edge: #a69dcc;
+	--brand: #3a22c4;
+	--brand-wash: #cfc7f5;
+	--button: #3a22c4;
+	--button-text: #ffffff;
+	--button-hover: #2a169a;
+	--bad: #b3173f;
+	--good: #0d6b4b;
+	--warn: #7a4f00;
+	--syn-plain: #17104a;
+	--syn-key: #3a22c4;
+	--syn-punct: #625b8a;
+	--syn-string: #0b6464;
+	--syn-name: #17104a;
+	--syn-type: #8a1a72;
+	--syn-number: #8a1a72;
+	--syn-comment: #625b8a;
+}
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+:root {
+	--flint-frame-offset: 0px;
+	--sl-nav-pad-x: var(--gutter);
+}
+:root header.header,
+:root .sl-banner {
+	border: 0;
+}
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding-block: 0.25rem 0;
+	padding-inline: var(--gutter);
+	text-align: start;
+}
+:root site-search button[data-open-modal] {
+	background: var(--wash);
+	border-color: transparent;
+}
+
+/* Something in outline, with the same thing solid over it, let in from the bottom. Two moves that cancel out, so only the edge of the color travels. */
+.k-word {
+	position: relative;
+}
+.k-word svg {
+	display: block;
+	inline-size: 100%;
+	overflow: visible;
+}
+.k-outline path {
+	fill: none;
+	stroke: var(--brand);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.k-fill {
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	position: absolute;
+	transform: translateY(var(--empty, 0%));
+}
+.k-fill > * {
+	transform: translateY(calc(var(--empty, 0%) * -1));
+}
+.k-word .k-fill path {
+	fill: var(--brand);
+}
+@keyframes k-fill {
+	from {
+		transform: translateY(100%);
+	}
+}
+@keyframes k-still {
+	from {
+		transform: translateY(-100%);
+	}
+}
+@supports (animation-timeline: view()) {
+	.k-fill,
+	.k-fill > * {
+		animation: k-fill linear both;
+		animation-range: var(--from) var(--to);
+		animation-timeline: var(--timeline);
+	}
+	.k-fill > * {
+		animation-name: k-still;
+	}
+}
+[data-motion="reduced"] .k-fill,
+[data-motion="reduced"] .k-fill > * {
+	--empty: 45%;
+	animation: none;
+}
+
+/* Names that are one line and as wide as the page. theme.js works out --k, how wide the name is for its size. */
+:root .k-fit:is(a, h1) {
+	--line: calc(100cqi / var(--k, 10));
+	color: var(--page);
+	display: block;
+	font-family: var(--font-name);
+	font-size: min(var(--line), var(--tallest, 100cqi));
+	font-weight: 800;
+	inline-size: fit-content;
+	letter-spacing: -0.02em;
+	line-height: 0.98;
+	paint-order: stroke fill;
+	position: relative;
+	text-decoration: none;
+	white-space: nowrap;
+	-webkit-text-stroke: clamp(2px, 0.03em, 5px) var(--brand);
+}
+.k-fit .k-fill {
+	inset: -0.06em -0.2em -0.12em;
+}
+.k-fit .k-fill > * {
+	color: var(--brand);
+	display: block;
+	padding: 0.06em 0.2em 0.12em;
+	-webkit-text-stroke: 0;
+}
+:root:not([data-ready-wordmark]) :is(.k-fit, h1#_top:not(.k-home *)) {
+	visibility: hidden;
+}
+
+/* Home */
+.k-hero {
+	--word: calc((100vw - 2 * var(--gutter)) / 2.446);
+}
+.k-top {
+	align-content: start;
+	display: grid;
+	gap: 1.5rem 5vw;
+	grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+	min-block-size: max(21rem, calc(100svh - var(--sl-nav-height) - 2.25rem - var(--word) * 0.72));
+	padding-block: clamp(2rem, 4vw, 3.5rem) 2.5rem;
+}
+.k-home h1 {
+	font-size: clamp(1.875rem, 1.2rem + 1.9vw, 2.75rem);
+	line-height: 1.1;
+	max-inline-size: 14em;
+}
+.k-start {
+	display: grid;
+	gap: 1.25rem;
+	justify-items: start;
+}
+.k-tagline {
+	font-size: 1.125rem;
+	line-height: 1.55;
+	max-inline-size: 34rem;
+}
+:root .k-start .install-command {
+	background: var(--page);
+	border-color: var(--brand);
+	inline-size: min(100%, 27rem);
+}
+.k-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 1.5rem;
+}
+#k-word-top {
+	--timeline: scroll(root);
+	--from: 0px;
+	--to: 62svh;
+}
+.k-home h2 {
+	font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+	line-height: 1.15;
+}
+.k-features {
+	display: grid;
+	gap: 2rem 5vw;
+	grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+	padding-block: clamp(3rem, 5vw, 5rem) clamp(5rem, 9vw, 9rem);
+}
+.k-features dl {
+	display: grid;
+	gap: 2rem 3vw;
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+.k-features dt {
+	color: var(--ink);
+	font-size: 1.125rem;
+	font-weight: 700;
+	margin-block-end: 0.375rem;
+}
+.k-features dd {
+	font-size: 1rem;
+	line-height: 1.55;
+}
+.k-names ul {
+	container-type: inline-size;
+	display: grid;
+	gap: clamp(1.5rem, 2.6vw, 2.5rem);
+}
+.k-names li p {
+	font-size: 1.125rem;
+	margin-block-start: 0.5rem;
+}
+.k-names .k-fit {
+	--timeline: --name;
+	--from: cover 22%;
+	--to: cover 62%;
+	view-timeline: --name block;
+}
+.k-after {
+	display: grid;
+	gap: 1rem 5vw;
+	grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+	padding-block-end: clamp(3rem, 5vw, 5rem);
+}
+.k-after p {
+	font-size: 1.125rem;
+	line-height: 1.6;
+	max-inline-size: 38rem;
+}
+.k-after .k-actions {
+	margin-block-start: 1.25rem;
+}
+.k-try {
+	align-items: center;
+	display: grid;
+	gap: 2.5rem 5vw;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	padding-block: clamp(5rem, 10vw, 10rem);
+}
+:is(.k-try, .k-end) p {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	margin-block-start: 1rem;
+	max-inline-size: 36rem;
+}
+:is(.k-try, .k-end) .k-actions {
+	margin-block-start: 1.5rem;
+}
+.k-home .k-output {
+	border: 0;
+}
+.k-end {
+	display: grid;
+	gap: 3rem 5vw;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+@media (width < 56rem) {
+	:is(.k-top, .k-features, .k-after, .k-try, .k-end) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.k-top {
+		min-block-size: 0;
+	}
+}
+
+/* Reading: the title across the window, and the contents, the text and the way around under it */
+:root .content-panel h1.k-fit:is(h1) {
+	--from: 0px;
+	--tallest: 12.5rem;
+	--timeline: scroll(root);
+	--to: 16rem;
+	color: var(--page);
+	font-size: min(var(--line), var(--tallest));
+	letter-spacing: -0.02em;
+	line-height: 0.98;
+	overflow-wrap: normal;
+}
+:root main > .content-panel:first-of-type:has(h1#_top) .sl-container {
+	container-type: inline-size;
+}
+@media (width < 50rem) {
+	:root .k-fit:is(a, h1),
+	:root .content-panel h1.k-fit:is(h1) {
+		font-size: clamp(1.75rem, var(--line), var(--tallest, 100cqi));
+		line-height: 1.05;
+		white-space: normal;
+	}
+	/* An outline this small would close up. */
+	:root .content-panel h1.k-wraps:is(h1),
+	:root .k-wraps:is(a, h1) {
+		color: var(--brand);
+		-webkit-text-stroke: 0;
+	}
+	.k-wraps .k-fill {
+		display: none;
+	}
+}
+:root .sl-markdown-content .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+}
+:root .sidebar-pane {
+	border: 0;
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] .page {
+		display: grid;
+		grid-template-columns: 14rem minmax(0, 1fr) 14rem;
+		padding-inline: var(--gutter);
+		column-gap: clamp(2rem, 5vw, 5rem);
+	}
+	:root[data-has-toc] :is(.main-frame, .main-frame > div, .main-pane, main) {
+		display: contents;
+	}
+	:root[data-has-toc] main > .content-panel {
+		grid-column: 2;
+		padding-inline: 0;
+	}
+	:root[data-has-toc] main > .content-panel:nth-of-type(2) {
+		grid-row: 2;
+	}
+	:root[data-has-toc] main > .content-panel:first-of-type {
+		grid-column: 1 / -1;
+		grid-row: 1;
+		padding-block: calc(var(--sl-nav-height) + 1.5rem) clamp(2rem, 4vw, 3.5rem);
+	}
+	/* The list of posts has no title to clear the header for it. */
+	:root:has([data-blog-page="posts"]) .page {
+		padding-block-start: calc(var(--sl-nav-height) + 1.5rem);
+	}
+	:root[data-has-toc] main > .content-panel:first-of-type .sl-container {
+		margin: 0;
+		max-inline-size: none;
+	}
+	:root[data-has-toc] main > .content-panel .sl-container {
+		margin-inline: auto;
+	}
+	:root[data-has-toc] .right-sidebar-container {
+		grid-area: 2 / 1;
+		inline-size: auto;
+		margin: 0;
+	}
+	:root[data-has-toc] :is(.right-sidebar, .sidebar-pane) {
+		block-size: auto;
+		inline-size: auto;
+		inset: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 2rem);
+		padding: 0;
+		position: sticky;
+		scrollbar-width: none;
+	}
+	:root[data-has-toc] nav.sidebar {
+		grid-area: 2 / 3;
+	}
+	:root[data-has-toc] :is(.sidebar-content, .right-sidebar-panel) {
+		padding: 0.5rem 0 2rem;
+	}
+	:root[data-has-toc] .right-sidebar .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+	:root[data-has-toc] header.header {
+		padding-inline: var(--gutter);
+	}
+}
+/* Every page ends on the name. */
+#k-word-end {
+	--timeline: --end;
+	--from: entry 15%;
+	--to: entry 100%;
+	margin-block-start: clamp(4rem, 8vw, 8rem);
+	margin-inline-start: var(--sl-content-inline-start, 0px);
+	padding: 0 var(--gutter) 1.5rem;
+	view-timeline: --end block;
+}
+#k-word-end .k-fill {
+	inset: 0 var(--gutter) 1.5rem;
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] #k-word-end {
+		grid-column: 1 / -1;
+		grid-row: 9;
+		margin-inline-start: 0;
+		padding-inline: 0;
+	}
+	:root[data-has-toc] #k-word-end .k-fill {
+		inset-inline: 0;
+	}
+}
+.k-footer footer,
+:root .content-panel footer .credits {
+	border: 0;
+}

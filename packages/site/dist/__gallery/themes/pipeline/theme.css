@@ -1,0 +1,1170 @@
+@import url("./fonts.css");
+@import url("../../kits/blueprint/base.css");
+
+/*
+Pipeline: what Flint does is drawn as one line, from files through languages and rules to reports, and it runs.
+On rule pages the same line names the language, plugin, presets and report, and each example is a stop on it.
+Type: Funnel Sans, medium, 80px headlines over 17px text. Code in Intel One Mono.
+Palette: cool grays, light and dark charcoal, with one signal green that means "this is where it goes".
+Spacing: wide and flat, with the drawing running off both edges. Shape: 6px corners, hairlines, round stops.
+*/
+
+:root {
+	--sans: "Funnel Sans", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "Intel One Mono", "JetBrains Mono", ui-monospace, monospace;
+	--sl-font: var(--sans);
+	--sl-font-mono: var(--mono);
+	--weight-heading: 550;
+	--tracking-heading: -0.02em;
+	--tracking-title: -0.035em;
+	--radius: 6px;
+	--radius-small: 5px;
+	--radius-button: 6px;
+	--margin: clamp(1.25rem, 4.4vw, 5rem);
+	--sl-nav-height: 4rem;
+	--sl-nav-pad-x: 2rem;
+	--sl-content-width: 46rem;
+	--sl-text-code: 0.8125rem;
+	--flint-frame-width: 100vw;
+	--flint-frame-offset: 0rem;
+
+	--page: #1b1f23;
+	--surface: #23282d;
+	--raised: #262c31;
+	--ink: #f1f4f5;
+	--text: #c0c8cd;
+	--muted: #929ca3;
+	--line: #353c42;
+	--line-strong: #56606a;
+	--wire: #4d5760;
+	--signal: #2fd485;
+	--accent: #45dc95;
+	--accent-soft: #1d3d30;
+	--button: #2fd485;
+	--button-hover: #5fe3a4;
+	--button-text: #0c2218;
+	--bad: #ff8f88;
+	--good: #45dc95;
+	--code: #e2e7ea;
+	--code-keyword: #8fc7ff;
+	--code-string: #74dba9;
+	--code-function: #ffffff;
+	--code-type: #b8c9ff;
+	--code-constant: #ffc27a;
+	--code-comment: #8f9aa1;
+	--code-quiet: #9aa5ac;
+	--mark: url("/__gallery/themes/pipeline/logo-dark.svg");
+}
+
+:root[data-theme="light"] {
+	--page: #e9ecee;
+	--surface: #f5f7f8;
+	--raised: #fbfcfc;
+	--ink: #15191c;
+	--text: #41494f;
+	--muted: #5d676e;
+	--line: #cfd5d9;
+	--line-strong: #a5afb6;
+	--wire: #aeb7bd;
+	--signal: #00a862;
+	--accent: #00693d;
+	--accent-soft: #cdeadb;
+	--button: #007a47;
+	--button-hover: #005f37;
+	--button-text: #fff;
+	--bad: #b92a22;
+	--good: #00693d;
+	--code: #22282c;
+	--code-keyword: #1b5fae;
+	--code-string: #00693d;
+	--code-function: #15191c;
+	--code-type: #4b4fa8;
+	--code-constant: #97500a;
+	--code-comment: #5f696f;
+	--code-quiet: #5d676e;
+	--mark: url("/__gallery/themes/pipeline/logo-light.svg");
+}
+
+:root header.header {
+	background: var(--page);
+	border-color: var(--line);
+}
+
+:root[data-has-hero] header.header,
+:root[data-has-hero] main {
+	background: var(--page);
+	border: 0;
+}
+
+:root[data-has-hero] {
+	--sl-nav-pad-x: var(--margin);
+}
+
+:root .site-title {
+	font-size: 1.375rem;
+	font-weight: 600;
+}
+
+:root site-search button[data-open-modal] {
+	background: var(--surface);
+	border-color: var(--line);
+}
+
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding: 0.5rem var(--margin);
+	text-align: start;
+}
+
+/* Homepage */
+
+.k-home > section {
+	padding: 6.5rem var(--margin);
+}
+
+.k-home > .p-hero {
+	padding-block: 2rem 0;
+}
+
+.k-home {
+	overflow-x: clip;
+}
+
+.p-say {
+	align-items: start;
+	display: grid;
+	gap: 1rem 1rem;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	margin-block-start: 1.75rem;
+}
+
+:root .p-top h1 {
+	font-size: clamp(2.75rem, 6.2vw, 7rem);
+	font-weight: 500;
+	letter-spacing: -0.045em;
+	line-height: 1;
+	margin-inline-start: -0.04em;
+	text-wrap: balance;
+}
+
+.p-say > p {
+	color: var(--text);
+	max-width: 33em;
+	font-size: 1.125rem;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+:root .p-say .install-command {
+	background: var(--surface);
+	border-color: var(--line);
+	margin: 0;
+	width: 22rem;
+}
+
+.p-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+}
+
+/* The drawing. Everything in it is placed in percentages of its width and height. */
+.p-machine {
+	margin: 2.5rem calc(var(--margin) * -1) 0;
+}
+
+.p-stages,
+.p-out {
+	display: grid;
+	grid-template-columns: 24.5% 27% 27.5% 21%;
+	padding-inline: 0;
+}
+
+.p-stages {
+	padding-inline-start: var(--margin);
+	padding-inline-end: var(--margin);
+}
+
+.p-stages button {
+	appearance: none;
+	background: none;
+	border: 0;
+	color: var(--ink);
+	cursor: pointer;
+	font-family: var(--sans);
+	justify-self: start;
+	padding: 0.5rem 0;
+	text-align: start;
+}
+
+.p-stages b {
+	display: block;
+	font-size: 1.5rem;
+	font-weight: 550;
+	letter-spacing: -0.025em;
+	line-height: 1.2;
+	transition: color 1000ms ease;
+}
+
+.p-stages span {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+.p-stages [aria-pressed="true"] b,
+.p-stages button:hover b {
+	color: var(--accent);
+}
+
+.p-drawing {
+	block-size: clamp(19rem, 25.8vw, 27rem);
+	margin: 1.25rem var(--margin) 0;
+	position: relative;
+}
+
+.p-drawing svg {
+	height: 100%;
+	inset: 0;
+	overflow: visible;
+	position: absolute;
+	width: 100%;
+}
+
+.p-drawing::before,
+.p-drawing::after {
+	content: "";
+	position: absolute;
+}
+
+.p-lines path,
+.p-live path {
+	fill: none;
+	stroke: var(--wire);
+	stroke-width: 1.25;
+	vector-effect: non-scaling-stroke;
+}
+
+.p-live path {
+	opacity: 0;
+	stroke: var(--signal);
+	stroke-width: 2.5;
+	transition: opacity 500ms ease;
+}
+
+.p-live [data-on] {
+	opacity: 1;
+}
+
+.p-squares path {
+	fill: var(--wire);
+	stroke: var(--page);
+	stroke-width: 0;
+}
+
+.p-spot,
+.p-pulse {
+	background: var(--signal);
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px var(--page);
+	height: 14px;
+	margin: -7px;
+	opacity: 0;
+	position: absolute;
+	transition: opacity 500ms ease;
+	width: 14px;
+}
+
+.p-spot[data-on],
+.p-pulse[data-on] {
+	opacity: 1;
+}
+
+.p-pulse {
+	box-shadow: 0 0 0 7px color-mix(in srgb, var(--signal) 30%, transparent);
+	left: 0;
+	top: 0;
+	transition: opacity 1000ms ease;
+}
+
+.p-pulse[data-on] {
+	transition-duration: 260ms;
+}
+
+.p-node {
+	align-items: center;
+	background: var(--page);
+	border: 1.5px solid var(--wire);
+	border-radius: 6px;
+	box-sizing: border-box;
+	color: var(--text);
+	display: flex;
+	font-family: var(--sans);
+	font-size: 1rem;
+	font-weight: 500;
+	height: 2.5rem;
+	justify-content: center;
+	line-height: 1;
+	margin-block-start: -1.25rem;
+	padding: 0 0.875rem;
+	position: absolute;
+	transition:
+		border-color 400ms ease,
+		color 400ms ease;
+	white-space: nowrap;
+}
+
+.p-file {
+	appearance: none;
+	background: var(--surface);
+	cursor: pointer;
+	justify-content: start;
+	width: 12.5%;
+}
+
+.p-file:hover {
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+
+.p-language {
+	transform: translateX(-50%);
+	width: 10%;
+}
+
+.p-report {
+	width: 10.84%;
+}
+
+.p-file[aria-pressed="true"],
+.p-language[data-on],
+.p-report {
+	border-color: var(--signal);
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.p-outs {
+	background: var(--surface);
+	border-block: 1px solid var(--line);
+	margin-block-start: 2rem;
+	padding-inline: var(--margin);
+}
+
+.p-out[hidden] {
+	display: none;
+}
+
+.p-out > div {
+	min-height: 11rem;
+	min-width: 0;
+	padding: 1.5rem 1.5rem 1.5rem 0;
+	transition: opacity 500ms ease;
+}
+
+.p-outs[data-stage] .p-out > div {
+	opacity: 0.42;
+}
+
+.p-outs[data-stage="0"] [data-stage="0"],
+.p-outs[data-stage="1"] [data-stage="1"],
+.p-outs[data-stage="2"] [data-stage="2"],
+.p-outs[data-stage="3"] [data-stage="3"] {
+	opacity: 1 !important;
+}
+
+.p-out p {
+	color: var(--text);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+.p-out .k-code {
+	font-size: 0.8125rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.k-home .p-out a {
+	color: var(--ink);
+	text-decoration-color: var(--line-strong);
+	text-underline-offset: 0.2em;
+}
+
+.k-home .p-out a:hover {
+	color: var(--accent);
+}
+
+.k-home .p-out .p-rule {
+	font-size: 1.125rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+.p-out .p-rule + p,
+.p-out p + p {
+	margin-block-start: 0.375rem;
+}
+
+.p-out .k-message {
+	color: var(--bad);
+	margin-block-start: 0.75rem;
+}
+
+/* Sections: a large heading, then something drawn */
+.p-head {
+	align-items: end;
+	display: grid;
+	gap: 1rem 5rem;
+	grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+}
+
+.p-head .p-actions {
+	grid-column: 2;
+}
+
+.k-home h2 {
+	font-size: clamp(2.25rem, 4.6vw, 4.5rem);
+	font-weight: 500;
+	letter-spacing: -0.035em;
+	line-height: 1.02;
+	text-wrap: balance;
+}
+
+.p-head p,
+.p-two p,
+.p-end p {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.55;
+	max-width: 34em;
+	text-wrap: pretty;
+}
+
+.k-home > .p-config {
+	padding-block-end: 0;
+}
+
+/* The config, with its two important lines leading out to what they mean */
+.k-home .p-config {
+	container-type: inline-size;
+}
+
+.p-code {
+	--row: 2.125rem;
+	--size: clamp(0.875rem, 1.35vw, 1.25rem);
+
+	display: grid;
+	grid-template-columns: minmax(0, 1.65fr) minmax(20rem, 1fr);
+	gap: 0 5rem;
+	margin-block-start: 3.5rem;
+}
+
+.p-code .k-code {
+	font-size: var(--size);
+	line-height: var(--row);
+	overflow: visible;
+}
+
+.p-code dl {
+	margin: 0;
+	position: relative;
+}
+
+.p-code dl > div {
+	--label: 0.9375rem;
+
+	position: absolute;
+	width: 100%;
+}
+
+/* Each line runs from the end of its code to what it means. Code is set in a typeface 0.6em wide. */
+.p-code dl > div::before {
+	border: 0 solid var(--signal);
+	content: "";
+	pointer-events: none;
+	position: absolute;
+	right: calc(100% + 1rem);
+	width: calc((100cqw - 5rem) * 0.6226 + 4rem - var(--characters) * 0.6 * var(--size) - 0.75em);
+}
+
+.p-code [data-line="6"] {
+	--characters: 26;
+
+	top: calc(var(--row) * 2);
+}
+
+.p-code [data-line="6"]::before {
+	border-block-end-width: 2px;
+	border-end-end-radius: 10px;
+	border-inline-end-width: 2px;
+	height: calc(var(--row) * 3.5 - var(--label));
+	right: calc(100% + 2.75rem) !important;
+	top: var(--label);
+	width: calc((100cqw - 5rem) * 0.6226 + 2.25rem - var(--characters) * 0.6 * var(--size) - 0.75em) !important;
+}
+
+.p-code [data-line="6"]::after {
+	border-block-start: 2px solid var(--signal);
+	content: "";
+	height: 10px;
+	position: absolute;
+	right: calc(100% + 1rem);
+	top: var(--label);
+	width: 1.75rem;
+}
+
+.p-code [data-line="7"] {
+	--characters: 57;
+
+	top: calc(var(--row) * 6.5 - var(--label));
+}
+
+.p-code [data-line="7"]::before {
+	border-block-start-width: 2px;
+	top: var(--label);
+}
+
+.p-code dt::before {
+	background: var(--page);
+	border: 2px solid var(--signal);
+	border-radius: 50%;
+	box-sizing: border-box;
+	content: "";
+	height: 12px;
+	position: absolute;
+	right: calc(100% + 0.5rem);
+	top: calc(var(--label) - 5px);
+	width: 12px;
+}
+
+.p-code svg {
+	display: none;
+}
+
+.p-code dt {
+	color: var(--ink);
+	font-size: 1.375rem;
+	font-weight: 550;
+	letter-spacing: -0.02em;
+}
+
+.p-code dd {
+	color: var(--text);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+.p-two {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 2rem 5rem;
+	grid-template-columns: 1fr 1fr;
+	margin-block-start: 4rem;
+	padding-block-start: 2rem;
+}
+
+.k-home h3 {
+	font-size: 1.625rem;
+	font-weight: 550;
+	letter-spacing: -0.025em;
+	line-height: 1.15;
+}
+
+.p-two h3 + p {
+	margin-block-start: 0.5rem;
+}
+
+.p-pair {
+	display: grid;
+	gap: 3rem 5rem;
+	grid-template-columns: 1fr 1fr;
+	margin-block-start: 3.5rem;
+}
+
+.p-pair svg {
+	display: block;
+	height: auto;
+	overflow: visible;
+	width: 100%;
+}
+
+.p-pair path {
+	fill: none;
+	stroke: var(--wire);
+	stroke-width: 1.25;
+	vector-effect: non-scaling-stroke;
+}
+
+.p-pair rect {
+	fill: var(--wire);
+}
+
+.p-pair .live path {
+	stroke: var(--signal);
+	stroke-width: 2;
+}
+
+.p-pair .live rect {
+	fill: var(--signal);
+}
+
+.p-pair .cap {
+	stroke-width: 2;
+}
+
+.p-pair .new {
+	stroke: var(--signal);
+	stroke-width: 6;
+	stroke-opacity: 0.3;
+}
+
+.p-pair figcaption {
+	color: var(--ink);
+	font-size: 1.125rem;
+	font-weight: 550;
+	margin-block-start: 1.25rem;
+}
+
+.k-home > .p-try {
+	background: var(--surface);
+	border-block: 1px solid var(--line);
+	display: grid;
+	gap: 3rem 5rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 40rem);
+}
+
+.p-try .p-head {
+	align-content: start;
+	display: block;
+}
+
+.p-try .p-head p {
+	margin-block: 1.25rem 2rem;
+}
+
+:root .p-try .k-output {
+	--code-surface: transparent;
+	--ec-codePadInl: 0rem;
+
+	border-inline-start: 2px solid var(--signal);
+	padding-inline-start: 1.75rem;
+	position: relative;
+}
+
+.p-rules ul {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0 5rem;
+	grid-template-columns: 1fr 1fr;
+	margin-block: 3rem 2.5rem;
+}
+
+.p-rules li {
+	border-block-end: 1px solid var(--line);
+	padding-block: 1.25rem 1.375rem;
+}
+
+.k-home .p-rules li a {
+	color: var(--ink);
+	font-size: 1.5rem;
+	font-weight: 550;
+	letter-spacing: -0.025em;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+	transition: color 120ms ease-out;
+}
+
+.k-home .p-rules li a:hover {
+	color: var(--accent);
+}
+
+.p-rules li p {
+	color: var(--text);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+	margin-block-start: 0.125rem;
+}
+
+.p-rules li code {
+	color: var(--ink);
+	font-size: 0.875em;
+}
+
+.k-home > .p-end {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 4rem 5rem;
+	grid-template-columns: 1fr 1fr;
+	padding-block: 5rem;
+}
+
+.p-end h2 {
+	font-size: clamp(2rem, 3vw, 3rem);
+}
+
+.p-end p {
+	margin-block: 1rem 1.75rem;
+}
+
+.p-end ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.75rem;
+	margin-block-end: 1.75rem;
+}
+
+.k-home .p-end li a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 550;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+.k-home .p-end li a:hover {
+	color: var(--accent);
+}
+
+.p-end img {
+	border-radius: 50%;
+	height: 2rem;
+	width: 2rem;
+}
+
+:root .k-footer footer {
+	align-items: center;
+	border-block-start: 1px solid var(--line);
+	flex-direction: row;
+	justify-content: space-between;
+	margin: 0;
+	padding: 1.5rem var(--margin);
+}
+
+:root .k-footer .meta {
+	display: none;
+}
+
+:root .k-footer :is(.credits, .netlify) {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* Docs: lists are lines with stops, and the page is a stop on one. */
+
+@media (width >= 50rem) {
+	:root {
+		--sl-sidebar-width: 16.5rem;
+		--sl-sidebar-pad-x: 2rem;
+	}
+
+	:root .sidebar-pane {
+		border-inline-end: 1px solid var(--line);
+		scrollbar-width: none;
+	}
+}
+
+:root .starlight-sidebar-topics-icon {
+	display: none;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border-inline-start: 1.5px solid var(--wire);
+	margin-inline-start: 5px;
+	padding-inline-start: 0.875rem;
+}
+
+:root #starlight__sidebar .top-level ul li a {
+	position: relative;
+}
+
+:root #starlight__sidebar .top-level ul li a[aria-current="page"]::before {
+	background: var(--signal);
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px var(--page);
+	content: "";
+	height: 11px;
+	left: calc(-0.875rem - 6.25px);
+	position: absolute;
+	top: calc(50% - 5.5px);
+	width: 11px;
+}
+
+:root .right-sidebar-panel nav > ul {
+	border-inline-start: 1.5px solid var(--wire);
+	margin-inline-start: 5px;
+	padding-inline-start: 1rem;
+}
+
+:root .right-sidebar-panel li a {
+	position: relative;
+}
+
+:root .right-sidebar-panel li a[aria-current="true"] {
+	color: var(--ink);
+}
+
+:root .right-sidebar-panel nav > ul > li > a[aria-current="true"]::before,
+:root .right-sidebar-panel nav > ul > li:has(ul a[aria-current="true"]) > a::before {
+	background: var(--signal);
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px var(--page);
+	content: "";
+	height: 11px;
+	left: calc(-1rem - 6.25px);
+	position: absolute;
+	top: calc(50% - 5.5px);
+	width: 11px;
+}
+
+:root .right-sidebar {
+	border: 0;
+}
+
+:root .right-sidebar-panel {
+	padding-block-start: 2rem;
+}
+
+:root .content-panel h1#_top {
+	font-size: clamp(2.25rem, 1.25rem + 3vw, 4rem);
+	font-weight: 550;
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+	padding-block-start: 1.5rem;
+	text-wrap: balance;
+}
+
+:root .sl-markdown-content h2 {
+	font-size: 1.875rem;
+	letter-spacing: -0.03em;
+}
+
+:root .sl-markdown-content .expressive-code {
+	--ec-brdWd: 1px;
+	--ec-brdCol: var(--line);
+}
+
+/* A rule's line: the language, plugin, presets and report it belongs to, in the order that Flint reaches them. */
+@media (width >= 50rem) {
+	:root main:has(.sl-markdown-content > .details) {
+		padding-block-start: 6.75rem;
+		position: relative;
+	}
+
+	:root .sl-markdown-content > .details {
+		border-block-end: 1px solid var(--line);
+		display: grid;
+		gap: 0 1.5rem;
+		grid-auto-flow: column;
+		grid-template-columns: auto auto auto minmax(0, 1fr);
+		grid-template-rows: auto 2.125rem auto;
+		inset: 0 0 auto;
+		margin: 0;
+		max-width: none;
+		padding: 1.125rem var(--sl-content-pad-x) 1rem;
+		position: absolute;
+	}
+
+	/* The line runs from one edge of the page to the other, through every stop. */
+	:root .sl-markdown-content > .details::before {
+		background: var(--signal);
+		content: "";
+		height: 2px;
+		inset: 3.3125rem 0 auto;
+		position: absolute;
+	}
+
+	:root .sl-markdown-content > .details dt {
+		color: var(--muted);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		grid-row: 1;
+		line-height: 1.2;
+	}
+
+	:root .sl-markdown-content > .details dd {
+		font-size: 1rem;
+		font-weight: 550;
+		grid-row: 3;
+		line-height: 1.35;
+		position: relative;
+	}
+
+	:root .sl-markdown-content > .details dd::before {
+		background: var(--page);
+		border: 2.5px solid var(--signal);
+		border-radius: 50%;
+		box-sizing: border-box;
+		content: "";
+		height: 13px;
+		left: 0;
+		position: absolute;
+		top: -1.5rem;
+		width: 13px;
+	}
+
+	:root .sl-markdown-content > .details .p-says::before {
+		background: var(--signal);
+	}
+
+	:root:not([data-refined]) .sl-markdown-content > .details {
+		visibility: hidden;
+	}
+}
+
+:root .sl-markdown-content > .details a {
+	color: var(--ink);
+	text-decoration-color: var(--line-strong);
+}
+
+:root .sl-markdown-content > .details a:hover {
+	color: var(--accent);
+}
+
+:root .sl-markdown-content > .details .presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.875rem;
+}
+
+:root .p-says {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: visible;
+}
+
+:root .p-says a {
+	display: block;
+	overflow: hidden;
+	text-decoration: none;
+	text-overflow: ellipsis;
+}
+
+/* Examples: each is a stop, red for what Flint reports and green for what it lets through. */
+:root starlight-tabs[data-open] {
+	display: block;
+}
+
+:root starlight-tabs[data-open] > [role="group"] {
+	margin-block-start: 0;
+	padding-block: 0 1.75rem;
+	padding-inline-start: 2rem;
+	position: relative;
+}
+
+:root starlight-tabs[data-open] > [role="group"]::before {
+	background: var(--bad);
+	content: "";
+	inset: 0.75rem auto 0 5px;
+	position: absolute;
+	width: 2px;
+}
+
+:root starlight-tabs[data-open] > [data-verdict="good"]::before {
+	background: var(--signal);
+	inset-block: 0.75rem 3rem;
+}
+
+:root starlight-tabs[data-open] .verdict {
+	font-size: 1.25rem;
+	letter-spacing: -0.015em;
+	padding-block-end: 0.75rem;
+	position: relative;
+}
+
+:root starlight-tabs[data-open] .verdict::before {
+	background: var(--bad);
+	border-radius: 50%;
+	box-shadow: 0 0 0 4px var(--page);
+	content: "";
+	height: 12px;
+	left: -2rem;
+	position: absolute;
+	top: 0.5rem;
+	width: 12px;
+}
+
+:root starlight-tabs[data-open] [data-verdict="good"] .verdict::before {
+	background: var(--signal);
+}
+
+:root starlight-tabs[data-open] .expressive-code {
+	margin-block-start: 0;
+	position: relative;
+}
+
+:root starlight-tabs[data-open] .expressive-code + .expressive-code {
+	margin-block-start: 0.75rem;
+}
+
+:root starlight-tabs[data-open] .expressive-code::before {
+	background: var(--bad);
+	content: "";
+	height: 2px;
+	left: calc(-2rem + 6px);
+	position: absolute;
+	top: 1.4375rem;
+	width: calc(2rem - 6px);
+}
+
+:root starlight-tabs[data-open] [data-verdict="good"] .expressive-code::before {
+	background: var(--signal);
+}
+
+:root .sl-markdown-content .k-message {
+	padding: 0.5rem 0 0.375rem 1.125rem;
+}
+
+:root[data-has-sidebar] footer .credits {
+	text-align: start;
+}
+
+:root .pagination-links a {
+	border-color: var(--line-strong);
+}
+
+@media (width < 72rem) {
+	.p-say {
+		grid-template-columns: auto 1fr;
+	}
+
+	.p-say > p {
+		grid-column: 1 / -1;
+	}
+
+	.p-code :is(dl > div, dt)::before,
+	.p-code dl > div::after {
+		display: none;
+	}
+
+	.p-head,
+	.p-code {
+		column-gap: 3rem;
+		grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+	}
+
+	.k-home > .p-try {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.p-out,
+	.p-stages {
+		grid-template-columns: 26% 25% 28% 21%;
+	}
+}
+
+@media (width < 60rem) {
+	.k-home > section {
+		padding-block: 4rem;
+	}
+
+	.p-say,
+	.p-head,
+	.p-code,
+	.p-two,
+	.p-pair,
+	.p-rules ul,
+	.k-home > .p-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.p-head .p-actions {
+		grid-column: 1;
+	}
+
+	/* No room for the drawing: the files are a row to pick from, and the stages follow one another down a line. */
+	.p-stages,
+	.p-drawing > :is(svg, i, .p-language, .p-report) {
+		display: none;
+	}
+
+	.p-drawing {
+		block-size: auto;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-block-start: 0;
+	}
+
+	.p-file {
+		height: 2.5rem;
+		margin: 0;
+		position: static;
+		width: auto;
+	}
+
+	.p-out {
+		border-inline-start: 2px solid var(--signal);
+		display: block;
+		margin-block: 1.5rem;
+		padding-inline-start: 1.25rem;
+	}
+
+	.p-out > div {
+		min-height: 0;
+		padding: 0.625rem 0;
+		position: relative;
+	}
+
+	.p-out > div::before {
+		background: var(--signal);
+		border-radius: 50%;
+		content: "";
+		height: 10px;
+		left: calc(-1.25rem - 6px);
+		position: absolute;
+		top: 1rem;
+		width: 10px;
+	}
+
+	.p-outs {
+		overflow: hidden;
+	}
+
+	.p-code dl {
+		display: grid;
+		gap: 1.25rem;
+		margin-block-start: 2rem;
+	}
+
+	.p-code dl > div {
+		position: static;
+	}
+
+	:root .p-say .install-command {
+		max-width: none;
+		width: 100%;
+	}
+
+	.p-code .k-code {
+		overflow-x: auto;
+	}
+
+	:root .p-try .k-output {
+		padding-inline-start: 1rem;
+	}
+
+	:root .k-footer footer {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 1rem;
+	}
+}
+
+@media (width < 50rem) {
+	:root .p-says {
+		white-space: normal;
+	}
+}
+
+@media (50rem <= width < 64rem) {
+	:root .right-group .social-icons {
+		display: none;
+	}
+}

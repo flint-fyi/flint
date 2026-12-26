@@ -1,0 +1,363 @@
+/*
+Shared by 42-47. A theme sets the --k-* variables for each mode; this maps them to Starlight, Flint, code blocks,
+asides, tabs, tables, search and the playground, and tidies what every page needs. Layout belongs to each theme.
+*/
+:root,
+:root[data-theme="light"] {
+	--sl-color-white: var(--k-ink);
+	--sl-color-gray-1: var(--k-ink);
+	--sl-color-gray-2: var(--k-text);
+	--sl-color-gray-3: var(--k-soft);
+	--sl-color-gray-4: var(--k-edge);
+	--sl-color-gray-5: var(--k-line);
+	--sl-color-gray-6: var(--k-sunk);
+	--sl-color-gray-7: var(--k-panel);
+	--sl-color-black: var(--k-bg);
+	--sl-color-text: var(--k-text);
+	--sl-color-text-accent: var(--k-link);
+	--sl-color-text-invert: var(--k-fill-ink);
+	--sl-color-accent: var(--k-link);
+	--sl-color-accent-high: var(--k-link);
+	--sl-color-accent-low: var(--k-tint);
+	--sl-color-bg: var(--k-bg);
+	--sl-color-bg-nav: var(--k-bg);
+	--sl-color-bg-sidebar: var(--k-bg);
+	--sl-color-bg-inline-code: var(--k-sunk);
+	--sl-color-hairline: var(--k-line);
+	--sl-color-hairline-light: var(--k-line);
+	--sl-color-hairline-shade: var(--k-line);
+	--sl-color-banner-bg: var(--k-sunk);
+	--sl-color-banner-text: var(--k-text);
+	--sl-color-red: var(--k-bad);
+	--sl-color-red-high: var(--k-bad);
+	--sl-color-red-low: var(--k-bad-tint);
+	--sl-color-orange: var(--k-warn);
+	--sl-color-orange-high: var(--k-warn);
+	--sl-color-orange-low: var(--k-warn-tint);
+	--sl-color-green: var(--k-good);
+	--sl-color-green-high: var(--k-good);
+	--sl-color-green-low: var(--k-good-tint);
+	--sl-color-blue: var(--k-note);
+	--sl-color-blue-high: var(--k-note);
+	--sl-color-blue-low: var(--k-note-tint);
+	--sl-color-purple: var(--k-good);
+	--sl-color-purple-high: var(--k-good);
+	--sl-color-purple-low: var(--k-good-tint);
+	--flint-accent-fill: var(--k-fill);
+	--flint-accent-fill-text: var(--k-fill-ink);
+	--flint-secondary: var(--k-link);
+	--flint-secondary-surface: var(--k-sunk);
+	--flint-secondary-text: var(--k-ink);
+	--flint-paper: var(--k-panel);
+	--flint-pine-mark: var(--k-good);
+	--flint-button-hover-surface: var(--k-sunk);
+	--flint-button-hover-filter: none;
+	--flint-button-pressed-filter: none;
+	--sl-font: var(--k-font);
+	--sl-font-mono: var(--k-mono);
+	--flint-font-display: var(--k-display, var(--k-font));
+	--sl-text-body: var(--k-body, 1.0625rem);
+	--sl-text-code: var(--k-code-size, 0.875rem);
+	--sl-text-code-sm: 0.875em;
+	--sl-line-height: 1.65;
+	--sl-shadow-sm: none;
+	--sl-shadow-md: 0 0.5rem 1.5rem rgb(0 0 0 / 14%);
+	--sl-shadow-lg: 0 1.25rem 3.5rem rgb(0 0 0 / 22%);
+	--ec-brdCol: var(--k-line);
+	--ec-brdRad: var(--k-radius, 0px);
+	--ec-codeBg: var(--k-panel);
+	--ec-codeFg: var(--k-syn-text);
+	--ec-codeLineHt: 1.65;
+	--ec-frm-edBg: var(--k-panel);
+	--ec-frm-trmBg: var(--k-panel);
+	--ec-frm-edActTabBg: var(--k-panel);
+	--ec-frm-edActTabIndTopCol: transparent;
+	--ec-frm-edTabBarBg: var(--k-panel);
+	--ec-frm-edTabBarBrdBtmCol: var(--k-line);
+	--ec-frm-edTabBarBrdCol: var(--k-line);
+	--ec-frm-trmTtbBg: var(--k-panel);
+	--ec-frm-trmTtbBrdBtmCol: var(--k-line);
+	--ec-focusBrd: var(--k-link);
+	--ec-twoSlash-bg: var(--k-panel);
+	--ec-twoSlash-brdCol: var(--k-edge);
+}
+:root[data-gallery-theme] .expressive-code {
+	--ec-brdCol: var(--k-line);
+	--ec-codeBg: var(--k-panel);
+	--ec-codeFg: var(--k-syn-text);
+	--ec-focusBrd: var(--k-link);
+	--ec-frm-edActTabIndTopCol: transparent;
+	--ec-frm-edActTabBg: var(--k-panel);
+	--ec-frm-edTabBarBg: var(--k-panel);
+	--ec-frm-edTabBarBrdBtmCol: var(--k-line);
+	--ec-frm-edTabBarBrdCol: transparent;
+	--ec-twoSlash-bg: var(--k-panel);
+	--ec-twoSlash-brdCol: var(--k-edge);
+	--ec-twoSlash-textCol: var(--k-text);
+}
+
+/* Some of these fonts join two hyphens into a dash, which isn't how a flag is typed. */
+body { font-variant-ligatures: none; font-synthesis: none; -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3, .site-title, .flint-display {
+	font-weight: var(--k-heavy, 600);
+	letter-spacing: var(--k-track, -0.02em);
+}
+:where(a, button, select, summary, input, [tabindex]):focus-visible {
+	outline: 2px solid var(--k-link);
+	outline-offset: 2px;
+}
+::selection { background: var(--k-select, var(--k-tint)); color: var(--k-ink); }
+
+/* Header */
+.site-title { color: var(--k-ink); font-size: 1.25rem; gap: 0.6rem; }
+.site-title img { content: var(--k-logo); height: 2rem; width: auto; }
+header.header .playground-link,
+header.header .sl-blog-header-link { color: var(--k-text); font-weight: 500; font-size: 0.9375rem; }
+header.header .playground-link:hover,
+header.header .sl-blog-header-link:hover { color: var(--k-ink); text-decoration: underline; text-underline-offset: 0.3em; }
+header.header .social-icons a { color: var(--k-soft); }
+header.header .social-icons a:hover { color: var(--k-ink); }
+header.header .social-icons::after, header.header .sl-blog-header-links { border-color: var(--k-line); }
+site-search button[data-open-modal] { border-radius: var(--k-control, 0.375rem) !important; }
+site-search button[data-open-modal] > kbd { background: var(--k-sunk) !important; color: var(--k-soft); }
+site-search button[data-open-modal] kbd { font-family: var(--k-kbd, var(--k-font)) !important; }
+site-search dialog { background: var(--k-bg) !important; border-color: var(--k-edge) !important; border-radius: var(--k-radius, 0) !important; }
+site-search dialog::backdrop { backdrop-filter: none !important; }
+#starlight__search { --pagefind-ui-border-radius: var(--k-control, 0.375rem); --sl-search-corners: 0px; }
+#starlight__search .pagefind-ui__result-inner { border-block-end: 1px solid var(--k-line); }
+.sl-banner { box-shadow: none; font-size: 0.875rem; padding-block: 0.625rem; }
+
+/* Sidebar */
+.sidebar-pane { scrollbar-gutter: auto; scrollbar-width: thin; scrollbar-color: var(--k-line) transparent; }
+.sidebar-content { padding-block-start: 1.25rem; }
+#starlight__sidebar .top-level > li > details > summary .large,
+#starlight__sidebar .top-level > li > a .large,
+#starlight__sidebar .top-level > li > a.large { font-size: 0.875rem; font-weight: 600; }
+#starlight__sidebar ul ul li { border-inline-start: 0; margin-inline-start: 0; padding-inline-start: 0; }
+#starlight__sidebar ul ul a { font-size: 0.875rem; padding-block: 0.25rem; }
+#starlight__sidebar ul ul a:hover { color: var(--k-ink); }
+#starlight__sidebar [aria-current="page"], #starlight__sidebar [data-section="current"] { color: var(--k-link); font-weight: 600; }
+#starlight__sidebar .starlight-sidebar-topics a { font-size: 0.9375rem; font-weight: 500; gap: 0.625rem; }
+#starlight__sidebar .starlight-sidebar-topics-icon { border: 0 !important; background: none !important; color: inherit !important; padding: 0; }
+#starlight__sidebar .starlight-sidebar-topics a.starlight-sidebar-topics-current { color: var(--k-link); font-weight: 600; }
+@media (width < 50rem) {
+	#starlight__sidebar ul ul a, #starlight__sidebar .top-level > li > details > summary .large { font-size: 1rem; padding-block: 0.375rem; }
+	.sl-menu-button { border-radius: var(--k-control, 0.375rem) !important; box-shadow: none !important; background: var(--k-ink) !important; color: var(--k-bg) !important; }
+}
+
+/* Three plain columns, so a theme can draw lines between them. */
+@media (width >= 72rem) {
+	:root[data-has-toc] .main-frame > div { display: grid; grid-template-columns: minmax(0, 1fr) var(--k-toc, 15rem); }
+	:root[data-has-toc] .main-frame .main-pane { width: auto; }
+	:root .right-sidebar-container { margin: 0; width: auto; }
+	:root .right-sidebar { position: sticky; top: var(--sl-nav-height); height: calc(100vh - var(--sl-nav-height)); padding-top: 0; width: auto; border: 0; }
+	:root .right-sidebar-panel > .sl-container { width: auto; max-width: none; }
+	:root .right-sidebar-panel { padding: 2.25rem 1.5rem; }
+}
+.right-sidebar-panel h2 { font-size: 0.875rem !important; letter-spacing: 0; }
+.right-sidebar-panel a { font-size: 0.8125rem !important; padding-block: 0.25rem; }
+.right-sidebar-panel a[aria-current="true"] { color: var(--k-link); font-weight: 600; }
+mobile-starlight-toc nav { background: var(--k-bg) !important; border-block: 1px solid var(--k-line); }
+mobile-starlight-toc .toggle { border-radius: var(--k-control, 0.375rem) !important; }
+
+/* Reading */
+main { padding-block-end: 0; }
+:root:not([data-has-hero]) main h1#_top { font-size: var(--k-h1, 2.5rem); line-height: 1.08; margin-block-start: 0; overflow-wrap: anywhere; }
+.sl-markdown-content { font-size: var(--k-body, 1.0625rem); }
+.sl-markdown-content h2:not(:where(.not-content *)) { font-size: var(--k-h2, 1.625rem); line-height: 1.2; font-weight: var(--k-heavy, 600); }
+.sl-markdown-content h3:not(:where(.not-content *)) { font-size: var(--k-h3, 1.25rem); line-height: 1.3; font-weight: var(--k-heavy, 600); }
+.sl-markdown-content :is(h4, h5):not(:where(.not-content *)) { font-size: 1.0625rem; line-height: 1.4; }
+.sl-markdown-content .sl-heading-wrapper.level-h2 { margin-block-start: 3.25rem; font-size: var(--k-h2, 1.625rem); }
+.sl-markdown-content .sl-heading-wrapper.level-h3 { margin-block-start: 2.25rem; font-size: var(--k-h3, 1.25rem); }
+.sl-markdown-content .sl-heading-wrapper + * { margin-block-start: 0.875rem !important; }
+.sl-markdown-content a:not(:where(.not-content *)) { color: var(--k-link); text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.sl-markdown-content a:hover:not(:where(.not-content *)) { color: var(--k-link); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.sl-markdown-content .sl-anchor-link { color: var(--k-soft) !important; }
+.sl-markdown-content code:not(:where(.not-content *, pre *)) { background: var(--k-sunk); border-radius: calc(var(--k-control, 0.375rem) * 0.6); padding: 0.1em 0.34em; color: var(--k-ink); font-size: 0.875em; }
+.sl-markdown-content a code:not(:where(.not-content *)) { background: none; color: inherit; padding: 0; }
+.sl-markdown-content :is(h1, h2, h3, h4) code:not(:where(.not-content *)) { background: none; padding: 0; font-size: 0.94em; }
+.sl-markdown-content li:not(:where(.not-content *)) + li { margin-block-start: 0.375rem; }
+.sl-markdown-content li::marker { color: var(--k-soft); }
+.sl-markdown-content blockquote:not(:where(.not-content *)) { border: 0; padding: 0; color: var(--k-soft); font-size: 1.0625em; }
+.sl-markdown-content hr:not(:where(.not-content *)) { border-color: var(--k-line); }
+@media (width < 50rem) {
+	:root:not([data-has-hero]) main h1#_top { font-size: min(var(--k-h1, 2.5rem), 2.125rem); }
+}
+
+/* Asides: one quiet panel, and only the title says which kind. */
+.starlight-aside { background: var(--k-aside, var(--k-panel)); border: 1px solid var(--k-line); border-radius: var(--k-radius, 0); color: var(--k-text); padding: 1rem 1.25rem; font-size: 0.9375em; }
+.starlight-aside__title { font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; }
+.starlight-aside__icon { font-size: 1.125em; }
+.starlight-aside__title + .starlight-aside__content { margin-block-start: 0.25rem; }
+.starlight-aside__content a { color: var(--k-link) !important; }
+
+/* Tables */
+.sl-markdown-content table:not(:where(.not-content *)) { font-size: 0.9375rem; }
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { padding: 0.625rem 1rem; border-color: var(--k-line); }
+.sl-markdown-content :is(th, td):first-child:not(:where(.not-content *)) { padding-inline-start: 0; }
+.sl-markdown-content :is(th, td):last-child:not(:where(.not-content *)) { padding-inline-end: 0; }
+.sl-markdown-content th:not(:where(.not-content *)) { font-size: 0.8125rem; color: var(--k-soft); font-weight: 600; }
+:root table[class*="_rulesTable"] { display: table !important; width: 100%; table-layout: fixed; }
+:root table[class*="_rulesTable"] th:last-child { width: 9.5rem; }
+:root table[class*="_rulesTable"] :is(td, th) { vertical-align: baseline; padding: 0.625rem 0; }
+:root table[class*="_rulesTable"] :is(td, th) + :is(td, th) { padding-inline-start: 1.25rem; }
+:root table[class*="_rulesTable"] code { background: none; padding: 0; font-size: 0.875rem; color: var(--k-soft); overflow-wrap: anywhere; }
+:root table[class*="_rulesTable"] code a { font-size: inherit; font-weight: 500; color: var(--k-ink); text-decoration: none; }
+:root table[class*="_rulesTable"] code a:hover { color: var(--k-link); text-decoration: underline; }
+:root table[class*="_rulesTable"] small { font-style: normal; font-size: 0.875rem; line-height: 1.5; color: var(--k-text); margin-block-start: 0.125rem; }
+:root table[class*="_rulesTable"] small:empty { display: none; }
+:root table[class*="_rulesTable"] small code { background: var(--k-sunk); padding: 0.05em 0.3em; font-size: 0.9em; color: inherit; }
+:root table[class*="_rulesTable"] td + td, :root table[class*="_rulesTable"] td + td a { font-size: 0.8125rem; color: var(--k-soft); font-style: normal; text-decoration: none; }
+:root table[class*="_rulesTable"] td + td a:hover { color: var(--k-link); text-decoration: underline; }
+.plugin-top-main { align-items: start !important; }
+.plugin-top-main > svg { flex: none; }
+@media (width < 40rem) {
+	:root table[class*="_rulesTable"] th:last-child { width: 8.75rem; }
+	:root table[class*="_rulesTable"] :is(td, th) + :is(td, th) { padding-inline-start: 0.75rem; }
+	/* A preset's description goes under its name, so the table never has to scroll. */
+	.sl-markdown-content table:not([class]):has([data-verdict]) { display: block; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) :is(thead, tbody) { display: block; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) tr { border-block-end: 1px solid var(--k-line); display: grid; gap: 0.25rem 1rem; grid-template-columns: 1fr auto; padding-block: 0.75rem; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) :is(tr, td):not(:where(.not-content *)) { margin: 0; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) td:not(:where(.not-content *)) { border: 0; padding-block: 0; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) td:first-child { padding-inline-end: 0; }
+	.sl-markdown-content table:not([class]):has([data-verdict]) td:nth-child(2) { padding-inline: 0 var(--table-end, 0px); }
+	.sl-markdown-content table:not([class]):has([data-verdict]) td:last-child { grid-column: 1 / -1; padding-inline-start: var(--table-end, 0px) !important; }
+}
+
+/* Presets are words, not pills. */
+.flint-preset, .flint-preset[data-preset^="stylistic"] { background: none; padding: 0; color: var(--k-link); font-family: var(--k-mono); font-size: 0.875em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.flint-preset:hover { text-decoration-color: currentColor; }
+:root .sl-markdown-content .lede { font-size: var(--k-lede, 1.1875rem); line-height: 1.5; color: var(--k-ink); }
+:root .sl-markdown-content .details { font-size: 0.9375rem; }
+:root .sl-markdown-content .details dt { color: var(--k-soft); font-weight: 500; }
+:root .sl-markdown-content .details dd { padding: 0; }
+:root .sl-markdown-content .presets { gap: 0.25rem 0.875rem; }
+
+/* Tabs: kit.js takes the emoji out and marks which is which, and these draw the marks. */
+:root:not([data-kit42]) starlight-tabs [role="tab"] { color: transparent !important; }
+:root [role="tab"] { text-decoration: none; }
+[data-verdict]::before { content: ""; flex: none; width: 0.875rem; height: 0.875rem; background: currentColor; mask: var(--k-mark) center / contain no-repeat; }
+[data-verdict="incorrect"] { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 3l10 10M13 3L3 13'/%3E%3C/svg%3E"); }
+[data-verdict="correct"] { --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 8.6l4 4L14 4'/%3E%3C/svg%3E"); }
+[data-verdict="incorrect"]::before { color: var(--k-bad); }
+[data-verdict="correct"]::before { color: var(--k-good); }
+span[data-verdict] { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.5rem; }
+span[data-verdict="later"]::before { display: none; }
+
+/* Code. Every theme has its own few syntax colors, laid over the site's inline ones. */
+.expressive-code pre { font-variant-ligatures: none; }
+.expressive-code .frame.is-terminal .header { display: none !important; }
+.expressive-code .frame.is-terminal { --button-spacing: 0.4rem !important; }
+.expressive-code .frame.is-terminal pre { border-top: 1px solid var(--k-line) !important; border-radius: var(--k-radius, 0) !important; }
+.expressive-code .frame.has-title .title { font-family: var(--k-mono); font-size: 0.8125rem; color: var(--k-soft) !important; }
+.expressive-code .copy button { border-radius: calc(var(--k-control, 0.375rem) * 0.75); background: var(--k-panel) !important; }
+.expressive-code .copy button::before { border-color: var(--k-edge) !important; opacity: 1 !important; }
+.expressive-code .copy button::after { background-color: var(--k-text) !important; }
+.expressive-code pre:not([data-language="ansi"]) span[style*="--0:#"] { --0: var(--k-syn-text) !important; --1: var(--k-syn-text) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#C792EA"], [style*="--0:#7FDBCA"], [style*="--0:#CAECE6"], [style*="--0:#C789D6"]) { --0: var(--k-syn-keyword) !important; --1: var(--k-syn-keyword) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#82AAFF"], [style*="--0:#5CA7E4"], [style*="--0:#82B1FF"]) { --0: var(--k-syn-name) !important; --1: var(--k-syn-name) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#ECC48D"], [style*="--0:#D9F5DD"]) { --0: var(--k-syn-string) !important; --1: var(--k-syn-string) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#C5E478"], [style*="--0:#FFCB8B"], [style*="--0:#FAF39F"]) { --0: var(--k-syn-type) !important; --1: var(--k-syn-type) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#F78C6C"], [style*="--0:#FF6A83"], [style*="--0:#FF869A"], [style*="--0:#E2817F"]) { --0: var(--k-syn-number) !important; --1: var(--k-syn-number) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#FFD700"], [style*="--0:#DA70D6"], [style*="--0:#179FFF"]) { --0: var(--k-syn-punct) !important; --1: var(--k-syn-punct) !important; }
+.expressive-code pre:not([data-language="ansi"]) span:is([style*="--0:#919F9F"], [style*="--0:#889FB2"], [style*="--0:#575656"]) { --0: var(--k-syn-comment) !important; --1: var(--k-syn-comment) !important; }
+
+/* Flint's report, set as text that wraps, on whatever panel a theme gives it. */
+.report { color: var(--k-report, var(--k-text)); font-family: var(--k-mono); font-size: var(--k-report-size, 0.875rem); line-height: 1.6; font-variant-ligatures: none; }
+.report { min-width: 0; overflow-wrap: anywhere; }
+.report p { margin: 0; }
+.home .report p { font-size: inherit; line-height: inherit; text-wrap: wrap; }
+.report b { font-weight: 600; }
+.report .file { color: var(--k-bad); }
+.report .box { border: solid var(--k-report-line, var(--k-edge)); border-width: 0 0 1px 1px; border-end-start-radius: 0.375rem; margin-block: 0.25rem 1rem; padding: 0 0 1.1rem 1.25rem; position: relative; }
+.report .box .file { margin-inline-start: -1.25rem; padding-inline-start: 1.25rem; }
+.report .box > * + * { margin-block-start: 0.9rem; }
+.report .message { color: var(--k-ink); font-weight: 500; }
+.report .message a { color: var(--k-bad); font-weight: 600; text-underline-offset: 0.2em; }
+.report .code { font: inherit; display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; }
+.report .code .where { color: var(--k-soft); }
+.report .code .source { color: var(--k-ink); }
+.report .code mark { background: none; color: inherit; text-decoration: underline wavy var(--k-bad); text-decoration-thickness: 1.5px; text-underline-offset: 0.3em; text-decoration-skip-ink: none; }
+.report .why { color: var(--k-text); }
+.report .suggestion strong { color: var(--k-good); font-weight: 600; }
+.report .link a { color: var(--k-link); text-underline-offset: 0.2em; }
+.report .found { color: var(--k-bad); }
+.report .dim { color: var(--k-soft); }
+
+/* Homepage: the frame, controls and footer. The rest is each theme's own. */
+:root[data-has-hero] .content-panel { padding: 0; }
+:root[data-has-hero] .content-panel > .sl-container { max-width: none; margin: 0; }
+:root[data-has-hero] main { padding: 0; }
+.home, .home * { box-sizing: border-box; }
+.home :is(h1, h2, h3, p, ul, ol, dl, dd, figure) { margin: 0; padding: 0; }
+.home ul { list-style: none; }
+.home :is(h1, h2, h3) { color: var(--k-ink); line-height: 1.15; text-wrap: balance; }
+.home a { color: inherit; }
+.home code { font-family: var(--k-mono); font-size: 0.875em; }
+.home img { display: block; }
+.home .together { white-space: nowrap; }
+.btn { align-items: center; border: 1px solid var(--k-edge); border-radius: var(--k-control, 0.375rem); color: var(--k-ink); display: inline-flex; font-size: 1rem; font-weight: 500; gap: 0.5rem; justify-content: center; line-height: 1.25; min-height: 2.875rem; padding: 0.625rem 1.125rem; text-decoration: none; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.btn:hover { background: var(--k-sunk); }
+.btn.primary { background: var(--k-fill); border-color: var(--k-fill); color: var(--k-fill-ink); }
+.btn.primary:hover { background: var(--k-fill-hover); border-color: var(--k-fill-hover); }
+.home .install-command { border-radius: var(--k-control, 0.375rem); background: var(--k-panel); border-color: var(--k-edge); }
+.home .install-command .package-manager { background: none; color: var(--k-text); border-radius: 0; }
+.home .install-command code { font-size: 0.875rem; min-block-size: 2.75rem; }
+.home .install-command select { font-weight: 500; font-size: 0.875rem; }
+:root[data-has-hero] footer { gap: 0; }
+:root[data-has-hero] footer .credits { font-size: 0.9375rem; padding-block: 2rem 0.75rem; }
+:root[data-has-hero] footer .netlify { margin-block-end: 2rem; }
+.credits { font-size: 0.875rem; }
+.pagination-links a { border-radius: var(--k-radius, 0) !important; border-color: var(--k-line) !important; }
+.pagination-links a:hover { border-color: var(--k-ink) !important; }
+.pagination-links .link-title { font-size: 1.125rem !important; font-weight: 600; }
+.sl-link-card, .sl-blog-tag { border-radius: var(--k-radius, 0) !important; }
+
+footer .meta:empty { display: none; }
+.credits:not(.homepage) { margin-block-start: 3.5rem; padding-block: 1.75rem 2rem; }
+
+/* Playground */
+:root[data-theme] [class*="_playground_"] {
+	--playground-syntax-comment: var(--k-syn-comment);
+	--playground-syntax-keyword: var(--k-syn-keyword);
+	--playground-syntax-literal: var(--k-syn-number);
+	--playground-syntax-string: var(--k-syn-string);
+	--playground-syntax-type: var(--k-syn-type);
+}
+:root [class*="_playground_"] h2[class*="_heading_"] { text-transform: none; letter-spacing: 0; font-size: 0.875rem; color: var(--k-ink); }
+:root [class*="_viewButton_"][aria-pressed="true"] { background: var(--k-ink); border-color: var(--k-ink); color: var(--k-bg); }
+:root [class*="_viewButton_"], :root [class*="_shareButton_"], :root [class*="_file_"] { border-radius: var(--k-control, 0.375rem); }
+:root [class*="_file_"]::before { display: none; }
+:root [class*="_report_"] { border-inline-start: 0; padding: 0.875rem 1rem; }
+
+/* The list of plugins: two columns of equal cells, which each theme can fill or rule. */
+:root .sl-markdown-content [class*="_pluginCards_"] { display: grid; gap: var(--cards-gap, 0 2rem); grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); margin-block-start: 1.25rem; padding: 0; }
+:root .sl-markdown-content [class*="_pluginCard_"] { align-items: start; border: solid var(--k-line); border-width: 1px 0 0; margin: 0; max-width: none; min-width: 0; padding: 1rem 0; width: auto; }
+:root [class*="_pluginCard_"] svg { flex: none; height: 3rem; margin: 0; width: 3rem; }
+:root [class*="_pluginCard_"] [class*="_name_"] a { color: var(--k-ink); font-family: var(--k-display, var(--k-font)); font-size: 1.0625rem; font-weight: var(--k-heavy, 600); }
+:root [class*="_pluginCard_"] [class*="_name_"] a:hover { color: var(--k-link); text-decoration: underline; text-decoration-thickness: 1px; }
+:root [class*="_pluginCard_"] [class*="_description_"] { color: var(--k-text); display: block; font-size: 0.9375rem; line-height: 1.5; }
+:root .sl-markdown-content [class*="_pluginCard_"] [class*="_texts_"] { margin: 0; }
+
+/* The list of posts, which has no visible title of its own. */
+:root:not([data-has-hero]) main .content-panel:has(.sl-blog-posts) { padding-block-start: 2.25rem; }
+:root .sl-blog-posts .sl-blog-preview { margin: 0; padding: 0; }
+:root .sl-blog-posts .sl-blog-preview + .sl-blog-preview { border-block-start: 1px solid var(--k-line); margin-block-start: 2.25rem; padding-block-start: 2.25rem; }
+:root .sl-blog-posts .sl-blog-preview-title { color: var(--k-ink); font-size: var(--k-h2, 1.625rem); line-height: 1.2; }
+:root .sl-blog-posts .sl-blog-preview-link { text-decoration: none; }
+:root .sl-blog-posts .sl-blog-preview-link:hover .sl-blog-preview-title { color: var(--k-link); text-decoration: underline; text-decoration-thickness: 1px; }
+:root .sl-blog-posts .sl-blog-preview-excerpt { margin-block-start: 0.875rem; padding: 0; }
+:root .sl-blog-posts .sl-blog-preview-excerpt > * { margin-inline: 0; }
+:root .sl-blog-posts .sl-blog-preview-footer:empty { display: none; }
+
+/* The table of every rule has a third column, so its two short ones are kept narrow, and on phones they go under the name. */
+:root table[class*="_rulesTable"]:has(th:nth-child(3)) th:nth-child(2) { width: 8.5rem; }
+@media (width < 40rem) {
+	:root table[class*="_rulesTable"]:has(th:nth-child(3)), :root table[class*="_rulesTable"]:has(th:nth-child(3)) tbody { display: block !important; }
+	:root table[class*="_rulesTable"]:has(th:nth-child(3)) thead { display: none; }
+	:root table[class*="_rulesTable"] tr:has(td:nth-child(3)) { border-block-end: 1px solid var(--k-line); display: grid; gap: 0.125rem 1rem; grid-template-columns: auto 1fr; margin: 0; padding: 0.625rem var(--table-end, 0px); }
+	:root table[class*="_rulesTable"] tr:has(td:nth-child(3)) td { background: none !important; border: 0; margin: 0; max-width: none; padding: 0 !important; width: auto; }
+	:root table[class*="_rulesTable"] tr:has(td:nth-child(3)) td:first-child { grid-column: 1 / -1; }
+}

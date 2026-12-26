@@ -1,0 +1,467 @@
+@import "./fonts.css";
+@import "../../kits/render/base.css";
+@import "../../kits/render/popover.css";
+/*
+One piece of glassy stone fills half the window with a fire bending inside it: dark stone in daylight, throwing colored light on a white page, or clear stone in the dark. Turn it and everything in it is worked out again.
+Type: Epilogue for everything, large and medium-weight; Spline Sans Mono for code.
+Palette: warm white and blue-black, with a garnet in light mode and a pale peach in dark mode, both taken from the light the stone throws.
+Spacing: few words, set large, with a screen's worth of room around each of them.
+Shape: no panels and hardly any lines. Buttons are the one filled shape, with corners cut like the stone.
+*/
+:root {
+	color-scheme: dark;
+	--page: #0b0e11;
+	--card: #151a1f;
+	--wash: #1f252b;
+	--code-inset: #0b0e11;
+	--ink: #f6f2ec;
+	--text: #c9c9c8;
+	--muted: #999da1;
+	--line: #282f36;
+	--edge: #5d666f;
+	--brand: #ffb492;
+	--brand-wash: #46291f;
+	--button: #f6f2ec;
+	--button-text: #0b0e11;
+	--button-hover: #ffd9c4;
+	--bad: #ff9080;
+	--bad-wash: #3a1d1b;
+	--good: #a5d5be;
+	--good-wash: #17302a;
+	--warn: #f3cb8a;
+	--syn-plain: #dfdedb;
+	--syn-key: #ffb492;
+	--syn-name: #f6f2ec;
+	--syn-string: #a5d5be;
+	--syn-type: #a9c8ea;
+	--syn-number: #f3cb8a;
+	--syn-punct: #999da1;
+	--syn-comment: #8e9398;
+	--logo: url("/__gallery/themes/glass-ember/logo-dark.svg");
+	--stone: url("stone-dark.webp");
+	--cast: url("cast-dark.webp");
+	--font-text: "Epilogue", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Epilogue", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Spline Sans Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 600;
+	--head-track: -0.04em;
+	--round: 0.5rem;
+	--round-small: 0.375rem;
+	--cut: polygon(0.625rem 0, 100% 0, 100% calc(100% - 0.625rem), calc(100% - 0.625rem) 100%, 0 100%, 0 0.625rem);
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #fbfaf9;
+	--card: #f1efed;
+	--wash: #eae7e4;
+	--code-inset: #fbfaf9;
+	--ink: #1b1715;
+	--text: #4a4441;
+	--muted: #6d6662;
+	--line: #e0dcd8;
+	--edge: #a39b96;
+	--brand: #a3193b;
+	--brand-wash: #f8d9dd;
+	--button: #1b1715;
+	--button-text: #ffffff;
+	--button-hover: #a3193b;
+	--bad: #b3261b;
+	--bad-wash: #fbe3df;
+	--good: #226347;
+	--good-wash: #e0efe6;
+	--warn: #855100;
+	--syn-plain: #37302d;
+	--syn-key: #a3193b;
+	--syn-name: #1b1715;
+	--syn-string: #226347;
+	--syn-type: #2b5795;
+	--syn-number: #964600;
+	--syn-punct: #6d6662;
+	--syn-comment: #716a66;
+	--logo: url("/__gallery/themes/glass-ember/logo-light.svg");
+	--stone: url("stone-light.webp");
+	--cast: url("cast-light.webp");
+}
+
+:root header.header {
+	border-color: transparent;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+}
+:root site-search button[data-open-modal] {
+	border-color: transparent;
+	background: var(--card);
+}
+:root a.sl-link-button.primary {
+	border: 0;
+	border-radius: 0;
+	clip-path: var(--cut);
+	padding: 0.75rem 1.375rem;
+}
+:root a.sl-link-button.primary:focus-visible {
+	outline-color: var(--button-text);
+	outline-offset: -5px;
+}
+:root .expressive-code :is(pre, .frame) {
+	border-color: transparent;
+}
+
+/* Docs: light from the stone falls across the top */
+.g-cast {
+	background: var(--cast) var(--across, 50%) var(--down, 40%) / 100rem auto no-repeat;
+	block-size: 7rem;
+	inset: 0 0 auto;
+	mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent), linear-gradient(#000 30%, transparent);
+	mask-composite: intersect;
+	pointer-events: none;
+	position: absolute;
+}
+:root:not([data-theme="light"]) .g-cast,
+:root:not([data-theme="light"]) .g-rules::before {
+	opacity: 0.75;
+}
+.g-cast.g-turned {
+	scale: -1 1;
+}
+:root:not([data-has-hero]) .main-frame:has(> .g-cast) {
+	position: relative;
+}
+:root:not([data-has-hero]) .main-frame > .lg\:sl-flex {
+	position: relative;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2rem, 1.3rem + 2.2vw, 3.25rem);
+	font-weight: 550;
+	line-height: 1.08;
+}
+:root mobile-starlight-toc nav {
+	border: 0;
+}
+@media (width >= 50rem) {
+	:root:not([data-has-hero]) .main-frame:has(> .g-cast) .main-pane {
+		padding-block-start: 5rem;
+	}
+}
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) .right-sidebar {
+		padding-block-start: calc(var(--sl-nav-height) + 5rem);
+	}
+	:root[data-has-toc]:not([data-has-hero]) .main-pane.main-pane {
+		--sl-content-margin-inline: auto;
+	}
+	/* On rule pages the name and the facts stay put on the left while the text goes by. */
+	.g-rule main {
+		display: grid;
+		grid-template-columns: 19rem minmax(0, 1fr);
+		margin-inline: auto;
+		max-inline-size: 68rem;
+	}
+	.g-rule main > .content-panel:first-of-type {
+		align-self: start;
+		inset-block-start: calc(var(--sl-nav-height) + 1rem);
+		padding-inline: 1.5rem 0;
+		position: sticky;
+	}
+	.g-rule main > .content-panel:nth-of-type(n + 2) {
+		grid-column: 2;
+	}
+	.g-rule main > .content-panel:first-of-type h1 {
+		font-size: 2rem;
+	}
+	.g-rule main > .content-panel + .content-panel {
+		padding-block-start: 1.5rem !important;
+	}
+}
+.g-facts {
+	margin-block-start: 1rem;
+}
+.g-facts .lede {
+	color: var(--text);
+	font-size: 1.0625rem;
+	line-height: 1.55;
+	margin-block-end: 1.25rem;
+}
+.g-facts .details {
+	display: grid;
+	gap: 0.125rem;
+	grid-template-columns: auto;
+	margin: 0;
+}
+.g-facts .details dt {
+	font-size: 0.875rem;
+}
+:root .g-facts .details.details dd {
+	margin: 0 0 0.75rem;
+	padding: 0;
+}
+@media (width < 72rem) {
+	.g-facts .details {
+		gap: 0.375rem 1.5rem;
+		grid-template-columns: auto 1fr;
+	}
+	:root .g-facts .details.details dd {
+		margin: 0;
+	}
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.75rem;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h2) {
+	margin-block-start: 3.5rem;
+}
+
+/* Homepage */
+.k-home h1 {
+	font-size: clamp(2.75rem, 1rem + 4.6vw, 6rem);
+	font-weight: 550;
+	letter-spacing: -0.055em;
+	line-height: 1;
+}
+.k-home h2 {
+	font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem);
+	font-weight: 550;
+	letter-spacing: -0.05em;
+	line-height: 1.02;
+}
+.k-home .k-hero {
+	--tall: min(calc(100svh - 5rem), 60vw, 64rem);
+
+	align-items: center;
+	block-size: max(var(--tall), 34rem);
+	display: grid;
+	overflow: clip;
+	position: relative;
+}
+.g-stone {
+	aspect-ratio: 10 / 9;
+	block-size: var(--tall);
+	cursor: grab;
+	inset-block-start: calc(50% - var(--tall) / 2);
+	inset-inline-start: calc(26vw - var(--tall) * 0.4);
+	position: absolute;
+	touch-action: pan-y;
+	user-select: none;
+}
+.g-stone:active {
+	cursor: grabbing;
+}
+.g-stone::after {
+	border: 2px solid transparent;
+	content: "";
+	inset: 4% 34% 14% 8%;
+	pointer-events: none;
+	position: absolute;
+}
+.g-stone:has(:focus-visible)::after {
+	border-color: var(--brand);
+}
+.g-stone input {
+	inline-size: 1px;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+}
+.g-still {
+	background: var(--stone) 0 0 / 100% 100% no-repeat;
+	inset: 0;
+	position: absolute;
+}
+.g-stone canvas {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	max-inline-size: none;
+	pointer-events: none;
+	position: absolute;
+}
+.k-hero .k-copy {
+	margin-inline-start: 55%;
+	pointer-events: none;
+	position: relative;
+}
+.k-hero .k-copy a {
+	pointer-events: auto;
+}
+.k-hero .k-actions {
+	margin-block-start: 2.25rem;
+}
+:root .k-hero a.sl-link-button {
+	font-size: 1.1875rem;
+	padding: 1rem 1.75rem;
+}
+
+.g-first {
+	padding-block: 8rem 7rem;
+}
+.k-home .g-big {
+	color: var(--ink);
+	font-size: clamp(1.75rem, 1rem + 2.9vw, 3.5rem);
+	font-weight: 400;
+	letter-spacing: -0.04em;
+	line-height: 1.16;
+}
+.g-install {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin-block-start: 3rem;
+}
+.g-install .install-command {
+	border-color: transparent;
+	inline-size: min(100%, 26rem);
+	margin: 0;
+}
+.g-report .k-report {
+	background: none;
+	border-block: 1px solid var(--line);
+	border-radius: 0;
+	gap: 2rem;
+	padding: 2.5rem 0;
+}
+.k-home .g-report .k-message {
+	font-size: clamp(1.375rem, 1rem + 1.4vw, 2.125rem);
+	font-weight: 500;
+	letter-spacing: -0.03em;
+}
+.g-report .k-code {
+	background: none;
+	font-size: clamp(2.25rem, 1rem + 6vw, 6.5rem);
+	letter-spacing: -0.05em;
+	line-height: 1.2;
+	overflow: visible;
+	padding: 0;
+}
+.g-report .k-squiggle::after {
+	--wave: 0.13em;
+	inset-block-end: -0.14em;
+}
+.g-report .k-more {
+	column-gap: 3rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-block-start: 0.75rem;
+}
+.g-features {
+	padding-block: 8rem;
+}
+.g-features dl {
+	display: grid;
+	gap: 5rem;
+}
+.g-features dl > div:nth-child(even) {
+	margin-inline-start: auto;
+}
+.g-features dl > div {
+	inline-size: min(100%, 38rem);
+}
+.g-features dt {
+	color: var(--ink);
+	font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem);
+	font-weight: 550;
+	letter-spacing: -0.05em;
+	line-height: 1.02;
+}
+.g-features dd {
+	font-size: 1.25rem;
+	line-height: 1.5;
+	margin-block-start: 1rem;
+}
+.g-rules {
+	overflow: clip;
+	padding-block: 9rem 8rem;
+	position: relative;
+}
+.g-rules::before {
+	background: var(--cast) 50% 40% / max(100%, 80rem) auto no-repeat;
+	block-size: 9.5rem;
+	content: "";
+	inset: 0 0 auto;
+	mask: linear-gradient(90deg, transparent, #000 25% 75%, transparent), linear-gradient(transparent, #000 40% 60%, transparent);
+	mask-composite: intersect;
+	pointer-events: none;
+	position: absolute;
+}
+.g-rules > * {
+	position: relative;
+}
+.k-home .g-plugins {
+	font-size: clamp(1.5rem, 1rem + 1.9vw, 2.625rem);
+	font-weight: 400;
+	letter-spacing: -0.035em;
+	line-height: 1.4;
+	margin-block-start: 3rem;
+	text-wrap: wrap;
+}
+.k-home .g-plugins a {
+	color: var(--ink) !important;
+	display: inline-block;
+	margin-inline-end: 0.75em;
+	text-decoration: none;
+}
+.k-home .g-plugins a:hover {
+	color: var(--brand) !important;
+}
+.g-plugins sup {
+	color: var(--muted);
+	font-size: 0.45em;
+	letter-spacing: 0;
+	line-height: 0;
+	margin-inline-start: 0.25em;
+	vertical-align: 0.75em;
+}
+.g-end {
+	display: grid;
+	gap: 6rem 3rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-block: 4rem 7rem;
+}
+.g-end h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.5rem);
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 60rem) {
+	.k-home .k-hero {
+		--tall: min(94vw, 34rem);
+
+		block-size: auto;
+		display: block;
+		padding-block: 0 3rem;
+	}
+	.g-stone {
+		inset: auto;
+		margin-inline: calc(50% - var(--tall) * 0.45);
+		position: relative;
+	}
+	.k-hero .k-copy {
+		margin-inline-start: 0;
+	}
+	.g-first,
+	.g-features {
+		padding-block: 4rem;
+	}
+	.g-features dl {
+		gap: 3rem;
+	}
+	.g-report .k-more,
+	.g-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.g-rules {
+		padding-block: 8rem 4rem;
+	}
+	.g-end {
+		gap: 3rem;
+		padding-block: 2rem 4rem;
+	}
+}

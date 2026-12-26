@@ -1,0 +1,872 @@
+@import "./fonts.css";
+@import "../../kits/wayfinding/base.css";
+/*
+You're lying on your back in a clearing. Treetops lean in from the edges of the window, and between them the stars, or by day the clouds, join into the flame and heart.
+Type: Petrona, a soft warm serif, light and large for headings and regular for reading. Rosario for everything you press or scan. Sometype Mono for code.
+Palette by day: noon blue, white cloud, navy ink, leaf green for links and buttons. By night: deep blue sky, moonlit white, lamplight gold for links and buttons.
+Spacing: everything is centered under the open middle of the sky, with a lot of air between sections.
+Shape: soft round corners, and hairlines rather than boxes.
+*/
+:root {
+	color-scheme: dark;
+	--page: #14204a;
+	--card: #1a2858;
+	--wash: #213169;
+	--ink: #f5f7ff;
+	--text: #d2daf3;
+	--muted: #a5b2da;
+	--line: #2d3e7a;
+	--edge: #6376b4;
+	--brand: #ffd592;
+	--brand-wash: #4a4263;
+	--button: #ffd592;
+	--button-text: #2a1c02;
+	--button-hover: #ffe6bd;
+	--bad: #ffa3a8;
+	--bad-wash: #48305f;
+	--good: #98e3b4;
+	--good-wash: #1f4a63;
+	--warn: #ffd08a;
+	--syn-plain: #e6ebfb;
+	--syn-key: #ffb3c4;
+	--syn-name: #f5f7ff;
+	--syn-string: #a5e3b6;
+	--syn-type: #9fd0ff;
+	--syn-number: #ffd592;
+	--syn-punct: #a5b2da;
+	--syn-comment: #a0add6;
+	--logo: url("/__gallery/themes/lying-on-your-back/logo-dark.svg");
+	--header: #101a3f;
+	--sky: radial-gradient(ellipse 75% 85% at 50% 42%, #1e3168 0%, #17255a 45%, #101a42 100%);
+	--air: #17255a;
+	--row: url("row-night.avif");
+	--moon-dark: #24346e;
+	--moon-lit: #f3eedd;
+	--moon-sea: #cfcab9;
+	--moon-edge: #4a5c9c;
+	--row-sky: #233878;
+	--font-text: "Petrona", "Iowan Old Style", Georgia, serif;
+	--font-head: "Petrona", "Iowan Old Style", Georgia, serif;
+	--font-ui: "Rosario", "Gill Sans", "Trebuchet MS", sans-serif;
+	--font-code: "Sometype Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 400;
+	--head-track: -0.012em;
+	--round: 0.875rem;
+	--round-small: 0.625rem;
+	--round-button: 1.5rem;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #eef6fd;
+	--card: #fafdff;
+	--wash: #dcebf8;
+	--ink: #0e2347;
+	--text: #26405f;
+	--muted: #435a78;
+	--line: #c3d8ea;
+	--edge: #7896b5;
+	--brand: #20601a;
+	--brand-wash: #d5ebcd;
+	--button: #20601a;
+	--button-text: #ffffff;
+	--button-hover: #143f10;
+	--bad: #b01f3b;
+	--bad-wash: #fbe0e4;
+	--good: #1f6633;
+	--good-wash: #d9f0dc;
+	--warn: #7d5200;
+	--syn-plain: #1d3557;
+	--syn-key: #a51f4d;
+	--syn-name: #0e2347;
+	--syn-string: #23682f;
+	--syn-type: #175a9c;
+	--syn-number: #8a4b00;
+	--syn-punct: #4d6482;
+	--syn-comment: #526985;
+	--logo: url("/__gallery/themes/lying-on-your-back/logo-light.svg");
+	--header: #e2f0fb;
+	--sky: radial-gradient(ellipse 75% 85% at 50% 42%, #a5d1f2 0%, #bbdcf5 45%, #d8ebf9 100%);
+	--air: #bbdcf5;
+	--row: url("row-day.avif");
+	--moon-dark: #dbe9f6;
+	--moon-lit: #f6d36b;
+	--moon-sea: #e6bd4d;
+	--moon-edge: #8f9fae;
+	--row-sky: #d5e9f9;
+}
+
+/* Rosario is for what you press and scan. */
+:root :is(header.header, .sl-banner, .sidebar-pane, .right-sidebar, mobile-starlight-toc, .sl-link-button, .install-command, .install-command select, starlight-tabs [role="tablist"], .pagination-links, .credits, .details, table, .k-report figcaption, dialog, .starlight-aside__title) {
+	font-family: var(--font-ui);
+}
+:root .site-title {
+	font-family: var(--font-head);
+	font-size: 1.5rem;
+	font-weight: 450;
+}
+:root .site-title img {
+	block-size: 2.125rem;
+}
+:root .sl-banner {
+	background: var(--header);
+	position: relative;
+	z-index: 1;
+}
+:root .sl-markdown-content {
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+:root .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.375rem, 1.5rem + 2.8vw, 3.5rem);
+	font-weight: 300;
+	line-height: 1.05;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 2rem;
+	font-weight: 350;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.5rem;
+}
+:root .sl-markdown-content h4:not(:where(.not-content *)) {
+	font-size: 1.25rem;
+	font-weight: 500;
+}
+:root .details {
+	font-size: 1rem;
+}
+:root .starlight-aside__content {
+	font-size: 1.125rem;
+}
+:root .sl-markdown-content small,
+:root [class*="_rulesTable_"] small {
+	font-family: var(--font-text);
+	font-size: 1.0625rem;
+}
+:root [class*="_rulesTable_"] [class*="_ruleNameCell_"] {
+	overflow-wrap: anywhere;
+}
+:root a.sl-link-button {
+	font-weight: 600;
+	padding-inline: 1.375rem;
+}
+:root a.sl-link-button.minimal {
+	padding-inline: 0.5rem;
+}
+
+/* The homepage */
+.k-home {
+	background: var(--air);
+	isolation: isolate;
+	position: relative;
+	text-align: center;
+}
+.k-home :is(p, li, dd) {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+}
+.k-home :is(.k-tagline, .k-lede) {
+	font-size: 1.3125rem;
+	line-height: 1.45;
+}
+.k-home h2 {
+	font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem);
+	font-weight: 300;
+	line-height: 1.06;
+}
+.k-home h3 {
+	font-size: 1.625rem;
+	line-height: 1.15;
+}
+.k-home .k-actions {
+	justify-content: center;
+}
+.k-home .k-lede {
+	margin-inline: auto;
+	max-width: 38rem;
+}
+.k-home :is(p, li, dd) > a:not(.sl-link-button, .flint-preset) {
+	text-decoration-color: currentColor;
+}
+.s-words {
+	margin-inline: auto;
+	max-width: 46rem;
+}
+
+/* The sky is behind the stars and clouds, and the trees are in front of them. */
+.k-home::before {
+	background: var(--sky);
+	content: "";
+	inset: 0;
+	mask-image: linear-gradient(#000 60%, transparent);
+	pointer-events: none;
+	position: fixed;
+	z-index: -3;
+}
+
+/* The trees. Each hangs from its own corner of the window, outside the page's flow. */
+.s-stage {
+	--u: 0.42px;
+
+	inset: 0;
+	overflow: hidden;
+	pointer-events: none;
+	position: fixed;
+	z-index: -1;
+}
+.s-tree {
+	block-size: calc(var(--h) * var(--u));
+	inline-size: calc(var(--w) * var(--u));
+	position: absolute;
+	visibility: hidden;
+	will-change: transform;
+}
+.s-tree[data-tree^="n"] {
+	inset-block-start: calc(var(--top, 6.5rem) + var(--y) * var(--u));
+}
+.s-tree[data-tree^="s"] {
+	inset-block-end: calc(var(--y) * var(--u));
+}
+.s-tree[data-tree*="w-"] {
+	left: calc(var(--x) * var(--u));
+}
+.s-tree[data-tree*="e-"] {
+	right: calc(var(--x) * var(--u));
+}
+/* The lower ones stay clear of the buttons. */
+.s-tree[data-tree^="s"] {
+	margin-block-end: -1.5rem;
+}
+.s-tree[data-tree^="sw"] {
+	margin-left: -2.5rem;
+}
+.s-tree[data-tree^="se"] {
+	margin-right: -5rem;
+}
+.s-tree img {
+	animation: s-sway var(--sway, 27s) ease-in-out infinite alternate;
+	block-size: 100%;
+	inline-size: 100%;
+	max-inline-size: none;
+	opacity: 0;
+	transition: opacity 1.4s ease-out;
+}
+.s-tree img[data-in] {
+	opacity: 1;
+}
+.s-tree[data-tree^="nw"] img {
+	transform-origin: 0 0;
+}
+.s-tree[data-tree^="ne"] img {
+	--sway: 33s;
+
+	transform-origin: 100% 0;
+}
+.s-tree[data-tree^="sw"] img {
+	--sway: 30s;
+
+	transform-origin: 0 100%;
+}
+.s-tree[data-tree^="se"] img {
+	--sway: 24s;
+
+	transform-origin: 100% 100%;
+}
+.s-tree[data-tree$="far"] img {
+	animation-delay: -9s;
+}
+@keyframes s-sway {
+	from {
+		transform: rotate(-0.55deg);
+	}
+	to {
+		transform: rotate(0.55deg);
+	}
+}
+
+/* The first screen */
+.k-home > .k-hero {
+	display: grid;
+	justify-items: center;
+	padding-block: 1rem 7rem;
+	position: relative;
+}
+.s-heavens {
+	background: url("stars.svg") 50% 0 / 2200px 1100px no-repeat;
+	inset: 0 0 -12rem;
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+	z-index: -2;
+}
+:root:not([data-theme="light"]) .s-heavens {
+	opacity: 1;
+}
+.s-figures {
+	--k: 1.55px;
+
+	block-size: calc(180 * var(--k));
+	inline-size: calc(139 * var(--k));
+	position: relative;
+}
+.s-constellation {
+	display: none;
+	inset: 0;
+	overflow: visible;
+	position: absolute;
+}
+:root:not([data-theme="light"]) .s-constellation {
+	display: block;
+}
+.s-dots circle {
+	fill: #fff;
+}
+.s-dots .s-glow {
+	fill: url("#s-glow");
+}
+.s-joins path {
+	fill: none;
+	stroke: #cfdcff;
+	stroke-linecap: round;
+	stroke-width: 0.75;
+	transition: transform 0.75s ease-in-out calc(1.6s + var(--step) * 0.44s);
+}
+.s-figure {
+	opacity: 0.3;
+	transition: opacity 5s ease-in-out 13s;
+}
+.s-figures[data-wait] .s-joins path {
+	transform: scaleX(0);
+	transition: none;
+}
+.s-figures[data-wait] .s-figure {
+	opacity: 0;
+	transition: none;
+}
+.s-gather {
+	block-size: calc(224 * var(--k));
+	inline-size: calc(290 * var(--k));
+	inset: calc(-22 * var(--k)) auto auto calc(-75 * var(--k));
+	pointer-events: none;
+	position: absolute;
+}
+.s-gather img {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	max-inline-size: none;
+	opacity: 0;
+	position: absolute;
+}
+.s-gather img[data-last] {
+	opacity: 1;
+}
+.k-hero .k-copy {
+	display: grid;
+	gap: 1.125rem;
+	justify-items: center;
+	margin-block-start: 1.25rem;
+	max-width: 52rem;
+}
+.k-home h1 {
+	font-size: clamp(2.5rem, 1.6rem + 2.1vw, 3.5rem);
+	font-weight: 275;
+	line-height: 1.02;
+}
+.k-hero .k-tagline {
+	max-width: 41rem;
+}
+.k-hero .install-command {
+	inline-size: min(100%, 27rem);
+	margin-block-start: 0.25rem;
+	text-align: start;
+}
+
+.s-cloud {
+	pointer-events: none;
+	position: absolute;
+	z-index: -2;
+}
+
+/* A sky with one star, or one cloud, for each rule */
+.k-home > .s-rules {
+	padding-block: 5rem 0;
+	padding-inline: 0;
+}
+.s-rules .s-words {
+	padding-inline: 1.25rem;
+}
+.s-field {
+	margin-block-start: 3rem;
+	position: relative;
+}
+.s-spots {
+	aspect-ratio: 1280 / 600;
+	background: url("field.svg") 50% 50% / 100% 100% no-repeat;
+	inline-size: 100%;
+	position: relative;
+}
+:root[data-theme="light"] .s-spots {
+	background-image: url("field.avif");
+}
+.s-day,
+.s-night {
+	display: none;
+}
+:root[data-theme="light"] .s-day,
+:root:not([data-theme="light"]) .s-night {
+	display: inline;
+}
+.s-field h3 {
+	font-family: var(--font-ui);
+	font-size: 1.1875rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+.s-field h3 a {
+	color: var(--ink);
+	text-decoration-color: var(--edge);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.s-field h3 a:hover {
+	text-decoration-color: currentColor;
+}
+.s-field li p {
+	font-size: 1.0625rem;
+	line-height: 1.35;
+	margin-block: 0.125rem 0.25rem;
+}
+.k-home .s-count {
+	color: var(--muted);
+	margin-block-start: 1rem;
+	padding-inline: 1.25rem;
+}
+@media (width >= 75rem) {
+	.s-field li {
+		inline-size: 15.75rem;
+		inset: calc(var(--y) * 1% - 0.8rem) auto auto calc(var(--x) * 1% + 1.375rem);
+		position: absolute;
+		text-align: start;
+	}
+}
+@media (width < 75rem) {
+	.s-field {
+		overflow: hidden;
+	}
+	.s-spots {
+		inline-size: 60rem;
+		inset-inline-start: 50%;
+		margin-inline-start: -30rem;
+	}
+	.s-field ul {
+		display: grid;
+		gap: 2rem 2.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		margin-block-start: 1.5rem;
+		padding-inline: 1.5rem;
+	}
+	.s-field h3 {
+		overflow-wrap: anywhere;
+	}
+}
+.s-name {
+	background: var(--card);
+	border-radius: 1rem;
+	color: var(--ink);
+	font-family: var(--font-ui);
+	font-size: 1rem;
+	font-weight: 600;
+	left: 0;
+	opacity: 0;
+	padding: 0.3125rem 0.875rem;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	transition: opacity 1s ease-in-out;
+	white-space: nowrap;
+	z-index: 2;
+}
+.s-name::before {
+	border: 1.5px solid var(--ink);
+	border-radius: 50%;
+	block-size: 1.375rem;
+	content: "";
+	inline-size: 1.375rem;
+	inset: calc(100% + 0.375rem) auto auto var(--ring, 50%);
+	margin-inline-start: -0.6875rem;
+	position: absolute;
+}
+.s-name[data-below]::before {
+	inset-block-start: calc(-1.75rem);
+}
+.s-name[data-on] {
+	opacity: 1;
+}
+.s-spots[data-found] {
+	cursor: pointer;
+}
+
+/* The features, around the pole star or the sun */
+.k-home > .s-north {
+	padding-block: 9rem 6rem;
+	position: relative;
+}
+.s-turning {
+	margin-inline: auto;
+	pointer-events: none;
+	position: relative;
+}
+.s-pole {
+	background: radial-gradient(circle, #fff 0 5%, rgb(255 255 255 / 45%) 9%, rgb(200 215 255 / 16%) 28%, transparent 68%);
+	block-size: 6rem;
+	inline-size: 6rem;
+	inset: 50% auto auto 50%;
+	margin: -3rem;
+	position: absolute;
+}
+.s-trails {
+	animation: s-turn 420s linear infinite;
+	background: url("trails-out.svg") 50% 50% / 100% 100%;
+	inset: 0;
+	position: absolute;
+}
+.s-near-pole {
+	background-image: url("trails-in.svg");
+}
+@keyframes s-turn {
+	to {
+		transform: rotate(1turn);
+	}
+}
+/* By day it's the ring of light that high, thin cloud makes around the sun. */
+:root[data-theme="light"] .s-trails {
+	animation: none;
+	background: radial-gradient(circle closest-side, transparent 0 73%, rgb(255 214 196 / 55%) 75%, rgb(255 246 214 / 78%) 77.5%, rgb(238 252 246 / 62%) 81%, rgb(226 240 255 / 38%) 87%, transparent 100%);
+	border-radius: 50%;
+}
+:root[data-theme="light"] .s-near-pole {
+	display: none;
+}
+:root[data-theme="light"] .s-pole {
+	background: radial-gradient(circle, #fffef4 0 14%, rgb(255 252 226 / 85%) 19%, rgb(255 252 232 / 40%) 38%, transparent 70%);
+	block-size: 11rem;
+	inline-size: 11rem;
+	margin: -5.5rem;
+}
+.s-north > div:not([class]) p {
+	font-size: 1.1875rem;
+	margin-block-start: 0.375rem;
+}
+@media (width >= 75rem) {
+	.k-home > .s-north {
+		align-items: center;
+		column-gap: 0;
+		display: grid;
+		grid-template: 1fr 1fr / 16rem 1fr 16rem;
+		min-block-size: 53rem;
+		padding-block: 5rem;
+	}
+	.s-turning {
+		block-size: 50.625rem;
+		inline-size: 50.625rem;
+		inset: calc(50% - 25.3125rem) auto auto calc(50% - 25.3125rem);
+		position: absolute;
+	}
+	.s-near-pole {
+		display: none;
+	}
+	.s-north .s-words {
+		display: grid;
+		gap: 9.5rem;
+		grid-area: 1 / 2 / 3;
+		grid-template-rows: 1fr 1fr;
+		max-width: 25rem;
+	}
+	.s-north h2 {
+		align-self: end;
+	}
+	.k-home .s-north .k-lede {
+		margin-block-start: 0 !important;
+	}
+	.s-north > div:not([class]) {
+		align-self: start;
+		margin-block-start: 1rem;
+	}
+	.s-north > div:nth-last-child(-n + 2) {
+		align-self: end;
+		margin-block: 0 1rem;
+		min-block-size: 11rem;
+	}
+	.s-north > div:not([class]):nth-child(2n + 1) {
+		grid-column: 1;
+	}
+	.s-north > div:not([class]):nth-child(2n) {
+		grid-column: 3;
+	}
+}
+@media (width < 75rem) {
+	.k-home > .s-north {
+		display: grid;
+		gap: 2.25rem 3rem;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		padding-block: 5rem;
+	}
+	.s-turning {
+		block-size: 21rem;
+		grid-column: 1 / -1;
+		inline-size: 21rem;
+	}
+	.s-north .s-words {
+		grid-column: 1 / -1;
+	}
+}
+
+.k-home > .s-try {
+	display: grid;
+	gap: 2.75rem;
+	padding-block: 6rem;
+}
+.s-try .k-report {
+	inline-size: min(100%, 46rem);
+	margin-inline: auto;
+	text-align: start;
+}
+.k-report .k-code {
+	font-size: 1.125rem;
+}
+.k-home .k-report .k-message {
+	font-size: 1.5rem;
+	font-weight: 400;
+}
+.k-home > .k-sponsors {
+	padding-block: 6rem 8rem;
+}
+.k-sponsors ul {
+	justify-content: center;
+	margin-block: 2rem;
+}
+.k-sponsors li a {
+	font-family: var(--font-ui);
+}
+.k-sponsors > p:not(.k-lede) {
+	margin-inline: auto;
+	max-width: 42rem;
+}
+/* At the end you're back under the trees. */
+.k-home > .k-gather {
+	align-content: center;
+	display: grid;
+	justify-items: center;
+	min-block-size: calc(100dvh - var(--sl-nav-height) - 5rem);
+	padding-block: 21rem 11rem;
+}
+.k-gather h2 {
+	font-size: clamp(2.75rem, 1.4rem + 4vw, 4.375rem);
+	font-weight: 250;
+}
+:root .right-sidebar h2 {
+	font-family: var(--font-ui);
+	font-size: 0.9375rem;
+}
+:root:not([data-theme="light"]) .k-home > .k-gather {
+	position: relative;
+}
+:root:not([data-theme="light"]) .k-home > .k-gather::before {
+	background: url("stars.svg") 50% 0 / 2200px 1100px no-repeat;
+	content: "";
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+	z-index: -2;
+}
+.k-footer {
+	background: var(--header);
+	position: relative;
+}
+:root[data-has-hero] main {
+	padding-block-end: 0;
+}
+.k-footer footer {
+	align-items: center;
+	border: 0;
+	flex-flow: row wrap;
+	gap: 0.75rem 2rem;
+	justify-content: space-between;
+	padding-block: 1.25rem;
+}
+
+@media (width >= 50rem) {
+	.s-stage {
+		--u: 0.62px;
+	}
+}
+@media (width >= 72rem) and (height >= 40rem) {
+	.k-home > .k-hero {
+		align-content: start;
+		min-block-size: calc(100dvh - 4rem);
+	}
+	.s-stage {
+		--u: clamp(0.72px, min(100vw / 1280, 100dvh / 790), 1.45px);
+	}
+}
+@media (width < 50rem) {
+	.k-home > .k-hero {
+		padding-block-start: 3.5rem;
+	}
+	.s-figures {
+		--k: 1.2px;
+	}
+	.k-home :is(.k-tagline, .k-lede) {
+		font-size: 1.1875rem;
+	}
+	.k-home > .k-gather {
+		padding-block: 17rem 11rem;
+	}
+}
+
+/* Every other page: only the treetops, along the top */
+.s-row {
+	background: linear-gradient(var(--row-sky), transparent);
+	block-size: var(--band);
+	inset: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height)) 0 auto;
+	overflow: hidden;
+	pointer-events: none;
+	position: absolute;
+}
+.s-row i {
+	background: var(--row) 50% 0 / 100% 100% no-repeat;
+	aspect-ratio: 2560 / 210;
+	inline-size: max(108%, 112rem);
+	inset: -1.5rem auto auto 50%;
+	position: absolute;
+	transform: translateX(calc(-50% + var(--lean, 0) * 1px));
+	will-change: transform;
+}
+:root:not([data-has-hero]) .main-frame {
+	--band: 8.5rem;
+
+	position: relative;
+}
+:root:not([data-has-hero]):has(.right-sidebar, .sl-markdown-content) .main-frame > .lg\:sl-flex {
+	padding-block-start: calc(var(--band) - 0.5rem);
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0.25rem;
+}
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) .right-sidebar-container {
+		position: relative;
+	}
+	:root:not([data-has-hero]) .right-sidebar {
+		block-size: calc(100dvh - var(--sl-nav-height));
+		inset-block-start: var(--sl-nav-height);
+		padding-block-start: 1.5rem;
+		position: sticky;
+	}
+}
+
+/* A moon that fills as you read, and a phase of it for each section */
+.s-moon {
+	display: block;
+	flex: none;
+	overflow: visible;
+}
+.s-moon .s-disc {
+	fill: var(--moon-dark);
+	stroke: var(--moon-edge);
+	stroke-width: 0.75;
+	vector-effect: non-scaling-stroke;
+}
+.s-moon .s-lit {
+	fill: var(--moon-lit);
+}
+.s-moon .s-seas {
+	fill: var(--moon-sea);
+}
+.s-big-moon {
+	block-size: 4rem;
+	inline-size: 4rem;
+	margin-block-end: 1.25rem;
+}
+:root .right-sidebar-panel a:has(.s-moon) {
+	align-items: start;
+	display: flex;
+	font-size: 0.9375rem;
+	gap: 0.625rem;
+	padding-inline-start: calc(0.75rem * var(--depth, 0));
+}
+.right-sidebar-panel a .s-moon {
+	block-size: 0.8125rem;
+	inline-size: 0.8125rem;
+	margin-block-start: 0.28em;
+}
+mobile-starlight-toc .s-moon {
+	block-size: 1.375rem;
+	inline-size: 1.375rem;
+	margin-inline-start: auto;
+}
+
+[data-motion="reduced"] :is(.s-tree img, .s-trails) {
+	animation: none;
+}
+.k-footer footer .meta {
+	display: none;
+}
+.k-footer footer .netlify {
+	margin: 0;
+}
+/* On a phone, the part of the row where the trees are closest together */
+@media (width < 50rem) {
+	:root:not([data-has-hero]) .main-frame {
+		--band: 6.5rem;
+	}
+	.s-row i {
+		inset-block-start: -2.75rem;
+		inset-inline-start: calc(50% - 32rem);
+	}
+}
+/* Sometype Mono hangs low, so the wave does too. */
+:root .k-squiggle::after {
+	inset-block-end: calc(var(--wave, 4px) * -1.25);
+}
+/* Lighter than the sky behind it */
+:root:not([data-theme="light"]) .k-home .k-report {
+	--code-inset: #17234f;
+
+	background: #293c7d;
+}
+
+/* The strip runs the whole way across, and the sidebar starts below it. It moves up with the strip until it's under the header. */
+@supports (animation-timeline: scroll()) {
+	@media (width >= 72rem) {
+		:root:not([data-has-hero]):has(.sl-markdown-content) .sidebar-pane {
+			animation: s-settle linear both;
+			animation-range: 0 8.5rem;
+			animation-timeline: scroll(root);
+		}
+		:root:not([data-has-hero]):has(.sl-markdown-content) .sidebar-content {
+			padding-block-end: 11.5rem;
+		}
+	}
+}
+@keyframes s-settle {
+	from {
+		transform: translateY(8.5rem);
+	}
+	to {
+		transform: none;
+	}
+}
+@supports not (animation-timeline: scroll()) {
+	@media (width >= 50rem) {
+		:root[data-has-sidebar] .s-row {
+			inset-inline-start: calc(var(--flint-frame-offset) + var(--sl-sidebar-width));
+		}
+	}
+}

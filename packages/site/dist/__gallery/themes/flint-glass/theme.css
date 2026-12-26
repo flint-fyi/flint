@@ -1,0 +1,668 @@
+@import "./fonts.css";
+@import "../../kits/optics/base.css";
+/*
+A flame cut from flint glass, the kind that splits light. One ray goes in, and where its colors land is where you're reading.
+Type: Ysabeau, whose strokes widen toward their ends like cut glass, for everything; Red Hat Mono for code.
+Palette: white and cool grays, or deep grays. The spectrum is the only color, and it's only where light has been split: the ray, the underlines, the focus rings, one edge of each block of code.
+Spacing: the headline and the glass share one place. Everything after it is laid on large flat facets that meet at hard edges.
+Shape: straight cuts, no curves and no shadows.
+*/
+:root {
+	color-scheme: dark;
+	--page: #17181b;
+	--card: #1f2125;
+	--wash: #2a2d32;
+	--code-inset: #17181b;
+	--ink: #f4f6f8;
+	--text: #c8ccd2;
+	--muted: #9aa1ab;
+	--line: #34383e;
+	--edge: #6a717c;
+	--brand: #f4f6f8;
+	--brand-wash: #434952;
+	--button: #f4f6f8;
+	--button-text: #17181b;
+	--button-hover: #ffffff;
+	--bad: #ff7c78;
+	--bad-wash: #3d2224;
+	--good: #7fd6a4;
+	--good-wash: #1d3529;
+	--warn: #f1c65c;
+	--syn-plain: #d5d9de;
+	--syn-key: #a9b9ff;
+	--syn-name: #f4f6f8;
+	--syn-string: #9fd8b4;
+	--syn-type: #8fd3e6;
+	--syn-number: #f0c27a;
+	--syn-punct: #9aa1ab;
+	--syn-comment: #9198a2;
+	--tone-1: #1d1f22;
+	--tone-2: #25282c;
+	--tone-3: #212327;
+	--tone-4: #1b1c1f;
+	--spectrum: #ff5f57, #ff9b3d, #f7dc4a, #57d67c, #42c9e6, #6c8cff, #b07bff;
+	--logo: url("/__gallery/themes/flint-glass/logo-dark.svg");
+	--glass: url("glass-dark.webp");
+	--glass-small: url("small-dark.webp");
+	--cut: rgb(255 255 255 / 45%);
+	--font-text: "Ysabeau Office", "Gill Sans", "Trebuchet MS", sans-serif;
+	--font-head: "Ysabeau", "Gill Sans", "Trebuchet MS", sans-serif;
+	--font-code: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 600;
+	--head-track: -0.02em;
+	--round: 0;
+	--round-small: 0;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #f4f5f7;
+	--wash: #e9ebef;
+	--code-inset: #ffffff;
+	--ink: #15181e;
+	--text: #3c424c;
+	--muted: #626975;
+	--line: #dadde3;
+	--edge: #8b929e;
+	--brand: #15181e;
+	--brand-wash: #cfd5df;
+	--button: #15181e;
+	--button-text: #ffffff;
+	--button-hover: #363c47;
+	--bad: #c8202f;
+	--bad-wash: #fbe5e6;
+	--good: #14713d;
+	--good-wash: #e0f1e7;
+	--warn: #8a5a00;
+	--syn-plain: #2b313b;
+	--syn-key: #3a3fb4;
+	--syn-name: #15181e;
+	--syn-string: #14713d;
+	--syn-type: #0a6585;
+	--syn-number: #944a00;
+	--syn-punct: #626975;
+	--syn-comment: #69707c;
+	--tone-1: #f7f8f9;
+	--tone-2: #eceef1;
+	--tone-3: #f1f3f5;
+	--tone-4: #f9fafb;
+	--spectrum: #dc2430, #ee7a10, #dfb000, #24a04e, #0f97bb, #2f55dc, #7a35c9;
+	--logo: url("/__gallery/themes/flint-glass/logo-light.svg");
+	--glass: url("glass-light.webp");
+	--glass-small: url("small-light.webp");
+	--cut: rgb(21 24 30 / 38%);
+}
+
+:root body {
+	font-size: 1.125rem;
+}
+:root header.header {
+	border-block-end: 0;
+}
+:root .site-title {
+	font-size: 1.4375rem;
+	font-weight: 700;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root starlight-theme-select label,
+:root site-search button[data-open-modal] {
+	font-size: 1.0625rem;
+}
+:root site-search button[data-open-modal] {
+	background: var(--card);
+	border-color: transparent;
+}
+:root a.sl-link-button {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+:root .install-command {
+	background: var(--page);
+}
+:root .install-command select {
+	font-size: 1rem;
+}
+
+/* Underlines are split light: gray ink above, the spectrum below */
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link),
+:root .k-home :is(p, li, dd, td, figcaption) a:not(.sl-link-button, .flint-preset, .k-squiggle, .k-sponsors a),
+:root .k-footer a:not(:has(img)),
+:root .right-group a[aria-current] {
+	background: linear-gradient(90deg, var(--spectrum)) 0 100% / 100% 1.5px no-repeat;
+	color: var(--ink);
+	padding-block-end: 0.1em;
+	text-decoration: none;
+}
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link):hover,
+:root .k-home :is(p, li, dd, td, figcaption) a:not(.sl-link-button, .flint-preset, .k-squiggle, .k-sponsors a):hover {
+	background-size: 100% 3px;
+}
+/* In lists of links, only the one you point at lights up. */
+:root .k-home :is(.f-rules, .f-land) li a.k-lone {
+	background-size: 0 1.5px;
+}
+:root .k-home :is(.f-rules, .f-land) li a.k-lone:is(:hover, :focus-visible) {
+	background-size: 100% 2px;
+}
+:root .sl-markdown-content table a:not(:where(.not-content *)):not(:hover, .flint-preset) {
+	background: none;
+}
+/* An outline can't hold a gradient, but a border image can, and it takes no room when it's drawn outside. */
+:root :focus-visible {
+	border-image: linear-gradient(90deg, var(--spectrum)) 1 / 3px / 4px;
+	outline: 3px solid transparent;
+	outline-offset: 2px;
+}
+
+/* Reading */
+:root .sl-markdown-content {
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+:root .sl-markdown-content :not(pre, a) > code:not(:where(.not-content *)),
+:root .sl-markdown-content a > code:not(:where(.not-content *)) {
+	border-radius: 0;
+	font-size: 0.8em;
+}
+:root .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+}
+:root .details {
+	font-size: 1.0625rem;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.375rem, 1.5rem + 2.8vw, 3.75rem);
+	font-weight: 600;
+	letter-spacing: -0.03em;
+	line-height: 1.02;
+}
+:root:not([data-has-hero]) main > .content-panel:first-of-type {
+	padding-block-end: 1rem;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 2rem;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.5rem;
+}
+:root .sl-markdown-content h4:not(:where(.not-content *)) {
+	font-size: 1.1875rem;
+}
+:root starlight-tabs [role="tab"] {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+:root .sl-markdown-content table:not(:where(.not-content *)),
+:root [class*="_rulesTable_"] small {
+	font-size: 1.0625rem;
+}
+:root #starlight__sidebar :is(.top-level a, .large),
+:root .starlight-sidebar-topics a {
+	font-size: 1.0625rem;
+}
+
+/* Code is a slab of glass: one corner is cut, and that edge splits the light while you're at it */
+:root .sl-markdown-content .expressive-code .frame:not(.has-title, .is-terminal) pre {
+	border: 0;
+	clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.125rem), calc(100% - 1.125rem) 100%, 0 100%);
+}
+:root .sl-markdown-content .expressive-code .frame:not(.has-title, .is-terminal)::after {
+	background: linear-gradient(90deg, var(--spectrum));
+	block-size: 2px;
+	content: "";
+	inline-size: calc(1.125rem * 1.4142);
+	opacity: 0;
+	inset: auto -0.23rem calc(0.5625rem - 1px) auto;
+	pointer-events: none;
+	position: absolute;
+	rotate: -45deg;
+	transition: opacity 600ms;
+}
+:root .sl-markdown-content .expressive-code .frame:not(.has-title, .is-terminal):is(:hover, :focus-within)::after {
+	opacity: 1;
+	transition-delay: 200ms;
+}
+:root .sl-markdown-content .expressive-code .frame {
+	position: relative;
+}
+
+/* Contents: one line for every paragraph, list and example. The ones on screen are lit. */
+@media (width >= 72rem) {
+	:root[data-spectrum] .right-sidebar {
+		padding-block-start: calc(var(--sl-nav-height) + 1.5rem);
+	}
+	:root[data-spectrum] .right-sidebar h2 {
+		font-size: 1.0625rem;
+		margin-block-end: 0.75rem;
+		padding-inline-start: 3.375rem;
+	}
+	:root[data-spectrum] .right-sidebar-panel ul {
+		padding: 0;
+	}
+	:root[data-spectrum] .right-sidebar-panel a {
+		display: block;
+		font-size: 1.0625rem;
+		line-height: 1.25;
+		min-block-size: var(--tall, 0);
+		padding-block: 0.125rem;
+		padding-inline: calc(3.375rem + var(--depth, 0) * 0.75rem) 0;
+		position: relative;
+	}
+	:root[data-spectrum] .right-sidebar-panel a[aria-current="true"] {
+		color: var(--ink);
+		font-weight: 700;
+	}
+	:root[data-spectrum] .right-sidebar-panel a {
+		hyphens: manual;
+		overflow-wrap: normal;
+	}
+	/* A small one over the contents, where its light lands */
+	:root[data-spectrum] .right-sidebar starlight-toc {
+		display: block;
+		padding-block-start: 5.75rem;
+		position: relative;
+	}
+	:root[data-spectrum] .right-sidebar-panel {
+		padding-block-start: 0;
+	}
+	.f-small {
+		block-size: 5.75rem;
+		inline-size: 7rem;
+		inset: 0 auto auto 0;
+		pointer-events: none;
+		position: absolute;
+	}
+	.f-small::before {
+		aspect-ratio: 110 / 141;
+		background: var(--glass-small) 0 0 / 100% 100% no-repeat;
+		block-size: 4rem;
+		content: "";
+		inset: 0 auto auto 1.75rem;
+		position: absolute;
+	}
+	.f-small svg {
+		block-size: 100%;
+		fill: none;
+		inline-size: 100%;
+		overflow: visible;
+		position: absolute;
+	}
+	.f-lines {
+		inline-size: 2.5rem;
+		inset: 0.6875rem auto 0 0;
+		position: absolute;
+	}
+	.f-lines i {
+		background: var(--edge);
+		block-size: 1.5px;
+		inline-size: calc(var(--long) * 2.5rem);
+		inset-block-start: calc(var(--at) * 1px);
+		inset-inline-start: 0;
+		opacity: 0.55;
+		position: absolute;
+	}
+	.f-lines i::after {
+		background: var(--color);
+		content: "";
+		inset: -0.5px 0;
+		opacity: 0;
+		position: absolute;
+		transition: opacity 500ms;
+	}
+	.f-lines i.f-lit {
+		opacity: 1;
+	}
+	.f-lines i.f-lit::after {
+		opacity: 1;
+	}
+}
+@media (width < 72rem) {
+	:is(.f-lines, .f-small) {
+		display: none;
+	}
+}
+
+/* Homepage */
+.k-home h2 {
+	font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.375rem);
+	letter-spacing: -0.028em;
+	line-height: 1.02;
+}
+.k-home :is(.k-tagline, .k-lede) {
+	font-size: 1.3125rem;
+	line-height: 1.45;
+}
+.k-home .k-hero {
+	padding-block: 5.75rem 0;
+	position: relative;
+}
+.f-light {
+	inset: 0 0 auto;
+	pointer-events: none;
+	position: absolute;
+}
+.f-head {
+	font-size: clamp(3rem, 7.1vw, 7.25rem);
+	position: relative;
+}
+.k-home .f-head h1,
+.f-bend > span {
+	color: var(--ink);
+	font-family: var(--font-head);
+	font-size: 1em;
+	font-weight: 600;
+	letter-spacing: -0.04em;
+	line-height: 0.94;
+	white-space: nowrap;
+}
+.f-bend > span {
+	background: var(--page);
+	inset: 0;
+	inset-block: -1em -3em;
+	padding-block-start: 1em;
+	pointer-events: none;
+	position: absolute;
+	user-select: none;
+}
+.f-bend > span > span {
+	display: block;
+}
+.f-glass {
+	aspect-ratio: 110 / 141;
+	background: var(--glass) 0 0 / 100% 100% no-repeat;
+	block-size: 5.3em;
+	inset: -0.98em auto auto 7.62em;
+	pointer-events: none;
+	position: absolute;
+}
+.f-glass svg {
+	block-size: 100%;
+	display: block;
+	fill: none;
+	inline-size: 100%;
+	overflow: visible;
+}
+.f-cuts {
+	stroke: var(--cut);
+	stroke-width: 0.2;
+}
+.f-rim {
+	stroke: var(--cut);
+	stroke-linejoin: round;
+	stroke-width: 0.3;
+}
+.f-heart {
+	stroke: var(--ink);
+	stroke-linejoin: round;
+	stroke-width: 0.55;
+}
+.f-under {
+	align-items: start;
+	display: grid;
+	gap: 1.5rem 3rem;
+	grid-template-columns: minmax(0, 20rem) minmax(0, 23rem);
+	margin-block-start: 2.5rem;
+	position: relative;
+}
+.f-under .install-command {
+	margin-block: 0.25rem 1rem;
+}
+.f-under .k-actions {
+	gap: 0.625rem;
+}
+.f-land {
+	margin-block-start: 5.5rem;
+	position: relative;
+}
+.f-land > p {
+	color: var(--ink);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	padding-block-end: 5.25rem;
+}
+.f-land ul {
+	column-gap: 1.5rem;
+	display: flex;
+	flex-wrap: wrap;
+}
+:root .k-home .f-land li a {
+	color: var(--muted);
+	font-size: 1.0625rem;
+	transition: color 500ms;
+}
+:root .k-home .f-land li a > span {
+	color: var(--muted);
+	font-size: 0.8em;
+	margin-inline-start: 0.25em;
+}
+:root .k-home .f-land li a:is(.f-lit, :hover, :focus-visible) {
+	color: var(--ink);
+}
+
+.f-facets {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+/* One edge, where two facets meet, splits the light. */
+.f-edge {
+	stroke-width: 2px;
+	vector-effect: non-scaling-stroke;
+}
+.f-tone-1 { fill: var(--tone-1); }
+.f-tone-2 { fill: var(--tone-2); }
+.f-tone-3 { fill: var(--tone-3); }
+.f-tone-4 { fill: var(--tone-4); }
+:is(.f-try, .f-end, .f-features dl) > :not(.f-facets) {
+	position: relative;
+}
+.f-try {
+	display: grid;
+	gap: 3rem;
+	grid-template-columns: minmax(0, 36%) minmax(0, 43%);
+	justify-content: space-between;
+	margin-block-start: 6rem;
+	padding-block: 5.5rem;
+	position: relative;
+}
+.f-try .k-report {
+	background: none;
+	gap: 1.25rem;
+	padding: 0;
+}
+.k-home .f-try .k-message {
+	font-size: 1.625rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
+}
+.f-try .k-code {
+	background: none;
+	font-size: clamp(2rem, 1rem + 3.4vw, 3.5rem);
+	letter-spacing: -0.05em;
+	line-height: 1.3;
+	overflow: visible;
+	padding: 0;
+}
+.f-try .k-squiggle::after {
+	--wave: 0.15em;
+
+	inset-block-end: -0.1em;
+}
+.f-words {
+	padding-block: 7rem 3.5rem;
+}
+.f-features {
+	padding-inline: 0 !important;
+}
+.f-features .f-words {
+	padding-inline: var(--gutter);
+}
+.f-features dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-inline: var(--gutter);
+	position: relative;
+}
+.f-features dl > div {
+	align-content: center;
+	display: grid;
+	min-block-size: 17.5rem;
+	padding-block: 2.5rem;
+}
+.f-features dl > div:nth-of-type(odd) {
+	padding-inline-end: 7rem;
+}
+.f-features dl > div:nth-of-type(even) {
+	padding-inline-start: 5.5rem;
+}
+.f-features dt {
+	color: var(--ink);
+	font-family: var(--font-head);
+	font-size: 2rem;
+	font-weight: 600;
+	letter-spacing: -0.025em;
+	line-height: 1.1;
+}
+.f-features dd {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	margin-block-start: 0.5rem;
+	max-inline-size: 28rem;
+}
+.f-rules {
+	display: grid;
+	gap: 0 5rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	padding-block: 7rem;
+}
+.f-rules .f-words {
+	padding-block: 0;
+}
+.f-rules ul {
+	border-block-start: 1px solid var(--line);
+}
+.f-rules li {
+	align-items: baseline;
+	border-block-end: 1px solid var(--line);
+	display: grid;
+	gap: 0.125rem 1rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding-block: 1rem;
+}
+:root .k-home .f-rules li > a:not(.flint-preset) {
+	font-size: 1.375rem;
+	font-weight: 600;
+	justify-self: start;
+	letter-spacing: -0.01em;
+	overflow-wrap: anywhere;
+}
+.f-rules li p {
+	font-size: 1.125rem;
+	grid-column: 1 / -1;
+	line-height: 1.45;
+}
+.f-end {
+	display: grid;
+	gap: 4rem;
+	grid-template-columns: minmax(0, 34%) minmax(0, 50%);
+	justify-content: space-between;
+	padding-block: 6rem;
+	position: relative;
+}
+.f-end h2 {
+	font-size: clamp(1.875rem, 1.2rem + 1.7vw, 2.625rem);
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 72rem) {
+	.f-under {
+		grid-template-columns: minmax(0, 23rem);
+	}
+}
+@media (width < 60rem) {
+	.f-try,
+	.f-rules,
+	.f-end {
+		gap: 3rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.f-try,
+	.f-end {
+		background: var(--tone-1);
+	}
+	.f-try .f-facets,
+	.f-end .f-facets {
+		display: none;
+	}
+}
+@media (width < 45rem) {
+	.k-home .k-hero {
+		padding-block-start: 0;
+	}
+	.f-head {
+		font-size: min(9.6vw, 3.5rem);
+		padding-block-start: 7.6em;
+	}
+	.f-bend {
+		display: none;
+	}
+	.f-glass {
+		block-size: 6.2em;
+		inset: 0 auto auto calc(50% - 2.42em);
+	}
+	.f-land {
+		margin-block-start: 3rem;
+	}
+	.f-land > p {
+		padding-block-end: 7rem;
+	}
+	.f-try {
+		margin-block-start: 4rem;
+		padding-block: 4rem;
+	}
+	.f-words {
+		padding-block: 4rem 2rem;
+	}
+	.f-features dl {
+		grid-template-columns: minmax(0, 1fr);
+		padding-inline: 0;
+	}
+	.f-features dl .f-facets {
+		display: none;
+	}
+	.f-features dl > div.f-tone {
+		min-block-size: 0;
+	}
+	.f-features dl > div:nth-of-type(n) {
+		min-block-size: 0;
+		padding: 2rem var(--gutter);
+	}
+	.f-features dl > div:nth-of-type(odd) {
+		background: var(--tone-2);
+	}
+	.f-features dl > div:nth-of-type(even) {
+		background: var(--tone-1);
+	}
+	.f-rules {
+		padding-block: 4rem;
+	}
+	.f-end {
+		padding-block: 4rem;
+	}
+}

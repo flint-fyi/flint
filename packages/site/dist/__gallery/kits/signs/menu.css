@@ -1,0 +1,24 @@
+/* The site's own phone menu at every width, once a theme sets data-menu: the sidebar is a popover behind the Menu button, so pages get the whole window. */
+:root[data-menu][data-has-sidebar] {
+	--sl-content-inline-start: 0px;
+}
+@media (width >= 50rem) {
+	:root[data-menu] .sidebar-pane:not(:popover-open) {
+		display: none;
+	}
+	:root[data-menu] .sidebar-pane:popover-open {
+		background: var(--page);
+		block-size: auto;
+		border: 0;
+		border-inline-start: 1px solid var(--line);
+		inline-size: 24rem;
+		inset: var(--sl-nav-height) 0 0 auto;
+		margin: 0;
+	}
+	:root[data-menu] nav.sidebar .sl-menu-button {
+		display: flex !important;
+	}
+	:root[data-menu][data-has-sidebar] header.header > .header {
+		padding-inline-end: 3.25rem;
+	}
+}

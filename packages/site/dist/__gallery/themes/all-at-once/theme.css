@@ -1,0 +1,883 @@
+@import "./fonts.css";
+@import "../../kits/structure/base.css";
+@import "../../kits/structure/lens.css";
+
+/*
+All At Once: the homepage is a wall with the name of every rule on the site, small enough that they all fit in one window, and the headline is cut out of it.
+A lens follows the pointer and swells the names under it. Every rule page keeps a strip of the wall along the top, with the lens resting on that page's rule.
+Type: Sofia Sans Extra Condensed, from 8px to 180px, for names and headings. Its Semi Condensed cut at 18px for reading. Victor Mono, as narrow as they are, for code.
+Palette: a sheet of leaf green printed in near-black by day, and bottle green printed in pale green by night. What's cut out of it shows the page: white, or almost black. Nothing else has a color but a report's red.
+Spacing and shape: no boxes, no lines, no rounded corners. Text is packed as tight as it can be on the sheet, and has a lot of room off it.
+*/
+
+:root {
+	--names: "Sofia Sans Extra Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+	--sans: "Sofia Sans Semi Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+	--display: var(--names);
+	--mono: "Victor Mono", "JetBrains Mono", ui-monospace, monospace;
+	--sl-font: var(--sans);
+	--sl-font-mono: var(--mono);
+	--weight-heading: 800;
+	--tracking-heading: -0.01em;
+	--tracking-title: -0.015em;
+	--radius: 0px;
+	--radius-small: 0px;
+	--radius-button: 0px;
+	--margin: clamp(1.25rem, 3vw, 3.5rem);
+	--sl-nav-height: 3.5rem;
+	--sl-nav-pad-x: var(--margin);
+	--strip: 9.5rem;
+	--flint-frame-width: 100vw;
+	--flint-frame-offset: 0rem;
+
+	--page: #0a120d;
+	--surface: #131e17;
+	--raised: #18261d;
+	--ink: #f2f7ef;
+	--text: #c3cfc5;
+	--muted: #96aa9b;
+	--line: #26352b;
+	--line-strong: #4b6152;
+	--accent: #a9e57e;
+	--accent-soft: #1d3a27;
+	--button: #b8f28a;
+	--button-hover: #d3fab3;
+	--button-text: #0b2314;
+	--bad: #ff9d8d;
+	--good: #a9e57e;
+	--code: #e3ebe2;
+	--code-keyword: #a9e57e;
+	--code-string: #f3cf82;
+	--code-function: #ffffff;
+	--code-type: #8fdcd0;
+	--code-constant: #ffb38a;
+	--code-comment: #96aa9b;
+	--code-quiet: #96aa9b;
+	--mark: url("/__gallery/themes/all-at-once/logo-dark.svg");
+
+	--w-slab: #0f3d26;
+	--w-ink: #c9f5a8;
+	--w-faint: #86bb92;
+	--w-glass: #0a2015;
+	--w-hot: #ffffff;
+	--w-sheet: #ecffdd;
+	--w-through: 0.25;
+	--w-quiet: #86bb92;
+	--w-quieter: #75ab85;
+}
+
+:root[data-theme="light"] {
+	--page: #fbfdf9;
+	--surface: #eef4ea;
+	--raised: #ffffff;
+	--ink: #0b1f12;
+	--text: #35473b;
+	--muted: #56695b;
+	--line: #dbe5d8;
+	--line-strong: #a3b5a4;
+	--accent: #176b34;
+	--accent-soft: #d8f3c4;
+	--button: #0b2a17;
+	--button-hover: #1a4a2b;
+	--button-text: #f2fbe9;
+	--bad: #b82a16;
+	--good: #176b34;
+	--code: #1f3226;
+	--code-keyword: #176b34;
+	--code-string: #865200;
+	--code-function: #0b1f12;
+	--code-type: #00636a;
+	--code-constant: #a53c0d;
+	--code-comment: #56695b;
+	--code-quiet: #56695b;
+	--mark: url("/__gallery/themes/all-at-once/logo-light.svg");
+
+	--w-slab: #a2e66f;
+	--w-ink: #0b2a17;
+	--w-faint: #2f5c1e;
+	--w-glass: #f3fde9;
+	--w-hot: #000000;
+	--w-sheet: #08351a;
+	--w-through: 0.3;
+	--w-quiet: #2f5c1e;
+	--w-quieter: #2f6620;
+}
+
+/* The header is the top edge of the sheet. */
+
+:root header.header {
+	--ink: var(--w-hot);
+	--text: var(--w-ink);
+	--muted: var(--w-ink);
+	--line: var(--w-faint);
+	--surface: transparent;
+
+	background: var(--w-slab);
+	border: 0;
+}
+
+:root[data-has-hero] header.header {
+	background: var(--w-slab);
+}
+
+:root .site-title {
+	font-size: 1.875rem;
+	font-weight: 900;
+	gap: 0.5rem;
+	letter-spacing: 0;
+}
+
+:root .site-title img {
+	height: 2.125rem;
+}
+
+:root header.header .right-group :is(.playground-link, .sl-blog-header-link, .section-link) {
+	color: var(--w-ink);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+:root header.header .right-group :is(.playground-link, .sl-blog-header-link, .section-link):is(:hover, [aria-current]) {
+	color: var(--w-hot);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+:root site-search button[data-open-modal] {
+	border: 0;
+	border-bottom: 1px solid var(--w-faint);
+	color: var(--w-ink);
+	font-size: 1.0625rem;
+	padding-inline: 0;
+}
+
+:root site-search button[data-open-modal]:hover {
+	border-color: var(--w-hot);
+	color: var(--w-hot);
+}
+
+:root site-search button[data-open-modal] > kbd {
+	color: var(--w-ink);
+}
+
+:root .sl-banner {
+	background: var(--page);
+	color: var(--muted);
+	font-size: 0.9375rem;
+	padding: 0.375rem var(--margin);
+	text-align: start;
+}
+
+:root[data-has-hero] .sl-banner {
+	background: var(--w-slab);
+	color: var(--w-ink);
+	padding-block: 0 0.5rem;
+}
+
+/* Homepage */
+
+.k-home {
+	overflow-x: clip;
+}
+
+.w-hero {
+	container-type: inline-size;
+}
+
+.w-wall {
+	margin: 0;
+}
+
+.w-names {
+	font-size: 0.6746cqw;
+	line-height: 1.02;
+}
+
+/* The headline is cut through to a sheet of ink, so the names around it stay quieter than it is. */
+.w-hero .w-names {
+	color: var(--w-quiet);
+}
+
+.w-hero .w-names u {
+	color: var(--w-quieter);
+}
+
+.w-hero .w-names b {
+	color: var(--w-ink);
+}
+
+.w-wall > .w-cut {
+	inset: 2.1cqw auto auto 1.9cqw;
+	position: absolute;
+}
+
+:root .w-cut {
+	color: var(--w-sheet);
+	font-family: var(--names);
+	font-size: 11.35cqw;
+	font-weight: 900;
+	letter-spacing: -0.012em;
+	line-height: 0.88;
+	pointer-events: none;
+	text-wrap: balance;
+	word-spacing: 0.09em;
+}
+
+/* The headline again, showing faintly through the lens. */
+.w-wall > .w-through {
+	opacity: var(--w-through);
+	z-index: 1;
+}
+
+.w-cut > span {
+	display: block;
+	white-space: nowrap;
+}
+
+.w-under {
+	display: grid;
+	gap: 1.25rem 4rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: 1.5rem var(--margin) 0;
+}
+
+.w-under > div {
+	display: grid;
+	gap: 0.875rem;
+	justify-items: start;
+}
+
+.k-tagline {
+	color: var(--ink);
+	font-size: clamp(1.25rem, 1.9vw, 2rem);
+	line-height: 1.3;
+	max-width: 27em;
+	text-wrap: pretty;
+}
+
+.w-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+:root .k-home .install-command {
+	border-color: var(--line-strong);
+	margin: 0;
+	width: 100%;
+}
+
+:root a.sl-link-button {
+	font-size: 1.0625rem;
+}
+
+.k-home section + section {
+	padding-block-start: clamp(5rem, 11vw, 11rem);
+}
+
+.w-head {
+	align-items: end;
+	display: grid;
+	gap: 1.5rem 4rem;
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	padding-inline: var(--margin);
+}
+
+:root .w-head h2 {
+	font-size: clamp(3.5rem, 9.4vw, 11rem);
+	font-weight: 900;
+	letter-spacing: -0.015em;
+	line-height: 0.84;
+	margin-inline-start: -0.03em;
+	text-wrap: balance;
+}
+
+.w-whole {
+	white-space: nowrap;
+}
+
+.w-head p {
+	font-size: 1.25rem;
+	line-height: 1.45;
+	max-width: 34em;
+	text-wrap: pretty;
+}
+
+.w-head .w-actions {
+	margin-block-start: 1.25rem;
+}
+
+.w-note {
+	color: var(--muted);
+	font-size: 1rem;
+	line-height: 1.45;
+}
+
+:root .k-home :is(.w-note, .w-line p, .w-small) a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+/* One line of the wall, with a lens on one name in it. */
+
+.w-line {
+	align-items: center;
+	display: grid;
+	font-family: var(--names);
+	font-size: clamp(2.75rem, 7.2vw, 8rem);
+	grid-template-columns: minmax(0, var(--before)) auto minmax(0, var(--after));
+	line-height: 1;
+}
+
+.w-line > p {
+	color: var(--muted);
+	display: flex;
+	font-weight: 500;
+	gap: 0.09em;
+	overflow: clip;
+	white-space: nowrap;
+}
+
+.w-line > p > span {
+	align-self: center;
+	flex: none;
+}
+
+.w-line > p:first-child {
+	justify-content: end;
+}
+
+.w-line > div {
+	padding-inline: 0.09em;
+	position: relative;
+}
+
+:root .w-line h3 {
+	font-size: 1em;
+	font-weight: 900;
+	letter-spacing: -0.012em;
+	line-height: 1;
+}
+
+.w-line h3 a {
+	color: var(--ink);
+	text-decoration: none;
+	transition: color 120ms ease-out;
+}
+
+.w-line h3 a:hover {
+	color: var(--accent);
+}
+
+.w-line > div > p {
+	color: var(--text);
+	font-family: var(--sans);
+	font-size: 1.125rem;
+	inset: calc(100% + 0.125rem) auto auto 0.35rem;
+	line-height: 1.4;
+	position: absolute;
+	width: min(28rem, 80vw);
+}
+
+.w-late > div > p {
+	inset-inline: auto 0.35rem;
+	text-align: end;
+}
+
+.w-rules .w-line {
+	margin-block-end: clamp(3.75rem, 5vw, 5.5rem);
+}
+
+@media (min-width: 62rem) {
+	.w-rules .w-head {
+		grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+	}
+
+	:root .w-rules .w-head h2 {
+		font-size: min(7.9vw, 9.25rem);
+	}
+}
+
+.w-rules .w-head {
+	margin-block-end: clamp(3rem, 6vw, 6rem);
+}
+
+.w-try .w-line {
+	margin-block-start: clamp(2.5rem, 5vw, 5rem);
+}
+
+.w-report {
+	margin: 0.75rem auto 0;
+	max-width: 46rem;
+	padding-inline: var(--margin);
+}
+
+:root .w-report .expressive-code {
+	--ec-codeBg: transparent;
+	--ec-frm-trmBg: transparent;
+	--output-size: 0.9375rem;
+}
+
+/* Features */
+
+.w-features {
+	display: grid;
+	gap: clamp(3.5rem, 6vw, 6rem) 4rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-inline: var(--margin);
+}
+
+.w-features > .w-head {
+	grid-column: 1 / -1;
+	padding: 0;
+}
+
+.w-feature {
+	align-content: start;
+	display: grid;
+	gap: 1.5rem;
+}
+
+:root .w-feature h3 {
+	font-size: clamp(2.5rem, 4.6vw, 5rem);
+	font-weight: 850;
+	letter-spacing: -0.012em;
+	line-height: 0.9;
+}
+
+.w-feature > div > p,
+.w-aside > div > p {
+	font-size: 1.1875rem;
+	line-height: 1.45;
+	margin-block-start: 0.75rem;
+	max-width: 32em;
+	text-wrap: pretty;
+}
+
+:root .w-feature .w-note {
+	font-size: 1rem;
+}
+
+.w-feature.w-wide {
+	grid-column: 1 / -1;
+}
+
+.w-feature > .w-aside,
+.w-feature.w-plain > div {
+	align-items: end;
+	display: grid;
+	gap: 0.75rem 4rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.w-feature.w-plain {
+	grid-column: 1 / -1;
+}
+
+.w-feature.w-plain > div > p {
+	margin: 0;
+}
+
+.w-start {
+	color: var(--muted);
+	font-family: var(--names);
+	font-size: clamp(0.8125rem, 1.16vw, 1.25rem);
+	line-height: 1.06;
+	margin: 0;
+	text-align: justify;
+	text-align-last: justify;
+}
+
+.w-start :is(i, u) {
+	font-style: normal;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.w-start i {
+	color: var(--ink);
+	font-weight: 800;
+}
+
+.w-feature .k-code {
+	background: var(--surface);
+	font-size: 1rem;
+	padding: 1.125rem 1.25rem;
+}
+
+.w-feature .k-message {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	margin: 0.5rem 0 1.25rem;
+}
+
+/* The rules nobody has written yet, with an invitation cut out of them */
+
+.w-more {
+	background: var(--w-slab);
+	container-type: inline-size;
+	margin: 0;
+	overflow: clip;
+	position: relative;
+}
+
+.w-more > p {
+	color: var(--w-quieter);
+	font-family: var(--names);
+	font-size: 0.86cqw;
+	font-weight: 500;
+	line-height: 1.02;
+	padding: 0.4cqw 0.5cqw;
+	text-align: justify;
+	text-align-last: justify;
+}
+
+.w-more .w-cut {
+	inset: 0;
+	margin: auto;
+	font-size: 20cqw;
+	block-size: max-content;
+	inline-size: max-content;
+	position: absolute;
+	text-align: center;
+}
+
+.w-gather .w-under {
+	padding-block-start: 1.75rem;
+}
+
+.w-gather .w-note {
+	max-width: 27rem;
+}
+
+.w-sponsors .w-head {
+	align-items: start;
+}
+
+:root .w-sponsors h2 {
+	font-size: clamp(2.5rem, 4.6vw, 5rem);
+}
+
+.w-sponsors ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	margin-block: 1.5rem;
+}
+
+.w-sponsors li a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-size: 1.125rem;
+	font-weight: 650;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+.w-sponsors li a:hover {
+	text-decoration: underline;
+}
+
+.w-sponsors li img {
+	height: 2.25rem;
+	width: 2.25rem;
+}
+
+:root .w-sponsors .w-small {
+	color: var(--muted);
+	font-size: 1.0625rem;
+}
+
+.k-footer {
+	padding: clamp(3rem, 6vw, 6rem) var(--margin) 2rem;
+}
+
+@media (width < 62rem) {
+	.w-head,
+	.w-under,
+	.w-features {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.w-feature > .w-aside,
+	.w-feature.w-plain > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (width < 50rem) {
+	.w-names {
+		font-size: 1.4143cqw;
+		line-height: 1;
+	}
+
+	.w-wall > .w-cut {
+		inset: 15cqw auto auto 3.4cqw;
+	}
+
+	:root .w-wall > .w-cut {
+		font-size: 17.2cqw;
+		width: 93cqw;
+	}
+
+	.w-wall > .w-cut > span {
+		display: inline;
+		white-space: normal;
+	}
+
+	.w-more > p {
+		font-size: 2cqw;
+	}
+
+	:root .w-more .w-cut {
+		font-size: 27cqw;
+	}
+
+	.w-line {
+		grid-template-columns: 0 auto minmax(0, 1fr);
+		padding-inline-start: calc(var(--margin) - 0.09em);
+	}
+
+	:root .w-line > div > p {
+		inset: calc(100% + 0.125rem) auto auto 0.09em;
+		text-align: start;
+		width: calc(100vw - 2 * var(--margin));
+	}
+
+	.w-rules .w-line {
+		margin-block-end: 5rem;
+	}
+
+	:root .w-line {
+		font-size: min(10.6vw, 3.75rem);
+	}
+
+	:root .w-report .expressive-code {
+		--output-size: 0.8125rem;
+	}
+}
+
+/* Every page: the sheet's edge at the top, and the page under it. The rules' pages get their strip of the wall, whose place is kept while it loads. */
+
+:root:has(> head > meta[property="og:url"][content*="/rules/"]) .page {
+	position: relative;
+}
+
+:root:has(> head > meta[property="og:url"][content*="/rules/"]) .page::before {
+	background: var(--w-slab);
+	content: "";
+	height: var(--strip);
+	inset: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height, 0rem)) 0 auto;
+	position: absolute;
+}
+
+:root:has(> head > meta[property="og:url"][content*="/rules/"]) .main-frame {
+	padding-top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height) + var(--strip));
+}
+
+.w-strip {
+	height: var(--strip);
+	inset: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height, 0rem)) 0 auto;
+	position: absolute;
+	z-index: 1;
+}
+
+.w-strip .w-wall {
+	height: 100%;
+}
+
+.w-strip .w-names {
+	font-size: clamp(0.5rem, 0.68vw, 0.75rem);
+	line-height: 1.02;
+	margin: 0;
+	padding: 0 0.5em;
+}
+
+@media (min-width: 50rem) {
+	:root:has(> head > meta[property="og:url"][content*="/rules/"]) .sidebar {
+		inset: calc(var(--sl-nav-height) + var(--strip)) auto 0 0;
+		position: absolute;
+		width: var(--sl-sidebar-width);
+	}
+
+	:root:has(> head > meta[property="og:url"][content*="/rules/"]) .sidebar-pane {
+		inset: var(--sl-nav-height) auto auto 0;
+		max-height: calc(100vh - var(--sl-nav-height));
+		position: sticky;
+	}
+}
+
+@media (min-width: 72rem) {
+	:root:has(> head > meta[property="og:url"][content*="/rules/"]) .right-sidebar {
+		height: auto;
+		inset: var(--sl-nav-height) auto auto auto;
+		max-height: calc(100vh - var(--sl-nav-height));
+		padding-top: 0;
+		position: sticky;
+	}
+}
+
+:root #starlight__sidebar .top-level a,
+:root #starlight__sidebar .top-level > li > a,
+:root #starlight__sidebar .top-level summary .large,
+:root .starlight-sidebar-topics a,
+:root .right-sidebar-panel a {
+	font-size: 1.0625rem;
+}
+
+:root #starlight__sidebar .top-level summary .large,
+:root .right-sidebar-panel h2 {
+	font-family: var(--names);
+	font-size: 1.375rem;
+	font-weight: 800;
+}
+
+:root .sidebar-pane {
+	border: 0;
+}
+
+:root .right-sidebar {
+	border: 0;
+}
+
+:root[data-theme] {
+	--sl-content-width: 43rem;
+	--sl-text-body: 1.1875rem;
+	--sl-text-code: 0.9375rem;
+	--sl-text-h1: clamp(3.5rem, 6vw, 5.5rem);
+	--sl-text-h2: 2.75rem;
+	--sl-text-h3: 2rem;
+	--sl-text-h4: 1.5rem;
+	--sl-line-height: 1.5;
+	--sl-line-height-headings: 1;
+}
+
+:root .content-panel h1 {
+	font-weight: 900;
+	line-height: 0.88;
+	margin-inline-start: -0.03em;
+	text-wrap: balance;
+}
+
+:root .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0.5rem;
+}
+
+:root .sl-markdown-content :is(td, th):not(:where(.not-content *)) {
+	font-size: 1.0625rem;
+}
+
+:root .sl-markdown-content .lede {
+	color: var(--ink);
+	font-size: 1.5rem;
+	line-height: 1.3;
+}
+
+:root .sl-markdown-content .details {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem;
+	gap: 0 0.5rem;
+	margin-block: 1rem 1.75rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dt::after {
+	content: "";
+}
+
+:root .sl-markdown-content .details dd {
+	display: flex;
+	flex-wrap: wrap;
+	font-weight: 650;
+	gap: 0 0.75rem;
+	margin-inline-end: 1.5rem;
+}
+
+/* Names in lists are names on the wall, big enough to read. */
+:root .sl-markdown-content [class*="_rulesTable_"] code,
+:root .sl-markdown-content [class*="_rulesTable_"] code a {
+	font-family: var(--names);
+	font-size: 1.625rem;
+	font-weight: 800;
+	line-height: 1.1;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] code a {
+	color: var(--ink);
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] code a:hover {
+	color: var(--accent);
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] td > code {
+	font-weight: 450;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] :is(td, th) {
+	border: 0;
+	padding-block: 0.4375rem;
+}
+
+:root [class*="_rulesTable_"] small,
+:root .sl-markdown-content [class*="_rulesTable_"] :is([class*="_linkCell_"] a, [class*="_noneCell_"]) {
+	font-size: 1.0625rem;
+	line-height: 1.35;
+}
+
+:root .sl-markdown-content [class*="_rulesTable_"] small code {
+	font-family: var(--mono);
+	font-size: 0.9em;
+	line-height: inherit;
+}
+
+:root .pagination-links .link-title {
+	font-family: var(--names);
+}
+
+:root .pagination-links a .link-title {
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1;
+}
+
+:root .verdict {
+	font-family: var(--names);
+	font-size: 2rem;
+	font-weight: 800;
+	line-height: 1;
+	margin-block: 0.25rem 0.75rem;
+}
+
+:root [role="group"] + [role="group"] {
+	margin-block-start: 1.75rem;
+}
+
+:root .expressive-code .k-message {
+	background: var(--ec-codeBg);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	padding: 0 1.125rem 0.875rem;
+}
+
+:root .expressive-code .k-message {
+	margin-block-start: -0.25rem;
+	position: relative;
+}
+
+@media (width < 50rem) {
+	:root .sl-markdown-content .details {
+		display: grid;
+		gap: 0.125rem 0.75rem;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+}

@@ -1,0 +1,1 @@
+[["clientOnlyDirectiveValues","Reports <code>client:only</code> directives without a value, or with a value whose type cannot be a renderer hint string.",["logical"]],["setHtmlDirectives","Reports using Astro's <code>set:html</code> directive, which injects content without escaping.",["security"]]]

@@ -1,0 +1,562 @@
+@import "./fonts.css";
+@import "./fallbacks.css";
+@import "../../kits/docs/base.css";
+
+/*
+ * Reader. For the pages people actually read. One column in the middle of the window, book type at 20px,
+ * the contents as a short list under the title, and the site's own navigation folded into a strip.
+ *
+ * Type: Literata at 20px with its optical sizes, 500 for titles; Hedvig Letters Sans for everything you click.
+ * Color: paper white with no yellow in it, near-black, and ink blue for links and nothing else.
+ * Space: a 39rem column, 1.6 leading, a blank line between paragraphs. Nothing sits beside the text.
+ * Shape: none. Rules above and below code, as in a book, instead of boxes.
+ */
+
+:root:root {
+	--page: light-dark(#fdfdfd, #17181b);
+	--panel: light-dark(#f3f4f6, #212327);
+	--raised: light-dark(#ffffff, #232529);
+	--line: light-dark(#e3e4e8, #303237);
+	--line-strong: light-dark(#b9bcc5, #53565e);
+	--ink: light-dark(#1b1d22, #efefec);
+	--text: light-dark(#2c2f36, #d3d4d3);
+	--muted: light-dark(#626773, #9a9da5);
+	--accent: light-dark(#1d3f94, #9db8ff);
+	--link: light-dark(#1d3f94, #a6beff);
+	--fill: light-dark(#1d3f94, #9db8ff);
+	--on-fill: light-dark(#ffffff, #14171f);
+	--tint: light-dark(#e9edf6, #282c38);
+	--bad: light-dark(#a32a2a, #f0968f);
+	--bad-tint: var(--panel);
+	--good: light-dark(#2b6638, #96cf9f);
+	--good-tint: var(--panel);
+	--s-keyword: light-dark(#1d3f94, #a6beff);
+	--s-string: light-dark(#2b6638, #a3d5aa);
+	--s-name: var(--ink);
+	--s-type: light-dark(#75408a, #d8b0e8);
+	--s-value: light-dark(#94480f, #ebb489);
+	--s-mark: light-dark(#626773, #9a9da5);
+	--s-comment: light-dark(#626773, #9a9da5);
+	--radius: 4px;
+	--logo: url("/__gallery/themes/reader/logo-light.svg");
+
+	--sl-font: Literata, "Literata Fallback", Charter, Georgia, serif;
+	--sans: "Hedvig Letters Sans", "Avenir Next", "Segoe UI", sans-serif;
+	--flint-font-display: var(--sl-font);
+	--display-weight: 500;
+	--display-tracking: -0.018em;
+	--reading: 1.25rem;
+	--measure: 39rem;
+	--h1: clamp(2.125rem, 1.6rem + 2vw, 3rem);
+	--h2: 1.75rem;
+	--h3: 1.4375rem;
+
+	--sl-line-height: 1.6;
+	--sl-nav-height: 4rem;
+	--sl-sidebar-width: 17rem;
+	--sl-content-width: 39rem;
+	--sl-content-pad-x: 1.25rem;
+	--sl-text-code-sm: 0.8em;
+	--flint-frame-width: 200rem;
+	--strip: 3.75rem;
+}
+
+:root[data-theme="dark"][data-theme] {
+	--logo: url("/__gallery/themes/reader/logo-dark.svg");
+}
+
+body {
+	font-optical-sizing: auto;
+}
+
+/* Everything you click, rather than read */
+:root :is(header.header, .sidebar-pane, .right-sidebar, .tablist-wrapper, .pagination-links, .credits, .sl-link-button, .install-command, .rules-filter, .starlight-aside__title, table, .details, .banner, .note, .sponsor-list, .links),
+:root [class*="_playground_"],
+:root site-search dialog {
+	font-family: var(--sans);
+	font-synthesis: none;
+}
+
+:root :is(header.header, .sidebar-pane, .right-sidebar, .tablist-wrapper, .pagination-links, .sl-link-button, .install-command, table, .details, .sponsor-list) :is(a, button, span, select, summary, h2, th, dt, strong) {
+	font-weight: 400;
+}
+
+:root .install-command .package-manager,
+:root .install-command .package-manager select {
+	font-family: var(--sans);
+}
+
+:root header.header {
+	border-block-end-color: transparent;
+}
+
+:root .site-title.site-title {
+	font-family: var(--sl-font);
+	font-size: 1.3125rem;
+	font-weight: 600;
+}
+
+:root site-search button[data-open-modal] {
+	background: none;
+	border-color: var(--line);
+}
+
+/* The strip */
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-content-inline-start: 0rem;
+		--sl-content-pad-x: 2rem;
+	}
+
+	:root header.header > .header {
+		grid-template-columns: minmax(max-content, 1fr) minmax(7rem, 22rem) minmax(max-content, 1fr);
+	}
+
+	:root .right-group {
+		justify-self: end;
+	}
+
+	:root .sidebar-pane {
+		background: none;
+		inline-size: var(--strip);
+		overflow: hidden;
+	}
+
+	:root .sidebar-content {
+		inline-size: var(--sl-sidebar-width);
+		padding: 0.5rem 0.75rem 2rem;
+	}
+
+	:root:not([data-sidebar="open"]) .sidebar-content > :not(.starlight-sidebar-topics, .unfold) {
+		visibility: hidden;
+	}
+
+	:root:not([data-sidebar="open"]) .starlight-sidebar-topics {
+		border-color: transparent;
+	}
+
+	:root:not([data-sidebar="open"]) .starlight-sidebar-topics::after {
+		display: none;
+	}
+
+	:root:not([data-sidebar="open"]) .sidebar-content {
+		block-size: 100%;
+		min-block-size: 0;
+		overflow: hidden;
+	}
+
+	:root:not([data-sidebar="open"]) .starlight-sidebar-topics a > div:last-child {
+		opacity: 0;
+	}
+
+	:root[data-sidebar="open"] .sidebar-pane {
+		background: var(--page);
+		inline-size: var(--sl-sidebar-width);
+		overflow-y: auto;
+	}
+}
+
+@media (50rem <= width < 78rem) {
+	:root[data-sidebar="open"] .sidebar-pane {
+		border-inline-end: 1px solid var(--line-strong);
+		box-shadow: var(--sl-shadow-lg);
+	}
+}
+
+:root .starlight-sidebar-topics a {
+	block-size: 2.25rem;
+	inline-size: 100%;
+	padding: 0 0.5rem;
+}
+
+:root .starlight-sidebar-topics .starlight-sidebar-topics-icon svg {
+	block-size: 1.25rem;
+	inline-size: 1.25rem;
+}
+
+:root .unfold {
+	align-items: center;
+	background: none;
+	block-size: 2.25rem;
+	border: 0;
+	border-radius: var(--radius);
+	color: var(--muted);
+	cursor: pointer;
+	display: none;
+	flex-shrink: 0;
+	gap: 0.625rem;
+	inline-size: 2.25rem;
+	margin-block-end: -0.75rem;
+	padding: 0 0.5rem;
+	white-space: nowrap;
+}
+
+:root .unfold:hover {
+	background: var(--panel);
+	color: var(--ink);
+}
+
+:root .unfold svg {
+	flex-shrink: 0;
+}
+
+:root[data-sidebar="open"] .unfold path:last-child {
+	transform: scaleX(-1);
+	transform-origin: 13.75px 0;
+}
+
+@media (width >= 50rem) {
+	:root .unfold {
+		display: flex;
+	}
+
+	:root:not([data-kit]) .sidebar-content::before {
+		block-size: 2.25rem;
+		content: "";
+		flex-shrink: 0;
+		margin-block-end: -0.75rem;
+	}
+}
+
+:root #starlight__sidebar [aria-current="page"] {
+	background: none;
+	color: var(--link);
+}
+
+:root .top-level :is(a, .large),
+:root .starlight-sidebar-topics a {
+	font-size: 1rem;
+}
+
+/* One column: the title, then the contents, then the page. The markup has the contents first. */
+
+:root[data-has-toc] .main-frame > .lg\:sl-flex {
+	display: flex;
+	flex-direction: column;
+}
+
+:root[data-has-toc] :is(.main-pane, .main-pane > main) {
+	display: contents;
+}
+
+:root[data-has-toc] .content-panel {
+	order: 3;
+}
+
+:root[data-has-toc] .content-panel:first-of-type {
+	order: 1;
+}
+
+:root[data-has-toc] .right-sidebar-container {
+	flex: none;
+	inline-size: auto;
+	order: 2;
+	position: static;
+}
+
+:root .content-panel > .sl-container {
+	margin-inline: auto;
+	max-inline-size: var(--measure);
+}
+
+:root:not([data-has-hero]) .content-panel:first-of-type {
+	padding-block-start: clamp(2rem, 7vh, 4.5rem);
+}
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-mobile-toc-height: 0rem;
+	}
+
+	:root .right-sidebar .lg\:sl-hidden {
+		display: none;
+	}
+
+	:root .right-sidebar .right-sidebar-panel {
+		display: block;
+	}
+
+	:root .right-sidebar {
+		display: block;
+		inline-size: auto;
+		max-block-size: none;
+		overflow: visible;
+		position: static;
+	}
+
+	:root .right-sidebar-panel {
+		margin-inline: auto;
+		max-inline-size: calc(var(--measure) + 2 * var(--sl-content-pad-x));
+		padding: 1.25rem var(--sl-content-pad-x) 0;
+	}
+
+	:root .right-sidebar-panel .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+
+	:root .right-sidebar-panel nav > ul {
+		border-block: 1px solid var(--line);
+		column-gap: 2rem;
+		columns: 2;
+		padding-block: 0.75rem;
+	}
+
+	:root .right-sidebar-panel h2,
+	:root .right-sidebar-panel ul ul,
+	:root .right-sidebar-panel li:has(> a[href="#_top"]) {
+		display: none;
+	}
+
+	:root .right-sidebar-panel li {
+		break-inside: avoid;
+	}
+
+	:root .right-sidebar-panel a,
+	:root .right-sidebar-panel a[aria-current="true"] {
+		color: var(--link);
+		font-size: 1rem;
+		padding-block: 0.22rem;
+	}
+
+	:root .right-sidebar-panel a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+
+	:root .right-sidebar-panel:not(:has(li:nth-child(2))) {
+		display: none;
+	}
+}
+
+/* Reading */
+
+:root .sl-markdown-content {
+	margin-block-start: 1.5rem;
+}
+
+:root .sl-markdown-content .lede {
+	font-size: 1.2em;
+	line-height: 1.45;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h2 {
+	margin-block-start: 3.5rem;
+}
+
+:root .details {
+	column-gap: 0.6rem;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1rem;
+}
+
+:root .details dd {
+	margin-inline-end: 1.5rem;
+}
+
+@media (width < 40rem) {
+	:root .details {
+		display: grid;
+		gap: 0.25rem 1.25rem;
+		grid-template-columns: auto 1fr;
+	}
+
+	:root .details dd {
+		margin: 0;
+	}
+}
+
+:root .details dd a,
+:root a.flint-preset {
+	color: var(--link);
+}
+
+:root starlight-tabs .tab > [role="tab"] {
+	font-size: 1.0625rem;
+}
+
+:root .expressive-code {
+	--ec-brdCol: transparent;
+	--ec-brdWd: 0px;
+	--ec-codeBg: transparent;
+	--ec-codeFontSize: 0.9375rem;
+	--ec-codePadInl: 0px;
+	--ec-frm-edBg: transparent;
+	--ec-frm-edTabBarBg: transparent;
+	--ec-frm-edTabBarBrdBtmCol: transparent;
+	--ec-frm-edTabBarBrdCol: transparent;
+	--ec-frm-trmBg: transparent;
+	--ec-uiPadInl: 0px;
+	border-block: 1px solid var(--line);
+}
+
+:root .twoslash-popup-container .expressive-code {
+	border: 0;
+}
+
+:root [role="tabpanel"] > .expressive-code + .expressive-code {
+	border-block-start: 0;
+	margin-block-start: 0;
+}
+
+:root starlight-tabs .tablist-wrapper ul {
+	border: 0;
+}
+
+:root [role="tabpanel"]:not([hidden]) {
+	margin-block-start: 0.5rem;
+}
+
+:root .starlight-aside {
+	background: none;
+	border-block: 1px solid var(--line);
+	border-radius: 0;
+	padding: 1rem 0;
+}
+
+:root .starlight-aside__content {
+	font-size: 1.0625rem;
+}
+
+/* Lists need more room than prose does, and take it on both sides. */
+@media (width >= 66rem) {
+	:root div:has(> [class*="rulesTable"]) {
+		--more: 6rem;
+		margin-inline: calc(-1 * var(--more));
+	}
+}
+
+:root [class*="rulesTable"] small {
+	font-size: 0.9375rem;
+}
+
+:root .sl-markdown-content strong {
+	font-weight: 600;
+}
+
+:root .credits {
+	font-size: 0.9375rem;
+}
+
+/* Homepage: a letter */
+
+:root .home {
+	font-size: var(--reading);
+	margin-inline: auto;
+	max-inline-size: calc(var(--measure) + 2 * var(--sl-content-pad-x));
+	padding: clamp(2.5rem, 9vh, 5.5rem) var(--sl-content-pad-x) 3rem;
+}
+
+:root .home h1 {
+	font-size: clamp(2rem, 1.35rem + 3vw, 3.375rem);
+	line-height: 1.1;
+}
+
+:root .home .tagline {
+	margin-block-start: 1.5rem;
+}
+
+:root .home .note {
+	color: var(--muted);
+	font-size: 1rem;
+	margin-block: 0.75rem 1.75rem;
+}
+
+:root .home .install-command {
+	background: none;
+	inline-size: min(100%, 26rem);
+}
+
+:root .home p + p {
+	margin-block-start: 1.1em;
+}
+
+:root .home .links {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem;
+	gap: 0.25rem 1.5rem;
+	margin-block-start: 1.1rem;
+}
+
+:root .home section {
+	margin-block-start: 3.25rem;
+}
+
+:root .home h2 {
+	font-size: var(--h2);
+	line-height: 1.2;
+	margin-block-end: 0.6rem;
+}
+
+:root .home strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root .home .output {
+	margin-block: 1.75rem;
+}
+
+:root .home .output .expressive-code {
+	--ec-codeFontSize: 0.875rem;
+}
+
+:root .home li {
+	line-height: 1.5;
+	margin: 0.8rem 0 0;
+	padding-inline-start: 1.5rem;
+	text-indent: -1.5rem;
+}
+
+:root .home ul {
+	margin-block-start: 1.1rem;
+}
+
+:root .home li a {
+	color: var(--link);
+	text-underline-offset: 0.18em;
+}
+
+:root .home li code {
+	font-family: var(--sl-font-mono);
+	font-size: 0.8em;
+}
+
+:root .home section .credits {
+	margin-block-start: 1.5rem;
+}
+
+:root .home .after {
+	border-block-start: 1px solid var(--line);
+	font-size: 1.0625rem;
+	padding-block-start: 2rem;
+}
+
+:root .home .after h2 {
+	font-size: 1.375rem;
+}
+
+:root .home .after .sponsor-list {
+	margin-block: 1.1rem;
+}
+
+:root .home .after .netlify {
+	margin: 1.75rem 0 0;
+}
+
+@media (width < 50rem) {
+	:root:root {
+		--reading: 1.125rem;
+		--h2: 1.5rem;
+		--h3: 1.25rem;
+	}
+}
+
+/* The contents' own rule is right above it. */
+:root[data-has-toc] .sl-markdown-content > .starlight-aside:first-child {
+	border-block-start: 0;
+	padding-block-start: 0;
+}

@@ -1,0 +1,4 @@
+{
+	"summarycasing": "Reports | summaries(changeset; ^that | do start(n't; with:case(the; configured; letter)))",
+	"summarypunctuation": "Reports | summaries(changeset; ^that | do match(n't) | punctuation(the; configured; ending))"
+}

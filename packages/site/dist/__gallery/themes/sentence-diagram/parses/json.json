@@ -1,0 +1,4 @@
+{
+	"keyduplicates": "Reports | keys(unnecessary; duplicate; ^that | override | values(previous))",
+	"valuesafety": "Reports | values(JSON; ^that | are \\ unsafe(for:interchange(data)))"
+}

@@ -1,0 +1,429 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+/*
+A dark room with one lamp in it. The flame lights the wall behind it, and the top edge of whatever faces it.
+Type: Manrope for everything, medium weights, with the site's JetBrains Mono.
+Palette: warm charcoal and lamplight. By day it's pale gray, and the flame throws a shadow instead.
+Spacing and shape: panels one shade up from the page, 12px corners, no outlines. Only a lit top edge.
+*/
+:root {
+	--sans: "Manrope";
+	--display: "Manrope";
+	--mono: "JetBrains Mono";
+	--display-weight: 700;
+	--display-tracking: -0.035em;
+	--radius: 0.75rem;
+	--radius-small: 0.375rem;
+	--wide: 74rem;
+	--sl-text-body: 1rem;
+	--sl-line-height: 1.7;
+
+	--page: #1a1918;
+	--panel: #242220;
+	--ink: #f5f0e8;
+	--text: #cbc4ba;
+	--quiet: #a1998e;
+	--line: #35322f;
+	--edge: #5d5852;
+	--accent: #ffc070;
+	--on-accent: #231a0e;
+	--link: #ffc883;
+	--tint: #2e2820;
+	--good: #9ccb98;
+	--bad: #ff9482;
+	--note: #b3c9e6;
+	--tip: #9ccb98;
+	--caution: #ffc070;
+	--code-page: #242220;
+	--code-inline: #302d2a;
+	--code-text: #ece6dc;
+	--code-keyword: #ffb35c;
+	--code-string: #b9cd9e;
+	--code-name: #f0dcc0;
+	--code-type: #b3c9e6;
+	--code-number: #f5a58c;
+	--code-quiet: #a1998e;
+	--code-comment: #91897f;
+	--mark: url("./mark-dark.svg");
+	--header-line: transparent;
+	--search-page: var(--panel);
+	--lit: oklch(0.86 0.12 72 / 0.8);
+	--unlit: oklch(1 0 0 / 0.05);
+}
+:root[data-theme="light"] {
+	--page: #ebebe8;
+	--panel: #f8f8f6;
+	--ink: #262422;
+	--text: #494642;
+	--quiet: #65615c;
+	--line: #d6d5d1;
+	--edge: #a3a09a;
+	--accent: #2b2826;
+	--on-accent: #ffffff;
+	--link: #85450a;
+	--tint: #f6ead8;
+	--good: #35693a;
+	--bad: #ad2f1b;
+	--note: #35557f;
+	--tip: #35693a;
+	--caution: #7d5200;
+	--code-page: #f8f8f6;
+	--code-inline: #dededa;
+	--code-text: #2f2c29;
+	--code-keyword: #9a4300;
+	--code-string: #45672c;
+	--code-name: #2f2c29;
+	--code-type: #35557f;
+	--code-number: #a23a1e;
+	--code-quiet: #65615c;
+	--code-comment: #6c6862;
+	--mark: url("./mark-light.svg");
+	--lit: #ffffff;
+	--unlit: #ffffff;
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff9482, 1 #1a1918, 2 #9ccb98, 3 #1a1918, 4 #333b32, 5 #9ccb98;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #ad2f1b, 1 #ffffff, 2 #35693a, 3 #ffffff, 4 #d3dfd2, 5 #35693a;
+}
+:root {
+	font-palette: --marks-dark;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+/* Manrope draws two hyphens as one dash, which would misspell the command's flags. */
+body {
+	font-variant-ligatures: none;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+:root .sl-banner {
+	--sl-color-banner-bg: transparent;
+	color: var(--quiet);
+}
+
+/* A panel facing the lamp */
+.panel,
+.sl-markdown-content .expressive-code .frame pre,
+main .details > dd,
+.sl-markdown-content li[class*="_pluginCard_"],
+:root .pagination-links a {
+	background:
+		radial-gradient(70% 100% at var(--from, 30%) 0, var(--lit), var(--unlit)) top / 100% 1px no-repeat,
+		var(--panel);
+}
+:root[data-theme="light"] :is(.panel, .sl-markdown-content .expressive-code .frame pre, main .details > dd, .sl-markdown-content li[class*="_pluginCard_"], .pagination-links a) {
+	box-shadow: 0.25rem 0.5rem 1rem -0.5rem rgb(60 50 35 / 0.22);
+}
+.panel {
+	border-radius: 1rem;
+	min-inline-size: 0;
+}
+
+/* Home */
+.hero-lamp .in {
+	align-items: center;
+	display: grid;
+	gap: 2rem;
+	padding-block: 3rem 5rem;
+}
+.lit {
+	display: grid;
+	place-items: center;
+	position: relative;
+}
+.lit .mark {
+	inline-size: clamp(8rem, 22vw, 17rem);
+	position: relative;
+}
+.glow {
+	block-size: 46rem;
+	inline-size: 46rem;
+	left: calc(50% - 23rem);
+	pointer-events: none;
+	position: absolute;
+	top: calc(50% - 23rem);
+	will-change: transform;
+	background:
+		url("../../kits/color/dither.png"),
+		radial-gradient(closest-side, oklch(0.8 0.14 62 / 0.6), oklch(0.75 0.14 60 / 0.48) 22%, oklch(0.7 0.135 57 / 0.3) 40%, oklch(0.65 0.125 54 / 0.15) 58%, oklch(0.6 0.11 52 / 0.05) 78%, oklch(0.6 0.1 52 / 0));
+	-webkit-mask: radial-gradient(closest-side, #000 70%, transparent);
+	mask: radial-gradient(closest-side, #000 70%, transparent);
+}
+:root[data-theme="light"] .glow {
+	background: url("./shadow.webp") calc(50% + 2.25rem) calc(50% + 1.75rem) / 27rem no-repeat;
+	-webkit-mask: none;
+	mask: none;
+}
+.hero-lamp .say {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+	position: relative;
+}
+.home .hero-lamp h1 {
+	font-size: clamp(2.25rem, 1.3rem + 2.9vw, 3.5rem);
+	line-height: 1.08;
+}
+.home .report {
+	display: grid;
+	gap: 1rem;
+	padding: 2rem;
+}
+.report .line {
+	background: var(--page);
+	border-radius: var(--radius);
+	padding: 1rem 1.25rem;
+}
+.report .why p + p {
+	margin-block-start: 0.75rem;
+}
+.try {
+	align-items: center;
+	display: grid;
+	gap: 2.5rem;
+	padding-block: 2rem;
+}
+.try > div:last-child {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.home :is(.guide, .book, .gather, .sponsors) {
+	padding-block-start: 5rem;
+}
+.guide > .lead,
+.book .lead,
+.gather .lead {
+	margin-block-start: 0.75rem;
+}
+.guide .panel {
+	margin-block-start: 2rem;
+	padding: 2.25rem;
+	--from: 20%;
+}
+.guide .features {
+	display: grid;
+	gap: 2rem 3.5rem;
+}
+.features p {
+	margin-block-start: 0.375rem;
+}
+.book {
+	display: grid;
+	gap: 2.5rem;
+}
+.book .row {
+	margin-block-start: 1.5rem;
+}
+.book .panel {
+	--from: 10%;
+	padding: 0.75rem 2rem;
+}
+.book .rules li {
+	align-items: baseline;
+	display: grid;
+	gap: 0.125rem 1rem;
+	grid-template-columns: 1fr max-content;
+	padding-block: 1.125rem;
+}
+.book .rules li + li {
+	border-block-start: 1px solid var(--line);
+}
+.book .rules p {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	line-height: 1.55;
+}
+.gather .panel {
+	--from: 10%;
+	align-items: center;
+	display: grid;
+	gap: 1.5rem 2.25rem;
+	padding: 2.25rem;
+}
+.gather .mark {
+	inline-size: 5.5rem;
+}
+.home .sponsors {
+	display: grid;
+	gap: 1.75rem clamp(2rem, 5vw, 4rem);
+	padding-block-end: 3rem;
+}
+.home .sponsors h2 {
+	font-size: 1.75rem;
+}
+.sponsors .lead {
+	margin-block-start: 0.5rem;
+}
+.sponsors > div:last-child {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+}
+.sponsors .small {
+	max-inline-size: 42rem;
+}
+@media (width >= 50rem) {
+	.hero-lamp .in {
+		gap: clamp(2rem, 5vw, 4rem);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		padding-block: 5rem 7rem;
+	}
+	.try {
+		gap: clamp(2rem, 5vw, 4rem);
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+	.guide .features {
+		grid-template-columns: 1fr 1fr;
+	}
+	.book {
+		align-items: start;
+		gap: clamp(2rem, 5vw, 4rem);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+	.book > div:first-child {
+		padding-block-start: 1rem;
+	}
+	.home .sponsors {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+}
+@media (width >= 68rem) {
+	.gather .panel {
+		grid-template-columns: auto 1fr auto;
+	}
+}
+@media (width < 50rem) {
+	.glow {
+		scale: 0.6;
+	}
+	:is(.home .report, .guide .panel, .gather .panel) {
+		padding: 1.5rem 1.25rem;
+	}
+	.book .panel {
+		padding-inline: 1.25rem;
+	}
+}
+
+/* Rule pages: the light falls on the title, and the facts and examples catch it. The header shows its own part of the same light. */
+@media (width >= 50rem) {
+	:root:not([data-has-hero]) {
+		--glow-left: calc(var(--flint-frame-offset) + var(--sl-sidebar-width) - 11rem);
+		--glow-top: -5.5rem;
+		--glow-size: 50rem 24rem;
+	}
+	:root .sidebar-pane {
+		background: transparent;
+	}
+}
+:root:not([data-has-hero]) {
+	--glow: radial-gradient(closest-side, oklch(0.8 0.13 62 / 0.26), oklch(0.74 0.125 59 / 0.15) 32%, oklch(0.68 0.115 56 / 0.06) 62%, oklch(0.62 0.1 52 / 0.015) 84%, oklch(0.6 0.1 52 / 0));
+}
+:root[data-theme="light"]:not([data-has-hero]) {
+	--glow: radial-gradient(closest-side, #fffdf7, rgb(255 253 247 / 0.72) 38%, rgb(255 253 247 / 0.24) 70%, rgb(255 253 247 / 0));
+}
+:root:not([data-has-hero]) header.header {
+	background: var(--glow) var(--glow-left) var(--glow-top) / var(--glow-size) no-repeat var(--page);
+}
+:root:not([data-has-hero]) .page {
+	background: var(--glow) var(--glow-left) var(--glow-top) / var(--glow-size) no-repeat;
+}
+@media (width < 50rem) {
+	:root:not([data-has-hero]) {
+		--glow-left: -7rem;
+		--glow-top: -3rem;
+		--glow-size: 34rem 22rem;
+	}
+	:root:not([data-has-hero]) mobile-starlight-toc nav {
+		background: var(--glow) var(--glow-left) calc(var(--glow-top) - var(--sl-nav-height)) / var(--glow-size) no-repeat var(--page);
+		border-block-end-color: transparent;
+	}
+	:root mobile-starlight-toc .toggle {
+		color: var(--text);
+	}
+	:root:has(#starlight__sidebar:popover-open) header.header {
+		background: var(--page);
+	}
+	main .details > dd {
+		min-inline-size: 0 !important;
+	}
+}
+main .details {
+	display: grid !important;
+	gap: 0.75rem !important;
+	grid-template-columns: max-content minmax(0, 1fr);
+	position: relative;
+}
+main .details :is(dt, dd) {
+	margin: 0 !important;
+}
+main .details > dt {
+	color: var(--quiet) !important;
+	font-size: 0.8125rem;
+	font-weight: 500 !important;
+	grid-row: 1;
+	padding: 0.75rem 1.25rem 0 !important;
+	z-index: 1;
+}
+main .details > dd {
+	border-radius: var(--radius);
+	grid-row: 1;
+	min-inline-size: 11rem;
+	padding: 2rem 1.25rem 0.75rem !important;
+}
+main .details > :nth-child(1),
+main .details > :nth-child(2) {
+	grid-column: 1;
+}
+main .details > :nth-child(3),
+main .details > :nth-child(4) {
+	grid-column: 2;
+	--from: 0%;
+}
+main .details > :nth-child(5),
+main .details > :nth-child(6) {
+	grid-column: 1 / -1;
+	grid-row: 2;
+}
+.sl-markdown-content .details a:not(.x) {
+	background: none;
+	color: var(--ink);
+	font-size: 1rem;
+	font-weight: 600;
+	padding: 0;
+	text-decoration: none;
+}
+.sl-markdown-content .details a:hover {
+	text-decoration: underline;
+}
+main .flint-preset {
+	margin-inline-end: 1rem;
+}
+.expressive-code .frame pre {
+	border: 0;
+}
+.sl-markdown-content [role="tablist"] {
+	border: 0;
+	gap: 0.25rem;
+}
+.sl-markdown-content .tab > [role="tab"] {
+	border-radius: 0.5rem;
+	box-shadow: none;
+	padding: 0.4375rem 0.875rem;
+}
+.sl-markdown-content .tab [role="tab"][aria-selected="true"] {
+	background: var(--panel);
+	box-shadow: none;
+}
+.sl-markdown-content .tablist-wrapper ~ [role="tabpanel"] {
+	margin-block-start: 0.625rem;
+}
