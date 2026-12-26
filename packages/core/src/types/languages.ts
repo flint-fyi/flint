@@ -76,6 +76,10 @@ export interface LanguageReport {
 
 	range?: CharacterReportRange;
 	source?: string;
+
+	/**
+	 * The message, without the file path or location; presenters add those.
+	 */
 	text: string;
 }
 

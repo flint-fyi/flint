@@ -1,5 +1,3 @@
-import { stripVTControlCharacters } from "node:util";
-
 import type { TextDocument } from "vscode-languageserver-textdocument";
 import {
 	DiagnosticSeverity,
@@ -51,7 +49,7 @@ function mapLanguageReportToDiagnostic(
 
 	return {
 		...(report.code !== undefined && { code: report.code }),
-		message: stripVTControlCharacters(report.text),
+		message: report.text,
 		range,
 		severity: DiagnosticSeverity.Error,
 		source: `${FLINT_DIAGNOSTIC_SOURCE}/${report.source ?? "language"}`,

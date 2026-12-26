@@ -50,7 +50,7 @@ describe("yamlLanguage", () => {
 				kind: "syntax",
 				range: { begin: 3, end: 4 },
 				source: "yaml",
-				text: "file.yaml:1:4 - Nested mappings are not allowed in compact mappings",
+				text: "Nested mappings are not allowed in compact mappings",
 			},
 		]);
 		expect(visitor).not.toHaveBeenCalled();

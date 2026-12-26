@@ -1,73 +1,100 @@
-import { stripVTControlCharacters } from "node:util";
-
-import { describe, expect, it } from "vitest";
-
-import type { FileResults } from "@flint.fyi/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { presentLanguageReports } from "./presentLanguageReports.ts";
 
-function createFileResults(...texts: string[]): FileResults {
-	return {
-		dependencies: new Set(),
-		languageReports: texts.map((text) => ({ kind: "semantic", text })),
-		reports: [],
-	};
-}
-
-function present(filesResults: Map<string, FileResults>): string {
-	return stripVTControlCharacters(
-		Array.from(presentLanguageReports(filesResults)).join(""),
-	);
-}
-
 describe(presentLanguageReports, () => {
-	it("presents nothing when no file has language reports", () => {
-		expect(
-			present(
-				new Map([
-					["src/a.ts", createFileResults()],
-					["src/b.ts", createFileResults()],
-				]),
-			),
-		).toBe("");
+	afterEach(() => {
+		vi.unstubAllEnvs();
 	});
 
-	it("presents a single language report with a singular label", () => {
-		expect(
-			present(
-				new Map([
-					["src/a.ts", createFileResults()],
-					["src/b.ts", createFileResults("Cannot find module 'b'.")],
-				]),
-			),
-		).toBe(
-			"\n⚠️  Additionally found 1 language report:\n\nCannot find module 'b'.\n\n",
-		);
-	});
-
-	it("presents language reports from every file in order with a plural label", () => {
-		expect(
-			present(
-				new Map([
-					[
-						"src/a.ts",
-						createFileResults(
-							"Cannot find module 'a'.",
-							"Type 'string' is not assignable to type 'number'.",
-						),
+	it("prefixes each report with its location and follows it with a code frame", () => {
+		vi.stubEnv("NO_COLOR", "1");
+		vi.stubEnv("FORCE_COLOR", undefined);
+		const output = Array.from(
+			presentLanguageReports([
+				{
+					file: { filePath: "src/first.json", text: "{\n  [1, 2]\n}" },
+					languageReports: [
+						{
+							code: "TS1005",
+							kind: "syntax",
+							range: { begin: 4, end: 5 },
+							text: "Unexpected token.",
+						},
+						{
+							kind: "syntax",
+							range: { begin: 12, end: 12 },
+							text: "Unexpected end.",
+						},
+						{ kind: "syntax", text: "Could not parse." },
 					],
-					["src/b.ts", createFileResults()],
-					["src/c.ts", createFileResults("Cannot find name 'c'.")],
+				},
+				{
+					file: { filePath: "src/second.json", text: "{}" },
+					languageReports: [
+						{
+							kind: "semantic",
+							range: { begin: 0, end: 2 },
+							text: "Expected an array.",
+						},
+					],
+				},
+			]),
+		).join("");
+
+		expect(output).toBe(
+			[
+				"",
+				"⚠️  Additionally found 4 language reports:",
+				"",
+				"src/first.json:2:3 - TS1005: Unexpected token.",
+				"",
+				"2   [1, 2]",
+				"    ~",
+				"src/first.json:3:2 - Unexpected end.",
+				"",
+				"3 }",
+				"   ~",
+				"src/first.json - Could not parse.",
+				"src/second.json:1:1 - Expected an array.",
+				"",
+				"1 {}",
+				"  ~~",
+				"",
+				"",
+			].join("\n"),
+		);
+	});
+
+	it("uses a singular label for one language report", () => {
+		vi.stubEnv("NO_COLOR", "1");
+		vi.stubEnv("FORCE_COLOR", undefined);
+		const output = Array.from(
+			presentLanguageReports([
+				{
+					file: { filePath: "src/b.ts", text: "" },
+					languageReports: [
+						{ kind: "semantic", text: "Cannot find module 'b'." },
+					],
+				},
+			]),
+		).join("");
+
+		expect(output).toBe(
+			"\n⚠️  Additionally found 1 language report:\n\nsrc/b.ts - Cannot find module 'b'.\n\n",
+		);
+	});
+
+	it("renders nothing without language reports", () => {
+		expect(
+			Array.from(
+				presentLanguageReports([
+					{
+						file: { filePath: "src/first.json", text: "{}" },
+						languageReports: [],
+					},
 				]),
 			),
-		).toBe(
-			[
-				"\n⚠️  Additionally found 3 language reports:\n\n",
-				"Cannot find module 'a'.\n",
-				"Type 'string' is not assignable to type 'number'.\n",
-				"Cannot find name 'c'.\n",
-				"\n",
-			].join(""),
-		);
+		).toEqual([]);
 	});
 });

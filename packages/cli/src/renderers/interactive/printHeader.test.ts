@@ -1,8 +1,9 @@
-import { stripVTControlCharacters } from "node:util";
-
 import { afterEach, describe, expect, it, vi } from "vitest";
+import ansiSerializer from "vitest-ansi-serializer";
 
 import { printHeader } from "./printHeader.ts";
+
+expect.addSnapshotSerializer(ansiSerializer);
 
 describe("printHeader", () => {
 	afterEach(() => {
@@ -15,10 +16,8 @@ describe("printHeader", () => {
 		vi.stubEnv("NODE_DISABLE_COLORS", undefined);
 		const output = printHeader(2, 12);
 
-		expect(stripVTControlCharacters(output)).toBe(
-			"📌 Displaying Flint reports in --interactive mode (file 3 of 12).",
+		expect(output).toMatchInlineSnapshot(
+			`"[38;2;170;187;238m📌 Displaying Flint reports in </fg>[38;2;187;204;255m--interactive</fg>[38;2;170;187;238m mode (file </fg>[38;2;187;204;255m3</fg>[38;2;170;187;238m of </fg>[38;2;170;187;238m12</fg>[38;2;170;187;238m).</fg>"`,
 		);
-		expect(output).toContain("\u001B[38;2;187;204;255m3\u001B[39m");
-		expect(output).toContain("\u001B[38;2;170;187;238m12\u001B[39m");
 	});
 });
