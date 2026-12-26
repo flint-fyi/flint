@@ -1,18 +1,23 @@
 import ignore from "ignore";
 import { dirname, join, relative } from "pathe";
 
+import { normalizePath, pathKey, type PathKey } from "@flint.fyi/utils";
+
 import type { LinterHost } from "../types/host.ts";
+import { relativeWithinDirectory } from "../utils/relativeWithinDirectory.ts";
 
 export type GitignoreFilter = (filePathAbsolute: string) => boolean;
 
 export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
-	const cwd = host.getCurrentDirectory();
-	const matchers = new Map<string, ignore.Ignore | undefined>();
+	const cwd = normalizePath(host.getCurrentDirectory());
+	const caseSensitiveFs = host.isCaseSensitiveFS();
+	const matchers = new Map<PathKey, ignore.Ignore | undefined>();
 	const includedPaths = new Map<string, boolean>();
 
-	function matcherForDirectory(directory: string) {
-		if (matchers.has(directory)) {
-			return matchers.get(directory);
+	function matcherForDirectory(directory: string): ignore.Ignore | undefined {
+		const key = pathKey(directory, caseSensitiveFs);
+		if (matchers.has(key)) {
+			return matchers.get(key);
 		}
 
 		let matcher: ignore.Ignore | undefined;
@@ -20,17 +25,17 @@ export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 		if (host.fileTypeSync(gitignorePath) === "file") {
 			const content = host.readFileSync(gitignorePath);
 			if (content !== undefined) {
-				matcher = ignore().add(content);
+				matcher = ignore({ ignoreCase: !caseSensitiveFs }).add(content);
 			}
 		}
 
-		matchers.set(directory, matcher);
+		matchers.set(key, matcher);
 		return matcher;
 	}
 
-	function isPathIgnored(pathAbsolute: string, isDirectory: boolean) {
+	function isPathIgnored(pathAbsolute: string, isDirectory: boolean): boolean {
 		let directory = dirname(pathAbsolute);
-		while (directory.startsWith(cwd)) {
+		while (true) {
 			const matcher = matcherForDirectory(directory);
 			if (matcher) {
 				const relativePath =
@@ -41,20 +46,29 @@ export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 				}
 			}
 			if (directory === cwd) {
-				break;
+				return false;
 			}
 			directory = dirname(directory);
 		}
-		return false;
 	}
 
 	return (filePathAbsolute: string) => {
-		let current = filePathAbsolute;
+		const path = relativeWithinDirectory(
+			normalizePath(filePathAbsolute),
+			cwd,
+			caseSensitiveFs,
+		);
+		if (!path) {
+			return true;
+		}
+
+		// Preserve cwd's casing so both parent walks stop on an exact match.
+		let current = join(cwd, path);
 		let isDirectory = false;
 		let included = true;
 		const uncheckedPaths: string[] = [];
-		while (current.startsWith(cwd) && current !== cwd) {
-			const key = current + (isDirectory ? "/" : "");
+		while (current !== cwd) {
+			const key = pathKey(current, caseSensitiveFs) + (isDirectory ? "/" : "");
 			const cached = includedPaths.get(key);
 			if (cached !== undefined) {
 				included = cached;

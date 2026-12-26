@@ -871,6 +871,16 @@ describe(createVFSLinterHost, () => {
 			},
 		);
 
+		it("preserves relative paths when lowercasing changes the length of a directory name", async () => {
+			const cwd = "/i\u0307";
+			const host = createVFSLinterHost({ caseSensitive: false, cwd });
+			host.vfsUpsertFile("/İ/.../Index.ts", "");
+
+			await expect(
+				host.glob(["**/*.ts"], { cwd, exclude: [] }),
+			).resolves.toEqual([".../Index.ts"]);
+		});
+
 		it.each(["/", "C:/"])(
 			"preserves root cwd containment for %s",
 			async (cwd) => {
