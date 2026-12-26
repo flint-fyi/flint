@@ -1,90 +1,115 @@
 import ignore from "ignore";
-import { dirname, join, relative } from "pathe";
+import { dirname, join } from "pathe";
 
-import { normalizePath, pathKey, type PathKey } from "@flint.fyi/utils";
+import {
+	normalizePath,
+	nullThrows,
+	pathKey,
+	type PathKey,
+} from "@flint.fyi/utils";
 
 import type { LinterHost } from "../types/host.ts";
 import { relativeWithinDirectory } from "../utils/relativeWithinDirectory.ts";
 
 export type GitignoreFilter = (filePathAbsolute: string) => boolean;
 
+interface DirectoryMatcher {
+	readonly directory: string;
+	readonly rules: ignore.Ignore;
+}
+
+type DirectoryState = IncludedDirectory | { readonly included: false };
+
+interface IncludedDirectory {
+	readonly included: true;
+	readonly matcher: DirectoryMatcher | undefined;
+	readonly parent: IncludedDirectory | undefined;
+}
+
 export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 	const cwd = host.getCurrentDirectory();
 	const caseSensitiveFs = host.isCaseSensitiveFS();
-	const matchers = new Map<PathKey, ignore.Ignore | undefined>();
-	const includedPaths = new Map<string, boolean>();
+	const directories = new Map<PathKey, DirectoryState>();
+	directories.set(pathKey(cwd, caseSensitiveFs), {
+		included: true,
+		matcher: readMatcher(cwd),
+		parent: undefined,
+	});
 
-	function matcherForDirectory(directory: string): ignore.Ignore | undefined {
-		const key = pathKey(directory, caseSensitiveFs);
-		if (matchers.has(key)) {
-			return matchers.get(key);
-		}
-
-		let matcher: ignore.Ignore | undefined;
+	function readMatcher(directory: string): DirectoryMatcher | undefined {
 		const gitignorePath = join(directory, ".gitignore");
-		if (host.fileTypeSync(gitignorePath) === "file") {
-			const content = host.readFileSync(gitignorePath);
-			if (content !== undefined) {
-				matcher = ignore({ ignoreCase: !caseSensitiveFs }).add(content);
-			}
+		if (host.fileTypeSync(gitignorePath) !== "file") {
+			return undefined;
 		}
 
-		matchers.set(key, matcher);
-		return matcher;
+		const content = host.readFileSync(gitignorePath);
+		if (content === undefined) {
+			return undefined;
+		}
+
+		return {
+			directory,
+			rules: ignore({ ignoreCase: !caseSensitiveFs }).add(content),
+		};
 	}
 
-	function isPathIgnored(pathAbsolute: string, isDirectory: boolean): boolean {
-		let directory = dirname(pathAbsolute);
-		while (true) {
-			const matcher = matcherForDirectory(directory);
-			if (matcher) {
-				const relativePath =
-					relative(directory, pathAbsolute) + (isDirectory ? "/" : "");
-				const result = matcher.test(relativePath);
-				if (result.ignored || result.unignored) {
-					return result.ignored;
-				}
-			}
-			if (directory === cwd) {
-				return false;
-			}
-			directory = dirname(directory);
+	function getDirectoryState(directory: string): DirectoryState {
+		const key = pathKey(directory, caseSensitiveFs);
+		const cached = directories.get(key);
+		if (cached) {
+			return cached;
 		}
+
+		const parent = getDirectoryState(dirname(directory));
+		const state: DirectoryState =
+			parent.included && !isPathIgnored(directory, true, parent)
+				? { included: true, matcher: readMatcher(directory), parent }
+				: { included: false };
+		directories.set(key, state);
+		return state;
+	}
+
+	function isPathIgnored(
+		pathAbsolute: string,
+		isDirectory: boolean,
+		parent: IncludedDirectory,
+	): boolean {
+		for (
+			let current: IncludedDirectory | undefined = parent;
+			current;
+			current = current.parent
+		) {
+			const { matcher } = current;
+			if (!matcher) {
+				continue;
+			}
+
+			// The cached directory may have different casing from this path.
+			const relativePath = nullThrows(
+				relativeWithinDirectory(
+					pathAbsolute,
+					matcher.directory,
+					caseSensitiveFs,
+				),
+				"Expected the .gitignore directory to contain the path",
+			);
+			const result = matcher.rules.test(
+				relativePath + (isDirectory ? "/" : ""),
+			);
+			if (result.ignored || result.unignored) {
+				return result.ignored;
+			}
+		}
+		return false;
 	}
 
 	return (filePathAbsolute: string) => {
-		const path = relativeWithinDirectory(
-			normalizePath(filePathAbsolute),
-			cwd,
-			caseSensitiveFs,
-		);
-		if (!path) {
+		const filePath = normalizePath(filePathAbsolute);
+		if (!relativeWithinDirectory(filePath, cwd, caseSensitiveFs)) {
 			return true;
 		}
 
-		// Preserve cwd's casing so both parent walks stop on an exact match.
-		let current = join(cwd, path);
-		let isDirectory = false;
-		let included = true;
-		const uncheckedPaths: string[] = [];
-		while (current !== cwd) {
-			const key = pathKey(current, caseSensitiveFs) + (isDirectory ? "/" : "");
-			const cached = includedPaths.get(key);
-			if (cached !== undefined) {
-				included = cached;
-				break;
-			}
-			uncheckedPaths.push(key);
-			if (isPathIgnored(current, isDirectory)) {
-				included = false;
-				break;
-			}
-			current = dirname(current);
-			isDirectory = true;
-		}
-		for (const key of uncheckedPaths) {
-			includedPaths.set(key, included);
-		}
-		return included;
+		const parent = getDirectoryState(dirname(filePath));
+		return parent.included && !isPathIgnored(filePath, false, parent);
 	};
 }
