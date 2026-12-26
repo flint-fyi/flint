@@ -429,6 +429,17 @@ describe("createGitignoreFilter", () => {
 		expect(isNotIgnored("/root/src/index.ts")).toBe(true);
 	});
 
+	it("keeps nested overrides local when directories inherit rules", () => {
+		host.vfsUpsertFile("/root/.gitignore", "*.log");
+		host.vfsUpsertFile("/root/src/.gitignore", "");
+		host.vfsUpsertFile("/root/src/utils/.gitignore", "!keep.log");
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/src/utils/helpers/keep.log")).toBe(true);
+		expect(isNotIgnored("/root/src/utils/helpers/debug.log")).toBe(false);
+		expect(isNotIgnored("/root/src/other/keep.log")).toBe(false);
+	});
+
 	it("reuses ancestor rules across differently cased paths on a case-insensitive host", () => {
 		const workspace = createVFSLinterHost({
 			caseSensitive: false,
