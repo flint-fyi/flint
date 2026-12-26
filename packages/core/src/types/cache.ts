@@ -4,6 +4,7 @@ import type { FileReport } from "./reports.ts";
 export interface CacheStorage {
 	configs: Record<string, number>;
 	files: Record<string, FileCacheStorage>;
+	formatter?: FormatterCacheStorage;
 }
 
 export interface FileCacheImpacts {
@@ -23,4 +24,21 @@ export interface FileCacheStorage extends FileCacheImpacts {
 	 * Unix milliseconds (`Date.now()`) of the last time the file was linted.
 	 */
 	timestamp: number;
+}
+
+/**
+ * The formatter that last ran on files, used to tell whether its results still apply.
+ */
+export interface FormatterCacheStorage {
+	/**
+	 * Touch times of files that can change the formatter's output, such as its config files.
+	 */
+	configs: Record<string, number>;
+
+	/**
+	 * Files the formatter needed no changes to, or doesn't support.
+	 */
+	formatted: Set<string>;
+
+	name: string;
 }

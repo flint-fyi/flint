@@ -89,7 +89,7 @@ describe(runCli, () => {
 			  lsp  Starts the Flint language server for editors, communicating over stdin and stdout.
 
 			Options:
-			      --cache-ignore                       Whether to ignore any existing cache data on disk. This will cause a full re-lint of all linted files.
+			      --cache-ignore                       Whether to ignore any existing cache data on disk. This will cause a full re-lint and re-format of all linted files.
 			      --cache-location <path>              The path to the cache file or directory to use.
 			      --fix                                Enables auto-fixing 'fixes' from rule reports.
 			      --fix-suggestions <suggestion>       Enables auto-fixing any number of specific 'suggestions' from rule reports. (repeatable)

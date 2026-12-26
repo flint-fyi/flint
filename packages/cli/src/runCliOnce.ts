@@ -3,6 +3,7 @@ import { debugForFile } from "debug-for-file";
 import {
 	runConfig,
 	runConfigFixing,
+	writeToCache,
 	type LinterHost,
 	type LintResults,
 } from "@flint.fyi/core";
@@ -39,22 +40,39 @@ export async function runCliOnce(
 
 	const skipLanguageReports = values["skip-language-reports"] ?? false;
 
+	const cacheLocation =
+		values["cache-location"] || configDefinition.cacheLocation;
+
 	const lintResults = await (values.fix
 		? runConfigFixing(configDefinition, host, {
-				cacheLocation: values["cache-location"],
+				cacheLocation,
 				ignoreCache,
 				requestedSuggestions: new Set(values["fix-suggestions"]),
+				skipCacheWrite: true,
 				skipLanguageReports,
 			})
 		: runConfig(configDefinition, host, {
-				cacheLocation: values["cache-location"],
+				cacheLocation,
 				ignoreCache,
+				skipCacheWrite: true,
 				skipLanguageReports,
 			}));
+
+	// Taken before the formatter can write to files, so the next run re-lints them.
+	const lintedTimestamp = Date.now();
 
 	const exitCode = await renderCliResults(host, lintResults, renderer, values, {
 		ignoreCache,
 		startTime,
+		writeCache: async (formatter) => {
+			await writeToCache(
+				host,
+				configDefinition.filePath,
+				lintResults,
+				cacheLocation,
+				{ formatter, timestamp: lintedTimestamp },
+			);
+		},
 	});
 
 	return { exitCode, lintResults };

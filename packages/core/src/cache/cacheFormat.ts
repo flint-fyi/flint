@@ -4,7 +4,7 @@ import z from "zod/v4";
 import { nullThrows } from "@flint.fyi/utils";
 
 import packageJson from "../../package.json" with { type: "json" };
-import type { CacheStorage } from "../types/cache.ts";
+import type { CacheStorage, FormatterCacheStorage } from "../types/cache.ts";
 import { jsonCodec } from "../utils/codecs.ts";
 import { cacheStorageSchemaObject } from "./cacheSchema.ts";
 
@@ -17,6 +17,7 @@ interface StoredCache {
 	configs: StoredConfig[];
 	files: StoredFile[];
 	flintCoreVersion: string;
+	formatter?: StoredFormatter;
 	pathLists: StoredPathList[];
 	paths: StoredPath[];
 }
@@ -29,6 +30,10 @@ type StoredFile = [
 	dependenciesPathList: number,
 	metadata?: Record<string, unknown>,
 ];
+
+interface StoredFormatter extends Omit<FormatterCacheStorage, "formatted"> {
+	formatted: number[];
+}
 
 type StoredPath = [prefix: number, suffix: string];
 
@@ -106,6 +111,7 @@ function hasValidReferences(stored: StoredCache): boolean {
 	}
 	return (
 		stored.configs.every(([path]) => isPath(path)) &&
+		(stored.formatter?.formatted.every(isPath) ?? true) &&
 		stored.files.every(
 			([path, , dependencies]) => isPath(path) && isPathList(dependencies),
 		)
@@ -125,6 +131,13 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 			]),
 		),
 		flintCoreVersion: z.literal(packageJson.version),
+		formatter: z
+			.object({
+				configs: z.record(z.string(), z.number()),
+				formatted: z.array(referenceSchema),
+				name: z.string(),
+			})
+			.exactOptional(),
 		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
 	})
@@ -172,6 +185,16 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 				},
 			]),
 		),
+		...(stored.formatter && {
+			formatter: {
+				...stored.formatter,
+				formatted: new Set(
+					stored.formatter.formatted.map((path) =>
+						nullThrows(paths[path], "Cached formatted path exists"),
+					),
+				),
+			},
+		}),
 	};
 }
 
@@ -197,6 +220,10 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 	const configs = Object.entries(storage.configs).map(
 		([path, timestamp]): StoredConfig => [pathTable.getId(path), timestamp],
 	);
+	const formatter = storage.formatter && {
+		...storage.formatter,
+		formatted: Array.from(storage.formatter.formatted, pathTable.getId),
+	};
 
 	// Sorting path lists lets each one share a longer prefix with the one before it.
 	const sortedPathLists = pathListTable.values
@@ -232,6 +259,7 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			},
 		),
 		flintCoreVersion: packageJson.version,
+		...(formatter && { formatter }),
 		pathLists: sortedPathLists.map(({ pathIds }, index): StoredPathList => {
 			const sharedLength = countSharedPrefix(
 				sortedPathLists[index - 1]?.pathIds ?? [],

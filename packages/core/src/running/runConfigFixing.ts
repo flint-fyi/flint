@@ -15,6 +15,7 @@ export interface RunConfigFixingOptions {
 	cacheLocation?: string | undefined;
 	ignoreCache: boolean;
 	requestedSuggestions: Set<string>;
+	skipCacheWrite?: boolean | undefined;
 	skipLanguageReports: boolean;
 }
 
@@ -25,6 +26,7 @@ export async function runConfigFixing(
 		cacheLocation,
 		ignoreCache,
 		requestedSuggestions,
+		skipCacheWrite,
 		skipLanguageReports,
 	}: RunConfigFixingOptions,
 ): Promise<LintResultsWithChanges> {
@@ -62,12 +64,14 @@ export async function runConfigFixing(
 
 		if (!fixedFilePaths.length) {
 			log("No file changes found, stopping.");
-			await writeToCache(
-				host,
-				configDefinition.filePath,
-				lintResults,
-				cacheLocation || configDefinition.cacheLocation,
-			);
+			if (!skipCacheWrite) {
+				await writeToCache(
+					host,
+					configDefinition.filePath,
+					lintResults,
+					cacheLocation || configDefinition.cacheLocation,
+				);
+			}
 			return { ...lintResults, changed };
 		}
 
@@ -80,6 +84,7 @@ export async function runConfigFixing(
 			const finalLintResults = await runConfig(configDefinition, host, {
 				cacheLocation,
 				ignoreCache: true,
+				skipCacheWrite,
 				skipLanguageReports,
 			});
 			return { ...finalLintResults, changed };

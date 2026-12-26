@@ -2,19 +2,27 @@ import { debugForFile } from "debug-for-file";
 
 import { nullThrows, pathKey } from "@flint.fyi/utils";
 
-import type { FileCacheStorage } from "../types/cache.ts";
+import type {
+	FileCacheStorage,
+	FormatterCacheStorage,
+} from "../types/cache.ts";
 import type { LinterHost } from "../types/host.ts";
 import { cacheStorageSchema } from "./cacheFormat.ts";
 import { getCacheFilePath } from "./getCacheFilePath.ts";
 
 const log = debugForFile(import.meta.url);
 
+export interface CachedResults {
+	files: Map<string, FileCacheStorage>;
+	formatter: FormatterCacheStorage | undefined;
+}
+
 export async function readFromCache(
 	host: LinterHost,
 	allFilePaths: Set<string>,
 	configFilePath: string,
 	cacheLocation: string | undefined,
-): Promise<Map<string, FileCacheStorage> | undefined> {
+): Promise<CachedResults | undefined> {
 	const cacheFilePath = getCacheFilePath(cacheLocation);
 	const rawCacheString = await host.readFile(cacheFilePath);
 
@@ -120,7 +128,7 @@ export async function readFromCache(
 		cached.size,
 		allFilePaths.size,
 	);
-	return cached;
+	return { files: cached, formatter: cache.formatter };
 
 	async function getDependencyTouchTime(dependency: string) {
 		if (dependencyTouchTimes.has(dependency)) {

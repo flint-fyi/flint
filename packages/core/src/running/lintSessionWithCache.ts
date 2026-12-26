@@ -19,7 +19,7 @@ export async function lintSessionWithCache(
 		skipLanguageReports = false,
 	}: LintSessionWithCacheOptions,
 ): Promise<LintResults> {
-	const cached = ignoreCache
+	const cachedResults = ignoreCache
 		? undefined
 		: await readFromCache(
 				host,
@@ -28,6 +28,7 @@ export async function lintSessionWithCache(
 				cacheLocation,
 			);
 
+	const cached = cachedResults?.files;
 	if (cached) {
 		session.restoreCachedResults(
 			new Map(
@@ -52,6 +53,12 @@ export async function lintSessionWithCache(
 		allFilePaths: session.allFilePaths,
 		allFileResults: new Map(session.storedResults),
 		cached,
+		cachedFormatter: cachedResults?.formatter && {
+			...cachedResults.formatter,
+			formatted: cachedResults.formatter.formatted.intersection(
+				cachedResults.files,
+			),
+		},
 		ruleCount: session.ruleCount,
 	};
 }
