@@ -273,28 +273,7 @@ export function PlaygroundConfigEditor({
 				</pre>
 			</details>
 			<section aria-labelledby={`${id}-rules`}>
-				<div className={styles.heading}>
-					<h2 id={`${id}-rules`}>Rules</h2>
-					<span className={styles.ruleCount}>
-						<span className={styles.count} role="status">
-							{isFiltering
-								? `${shownRuleCount} of ${ruleCount} rules shown`
-								: `${sum(groups.map((group) => group.enabledCount))} of ${ruleCount} rules enabled`}
-						</span>
-						{isFiltering && (
-							<button
-								className={styles.button}
-								onClick={() => {
-									document.getElementById(`${id}-filter`)?.focus();
-									changeFilters("", "all");
-								}}
-								type="button"
-							>
-								Clear filters
-							</button>
-						)}
-					</span>
-				</div>
+				<h2 id={`${id}-rules`}>Rules</h2>
 				<div className={styles.filters} id={`${id}-filters`}>
 					<input
 						aria-label="Filter rules"
@@ -326,6 +305,25 @@ export function PlaygroundConfigEditor({
 						<option value="disabled">Disabled</option>
 						<option value="overridden">Overridden ({overriddenCount})</option>
 					</select>
+				</div>
+				<div className={styles.ruleCount}>
+					<span className={styles.count} role="status">
+						{isFiltering
+							? `${shownRuleCount} of ${ruleCount} rules shown`
+							: `${sum(groups.map((group) => group.enabledCount))} of ${ruleCount} rules enabled`}
+					</span>
+					{isFiltering && (
+						<button
+							className={styles.button}
+							onClick={() => {
+								document.getElementById(`${id}-filter`)?.focus();
+								changeFilters("", "all");
+							}}
+							type="button"
+						>
+							Clear filters
+						</button>
+					)}
 				</div>
 				{groups.map(
 					({ enabledCount, plugin, rules }) =>
