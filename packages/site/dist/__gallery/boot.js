@@ -33,7 +33,9 @@
 
 	const current = { id: "0-current", n: 0, name: "Current site", notes: "The site as it is today.", pages: [], round: "Baseline" };
 	const all = [current, ...themes];
-	// Takes a slug, a number, or an older link's number and slug, where only the slug still holds.
+	// Links show the number and the slug. If the number has changed since, the slug decides.
+	const linkName = (theme) => (theme === current ? theme.id : `${theme.n}-${theme.id}`);
+	// Takes a link's number and slug, or either one alone.
 	const find = (key) =>
 		/^\d+$/.test(key)
 			? all.find((theme) => theme.n === Number(key))
@@ -69,14 +71,14 @@
 
 	function urlFor(nextTheme, path = pagePath) {
 		const nextParams = new URLSearchParams(location.search);
-		nextParams.set("theme", nextTheme.id);
+		nextParams.set("theme", linkName(nextTheme));
 		return `${path}?${nextParams}`;
 	}
 
 	// Keeps ?theme= in the URL while following the site's links, and opens a theme's own copy of a page.
 	const owner = chain.findLast((entry) => entry.pages.includes(pagePath));
 	const pathname = owner ? `/__gallery/themes/${owner.id}/pages${pagePath}` : pagePath;
-	if (found && (params.get("theme") !== theme.id || (location.pathname !== new URL(pathname, location.href).pathname && (owner || override)))) {
+	if (found && (params.get("theme") !== linkName(theme) || (location.pathname !== new URL(pathname, location.href).pathname && (owner || override)))) {
 		location.replace(urlFor(theme, pathname) + location.hash);
 	}
 
