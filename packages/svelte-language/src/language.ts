@@ -33,34 +33,28 @@ export const svelteLanguage: VolarLanguage<SvelteServices> =
 				);
 				const source: SourceFileWithLineMap = { text: sourceText };
 				const virtualCode = sourceScript.generated.root;
-				let ast: AST.Root;
 				const reports: LanguageReports = [];
+				const codegenReport = virtualCodeReports.get(virtualCode);
+				if (codegenReport != null) {
+					reports.push(codegenReport);
+				}
+
+				let ast: AST.Root;
 				try {
 					ast = parse(sourceText, {
 						loose: true,
 						modern: true,
 					});
 				} catch (error) {
-					reports.push(errorToLanguageReport(sourceFile.fileName, error));
-					ast = {
-						comments: [],
-						css: null,
-						end: 0,
-						fragment: {
-							nodes: [],
-							type: "Fragment",
+					reports.unshift(errorToLanguageReport(sourceFile.fileName, error));
+					return {
+						firstStatementPosition: sourceText.length,
+						getLanguageReports() {
+							return reports;
 						},
-						instance: null,
-						module: null,
-						options: null,
-						start: 0,
-						type: "Root",
 					};
 				}
-				const codegenReport = virtualCodeReports.get(virtualCode);
-				if (codegenReport != null) {
-					reports.push(codegenReport);
-				}
+
 				return {
 					directives: extractDirectives(ast, source),
 					extraContext: {
