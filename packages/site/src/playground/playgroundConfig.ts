@@ -17,6 +17,27 @@ export const defaultPlaygroundConfig: PlaygroundConfig = {
 	ts: { presets: ["logical", "stylistic"], rules: {} },
 };
 
+/**
+ * Removes a rule's own setting, so its plugin's presets decide whether it runs.
+ */
+export function clearPlaygroundRule(
+	config: PlaygroundConfig,
+	pluginId: PlaygroundPluginId,
+	ruleId: string,
+): PlaygroundConfig {
+	const pluginConfig = config[pluginId];
+
+	return {
+		...config,
+		[pluginId]: {
+			...pluginConfig,
+			rules: Object.fromEntries(
+				Object.entries(pluginConfig.rules).filter(([id]) => id !== ruleId),
+			),
+		},
+	};
+}
+
 export function isDefaultPlaygroundConfig(config: PlaygroundConfig): boolean {
 	return playgroundPluginIds.every((pluginId) => {
 		const defaultPresets = defaultPlaygroundConfig[pluginId].presets;
@@ -105,19 +126,17 @@ export function setPlaygroundRule(
 	rule: PlaygroundRule,
 	isEnabled: boolean,
 ): PlaygroundConfig {
-	const pluginConfig = config[pluginId];
-	const otherRules = Object.fromEntries(
-		Object.entries(pluginConfig.rules).filter(([id]) => id !== rule.id),
-	);
+	const cleared = clearPlaygroundRule(config, pluginId, rule.id);
+
+	if (isEnabled === isInEnabledPreset(cleared[pluginId], rule)) {
+		return cleared;
+	}
 
 	return {
-		...config,
+		...cleared,
 		[pluginId]: {
-			...pluginConfig,
-			rules:
-				isEnabled === isInEnabledPreset(pluginConfig, rule)
-					? otherRules
-					: { ...otherRules, [rule.id]: isEnabled },
+			...cleared[pluginId],
+			rules: { ...cleared[pluginId].rules, [rule.id]: isEnabled },
 		},
 	};
 }

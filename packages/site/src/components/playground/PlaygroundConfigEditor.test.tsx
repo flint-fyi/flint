@@ -50,6 +50,7 @@ function getCheckbox(name: string): HTMLInputElement {
 
 function renderEditor(
 	config: PlaygroundConfig = defaultPlaygroundConfig,
+	ruleId?: string,
 ): Mock<(config: PlaygroundConfig) => void> {
 	const onChange = vi.fn<(config: PlaygroundConfig) => void>();
 
@@ -58,6 +59,7 @@ function renderEditor(
 			config={config}
 			onChange={onChange}
 			plugins={plugins}
+			ruleRequest={{ ruleId }}
 		/>,
 	);
 
@@ -87,7 +89,7 @@ describe(PlaygroundConfigEditor, () => {
 		fireEvent.click(
 			within(screen.getByRole("group", { name: "TypeScript" })).getByRole(
 				"checkbox",
-				{ name: "logicalStrict" },
+				{ name: /^logicalStrict/ },
 			),
 		);
 
@@ -138,7 +140,7 @@ describe(PlaygroundConfigEditor, () => {
 
 		expect(screen.getAllByRole("listitem")).toHaveLength(1);
 		expect(getCheckbox("json/keyDuplicates")).toBeDefined();
-		expect(screen.getByRole("status").textContent).toBe("1 of 3 rules");
+		expect(screen.getByRole("status").textContent).toBe("1 of 3 rules shown");
 
 		fireEvent.change(filter, { target: { value: "empty functions" } });
 
@@ -146,7 +148,138 @@ describe(PlaygroundConfigEditor, () => {
 
 		fireEvent.change(filter, { target: { value: "nothing" } });
 
-		expect(screen.getByText("No rules match that filter.")).toBeDefined();
+		expect(screen.getByText("No rules match.")).toBeDefined();
+
+		fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+
+		expect(screen.getAllByRole("listitem")).toHaveLength(3);
+		expect(document.activeElement).toBe(filter);
+	});
+
+	it("shows only a requested rule until the filter changes", () => {
+		renderEditor(defaultPlaygroundConfig, "ts/emptyFunctions");
+		const filter = screen.getByRole<HTMLInputElement>("searchbox", {
+			name: "Filter rules",
+		});
+
+		expect(filter.value).toBe("ts/emptyFunctions");
+		expect(screen.getAllByRole("listitem")).toHaveLength(1);
+
+		fireEvent.change(filter, { target: { value: "ts/" } });
+
+		expect(screen.getAllByRole("listitem")).toHaveLength(2);
+	});
+
+	it("keeps a rule listed and focused when a change takes it out of the shown rules", () => {
+		const onChange = vi.fn<(config: PlaygroundConfig) => void>();
+		const { rerender } = render(
+			<PlaygroundConfigEditor
+				config={defaultPlaygroundConfig}
+				onChange={onChange}
+				plugins={plugins}
+			/>,
+		);
+		const rulesToShow = screen.getByRole("combobox", { name: "Rules to show" });
+
+		fireEvent.change(rulesToShow, { target: { value: "enabled" } });
+		fireEvent.click(getCheckbox("ts/debuggerStatements"));
+		rerender(
+			<PlaygroundConfigEditor
+				config={onChange.mock.calls[0][0]}
+				onChange={onChange}
+				plugins={plugins}
+			/>,
+		);
+
+		expect(getCheckbox("ts/debuggerStatements").checked).toBe(false);
+
+		fireEvent.change(rulesToShow, { target: { value: "disabled" } });
+		fireEvent.change(rulesToShow, { target: { value: "enabled" } });
+
+		expect(
+			screen.queryByRole("checkbox", { name: "ts/debuggerStatements" }),
+		).toBeNull();
+	});
+
+	it("opens a closed plugin when the shown rules change", () => {
+		renderEditor();
+		const heading = screen.getByRole("heading", { name: "TypeScript" });
+
+		fireEvent.click(heading);
+		fireEvent.change(screen.getByRole("combobox", { name: "Rules to show" }), {
+			target: { value: "disabled" },
+		});
+
+		expect(
+			screen.getByRole("heading", { name: "TypeScript" }).closest("details")
+				?.open,
+		).toBe(true);
+	});
+
+	it("shows only enabled, disabled, or overridden rules", () => {
+		renderEditor({
+			...defaultPlaygroundConfig,
+			ts: { presets: ["logical"], rules: { debuggerStatements: false } },
+		});
+		const rulesToShow = screen.getByRole("combobox", { name: "Rules to show" });
+
+		expect(screen.getByRole("status").textContent).toBe("1 of 3 rules enabled");
+
+		fireEvent.change(rulesToShow, { target: { value: "enabled" } });
+
+		expect(screen.getAllByRole("listitem")).toHaveLength(1);
+		expect(getCheckbox("json/keyDuplicates")).toBeDefined();
+
+		fireEvent.change(rulesToShow, { target: { value: "disabled" } });
+
+		expect(screen.getAllByRole("listitem")).toHaveLength(2);
+
+		fireEvent.change(rulesToShow, { target: { value: "overridden" } });
+
+		expect(
+			screen.getByRole("option", { name: "Overridden (1)" }),
+		).toBeDefined();
+		expect(screen.getAllByRole("listitem")).toHaveLength(1);
+		expect(getCheckbox("ts/debuggerStatements")).toBeDefined();
+	});
+
+	it("counts the rules in each preset and the enabled rules of each plugin", () => {
+		renderEditor();
+
+		expect(
+			screen.getByRole("checkbox", { name: "logicalStrict 2 rules" }),
+		).toBeDefined();
+		expect(screen.getByText("1 of 2 enabled")).toBeDefined();
+	});
+
+	it("describes a rule by its presets, and by its own setting when it has one", () => {
+		const onChange = renderEditor({
+			...defaultPlaygroundConfig,
+			ts: { presets: ["logical"], rules: { debuggerStatements: false } },
+		});
+
+		expect(
+			getCheckbox("ts/debuggerStatements").getAttribute("aria-describedby"),
+		).toContain(screen.getByText(/Turned off here/).parentElement?.id);
+		expect(screen.getByText("In logicalStrict")).toBeDefined();
+
+		fireEvent.click(
+			screen.getByRole("button", {
+				name: "Use presets for ts/debuggerStatements",
+			}),
+		);
+
+		expect(onChange.mock.calls[0][0].ts.rules).toEqual({});
+		expect(document.activeElement).toBe(getCheckbox("ts/debuggerStatements"));
+	});
+
+	it("hides a plugin's rules when its heading is closed", () => {
+		renderEditor();
+		const heading = screen.getByRole("heading", { name: "TypeScript" });
+
+		fireEvent.click(heading);
+
+		expect(heading.closest("details")?.open).toBe(false);
 	});
 
 	it("shows the config file for the config", () => {
@@ -175,13 +308,14 @@ describe(PlaygroundConfigEditor, () => {
 		expect(writeText.mock.calls[0][0]).toContain("ts.presets.logical");
 	});
 
-	it("only allows resetting a config that isn't the default one", () => {
-		renderEditor();
+	it("only resets a config that isn't the default one", () => {
+		const onDefaultChange = renderEditor();
+		const resetButton = screen.getByRole("button", { name: "Reset config" });
 
-		expect(
-			screen.getByRole<HTMLButtonElement>("button", { name: "Reset config" })
-				.disabled,
-		).toBe(true);
+		fireEvent.click(resetButton);
+
+		expect(resetButton.getAttribute("aria-disabled")).toBe("true");
+		expect(onDefaultChange).not.toHaveBeenCalled();
 
 		cleanup();
 		const onChange = renderEditor({

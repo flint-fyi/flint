@@ -84,6 +84,7 @@
 	justify-content: space-between;
 	min-block-size: 2.75rem;
 	padding: 0.375rem 0.5rem;
+	position: relative;
 }
 
 .fileTitle {
@@ -110,14 +111,29 @@
 
 .views {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 0.25rem;
+}
+
+.customized {
+	background: currentColor;
+	block-size: 0.375rem;
+	border-radius: 50%;
+	display: inline-block;
+	inline-size: 0.375rem;
+	margin-inline-start: 0.375rem;
+	vertical-align: middle;
 }
 
 .pending {
 	animation: fadeIn 200ms ease-out 300ms backwards;
+	background: var(--sl-color-gray-7, var(--sl-color-black));
 	color: var(--sl-color-gray-3);
 	font-size: var(--sl-text-xs);
-	padding-inline-end: 0.5rem;
+	inset-inline-end: 0.5rem;
+	padding-inline: 0.5rem;
+	pointer-events: none;
+	position: absolute;
 }
 
 .viewButton {
@@ -209,7 +225,7 @@
 	color: var(--sl-color-white);
 }
 
-.viewButton[aria-pressed="true"] {
+.viewButton[aria-selected="true"] {
 	background: var(--sl-color-accent-low);
 	border-color: var(--sl-color-accent);
 	color: var(--sl-color-accent-high);

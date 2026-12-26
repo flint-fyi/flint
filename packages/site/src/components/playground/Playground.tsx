@@ -1,20 +1,32 @@
+import { getPlaygroundFilePluginIds } from "~/playground/getPlaygroundFilePluginIds.ts";
 import { getPlaygroundParser } from "~/playground/getPlaygroundParser.ts";
 import { initialFiles } from "~/playground/initialFiles.ts";
 import {
 	defaultPlaygroundConfig,
 	isDefaultPlaygroundConfig,
+	isPlaygroundRuleEnabled,
 } from "~/playground/playgroundConfig.ts";
 import type {
 	PlaygroundFileResult,
 	PlaygroundPlugin,
 	PlaygroundRange,
 } from "~/playground/types.ts";
-import { useEffect, useRef, useState, type JSX } from "react";
+import {
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type JSX,
+} from "react";
 
 import { getPlaygroundFileType, playgroundParserNames } from "./fileTypes.ts";
 import styles from "./Playground.module.css";
 import { PlaygroundAst } from "./PlaygroundAst.tsx";
-import { PlaygroundConfigEditor } from "./PlaygroundConfigEditor.tsx";
+import {
+	PlaygroundConfigEditor,
+	type PlaygroundRuleRequest,
+} from "./PlaygroundConfigEditor.tsx";
 import { PlaygroundEditor } from "./PlaygroundEditor.tsx";
 import { PlaygroundFiles } from "./PlaygroundFiles.tsx";
 import type { PlaygroundIcons } from "./PlaygroundIcons.ts";
@@ -45,6 +57,7 @@ export function Playground({
 	...icons
 }: PlaygroundProps): JSX.Element {
 	const [config, setConfig] = useState(defaultPlaygroundConfig);
+	const [configRequest, setConfigRequest] = useState<PlaygroundRuleRequest>();
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFileName, setActiveFileName] = useState(initialActiveFileName);
 	const [copyStatus, setCopyStatus] = useState<"copied" | "failed">();
@@ -53,7 +66,10 @@ export function Playground({
 	const [view, setView] = useState<PlaygroundView>("reports");
 	const { isPending, response } = usePlaygroundResponse(files, config);
 	const editorRef = useRef<HTMLElement>(null);
+	const outputId = useId();
 	const outputRef = useRef<HTMLElement>(null);
+	const outputScrollRef = useRef<HTMLDivElement>(null);
+	const configScrollTop = useRef(0);
 	const layout = usePlaygroundLayout(editorRef, outputRef);
 
 	useEffect(() => {
@@ -69,6 +85,28 @@ export function Playground({
 			clearTimeout(timeout);
 		};
 	}, [copyStatus]);
+
+	useLayoutEffect(() => {
+		if (outputScrollRef.current) {
+			outputScrollRef.current.scrollTop =
+				view === "config" ? configScrollTop.current : 0;
+		}
+	}, [view]);
+
+	useEffect(() => {
+		const checkbox =
+			configRequest?.ruleId &&
+			outputScrollRef.current?.querySelector<HTMLElement>(
+				`[data-rule="${CSS.escape(configRequest.ruleId)}"]`,
+			);
+		if (!checkbox) {
+			return;
+		}
+
+		checkbox.focus({ focusVisible: true });
+		checkbox.closest("li")?.scrollIntoView({ block: "center" });
+	}, [configRequest]);
+
 	const hash = usePlaygroundHash(
 		{ activeFileName, config, files },
 		files === initialFiles &&
@@ -89,6 +127,33 @@ export function Playground({
 	const activeResult = fileResults[activeFileName];
 	const reports = activeResult?.reports;
 
+	function changeView(newView: PlaygroundView): void {
+		if (view === "config" && outputScrollRef.current) {
+			configScrollTop.current = outputScrollRef.current.scrollTop;
+		}
+
+		if (newView === "config") {
+			setConfigRequest(configRequest ?? {});
+		}
+
+		setView(newView);
+	}
+
+	/**
+	 * Opens the config view, showing only a rule if one is given.
+	 */
+	function configure(ruleId?: string): void {
+		changeView("config");
+
+		if (!ruleId) {
+			document.getElementById(`${outputId}-config`)?.focus();
+			return;
+		}
+
+		configScrollTop.current = 0;
+		setConfigRequest({ ruleId });
+	}
+
 	function selectFile(fileName: string): void {
 		setActiveFileName(fileName);
 		setHasSelectedFile(true);
@@ -96,16 +161,6 @@ export function Playground({
 	}
 
 	function renderOutput(): JSX.Element {
-		if (view === "config") {
-			return (
-				<PlaygroundConfigEditor
-					config={config}
-					onChange={setConfig}
-					plugins={plugins}
-				/>
-			);
-		}
-
 		if (!response) {
 			return <p className={styles.status}>Loading Flint…</p>;
 		}
@@ -125,6 +180,14 @@ export function Playground({
 		if (view === "reports") {
 			return (
 				<PlaygroundReports
+					hasEnabledRules={plugins.some(
+						(plugin) =>
+							getPlaygroundFilePluginIds(activeFileName).includes(plugin.id) &&
+							plugin.rules.some((rule) =>
+								isPlaygroundRuleEnabled(config[plugin.id], rule),
+							),
+					)}
+					onConfigure={configure}
 					onSelect={setSelection}
 					parserName={playgroundParserNames[activeParser]}
 					reports={activeResult.reports}
@@ -261,15 +324,42 @@ export function Playground({
 			<PlaygroundSeparator {...layout.editorSeparator} />
 			<section aria-label="Output" className={styles.pane} ref={outputRef}>
 				<div className={styles.toolbar}>
-					<div aria-label="Output view" className={styles.views} role="group">
+					<div
+						aria-label="Output view"
+						className={styles.views}
+						onKeyDown={(event) => {
+							const index = views.findIndex(([value]) => value === view);
+							const newIndex = {
+								ArrowLeft: (index || views.length) - 1,
+								ArrowRight: (index + 1) % views.length,
+								End: views.length - 1,
+								Home: 0,
+							}[event.key];
+							if (newIndex === undefined) {
+								return;
+							}
+
+							event.preventDefault();
+							changeView(views[newIndex][0]);
+							event.currentTarget
+								.querySelectorAll<HTMLElement>('[role="tab"]')
+								.item(newIndex)
+								.focus();
+						}}
+						role="tablist"
+					>
 						{views.map(([value, label]) => (
 							<button
-								aria-pressed={view === value}
+								aria-controls={`${outputId}-panel`}
+								aria-selected={view === value}
 								className={styles.viewButton}
+								id={`${outputId}-${value}`}
 								key={value}
 								onClick={() => {
-									setView(value);
+									changeView(value);
 								}}
+								role="tab"
+								tabIndex={view === value ? 0 : -1}
 								type="button"
 							>
 								{label}
@@ -283,6 +373,11 @@ export function Playground({
 										{` (${reports?.length ?? 0})`}
 									</span>
 								)}
+								{value === "config" && !isDefaultPlaygroundConfig(config) && (
+									<span className={styles.customized}>
+										<span className="sr-only"> (customized)</span>
+									</span>
+								)}
 							</button>
 						))}
 					</div>
@@ -292,17 +387,31 @@ export function Playground({
 				</div>
 				<div
 					aria-busy={isPending}
-					aria-label={views.find(([value]) => value === view)?.[1]}
+					aria-labelledby={`${outputId}-${view}`}
 					className={styles.output}
-					role="region"
+					id={`${outputId}-panel`}
+					ref={outputScrollRef}
+					role="tabpanel"
 					tabIndex={0}
 				>
-					<div
-						className={styles.outputContent}
-						key={view === "config" ? view : `${activeFileName}:${view}`}
-					>
-						{renderOutput()}
-					</div>
+					{configRequest && (
+						<div className={styles.outputContent} hidden={view !== "config"}>
+							<PlaygroundConfigEditor
+								config={config}
+								onChange={setConfig}
+								plugins={plugins}
+								ruleRequest={configRequest}
+							/>
+						</div>
+					)}
+					{view !== "config" && (
+						<div
+							className={styles.outputContent}
+							key={`${activeFileName}:${view}`}
+						>
+							{renderOutput()}
+						</div>
+					)}
 				</div>
 				<p className="sr-only" role="status">
 					{reports &&

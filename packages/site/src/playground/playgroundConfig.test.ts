@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+	clearPlaygroundRule,
 	defaultPlaygroundConfig,
 	isDefaultPlaygroundConfig,
 	isPlaygroundRuleEnabled,
@@ -20,6 +21,24 @@ const strictRule: PlaygroundRule = {
 	id: "emptyFunctions",
 	presets: ["stylisticStrict"],
 };
+
+describe(clearPlaygroundRule, () => {
+	it("removes a rule's own setting and keeps the others", () => {
+		expect(
+			clearPlaygroundRule(
+				{
+					...defaultPlaygroundConfig,
+					ts: {
+						presets: [],
+						rules: { debuggerStatements: false, emptyFunctions: true },
+					},
+				},
+				"ts",
+				"debuggerStatements",
+			).ts,
+		).toEqual({ presets: [], rules: { emptyFunctions: true } });
+	});
+});
 
 describe(isDefaultPlaygroundConfig, () => {
 	it("returns true for the default presets in another order", () => {
