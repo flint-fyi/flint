@@ -389,6 +389,8 @@ describe(startServer, () => {
 			}),
 		).toMatchObject([
 			{ edit: { changes: { [fileUri]: [{ newText: "renamed", range }] } } },
+			{ title: "Disable renamed for this line" },
+			{ title: "Disable renamed for the entire file" },
 		]);
 	});
 
@@ -512,6 +514,8 @@ describe(startServer, () => {
 					],
 				},
 			},
+			{ title: "Disable renamed for this line" },
+			{ title: "Disable renamed for the entire file" },
 		]);
 	});
 
