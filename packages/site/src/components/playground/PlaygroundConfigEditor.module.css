@@ -199,12 +199,14 @@ select.filter {
 	padding-inline-end: 2rem;
 }
 
+/* The search takes the spare space of a shared row; each fills a row of its own. */
 input.filter {
-	flex: 1 1 12rem;
+	flex: 999 1 8rem;
 }
 
+/* Fits "Overridden (9999)". */
 select.filter {
-	flex-grow: 1;
+	flex: 1 0 calc(15ch + 2.5rem);
 }
 
 /* Keeps keyboard focus out from under the stuck filters. */
