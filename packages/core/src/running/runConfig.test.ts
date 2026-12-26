@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { cacheStorageSchema } from "../cache/cacheFormat.ts";
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
 import { getFileVisitorSubscriptions } from "../languages/groupFileVisitors.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
+import type { LintResults } from "../types/linting.ts";
 import { runConfig } from "./runConfig.ts";
+import { runConfigFixing } from "./runConfigFixing.ts";
 
 const ruleCreator = new RuleCreator({
 	docs: (ruleId) => `https://example.com/${ruleId}`,
@@ -87,7 +90,7 @@ describe(runConfig, () => {
 		};
 		const options = { cacheLocation: "/root/cache.json" };
 		host.vfsUpsertFile(config.filePath, "");
-		host.vfsUpsertFile("package.json", "{}");
+		host.vfsUpsertFile("/root/package.json", "{}");
 		host.vfsUpsertFile("/root/a.ts", "");
 		host.vfsUpsertFile("/root/b.ts", "");
 		await runConfig(config, host, options);
@@ -100,6 +103,162 @@ describe(runConfig, () => {
 		await runConfig(config, host, options);
 		expect(writeFile).toHaveBeenCalledOnce();
 	});
+
+	it.each([
+		{
+			cacheLocation: undefined,
+			configured: undefined,
+			expected: "/Project/node_modules/.cache/flint.json",
+		},
+		{
+			cacheLocation: undefined,
+			configured: "cache",
+			expected: "/Project/cache/flint.json",
+		},
+		{
+			cacheLocation: "cache/results.json",
+			configured: "unused",
+			expected: "/Project/cache/results.json",
+		},
+		{
+			cacheLocation: "/Shared/cache",
+			configured: "unused",
+			expected: "/Shared/cache/flint.json",
+		},
+		{
+			cacheLocation: "/Shared/results.json",
+			configured: undefined,
+			expected: "/Shared/results.json",
+		},
+	])(
+		"uses host-rooted paths for cache location $expected",
+		async ({ cacheLocation, configured, expected }) => {
+			for (const fixing of [false, true]) {
+				const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+				const host = createVFSLinterHost({
+					caseSensitive: false,
+					cwd: "/Project",
+				});
+				expect(host.getCurrentDirectory()).not.toBe(process.cwd());
+				const language = createLanguage<{ text: string }>({
+					about: { name: "test" },
+					createFileFactory: () => ({
+						createFile: (about) => ({
+							about,
+							getFileCacheImpacts: () => ({
+								dependencies: about.filePath.endsWith("a.txt")
+									? ["Data/Dependency.json", "data/dependency.json"]
+									: [],
+								isGlobalDependency: false,
+							}),
+							runFileVisitors({ enter }): void {
+								for (const { services, visitor } of getFileVisitorSubscriptions(
+									enter,
+									"text",
+								) ?? []) {
+									visitor(about.sourceText, services);
+								}
+							},
+							services: {},
+						}),
+					}),
+				});
+				const rule = ruleCreator.createRule(language, {
+					about: { description: "Report source contents", id: "contents" },
+					messages: {
+						contents: { primary: "{{ text }}", secondary: [], suggestions: [] },
+					},
+					setup: (context) => ({
+						visitors: {
+							text(text): void {
+								context.report({
+									data: { text },
+									fix:
+										text === "fix"
+											? {
+													range: { begin: 0, end: text.length },
+													text: "fixed",
+												}
+											: undefined,
+									message: "contents",
+									range: { begin: 0, end: text.length },
+								});
+							},
+						},
+					}),
+				});
+				const config = {
+					...(configured && { cacheLocation: configured }),
+					filePath: "config/../flint.config.ts",
+					use: [{ files: ["*.txt"], rules: [rule] }],
+				};
+				for (const [path, text] of Object.entries({
+					"/Project/a.txt": fixing ? "fix" : "initial",
+					"/Project/b.txt": "control",
+					"/Project/Data/Dependency.json": "{}",
+					"/Project/flint.config.ts": "",
+					"/Project/package.json": "{}",
+				})) {
+					host.vfsUpsertFile(path, text);
+				}
+				const run = (): Promise<LintResults> =>
+					fixing
+						? runConfigFixing(config, host, {
+								cacheLocation,
+								ignoreCache: false,
+								requestedSuggestions: new Set(),
+								skipLanguageReports: false,
+							})
+						: runConfig(config, host, { cacheLocation });
+				const initial = await run();
+				expect(
+					initial.allFileResults.get("/Project/a.txt")?.reports[0]?.data,
+				).toEqual({ text: fixing ? "fixed" : "initial" });
+				expect(host.readFileSync("/Project/a.txt")).toBe(
+					fixing ? "fixed" : "initial",
+				);
+				expect(
+					initial.allFileResults.get("/Project/a.txt")?.dependencies,
+				).toEqual(new Set(["/Project/Data/Dependency.json"]));
+				const storage = cacheStorageSchema.decode(
+					host.readFileSync(expected) ?? "",
+				);
+				expect(Object.keys(storage.configs).toSorted()).toEqual([
+					"/Project/flint.config.ts",
+					"/Project/package.json",
+				]);
+				expect(config.filePath).toBe("config/../flint.config.ts");
+				expect((await run()).cached?.size).toBe(2);
+				for (const [path, expectedCached] of [
+					["/Project/a.txt", ["/Project/b.txt"]],
+					["/Project/Data/Dependency.json", ["/Project/b.txt"]],
+					["/Project/flint.config.ts", []],
+					["/Project/package.json", []],
+				] as const) {
+					clock.mockReturnValue(Date.now() + 1000);
+					host.vfsUpsertFile(path, "changed");
+					const changed = await run();
+					expect(Array.from(changed.cached?.keys() ?? [])).toEqual(
+						expectedCached,
+					);
+					expect(
+						changed.allFileResults.get("/Project/a.txt")?.reports[0]?.data,
+					).toEqual({ text: "changed" });
+					expect(
+						changed.allFileResults.get("/Project/b.txt")?.reports[0]?.data,
+					).toEqual({ text: "control" });
+					expect((await run()).cached?.size).toBe(2);
+				}
+				expect(
+					host
+						.vfsListFiles()
+						.keys()
+						.every((path) => path.startsWith("/")),
+				).toBe(true);
+				clock.mockRestore();
+			}
+		},
+	);
 
 	it.each(["changed", "deleted"])(
 		"re-lints unrelated files when a global declaration is %s after a cache hit",
@@ -160,8 +319,7 @@ describe(runConfig, () => {
 			};
 			const options = { cacheLocation: "/root/cache.json" };
 			host.vfsUpsertFile(config.filePath, "");
-			// Cache config validation currently looks up this relative path.
-			host.vfsUpsertFile("package.json", "{}");
+			host.vfsUpsertFile("/root/package.json", "{}");
 			host.vfsUpsertFile(globalPath, "declare const value: string;");
 			host.vfsUpsertFile(unrelatedPath, "value;");
 
