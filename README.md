@@ -37,7 +37,10 @@ For deep dives into Flint, see:
 
 Coming soon.
 
-![Flint in --interactive --watch mode reporting a ts/forInArrays violation and suggesting a for-of loop.](./packages/site/src/assets/blog/what-flint-does-differently/flint-interactive-light.webp)
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="./packages/site/src/assets/blog/what-flint-does-differently/flint-interactive-dark.webp">
+	<img alt="Flint in --interactive --watch mode reporting a ts/forInArrays violation and suggesting a for-of loop." src="./packages/site/src/assets/blog/what-flint-does-differently/flint-interactive-light.webp">
+</picture>
 
 ## Development
 
