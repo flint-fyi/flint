@@ -4,6 +4,7 @@ import {
 	getPluginName,
 	getRuleAbout,
 	getRuleAboutSafe,
+	getRuleOptions,
 } from "./getRuleAbout.ts";
 
 describe(getPluginName, () => {
@@ -50,5 +51,26 @@ describe(getRuleAboutSafe, () => {
 
 	it("returns undefined for an unknown plugin", () => {
 		expect(getRuleAboutSafe("notAPlugin", "vForKeys")).toBeUndefined();
+	});
+});
+
+describe(getRuleOptions, () => {
+	it("returns a JSON Schema for each of a rule's options", () => {
+		expect(getRuleOptions("ts", "arrayTypes")).toEqual({
+			style: {
+				default: "array",
+				description: expect.any(String),
+				enum: ["array", "array-simple", "generic"],
+				type: "string",
+			},
+		});
+	});
+
+	it("returns no options for a rule without any", () => {
+		expect(getRuleOptions("ts", "debuggerStatements")).toEqual({});
+	});
+
+	it("returns no options for an unknown rule", () => {
+		expect(getRuleOptions("ts", "notARule")).toEqual({});
 	});
 });

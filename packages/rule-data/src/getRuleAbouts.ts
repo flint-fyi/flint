@@ -1,3 +1,5 @@
+import { toJSONSchema, type ZodType } from "zod/v4";
+
 import { astro } from "@flint.fyi/astro";
 import { browser } from "@flint.fyi/browser";
 import { changesets } from "@flint.fyi/changesets";
@@ -63,4 +65,45 @@ export function getRuleAbouts(): Record<string, RuleAbout> {
 			]),
 		),
 	);
+}
+
+/**
+ * Describes the options of each rule that has any, as JSON Schemas keyed by option name.
+ */
+export function getRuleOptionSchemas(): Record<
+	string,
+	Record<string, Record<string, unknown>>
+> {
+	return Object.fromEntries(
+		Object.entries(plugins).flatMap(([pluginId, plugin]) =>
+			[...plugin.rulesById].flatMap(([ruleId, rule]) =>
+				rule.options
+					? [
+							[
+								getFlintRuleId(pluginId, ruleId),
+								Object.fromEntries(
+									Object.entries(rule.options).map(([name, schema]) => [
+										name,
+										getJsonSchema(schema),
+									]),
+								),
+							],
+						]
+					: [],
+			),
+		),
+	);
+}
+
+function getJsonSchema(schema: unknown): Record<string, unknown> {
+	try {
+		return Object.fromEntries(
+			Object.entries(toJSONSchema(schema as ZodType, { io: "input" })).filter(
+				([key]) => key !== "$schema",
+			),
+		);
+	} catch {
+		// Options can use any Standard Schema, and only Zod's can be described.
+		return {};
+	}
 }
