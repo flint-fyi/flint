@@ -57,7 +57,7 @@ export function createVFSLinterHost(
 		cwd = normalizePath(opts.cwd);
 	} else {
 		baseHost = opts.baseHost;
-		cwd = opts.cwd ?? baseHost.getCurrentDirectory();
+		cwd = normalizePath(opts.cwd ?? baseHost.getCurrentDirectory());
 		caseSensitiveFs = baseHost.isCaseSensitiveFS();
 	}
 

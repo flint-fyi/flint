@@ -9,7 +9,7 @@ import { relativeWithinDirectory } from "../utils/relativeWithinDirectory.ts";
 export type GitignoreFilter = (filePathAbsolute: string) => boolean;
 
 export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
-	const cwd = normalizePath(host.getCurrentDirectory());
+	const cwd = host.getCurrentDirectory();
 	const caseSensitiveFs = host.isCaseSensitiveFS();
 	const matchers = new Map<PathKey, ignore.Ignore | undefined>();
 	const includedPaths = new Map<string, boolean>();
