@@ -16,6 +16,7 @@ import type {
 	LinterHostFileWatcherEvent,
 	VFSLinterHost,
 } from "../types/host.ts";
+import { hashText } from "../utils/hashText.ts";
 
 export type CreateVFSLinterHostOpts =
 	| {
@@ -172,6 +173,25 @@ export function createVFSLinterHost(
 			}
 
 			return found;
+		},
+		async hashFiles(filePaths) {
+			const basePaths: string[] = [];
+			const hashes = new Map<string, string>();
+			await Promise.all(
+				Array.from(new Set(filePaths), async (filePath) => {
+					const file = fileMap.get(pathKey(filePath, caseSensitiveFs));
+					if (file == null) {
+						basePaths.push(filePath);
+						return;
+					}
+					hashes.set(filePath, await hashText(file.content));
+				}),
+			);
+			for (const [filePath, hash] of (await baseHost?.hashFiles(basePaths)) ??
+				[]) {
+				hashes.set(filePath, hash);
+			}
+			return hashes;
 		},
 		isCaseSensitiveFS() {
 			return caseSensitiveFs;

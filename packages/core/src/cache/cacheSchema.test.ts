@@ -11,7 +11,7 @@ describe("cacheStorageSchema decoding", () => {
 		const result = cacheStorageSchemaObject.safeParse({
 			configs: {},
 			files: {
-				"src/index.ts": { isGlobalDependency: false, timestamp: 123 },
+				"src/index.ts": { hash: "h123", isGlobalDependency: false },
 			},
 		});
 
@@ -21,14 +21,15 @@ describe("cacheStorageSchema decoding", () => {
 	it("parses valid cache data", () => {
 		const validCache: CacheStorage = {
 			configs: {
-				"flint.config.ts": 1_234_567_890,
-				"package.json": 1_234_567_890,
+				"flint.config.ts": "h1234567890",
+				"package.json": "h1234567890",
 			},
 			files: {
 				"src/index.ts": {
-					timestamp: 1_234_567_890,
+					hash: "h1234567890",
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.safeDecode(
@@ -105,14 +106,15 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("parses cache with optional file properties", () => {
 		const validCache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
 					dependencies: ["src/utils.ts"],
+					hash: "h123",
 					languageReports: [{ kind: "semantic", text: "Error" }],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.safeDecode(
@@ -125,10 +127,11 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("parses cache with full file data including reports", () => {
 		const validCache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
 					dependencies: ["src/utils.ts"],
+					hash: "h123",
 					languageReports: [
 						{
 							code: "TS1234",
@@ -151,9 +154,9 @@ describe("cacheStorageSchema decoding", () => {
 							},
 						},
 					],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.safeDecode(
@@ -179,9 +182,10 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("parses cache with report containing optional fields", () => {
 		const validCache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -206,9 +210,9 @@ describe("cacheStorageSchema decoding", () => {
 							],
 						},
 					],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.safeDecode(
@@ -221,9 +225,10 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("rejects report with invalid message structure", () => {
 		const invalidCache = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -237,7 +242,6 @@ describe("cacheStorageSchema decoding", () => {
 							},
 						},
 					],
-					timestamp: 123,
 				},
 			},
 		};
@@ -272,9 +276,10 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("rejects report range missing raw field", () => {
 		const invalidCache = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -289,7 +294,6 @@ describe("cacheStorageSchema decoding", () => {
 							},
 						},
 					],
-					timestamp: 123,
 				},
 			},
 		};
@@ -301,9 +305,10 @@ describe("cacheStorageSchema decoding", () => {
 
 	it("rejects data with non-primitive values", () => {
 		const invalidCache = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -319,7 +324,6 @@ describe("cacheStorageSchema decoding", () => {
 							},
 						},
 					],
-					timestamp: 123,
 				},
 			},
 		};
@@ -331,34 +335,41 @@ describe("cacheStorageSchema decoding", () => {
 });
 
 describe("cacheStorageSchema", () => {
-	it("stores each path once", () => {
+	it("stores each path and content hash once", () => {
 		const cache: CacheStorage = {
 			configs: {},
 			files: {
 				"a.ts": {
 					dependencies: ["/shared/a.ts", "/shared/b.ts"],
-					timestamp: 1,
+					hash: "h1",
 				},
 				"b.ts": {
 					dependencies: ["/shared/a.ts", "/shared/b.ts"],
-					timestamp: 2,
+					hash: "h2",
 				},
-				"c.ts": { dependencies: ["/shared/a.ts"], timestamp: 3 },
+				"c.ts": { dependencies: ["/shared/a.ts"], hash: "h3" },
 				"d.ts": {
 					dependencies: ["/shared/b.ts", "/shared/a.ts"],
-					timestamp: 4,
+					hash: "h4",
 				},
 				"emoji-😀.ts": {
 					dependencies: ["/shared/config-😁.json"],
-					timestamp: 6,
+					hash: "h6",
 				},
-				"empty.ts": { dependencies: [], timestamp: 5 },
+				"empty.ts": { dependencies: [], hash: "h5" },
+				"same-a.ts": { hash: "h7" },
+				"same-b.ts": { hash: "h7" },
+			},
+			hashes: {
+				"/shared/a.ts": "same-content",
+				"/shared/b.ts": "same-content",
 			},
 		};
 		const encoded = cacheStorageSchema.encode(cache);
-		const decoded = cacheStorageSchema.decode(encoded);
-		expect(decoded).toEqual(cache);
+		expect(cacheStorageSchema.decode(encoded)).toEqual(cache);
 		expect(encoded.split('"/shared/a.ts"')).toHaveLength(2);
+		expect(encoded.split('"same-content"')).toHaveLength(2);
+		expect(encoded.split('"h7"')).toHaveLength(2);
 	});
 
 	it.each([
@@ -367,22 +378,32 @@ describe("cacheStorageSchema", () => {
 		{ paths: [[1, "a.ts"]] },
 		{ pathLists: [[1, []]] },
 		{ pathLists: [[0, [1]]] },
-		{ files: [[0, 123]] },
-		{ files: [[1, 123, -1]] },
-		{ files: [[0, 123, 1]] },
+		{ files: [[0, 0]] },
+		{ files: [[1, 0, -1]] },
+		{ files: [[0, 1, -1]] },
+		{ files: [[0, 0, 1]] },
+		{ configs: [[1, 0]] },
+		{ configs: [[0, 1]] },
+		{ hashes: undefined },
+		{ hashes: [[1, 0]] },
+		{ hashes: [[0, 1]] },
+		{ contentHashes: undefined },
 	])(
 		"rejects invalid versions, table references and prefixes: %j",
 		(invalid) => {
 			const stored = {
 				configs: [],
-				files: [[0, 123, -1]],
+				contentHashes: ["a"],
+				files: [[0, 0, -1]],
 				flintCoreVersion: packageJson.version,
+				hashes: [],
 				pathLists: [[0, []]],
 				paths: [[0, "a.ts"]],
 			};
 			expect(cacheStorageSchema.decode(JSON.stringify(stored))).toEqual({
 				configs: {},
-				files: { "a.ts": { timestamp: 123 } },
+				files: { "a.ts": { hash: "a" } },
+				hashes: {},
 			});
 			expect(
 				cacheStorageSchema.safeDecode(JSON.stringify({ ...stored, ...invalid }))
@@ -395,7 +416,8 @@ describe("cacheStorageSchema", () => {
 		expect(
 			cacheStorageSchema.safeEncode({
 				configs: {},
-				files: { "a.ts": { dependencies: [123], timestamp: 1 } },
+				files: { "a.ts": { dependencies: [123], hash: "h1" } },
+				hashes: {},
 			} as unknown as CacheStorage).success,
 		).toBe(false);
 	});
@@ -403,14 +425,15 @@ describe("cacheStorageSchema", () => {
 	it("encodes valid cache data to JSON string", () => {
 		const validCache: CacheStorage = {
 			configs: {
-				"flint.config.ts": 1_234_567_890,
-				"package.json": 1_234_567_890,
+				"flint.config.ts": "h1234567890",
+				"package.json": "h1234567890",
 			},
 			files: {
 				"src/index.ts": {
-					timestamp: 1_234_567_890,
+					hash: "h1234567890",
 				},
 			},
+			hashes: {},
 		};
 
 		const encoded = z.encode(cacheStorageSchema, validCache);
@@ -421,12 +444,13 @@ describe("cacheStorageSchema", () => {
 
 	it("decodes valid JSON string to cache data", () => {
 		const validCache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
-					timestamp: 123,
+					hash: "h123",
 				},
 			},
+			hashes: {},
 		};
 		const json = cacheStorageSchema.encode(validCache);
 
@@ -477,12 +501,13 @@ describe("cacheStorageSchema", () => {
 	it("roundtrips cache data correctly", () => {
 		const original: CacheStorage = {
 			configs: {
-				"flint.config.ts": 1_234_567_890,
-				"package.json": 1_234_567_890,
+				"flint.config.ts": "h1234567890",
+				"package.json": "h1234567890",
 			},
 			files: {
 				"src/index.ts": {
 					dependencies: ["src/utils.ts"],
+					hash: "h1234567890",
 					isGlobalDependency: true,
 					languageReports: [
 						{
@@ -506,9 +531,9 @@ describe("cacheStorageSchema", () => {
 							},
 						},
 					],
-					timestamp: 1_234_567_890,
 				},
 			},
+			hashes: {},
 		};
 
 		const encoded = z.encode(cacheStorageSchema, original);
@@ -521,9 +546,10 @@ describe("cacheStorageSchema", () => {
 describe("toSerializableCacheStorage encoding", () => {
 	it("passes through cache with only SuggestionForFile suggestions", () => {
 		const cache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -547,9 +573,9 @@ describe("toSerializableCacheStorage encoding", () => {
 							],
 						},
 					],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.decode(
@@ -570,9 +596,10 @@ describe("toSerializableCacheStorage encoding", () => {
 
 	it("handles cache with no suggestions", () => {
 		const cache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -587,9 +614,9 @@ describe("toSerializableCacheStorage encoding", () => {
 							},
 						},
 					],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.decode(
@@ -604,12 +631,13 @@ describe("toSerializableCacheStorage encoding", () => {
 
 	it("handles cache with no reports", () => {
 		const cache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
-					timestamp: 123,
+					hash: "h123",
 				},
 			},
+			hashes: {},
 		};
 
 		const result = z.decode(
@@ -622,9 +650,10 @@ describe("toSerializableCacheStorage encoding", () => {
 
 	it("produces output that parses against the codec", () => {
 		const cache: CacheStorage = {
-			configs: { "package.json": 123 },
+			configs: { "package.json": "h123" },
 			files: {
 				"src/index.ts": {
+					hash: "h123",
 					reports: [
 						{
 							about: { id: "test-rule" },
@@ -647,9 +676,9 @@ describe("toSerializableCacheStorage encoding", () => {
 							],
 						},
 					],
-					timestamp: 123,
 				},
 			},
+			hashes: {},
 		};
 
 		const serializable = z.decode(

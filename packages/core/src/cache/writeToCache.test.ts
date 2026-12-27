@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
@@ -12,6 +14,7 @@ const configFilePath = "/root/flint.config.ts";
 const filePath = "/root/index.ts";
 const dependencyPath = "/root/dep.ts";
 const about = { id: "test/report", url: "https://example.com/report" };
+const contentHash = createHash("sha256").update("content").digest("base64");
 const range = {
 	begin: { column: 1, line: 0, raw: 1 },
 	end: { column: 3, line: 0, raw: 3 },
@@ -21,6 +24,7 @@ async function roundTrip(
 	reports: FileReport[],
 	languageReports: LanguageReport[] = [],
 	isGlobalDependency?: boolean,
+	hashes?: ReadonlyMap<string, string>,
 ): Promise<FileCacheStorage | undefined> {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 	const allFilePaths = new Set([filePath]);
@@ -43,6 +47,7 @@ async function roundTrip(
 					filePath,
 					{
 						dependencies: new Set([dependencyPath]),
+						hash: contentHash,
 						...(isGlobalDependency !== undefined && { isGlobalDependency }),
 						languageReports,
 						reports,
@@ -50,6 +55,7 @@ async function roundTrip(
 				],
 			]),
 			cached: undefined,
+			...(hashes && { hashes }),
 			ruleCount: 1,
 		},
 		cacheLocation,
@@ -57,7 +63,7 @@ async function roundTrip(
 
 	expect(await host.readFile(cacheLocation)).toEqual(expect.any(String));
 
-	const cached = await readFromCache(
+	const { cached } = await readFromCache(
 		host,
 		allFilePaths,
 		configFilePath,
@@ -68,13 +74,24 @@ async function roundTrip(
 }
 
 describe(writeToCache, () => {
+	it("stores dependency hashes from linting instead of hashing them again", async () => {
+		expect(
+			await roundTrip(
+				[],
+				[],
+				undefined,
+				new Map([[dependencyPath, "hash before an edit during linting"]]),
+			),
+		).toBeUndefined();
+	});
+
 	it.each([undefined, false, true])(
 		"stores the global invalidation flag only when true: %s",
 		async (isGlobalDependency) => {
 			expect(await roundTrip([], [], isGlobalDependency)).toStrictEqual({
 				dependencies: [dependencyPath],
 				...(isGlobalDependency && { isGlobalDependency: true }),
-				timestamp: expect.any(Number),
+				hash: contentHash,
 			});
 		},
 	);
@@ -114,9 +131,9 @@ describe(writeToCache, () => {
 
 		expect(await roundTrip(reports, languageReports)).toEqual({
 			dependencies: [dependencyPath],
+			hash: contentHash,
 			languageReports,
 			reports,
-			timestamp: expect.any(Number),
 		});
 	});
 
@@ -134,6 +151,7 @@ describe(writeToCache, () => {
 
 		expect(await roundTrip(reports)).toEqual({
 			dependencies: [dependencyPath],
+			hash: contentHash,
 			reports: [
 				{
 					about,
@@ -141,7 +159,6 @@ describe(writeToCache, () => {
 					range,
 				},
 			],
-			timestamp: expect.any(Number),
 		});
 	});
 });

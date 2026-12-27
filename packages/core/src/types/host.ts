@@ -26,6 +26,12 @@ export interface LinterHost extends FileSystemWatcher {
 	 * @param options An options bag, wherein you must set the cwd and exclusions.
 	 */
 	glob(patterns: string[], options: LinterHostGlobOptions): Promise<string[]>;
+
+	/**
+	 * Base64 SHA-256 hashes of files' bytes, by path, omitting files that don't exist.
+	 * Paths that reach the same file, such as through links, may share one read.
+	 */
+	hashFiles(filePaths: Iterable<string>): Promise<Map<string, string>>;
 	isCaseSensitiveFS(): boolean;
 	readDirectory(
 		directoryPathAbsolute: string,
