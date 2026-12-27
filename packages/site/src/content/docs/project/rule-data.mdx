@@ -1,0 +1,125 @@
+---
+description: "How to add and update entries in Flint's rule data."
+title: Rule Data
+---
+
+`packages/rule-data/src/data.json` lists every rule Flint implements or plans to implement, along with the equivalent rules in Biome, Deno, ESLint, markdownlint, Oxlint, and Stylelint.
+The site's rule pages, rule tables, and linter comparisons are generated from it.
+
+## Entry Fields
+
+Each entry follows `packages/rule-data/src/data.schema.json`:
+
+- `flint.name`: the Flint rule name, following [Naming Rules](#naming-rules)
+- `flint.plugin`: the Flint plugin the rule belongs to
+- `flint.preset`: the base preset the rule belongs to, described in [Choosing a Preset](#choosing-a-preset)
+- `flint.status`: `"implemented"` once the rule exists in its plugin's `plugin.ts`, or `"skipped"` if Flint won't implement it
+- `biome`, `deno`, `eslint`, `markdownlint`, `oxlint`, `stylelint`: arrays of `{ name, url }` references to equivalent rules in other linters
+- `notes`: a short explanation of anything unusual about the entry, expected for every [skipped rule](#skipping-rules)
+
+An entry without a `status` is a rule Flint plans to implement.
+An entry's `status` should match the rule's plugin: a rule listed in its plugin's `plugin.ts` `rules` is `"implemented"`, whatever `data.json` previously said.
+
+## One Entry per Rule
+
+Each upstream rule should appear in exactly one entry.
+Before adding an entry, search `data.json` for the upstream rule's name and URL in every linter, not only the one you're adding.
+Biome, Oxlint, and Deno often document their rules as equivalent to an ESLint rule; when they do, all of those references belong in the same entry.
+
+When two upstream rules check the same thing under different names, add both references to one entry rather than creating a second entry.
+Biome sometimes reuses one name for rules in different languages, such as its JavaScript and CSS `noIrregularWhitespace` rules, so compare URLs rather than names alone.
+
+### Extension Rules
+
+Some plugins extend a core or TypeScript rule for their framework, such as [`vitest/unbound-method`](https://github.com/vitest-dev/eslint-plugin-vitest/blob/main/docs/rules/unbound-method.md) extending `@typescript-eslint/unbound-method`.
+Map those onto the `ts` entry for the base rule, such as `ts/unboundMethods`, instead of creating a framework-specific entry.
+
+Flint's TypeScript rules also run on the TypeScript code generated for Astro, Svelte, and Vue components.
+Astro, Svelte, and Vue rules that repeat a TypeScript rule for component scripts belong on the `ts` entry, too.
+
+### Rules Covered by TypeScript
+
+Some upstream rules check something TypeScript's type checker already reports.
+If a typed Flint rule covers the same issue, map the upstream rule onto that rule's entry.
+Otherwise, mark the entry as skipped with the note `"Handled by TypeScript."`.
+
+## Naming Rules
+
+Flint rule names are camelCase and follow the principles in [What Flint Does Differently > Standardized Rule Names](/blog/what-flint-does-differently/#standardized-rule-names):
+
+- No abbreviations: `conditionalAssignments`, not `condAssigns`
+- No prefixes such as `no`, `prefer`, `require`, `use`, `enforce`, or `disallow`: `floatingPromises`, not `noFloatingPromises`
+- Plural: `forLoopDirections`, not `forLoopDirection`
+
+Name the code the rule targets, not the change it asks for.
+For example, a rule reporting buttons missing a `type` attribute is `buttonTypePresence`, while a rule reporting invalid `type` values is `buttonTypes`.
+
+### Subject First
+
+Put the subject of the rule first, followed by the property being checked:
+
+- `importDuplicates`, not `duplicateImports`
+- `hexColorValidity`, not `invalidHexColors`
+- `iframeSandboxPresence`, not `missingIframeSandboxes`
+
+The exceptions are `misleading`, `unnecessary`, and `unused`, which come before the subject they describe: `misleadingVoidExpressions`, `unnecessaryBinds`, and `unusedVariables`.
+[Issue #2802](https://github.com/flint-fyi/flint/issues/2802) discusses whether to move `unnecessary` after its subject.
+
+### Preferred Words
+
+Use one word for each concept so related rules sort and search together:
+
+| Preferred      | Instead of                        |
+| -------------- | --------------------------------- |
+| `*Duplicates`  | `*Duplications`                   |
+| `*Presence`    | `missing*`, `required*`           |
+| `*Validity`    | `invalid*`                        |
+| `misleading*`  | `confusing*`                      |
+| `unnecessary*` | `extra*`, `unneeded*`, `useless*` |
+| `unused*`      | `*Uses`                           |
+
+Some existing names predate these conventions.
+Don't copy their wording into new names.
+
+## Choosing a Preset
+
+Set `flint.preset` to the same base preset as the rule's `about.presets`.
+Each strict preset is a superset of its base preset, so a rule in `logical` is also in `logicalStrict`.
+
+- `logical`: reports likely bugs, and applies to most projects whether or not the project cares about the rule's specific area
+- `logicalStrict`: reports likely bugs that projects which do care about that area want to catch
+- `stylistic`: enforces consistency without changing behavior, and applies to most projects
+- `stylisticStrict`: enforces consistency that only projects which care about that style want
+- `sorting`: enforces an order, such as for keys or imports
+- `security` and `securityStrict`: report security issues, split the same way as `logical` and `logicalStrict`
+- `javascript`: reports issues TypeScript already reports in TypeScript files, so it only applies to JavaScript files
+
+Put rules that report correctness issues in a `logical` preset, even when the reports are uncommon.
+See the [TypeScript plugin's presets](/rules/ts/#presets) for how users see each preset.
+
+Skipped entries don't have a `preset`.
+
+## Skipping Rules
+
+Mark an entry as `"status": "skipped"` when Flint won't implement it, and add a `notes` explaining why.
+Reuse an existing note when one fits, such as:
+
+- `"Formatting rule."`: the rule only checks formatting, which is a formatter's job
+- `"Generally handled by parsers."`: parsers already reject the code the rule reports
+- `"Handled by TypeScript."`: see [Rules Covered by TypeScript](#rules-covered-by-typescript)
+- `"Overly opinionated."`: the rule enforces a preference too narrow for a preset
+- `"Superseded by {ruleName}."`: another Flint rule covers the same issue
+
+## Checking Changes
+
+Run these after editing `data.json`:
+
+```shell
+pnpm --filter @flint.fyi/rule-data sort-data --check
+pnpm --filter @flint.fyi/rule-data test
+```
+
+`sort-data` without `--check` sorts the file in place.
+
+Changes to `data.json` need a changeset for `@flint.fyi/rule-data`, as described in [Contributing](/project/contributing/).
+A follow-up that fixes an entry added since the last release doesn't need its own changeset.

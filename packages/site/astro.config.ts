@@ -60,6 +60,7 @@ export default defineConfig({
 										},
 										{ label: "Development", link: "project/development" },
 										{ label: "Maintenance", link: "project/maintenance" },
+										{ label: "Rule Data", link: "project/rule-data" },
 										{ label: "Team", link: "project/team" },
 									],
 									label: "Project",

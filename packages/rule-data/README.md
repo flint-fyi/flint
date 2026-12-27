@@ -6,4 +6,4 @@
 </p>
 
 This is an internal package for Flint.
-Documentation will eventually be added.
+See [Rule Data](https://flint.fyi/project/rule-data) for how to add and update its entries.
