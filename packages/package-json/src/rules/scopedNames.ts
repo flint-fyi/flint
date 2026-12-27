@@ -42,7 +42,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 		},
 	},
 	options: {
-		allowed: z
+		additionallyAllowed: z
 			.array(z.string().regex(scopePattern))
 			.default([])
 			.describe("Additional permitted scopes, each starting with `@`."),
@@ -50,18 +50,19 @@ export default ruleCreator.createRule(jsonLanguage, {
 			.string()
 			.regex(scopePattern)
 			.optional()
-			.describe("The scope to suggest or fix for private packages."),
+			.describe("The scope to suggest when a package name needs to change."),
 	},
 	setup(context) {
 		return {
 			visitors: {
 				Document(node, { options }) {
-					if (!options.preferred && !options.allowed.length) {
+					if (!options.preferred && !options.additionallyAllowed.length) {
 						return;
 					}
 
-					const { name: nameProperty, private: privateProperty } =
-						getPackagePropertiesOfNames(node, ["name", "private"]);
+					const { name: nameProperty } = getPackagePropertiesOfNames(node, [
+						"name",
+					]);
 
 					if (nameProperty?.value.type !== "String") {
 						return;
@@ -79,7 +80,10 @@ export default ruleCreator.createRule(jsonLanguage, {
 					}
 
 					if (!options.preferred) {
-						if (!actualScope || options.allowed.includes(actualScope)) {
+						if (
+							!actualScope ||
+							options.additionallyAllowed.includes(actualScope)
+						) {
 							return;
 						}
 
@@ -96,25 +100,21 @@ export default ruleCreator.createRule(jsonLanguage, {
 					if (
 						actualScope &&
 						(actualScope === options.preferred ||
-							options.allowed.includes(actualScope))
+							options.additionallyAllowed.includes(actualScope))
 					) {
 						return;
 					}
 
-					const isPrivate =
-						privateProperty?.value.type === "Boolean" &&
-						privateProperty.value.value;
 					const range = getNodeRange(nameProperty.value);
-					const change = {
-						range,
-						text: JSON.stringify(
-							`${options.preferred}/${actualScope ? name.slice(slashIndex + 1) : name}`,
-						),
-					};
-					const fix = isPrivate ? change : undefined;
-					const suggestions = isPrivate
-						? undefined
-						: [{ id: "usePreferredScope", ...change }];
+					const suggestions = [
+						{
+							id: "usePreferredScope",
+							range,
+							text: JSON.stringify(
+								`${options.preferred}/${actualScope ? name.slice(slashIndex + 1) : name}`,
+							),
+						},
+					];
 
 					if (actualScope) {
 						context.report({
@@ -122,7 +122,6 @@ export default ruleCreator.createRule(jsonLanguage, {
 								preferred: options.preferred,
 								scope: actualScope,
 							},
-							fix,
 							message: "usePreferredScope",
 							range,
 							suggestions,
@@ -135,7 +134,6 @@ export default ruleCreator.createRule(jsonLanguage, {
 							name,
 							preferred: options.preferred,
 						},
-						fix,
 						message: "missingPreferredScope",
 						range,
 						suggestions,

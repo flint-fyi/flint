@@ -36,12 +36,6 @@ ruleTester.describe(rule, {
 }
 `,
 			options: { preferred: "@team" },
-			output: `
-{
-	"name": "@team/pkg",
-	"private": true
-}
-`,
 			snapshot: `
 {
 	"name": "pkg",
@@ -50,6 +44,17 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
+			suggestions: [
+				{
+					id: "usePreferredScope",
+					updated: `
+{
+	"name": "@team/pkg",
+	"private": true
+}
+`,
+				},
+			],
 		},
 		{
 			code: `
@@ -84,12 +89,6 @@ ruleTester.describe(rule, {
 }
 `,
 			options: { preferred: "@team" },
-			output: `
-{
-	"name": "@team/pkg",
-	"private": true
-}
-`,
 			snapshot: `
 {
 	"name": "@other/pkg",
@@ -98,6 +97,17 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
+			suggestions: [
+				{
+					id: "usePreferredScope",
+					updated: `
+{
+	"name": "@team/pkg",
+	"private": true
+}
+`,
+				},
+			],
 		},
 		{
 			code: `
@@ -105,7 +115,7 @@ ruleTester.describe(rule, {
 	"name": "@other/pkg"
 }
 `,
-			options: { allowed: ["@team"] },
+			options: { additionallyAllowed: ["@team"] },
 			snapshot: `
 {
 	"name": "@other/pkg"
@@ -121,7 +131,7 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
-			options: { allowed: ["@team"] },
+			options: { additionallyAllowed: ["@team"] },
 			snapshot: `
 {
 	"name": "@other/pkg",
@@ -137,7 +147,7 @@ ruleTester.describe(rule, {
 	"name": "@other/pkg"
 }
 `,
-			options: { allowed: ["@partner"], preferred: "@team" },
+			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "@other/pkg"
@@ -162,7 +172,7 @@ ruleTester.describe(rule, {
 	"name": "pkg"
 }
 `,
-			options: { allowed: ["@partner"], preferred: "@team" },
+			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "pkg"
@@ -188,13 +198,7 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
-			options: { allowed: ["@partner"], preferred: "@team" },
-			output: `
-{
-	"name": "@team/pkg",
-	"private": true
-}
-`,
+			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "pkg",
@@ -203,6 +207,17 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
+			suggestions: [
+				{
+					id: "usePreferredScope",
+					updated: `
+{
+	"name": "@team/pkg",
+	"private": true
+}
+`,
+				},
+			],
 		},
 		{
 			code: `
@@ -366,19 +381,19 @@ ruleTester.describe(rule, {
 		},
 		{
 			code: `{ "name": "@partner/pkg" }`,
-			options: { allowed: ["@partner"], preferred: "@team" },
+			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
 		},
 		{
 			code: `{ "name": "@team/pkg" }`,
-			options: { allowed: ["@partner"], preferred: "@team" },
+			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
 		},
 		{
 			code: `{ "name": "@team/pkg" }`,
-			options: { allowed: ["@team"] },
+			options: { additionallyAllowed: ["@team"] },
 		},
 		{
 			code: `{ "name": "pkg" }`,
-			options: { allowed: ["@team"] },
+			options: { additionallyAllowed: ["@team"] },
 		},
 	],
 });
