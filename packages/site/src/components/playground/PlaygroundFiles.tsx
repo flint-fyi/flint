@@ -258,8 +258,8 @@ function FileNameInput({
 							))}
 						</p>
 						<p className={styles.note}>
-							Flint also lints other file types, such as CSS, Markdown, and
-							YAML, that the playground doesn&apos;t support yet.
+							Flint also lints other file types, such as Markdown, that the
+							playground doesn&apos;t support yet.
 						</p>
 					</div>,
 					hintContainer,

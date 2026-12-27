@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 import { unified } from "@astrojs/markdown-remark";
 import react from "@astrojs/react";
 import starlight from "@astrojs/starlight";
@@ -45,6 +47,7 @@ function rehypeEmptyCodeText(): (tree: HastNode) => void {
 }
 
 const astro2tsxStubId = "\0astro2tsx-stub";
+const packageSpecNodeId = "\0package-spec-node";
 
 export default defineConfig({
 	image: {
@@ -258,6 +261,32 @@ export default defineConfig({
 		},
 		worker: {
 			format: "es",
+			plugins: () => [
+				{
+					// The package.json plugin validates dependency specs with npm-package-arg,
+					// which needs these Node.js modules to read file: specs.
+					enforce: "pre",
+					load(id) {
+						return id === packageSpecNodeId
+							? "export const URL = globalThis.URL; export function homedir() { return '/'; }"
+							: undefined;
+					},
+					name: "flint:package-spec-node",
+					resolveId(id, importer) {
+						if (!importer?.includes("npm-package-arg")) {
+							return undefined;
+						}
+
+						if (id === "node:path") {
+							return fileURLToPath(import.meta.resolve("pathe"));
+						}
+
+						return id === "node:os" || id === "node:url"
+							? packageSpecNodeId
+							: undefined;
+					},
+				},
+			],
 		},
 	},
 });

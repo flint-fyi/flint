@@ -1,7 +1,12 @@
-import { createVFSLinterHost, formatReport, runConfig } from "@flint.fyi/core";
+import {
+	applyChangesToText,
+	createVFSLinterHost,
+	runConfig,
+} from "@flint.fyi/core";
 
 import { getPlaygroundFilePluginIds } from "./getPlaygroundFilePluginIds.ts";
 import { getPlaygroundParser } from "./getPlaygroundParser.ts";
+import { getPlaygroundReport } from "./getPlaygroundReport.ts";
 import { getPlaygroundRules } from "./getPlaygroundRules.ts";
 import { loadTypeScriptFiles } from "./loadTypeScriptFiles.ts";
 import {
@@ -9,13 +14,12 @@ import {
 	type PlaygroundParsedFile,
 } from "./parsePlaygroundFile.ts";
 import { defaultPlaygroundConfig } from "./playgroundConfig.ts";
-import { playgroundPlugins } from "./playgroundPlugins.ts";
+import { playgroundPluginLoaders } from "./playgroundPlugins.ts";
 import type {
 	PlaygroundConfig,
 	PlaygroundFile,
 	PlaygroundFileResult,
 	PlaygroundPluginId,
-	PlaygroundReport,
 } from "./types.ts";
 
 const playgroundDirectory = "/playground";
@@ -68,63 +72,63 @@ export async function lintPlaygroundFiles(
 		}
 	}
 
+	const use = await Promise.all(
+		[...fileNamesByPluginId].map(async ([pluginId, fileNames]) => ({
+			files: fileNames,
+			rules: getPlaygroundRules(
+				await playgroundPluginLoaders[pluginId](),
+				config[pluginId],
+			),
+		})),
+	);
+
 	onReady?.();
 
-	const results = fileNamesByPluginId.size
+	const results = use.length
 		? await runConfig(
-				{
-					filePath: `${playgroundDirectory}/flint.config.ts`,
-					use: [...fileNamesByPluginId].map(([pluginId, fileNames]) => ({
-						files: fileNames,
-						rules: getPlaygroundRules(
-							playgroundPlugins[pluginId],
-							config[pluginId],
-						),
-					})),
-				},
+				{ filePath: `${playgroundDirectory}/flint.config.ts`, use },
 				host,
 				{ ignoreCache: true, skipCacheWrite: true },
 			)
 		: undefined;
 
 	return Object.fromEntries(
-		[...parsedFiles].map(
-			([fileName, parsedFile]): [string, PlaygroundFileResult] => {
-				if ("syntaxReport" in parsedFile) {
-					return [fileName, { reports: [parsedFile.syntaxReport] }];
-				}
+		files.flatMap((file): [string, PlaygroundFileResult][] => {
+			const parsedFile = parsedFiles.get(file.name);
+			if (!parsedFile) {
+				return [];
+			}
 
-				const fileResults = results?.allFileResults.get(
-					`${playgroundDirectory}/${fileName}`,
-				);
-				const reports = [
-					...(fileResults?.reports ?? []).map((report): PlaygroundReport => ({
-						begin: report.range.begin.raw,
-						column: report.range.begin.column,
-						end: report.range.end.raw,
-						id: report.about.id,
-						line: report.range.begin.line,
-						message: formatReport(report.data, report.message.primary),
-						source: "flint",
-						...(report.about.url && { url: report.about.url }),
-					})),
-					...(parsedFile.convertLanguageReport
-						? (fileResults?.languageReports ?? []).map(
-								parsedFile.convertLanguageReport,
-							)
-						: []),
-				];
+			if ("syntaxReport" in parsedFile) {
+				return [[file.name, { reports: [parsedFile.syntaxReport] }]];
+			}
 
-				return [
-					fileName,
+			const fileResults = results?.allFileResults.get(
+				`${playgroundDirectory}/${file.name}`,
+			);
+			const fixes = (fileResults?.reports ?? []).flatMap((report) =>
+				report.fix ? [report.fix] : [],
+			);
+
+			return [
+				[
+					file.name,
 					{
 						ast: parsedFile.ast,
-						reports: reports.toSorted(
-							(a, b) => a.begin - b.begin || a.id.localeCompare(b.id),
-						),
+						...(fixes.length && {
+							fixedCode: applyChangesToText(fixes, file.code),
+						}),
+						reports: [
+							...(fileResults?.reports ?? []).map(getPlaygroundReport),
+							...(parsedFile.convertLanguageReport
+								? (fileResults?.languageReports ?? []).map(
+										parsedFile.convertLanguageReport,
+									)
+								: []),
+						].toSorted((a, b) => a.begin - b.begin || a.id.localeCompare(b.id)),
 					},
-				];
-			},
-		),
+				],
+			];
+		}),
 	);
 }

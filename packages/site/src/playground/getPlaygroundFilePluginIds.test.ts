@@ -5,10 +5,14 @@ import { getPlaygroundFilePluginIds } from "./getPlaygroundFilePluginIds.ts";
 describe(getPlaygroundFilePluginIds, () => {
 	it.each([
 		["config.json", ["json"]],
-		["index.ts", ["ts"]],
-		["index.mjs", ["ts"]],
-		["image.tsx", ["ts", "jsx"]],
-		["image.jsx", ["ts", "jsx"]],
+		["package.json", ["json", "package-json"]],
+		["index.ts", ["ts", "browser", "node"]],
+		["index.mjs", ["ts", "browser", "node"]],
+		["image.tsx", ["ts", "jsx", "browser", "node"]],
+		["image.jsx", ["ts", "jsx", "browser", "node"]],
+		["styles.css", ["css"]],
+		["workflow.yml", ["yaml"]],
+		["workflow.yaml", ["yaml"]],
 		["notes.md", []],
 	])("lists the plugins for %s", (fileName, pluginIds) => {
 		expect(getPlaygroundFilePluginIds(fileName)).toEqual(pluginIds);

@@ -3,18 +3,30 @@ import type {
 	PlaygroundPluginConfig,
 	PlaygroundPluginId,
 	PlaygroundRule,
+	PlaygroundRuleOption,
+	PlaygroundRuleOptions,
 } from "./types.ts";
 
 export const playgroundPluginIds: readonly PlaygroundPluginId[] = [
 	"ts",
 	"jsx",
+	"browser",
+	"node",
 	"json",
+	"package-json",
+	"css",
+	"yaml",
 ];
 
 export const defaultPlaygroundConfig: PlaygroundConfig = {
+	browser: { presets: [], rules: {} },
+	css: { presets: ["logical"], rules: {} },
 	json: { presets: ["logical"], rules: {} },
 	jsx: { presets: ["logical", "stylistic"], rules: {} },
+	node: { presets: [], rules: {} },
+	"package-json": { presets: ["logical"], rules: {} },
 	ts: { presets: ["logical", "stylistic"], rules: {} },
+	yaml: { presets: ["logical"], rules: {} },
 };
 
 /**
@@ -38,6 +50,18 @@ export function clearPlaygroundRule(
 	};
 }
 
+/**
+ * Reads the options a rule has been given, which is none unless it's on with some.
+ */
+export function getPlaygroundRuleOptions(
+	pluginConfig: PlaygroundPluginConfig,
+	ruleId: string,
+): PlaygroundRuleOptions {
+	const setting = pluginConfig.rules[ruleId];
+
+	return typeof setting === "object" ? setting : {};
+}
+
 export function isDefaultPlaygroundConfig(config: PlaygroundConfig): boolean {
 	return playgroundPluginIds.every((pluginId) => {
 		const defaultPresets = defaultPlaygroundConfig[pluginId].presets;
@@ -58,7 +82,9 @@ export function isPlaygroundRuleEnabled(
 	pluginConfig: PlaygroundPluginConfig,
 	rule: PlaygroundRule,
 ): boolean {
-	return pluginConfig.rules[rule.id] ?? isInEnabledPreset(pluginConfig, rule);
+	return Object.hasOwn(pluginConfig.rules, rule.id)
+		? pluginConfig.rules[rule.id] !== false
+		: isInEnabledPreset(pluginConfig, rule);
 }
 
 /**
@@ -83,8 +109,7 @@ export function parsePlaygroundConfig(
 		if (
 			!isRecord(pluginConfig) ||
 			!isStringArray(pluginConfig.presets) ||
-			!isRecord(pluginConfig.rules) ||
-			!isBooleanRecord(pluginConfig.rules)
+			!isRuleSettings(pluginConfig.rules)
 		) {
 			return undefined;
 		}
@@ -117,7 +142,7 @@ export function setPlaygroundPreset(
 }
 
 /**
- * Turns a rule on or off.
+ * Turns a rule on or off, with any options to turn it on with.
  * The rule only gets its own setting when that differs from what its plugin's presets do.
  */
 export function setPlaygroundRule(
@@ -125,10 +150,12 @@ export function setPlaygroundRule(
 	pluginId: PlaygroundPluginId,
 	rule: PlaygroundRule,
 	isEnabled: boolean,
+	options: PlaygroundRuleOptions = {},
 ): PlaygroundConfig {
 	const cleared = clearPlaygroundRule(config, pluginId, rule.id);
+	const hasOptions = isEnabled && !!Object.keys(options).length;
 
-	if (isEnabled === isInEnabledPreset(cleared[pluginId], rule)) {
+	if (!hasOptions && isEnabled === isInEnabledPreset(cleared[pluginId], rule)) {
 		return cleared;
 	}
 
@@ -136,15 +163,12 @@ export function setPlaygroundRule(
 		...cleared,
 		[pluginId]: {
 			...cleared[pluginId],
-			rules: { ...cleared[pluginId].rules, [rule.id]: isEnabled },
+			rules: {
+				...cleared[pluginId].rules,
+				[rule.id]: hasOptions ? options : isEnabled,
+			},
 		},
 	};
-}
-
-function isBooleanRecord(
-	value: Record<string, unknown>,
-): value is Record<string, boolean> {
-	return Object.values(value).every((entry) => typeof entry === "boolean");
 }
 
 function isInEnabledPreset(
@@ -154,8 +178,54 @@ function isInEnabledPreset(
 	return rule.presets.some((preset) => pluginConfig.presets.includes(preset));
 }
 
+/**
+ * Gives one of a rule's options a value, or removes it when that's its default.
+ * A rule that's left with no options goes back to being on or following its presets.
+ */
+export function setPlaygroundRuleOption(
+	config: PlaygroundConfig,
+	pluginId: PlaygroundPluginId,
+	rule: PlaygroundRule,
+	option: PlaygroundRuleOption,
+	value: unknown,
+): PlaygroundConfig {
+	const otherOptions = Object.fromEntries(
+		Object.entries(getPlaygroundRuleOptions(config[pluginId], rule.id)).filter(
+			([name]) => name !== option.name,
+		),
+	);
+	const options =
+		value === undefined ||
+		JSON.stringify(value) === JSON.stringify(option.default)
+			? otherOptions
+			: { ...otherOptions, [option.name]: value };
+
+	if (!Object.keys(options).length) {
+		return setPlaygroundRule(config, pluginId, rule, true);
+	}
+
+	return {
+		...config,
+		[pluginId]: {
+			...config[pluginId],
+			rules: { ...config[pluginId].rules, [rule.id]: options },
+		},
+	};
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && !!value && !Array.isArray(value);
+}
+
+function isRuleSettings(
+	value: unknown,
+): value is PlaygroundPluginConfig["rules"] {
+	return (
+		isRecord(value) &&
+		Object.values(value).every(
+			(setting) => typeof setting === "boolean" || isRecord(setting),
+		)
+	);
 }
 
 function isStringArray(value: unknown): value is string[] {

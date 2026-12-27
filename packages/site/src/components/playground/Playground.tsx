@@ -1,3 +1,4 @@
+import { getPlaygroundCodeChange } from "~/playground/getPlaygroundCodeChange.ts";
 import { getPlaygroundFilePluginIds } from "~/playground/getPlaygroundFilePluginIds.ts";
 import { getPlaygroundParser } from "~/playground/getPlaygroundParser.ts";
 import { initialFiles } from "~/playground/initialFiles.ts";
@@ -27,7 +28,7 @@ import {
 	PlaygroundConfigEditor,
 	type PlaygroundRuleRequest,
 } from "./PlaygroundConfigEditor.tsx";
-import { PlaygroundEditor } from "./PlaygroundEditor.tsx";
+import { PlaygroundEditor, type PlaygroundEdit } from "./PlaygroundEditor.tsx";
 import { PlaygroundFiles } from "./PlaygroundFiles.tsx";
 import type { PlaygroundIcons } from "./PlaygroundIcons.ts";
 import { PlaygroundReports } from "./PlaygroundReports.tsx";
@@ -61,6 +62,7 @@ export function Playground({
 	const [files, setFiles] = useState(initialFiles);
 	const [activeFileName, setActiveFileName] = useState(initialActiveFileName);
 	const [copyStatus, setCopyStatus] = useState<"copied" | "failed">();
+	const [edit, setEdit] = useState<PlaygroundEdit>();
 	const [hasSelectedFile, setHasSelectedFile] = useState(false);
 	const [selection, setSelection] = useState<PlaygroundRange>();
 	const [view, setView] = useState<PlaygroundView>("reports");
@@ -116,6 +118,7 @@ export function Playground({
 			setConfig(state.config);
 			setFiles(state.files);
 			setActiveFileName(state.activeFileName);
+			setEdit(undefined);
 			setSelection(undefined);
 		},
 	);
@@ -156,6 +159,7 @@ export function Playground({
 
 	function selectFile(fileName: string): void {
 		setActiveFileName(fileName);
+		setEdit(undefined);
 		setHasSelectedFile(true);
 		setSelection(undefined);
 	}
@@ -187,7 +191,26 @@ export function Playground({
 								isPlaygroundRuleEnabled(config[plugin.id], rule),
 							),
 					)}
+					isOutdated={isPending}
+					onChange={(changes) => {
+						setEdit({ changes });
+					}}
 					onConfigure={configure}
+					onFixAll={
+						activeResult.fixedCode === undefined
+							? undefined
+							: (): void => {
+									setEdit({
+										changes: [
+											getPlaygroundCodeChange(
+												activeFile.code,
+												activeResult.fixedCode ?? activeFile.code,
+											),
+										],
+										keepsSelection: true,
+									});
+								}
+					}
 					onSelect={setSelection}
 					parserName={playgroundParserNames[activeParser]}
 					reports={activeResult.reports}
@@ -304,6 +327,8 @@ export function Playground({
 					>
 						<PlaygroundEditor
 							autoFocus={hasSelectedFile}
+							canChange={!isPending}
+							edit={edit}
 							editorSupport={activeFileType.editorSupport}
 							fileName={activeFile.name}
 							initialCode={activeFile.code}

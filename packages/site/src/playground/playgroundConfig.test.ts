@@ -3,13 +3,27 @@ import { describe, expect, it } from "vitest";
 import {
 	clearPlaygroundRule,
 	defaultPlaygroundConfig,
+	getPlaygroundRuleOptions,
 	isDefaultPlaygroundConfig,
 	isPlaygroundRuleEnabled,
 	parsePlaygroundConfig,
 	setPlaygroundPreset,
 	setPlaygroundRule,
+	setPlaygroundRuleOption,
 } from "./playgroundConfig.ts";
-import type { PlaygroundRule } from "./types.ts";
+import type { PlaygroundRule, PlaygroundRuleOption } from "./types.ts";
+
+const styleOption: PlaygroundRuleOption = {
+	choices: ["array", "generic"],
+	default: "array",
+	kind: "choice",
+	name: "style",
+};
+const namesOption: PlaygroundRuleOption = {
+	default: [],
+	kind: "strings",
+	name: "names",
+};
 
 const logicalRule: PlaygroundRule = {
 	description: "Reports debugger statements.",
@@ -101,6 +115,28 @@ describe(isPlaygroundRuleEnabled, () => {
 	});
 });
 
+describe("rule options", () => {
+	it("treats a rule with options as enabled", () => {
+		expect(
+			isPlaygroundRuleEnabled(
+				{ presets: [], rules: { debuggerStatements: { style: "generic" } } },
+				logicalRule,
+			),
+		).toBe(true);
+	});
+
+	it("reads rule options from untrusted data", () => {
+		expect(
+			parsePlaygroundConfig({
+				ts: {
+					presets: [],
+					rules: { debuggerStatements: { style: "generic" } },
+				},
+			})?.ts.rules,
+		).toEqual({ debuggerStatements: { style: "generic" } });
+	});
+});
+
 describe(parsePlaygroundConfig, () => {
 	it("returns the config for valid data", () => {
 		const config = {
@@ -136,8 +172,8 @@ describe(parsePlaygroundConfig, () => {
 		["a preset that isn't a string", { ts: { presets: [1], rules: {} } }],
 		["missing rules", { ts: { presets: [] } }],
 		[
-			"a rule setting that isn't a boolean",
-			{ ts: { presets: [], rules: { debuggerStatements: {} } } },
+			"a rule setting that isn't a boolean or options",
+			{ ts: { presets: [], rules: { debuggerStatements: "off" } } },
 		],
 	])("returns undefined for %s", (_, value) => {
 		expect(parsePlaygroundConfig(value)).toBeUndefined();
@@ -195,5 +231,110 @@ describe(setPlaygroundRule, () => {
 		expect(setPlaygroundRule(config, "ts", logicalRule, true)).toEqual(
 			defaultPlaygroundConfig,
 		);
+	});
+});
+
+describe("setPlaygroundRule with options", () => {
+	it("turns a rule on with options, even when a preset already enables it", () => {
+		expect(
+			setPlaygroundRule(defaultPlaygroundConfig, "ts", logicalRule, true, {
+				style: "generic",
+			}).ts.rules,
+		).toEqual({ debuggerStatements: { style: "generic" } });
+	});
+
+	it("ignores options when turning a rule off", () => {
+		expect(
+			setPlaygroundRule(defaultPlaygroundConfig, "ts", logicalRule, false, {
+				style: "generic",
+			}).ts.rules,
+		).toEqual({ debuggerStatements: false });
+	});
+});
+
+describe(getPlaygroundRuleOptions, () => {
+	it.each([
+		["a rule without a setting", {}, {}],
+		["a rule that's only turned on", { debuggerStatements: true }, {}],
+		[
+			"a rule with options",
+			{ debuggerStatements: { style: "generic" } },
+			{ style: "generic" },
+		],
+	])("returns the options of %s", (_, rules, options) => {
+		expect(
+			getPlaygroundRuleOptions({ presets: [], rules }, "debuggerStatements"),
+		).toEqual(options);
+	});
+});
+
+describe(setPlaygroundRuleOption, () => {
+	it("gives a rule in an enabled preset its options", () => {
+		const config = setPlaygroundRuleOption(
+			defaultPlaygroundConfig,
+			"ts",
+			logicalRule,
+			styleOption,
+			"generic",
+		);
+
+		expect(config.ts.rules).toEqual({
+			debuggerStatements: { style: "generic" },
+		});
+		expect(isPlaygroundRuleEnabled(config.ts, logicalRule)).toBe(true);
+	});
+
+	it("keeps a rule's other options", () => {
+		expect(
+			setPlaygroundRuleOption(
+				{
+					...defaultPlaygroundConfig,
+					ts: {
+						presets: [],
+						rules: { debuggerStatements: { style: "generic" } },
+					},
+				},
+				"ts",
+				logicalRule,
+				namesOption,
+				["a"],
+			).ts.rules,
+		).toEqual({ debuggerStatements: { names: ["a"], style: "generic" } });
+	});
+
+	it("goes back to following presets when the last option is its default", () => {
+		expect(
+			setPlaygroundRuleOption(
+				{
+					...defaultPlaygroundConfig,
+					ts: {
+						presets: ["logical"],
+						rules: { debuggerStatements: { names: ["a"] } },
+					},
+				},
+				"ts",
+				logicalRule,
+				namesOption,
+				[],
+			).ts.rules,
+		).toEqual({});
+	});
+
+	it("stays turned on when the last option is removed from a rule outside its presets", () => {
+		expect(
+			setPlaygroundRuleOption(
+				{
+					...defaultPlaygroundConfig,
+					ts: {
+						presets: [],
+						rules: { debuggerStatements: { style: "generic" } },
+					},
+				},
+				"ts",
+				logicalRule,
+				styleOption,
+				undefined,
+			).ts.rules,
+		).toEqual({ debuggerStatements: true });
 	});
 });

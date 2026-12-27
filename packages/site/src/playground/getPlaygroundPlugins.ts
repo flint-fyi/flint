@@ -1,9 +1,11 @@
 import {
 	getPluginName,
 	getRuleAboutSafe,
+	getRuleOptions,
 	ruleData,
 } from "@flint.fyi/rule-data";
 
+import { getPlaygroundRuleOptions } from "./getPlaygroundRuleOptions.ts";
 import { playgroundPluginIds } from "./playgroundConfig.ts";
 import type { PlaygroundPlugin } from "./types.ts";
 
@@ -16,16 +18,20 @@ export function getPlaygroundPlugins(): PlaygroundPlugin[] {
 		const rules = ruleData
 			.flatMap(({ flint }) => {
 				const about = flint.plugin === id && getRuleAboutSafe(id, flint.name);
+				if (!about) {
+					return [];
+				}
 
-				return about
-					? [
-							{
-								description: about.description,
-								id: about.id,
-								presets: [...(about.presets ?? [])],
-							},
-						]
-					: [];
+				const options = getPlaygroundRuleOptions(getRuleOptions(id, about.id));
+
+				return [
+					{
+						description: about.description,
+						id: about.id,
+						...(options.length && { options }),
+						presets: [...(about.presets ?? [])],
+					},
+				];
 			})
 			.toSorted((a, b) => a.id.localeCompare(b.id));
 

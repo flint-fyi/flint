@@ -8,7 +8,11 @@ import {
 	waitFor,
 	within,
 } from "@testing-library/react";
-import { decodePlaygroundHash } from "~/playground/playgroundHash.ts";
+import { defaultPlaygroundConfig } from "~/playground/playgroundConfig.ts";
+import {
+	decodePlaygroundHash,
+	encodePlaygroundHash,
+} from "~/playground/playgroundHash.ts";
 import type {
 	PlaygroundFileResult,
 	PlaygroundPlugin,
@@ -165,6 +169,7 @@ describe(Playground, () => {
 		await respond({ "index.ts": indexResult });
 
 		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(screen.getByRole("tab", { name: "Rules" }));
 		fireEvent.click(
 			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
 		);
@@ -188,6 +193,7 @@ describe(Playground, () => {
 		expect(screen.getByText("No reports. Nice! 🎉")).toBeDefined();
 
 		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(screen.getByRole("tab", { name: "Rules" }));
 		fireEvent.click(
 			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
 		);
@@ -210,6 +216,7 @@ describe(Playground, () => {
 		await respond({ "index.ts": indexResult });
 
 		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(screen.getByRole("tab", { name: "Rules" }));
 		fireEvent.change(screen.getByRole("searchbox", { name: "Filter rules" }), {
 			target: { value: "debugger" },
 		});
@@ -218,6 +225,7 @@ describe(Playground, () => {
 		expect(screen.queryByRole("searchbox")).toBeNull();
 
 		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(screen.getByRole("tab", { name: "Rules" }));
 
 		expect(
 			screen.getByRole<HTMLInputElement>("searchbox", { name: "Filter rules" })
@@ -248,6 +256,7 @@ describe(Playground, () => {
 		await renderPlayground();
 
 		fireEvent.click(screen.getByRole("tab", { name: "Config" }));
+		fireEvent.click(screen.getByRole("tab", { name: "Rules" }));
 
 		expect(
 			screen.getByRole("checkbox", { name: "ts/debuggerStatements" }),
@@ -303,6 +312,41 @@ describe(Playground, () => {
 		expect(screen.getByLabelText("Contents of main.ts")).toBeDefined();
 	});
 
+	it("loads the files and config of a link that's opened later", async () => {
+		await renderPlayground();
+		await respond({ "index.ts": indexResult });
+
+		history.replaceState(
+			undefined,
+			"",
+			await encodePlaygroundHash({
+				activeFileName: "styles.css",
+				config: {
+					...defaultPlaygroundConfig,
+					ts: { presets: [], rules: {} },
+				},
+				files: [{ code: "a {}\n", name: "styles.css" }],
+			}),
+		);
+		act(() => {
+			dispatchEvent(new Event("hashchange"));
+		});
+
+		expect(
+			await screen.findByLabelText("Contents of styles.css"),
+		).toBeDefined();
+		expect(screen.getByRole("tab", { name: /^Config/ }).textContent).toContain(
+			"(customized)",
+		);
+	});
+
+	it("says it's linting while the active file has no result yet", async () => {
+		await renderPlayground();
+		await respond({});
+
+		expect(screen.getByRole("tabpanel").textContent).toBe("Linting…");
+	});
+
 	it("shows a dismissible notice for an invalid link", async () => {
 		history.replaceState(undefined, "", "#files=invalid");
 		await renderPlayground();
@@ -344,5 +388,47 @@ describe(Playground, () => {
 		fireEvent.doubleClick(separator);
 
 		expect(separator.getAttribute("aria-valuenow")).toBe(initialValue);
+	});
+
+	it("applies a report's fix to the file and lints it again", async () => {
+		await renderPlayground();
+		await respond({
+			"index.ts": {
+				...indexResult,
+				fixedCode: "fixed();\n",
+				reports: [{ ...report, fix: [{ begin: 0, end: 6, text: "values" }] }],
+			},
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: /^Fix for/ }));
+
+		await waitFor(() => {
+			expect(
+				FakeWorker.latest.latestRequest.files[0].code.startsWith("values"),
+			).toBe(true);
+		});
+
+		expect(
+			screen
+				.getByRole("button", { name: "Apply fixes" })
+				.getAttribute("aria-disabled"),
+		).toBe("true");
+	});
+
+	it("applies every fix in the file at once", async () => {
+		await renderPlayground();
+		await respond({
+			"index.ts": {
+				...indexResult,
+				fixedCode: "fixed();\n",
+				reports: [{ ...report, fix: [{ begin: 0, end: 6, text: "values" }] }],
+			},
+		});
+
+		fireEvent.click(screen.getByRole("button", { name: "Apply fixes" }));
+
+		await waitFor(() => {
+			expect(FakeWorker.latest.latestRequest.files[0].code).toBe("fixed();\n");
+		});
 	});
 });

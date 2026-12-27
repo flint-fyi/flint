@@ -10,6 +10,19 @@ if (!("setImmediate" in globalThis)) {
 	});
 }
 
+// Dependencies of the package.json plugin read these Node.js globals as they load.
+if (!("process" in globalThis)) {
+	Object.assign(globalThis, {
+		process: {
+			browser: true,
+			cwd: () => "/",
+			emit: () => false,
+			env: {},
+			platform: "browser",
+		},
+	});
+}
+
 let isLinting = false;
 let nextRequest: PlaygroundRequest | undefined;
 

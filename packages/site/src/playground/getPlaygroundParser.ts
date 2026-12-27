@@ -2,6 +2,7 @@ import type { PlaygroundParser } from "./types.ts";
 
 const parsersByExtension = new Map<string, PlaygroundParser>([
 	[".cjs", "typescript"],
+	[".css", "css"],
 	[".cts", "typescript"],
 	[".js", "typescript"],
 	[".json", "json"],
@@ -10,6 +11,8 @@ const parsersByExtension = new Map<string, PlaygroundParser>([
 	[".mts", "typescript"],
 	[".ts", "typescript"],
 	[".tsx", "typescript"],
+	[".yaml", "yaml"],
+	[".yml", "yaml"],
 ]);
 
 export const playgroundExtensions = [...parsersByExtension.keys()];

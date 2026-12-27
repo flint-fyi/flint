@@ -76,6 +76,21 @@ describe(decodePlaygroundHash, () => {
 		expect(await decodePlaygroundHash(hash)).toEqual({ ...state, config });
 	});
 
+	it("reads carriage returns as line feeds, which is all the editor keeps", async () => {
+		const state: PlaygroundState = {
+			activeFileName: "index.ts",
+			config: defaultPlaygroundConfig,
+			files: [{ code: "first;\r\nsecond;\rthird;\n", name: "index.ts" }],
+		};
+
+		expect(
+			await decodePlaygroundHash(await encodePlaygroundHash(state)),
+		).toEqual({
+			...state,
+			files: [{ code: "first;\nsecond;\nthird;\n", name: "index.ts" }],
+		});
+	});
+
 	it("uses the default config for a hash saved without one", async () => {
 		expect(await decodePlaygroundHash(encodeValue(savedState))).toEqual(state);
 	});
@@ -93,7 +108,7 @@ describe(decodePlaygroundHash, () => {
 		["no files", { activeFileName: "index.ts", files: [] }],
 		[
 			"an unsupported file",
-			{ activeFileName: "a.css", files: [{ code: "", name: "a.css" }] },
+			{ activeFileName: "a.md", files: [{ code: "", name: "a.md" }] },
 		],
 		[
 			"duplicate files",

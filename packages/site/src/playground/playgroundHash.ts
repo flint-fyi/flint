@@ -119,7 +119,11 @@ function parseState(value: unknown): PlaygroundState | undefined {
 			return undefined;
 		}
 
-		files.push({ code: file.code, name: file.name });
+		// The editor only keeps line feeds, and reports' positions have to match its text.
+		files.push({
+			code: file.code.replaceAll(/\r\n?/g, "\n"),
+			name: file.name,
+		});
 	}
 
 	return {
