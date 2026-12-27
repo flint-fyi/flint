@@ -27,8 +27,8 @@ function createSuggestion(node: ValueNode, sourceText: string) {
 
 		if (node.members.some(isSubpath)) {
 			const { begin, end } = getNodeRange(lastMember);
-			const [whitespace = ""] =
-				/\s*$/.exec(sourceText.slice(range.begin, begin)) ?? [];
+			const textBefore = sourceText.slice(range.begin, begin);
+			const whitespace = textBefore.slice(textBefore.trimEnd().length);
 
 			return {
 				range: { begin: end, end },
@@ -77,6 +77,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 		description:
 			"Enforces that `exports` includes an entry for `./package.json`.",
 		id: "packageJsonExportPresence",
+		presets: ["logical"],
 	},
 	messages: {
 		missingExport: {
