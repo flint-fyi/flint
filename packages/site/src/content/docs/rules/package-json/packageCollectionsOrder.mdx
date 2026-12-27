@@ -170,7 +170,7 @@ packageJson.rules({
 	`"./package.json"`.
 </Aside>
 
-## When Not To Use It
+## When Not to Use It
 
 If the order of your entries is meaningful, sorting them can change how your package behaves.
 For example, npm applies `files` patterns in order, so sorting `["dist", "!dist/test"]` into `["!dist/test", "dist"]` causes `dist/test` to be published.
