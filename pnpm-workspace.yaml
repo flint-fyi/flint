@@ -198,9 +198,6 @@ disallowWorkspaceCycles: true
 
 engineStrict: true
 
-minimumReleaseAgeExclude:
-  - parse-standard-args@0.7.0
-
 nodeVersion: 26.3.0
 
 overrides:
