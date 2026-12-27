@@ -22,8 +22,6 @@ export async function writeToCache(
 		return;
 	}
 
-	const timestamp = Date.now();
-
 	const storage: CacheStorage = {
 		configs: {
 			// Fall back to 0 (not the current time) when the host can't report a
@@ -49,7 +47,7 @@ export async function writeToCache(
 						...(fileResults.reports.length && {
 							reports: fileResults.reports,
 						}),
-						timestamp,
+						timestamp: fileResults.timestamp,
 					},
 				]),
 			),

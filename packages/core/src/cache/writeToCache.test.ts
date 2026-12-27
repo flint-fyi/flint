@@ -46,6 +46,7 @@ async function roundTrip(
 						...(isGlobalDependency !== undefined && { isGlobalDependency }),
 						languageReports,
 						reports,
+						timestamp: Date.now(),
 					},
 				],
 			]),
@@ -64,7 +65,7 @@ async function roundTrip(
 		cacheLocation,
 	);
 
-	return cached?.get(filePath);
+	return cached?.files.get(filePath);
 }
 
 describe(writeToCache, () => {

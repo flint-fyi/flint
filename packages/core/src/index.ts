@@ -49,6 +49,7 @@ export {
 export { createPlugin } from "./plugins/createPlugin.ts";
 export { formatReport } from "./reporting/formatReport.ts";
 export { RuleCreator, type RuleCreatorOptions } from "./rules/RuleCreator.ts";
+export type { FinalizedFileResults } from "./running/finalizeFileResults.ts";
 export {
 	LintSession,
 	type LintSessionChangedLintOptions,
