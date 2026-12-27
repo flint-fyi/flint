@@ -1,3 +1,5 @@
+import { join } from "pathe";
+
 import type { LanguageFileCacheImpacts, LinterHost } from "@flint.fyi/core";
 
 import { collectReferencedFilePaths } from "./collectReferencedFilePaths.ts";
@@ -9,18 +11,26 @@ export function getTypeScriptFileCacheImpacts(
 	services: TypeScriptFileServices,
 	host: LinterHost,
 ): LanguageFileCacheImpacts {
+	const { program, sourceFile } = services;
+	const { configFile, configFilePath } = program.getCompilerOptions();
+	const packageJsonScope = program.getSourceFile(
+		sourceFile.fileName,
+	)?.packageJsonScope;
+
 	return {
 		dependencies: [
-			// TODO: Add support for multi-TSConfig workspaces.
-			// https://github.com/flint-fyi/flint/issues/64 & more.
-			"tsconfig.json",
-
+			...[
+				configFilePath,
+				...(configFile?.extendedSourceFiles ?? []),
+				packageJsonScope &&
+					join(packageJsonScope.packageDirectory, "package.json"),
+			].filter((filePath) => filePath !== undefined),
 			...collectReferencedFilePaths(
-				services.program,
-				services.sourceFile,
+				program,
+				sourceFile,
 				createTypeScriptServerHost(host),
 			),
 		],
-		isGlobalDependency: containsGlobalDeclarations(services.sourceFile),
+		isGlobalDependency: containsGlobalDeclarations(sourceFile),
 	};
 }
