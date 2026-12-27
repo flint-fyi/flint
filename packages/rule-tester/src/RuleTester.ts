@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 
 import { CachedFactory } from "cached-factory";
+import fc from "fast-check";
 import { resolve } from "pathe";
 
 import {
@@ -36,6 +37,12 @@ import {
 	type TestCaseRuleConfiguration,
 } from "./runTestCaseRule.ts";
 import type { InvalidTestCase, ValidTestCase } from "./types.ts";
+
+export interface FuzzOptions<Options extends object | undefined> {
+	code: fc.Arbitrary<string>;
+	numRuns?: number;
+	options?: Options;
+}
 
 export interface RuleTesterDefaults {
 	fileName?: string;
@@ -164,6 +171,54 @@ export class RuleTester {
 					this.#itValidCase(rule, testCase, seenTestCases, callSite);
 				}
 			});
+		});
+	}
+
+	fuzz<OptionsSchema extends AnyOptionalSchema | undefined>(
+		rule: AnyRule<RuleAbout, OptionsSchema>,
+		{ code, numRuns, options }: FuzzOptions<InferredInputObject<OptionsSchema>>,
+	): void {
+		this.#testerOptions.it(`${rule.about.id} (fuzzed)`, async () => {
+			await fc.assert(
+				fc.asyncProperty(code, async (generated) => {
+					const testCase = normalizeTestCase(
+						{ code: generated },
+						this.#testerOptions.defaults.fileName,
+					);
+					const { reports, ruleReportRanges } = await runTestCaseRule(
+						this.#fileFactories,
+						this.#linterHost,
+						{ options, rule },
+						testCase,
+					);
+
+					for (const { begin, end } of ruleReportRanges) {
+						assert.ok(
+							0 <= begin && begin <= end && end <= generated.length,
+							`Expected report range [${begin}, ${end}] to be within [0, ${generated.length}].`,
+						);
+					}
+
+					createReportSnapshot(generated, reports);
+
+					const output = createOutput(reports, testCase);
+					if (output !== undefined) {
+						await runTestCaseRule(
+							this.#fileFactories,
+							this.#linterHost,
+							{ options, rule },
+							{ ...testCase, code: output },
+						);
+					}
+
+					resolveReportedSuggestions(
+						reports,
+						testCase,
+						this.#linterHost.getCurrentDirectory(),
+					);
+				}),
+				numRuns === undefined ? {} : { numRuns },
+			);
 		});
 	}
 

@@ -1,4 +1,4 @@
-export { RuleTester } from "./RuleTester.ts";
+export { type FuzzOptions, RuleTester } from "./RuleTester.ts";
 export type {
 	InvalidTestCase,
 	TestCase,

@@ -7,6 +7,7 @@ import {
 	processRuleReport,
 	type AnyOptionalSchema,
 	type AnyRule,
+	type CharacterReportRange,
 	type FileReport,
 	type InferredInputObject,
 	type LanguageBase,
@@ -33,7 +34,11 @@ export async function runTestCaseRule<
 	linterHost: VFSLinterHost,
 	{ options, rule }: TestCaseRuleConfiguration<OptionsSchema>,
 	{ code, fileName, files = {} }: TestCaseNormalized,
-): Promise<{ languageReports: LanguageReport[]; reports: FileReport[] }> {
+): Promise<{
+	languageReports: LanguageReport[];
+	reports: FileReport[];
+	ruleReportRanges: CharacterReportRange[];
+}> {
 	const filePathAbsolute = normalizePath(
 		resolve(linterHost.getCurrentDirectory(), fileName),
 	);
@@ -64,10 +69,12 @@ export async function runTestCaseRule<
 	});
 
 	const reports: FileReport[] = [];
+	const ruleReportRanges: CharacterReportRange[] = [];
 
 	const ruleRuntime = await rule.setup({
 		host: linterHost,
 		report(ruleReport) {
+			ruleReportRanges.push(ruleReport.range);
 			const processedReport = processRuleReport(file, rule, ruleReport);
 			if (processedReport == null) {
 				return;
@@ -92,5 +99,6 @@ export async function runTestCaseRule<
 				a.range.begin.raw - b.range.begin.raw ||
 				a.range.end.raw - b.range.end.raw,
 		),
+		ruleReportRanges,
 	};
 }

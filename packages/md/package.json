@@ -35,6 +35,9 @@
 		"@flint.fyi/build": "workspace:^",
 		"@flint.fyi/rule-tester": "workspace:^",
 		"@types/mdast": "catalog:dev",
+		"fast-check": "catalog:prod",
+		"mdast-util-gfm": "catalog:dev",
+		"mdast-util-to-markdown": "catalog:dev",
 		"tsdown": "catalog:dev",
 		"vitest": "catalog:dev"
 	},

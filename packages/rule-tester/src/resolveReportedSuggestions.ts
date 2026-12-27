@@ -20,7 +20,7 @@ import type {
 
 export function resolveReportedSuggestions(
 	reports: NormalizedReport[],
-	testCaseNormalized: InvalidTestCase & TestCaseNormalized,
+	testCaseNormalized: Pick<InvalidTestCase, "suggestions"> & TestCaseNormalized,
 	cwd: string,
 ): TestSuggestion[] | undefined {
 	const suggestionsReported = reports
