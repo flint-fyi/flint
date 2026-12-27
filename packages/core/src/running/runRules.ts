@@ -14,6 +14,11 @@ import type { LanguageAndFile } from "./types.ts";
 
 const log = debugForFile(import.meta.url);
 
+interface RuleResults {
+	dependenciesByFilePath: CachedFactory<string, Set<string>>;
+	reportsByFilePath: CachedFactory<string, FileReport[]>;
+}
+
 interface RuleState {
 	optionsByFilePath: Map<string, object>;
 	reportsByFilePath: CachedFactory<string, FileReport[]>;
@@ -30,7 +35,7 @@ export async function runRules(
 	languageFilesByFilePath: ReadonlyMap<string, LanguageAndFile[]>,
 	rulesOptionsByFile: ReadonlyMap<AnyRule, Map<string, object>>,
 	host: LinterHost,
-): Promise<CachedFactory<string, FileReport[]>> {
+): Promise<RuleResults> {
 	// 1. Collect every file being linted, for reports that name their file path
 	const fileByPath = new Map<string, LanguageFile>();
 
@@ -94,7 +99,28 @@ export async function runRules(
 		}),
 	);
 
-	// 3. Index rule states with visitors by language
+	// 3. Attribute each rule's dependencies to every file it runs on
+	const dependenciesByFilePath = new CachedFactory<string, Set<string>>(
+		() => new Set(),
+	);
+	const statesWithDependencies = ruleStates.filter(
+		(state) => state.runtime?.dependencies?.length,
+	);
+
+	for (const filePath of languageFilesByFilePath.keys()) {
+		for (const { optionsByFilePath, runtime } of statesWithDependencies) {
+			if (!optionsByFilePath.has(filePath)) {
+				continue;
+			}
+
+			const fileDependencies = dependenciesByFilePath.get(filePath);
+			for (const dependency of runtime?.dependencies ?? []) {
+				fileDependencies.add(dependency);
+			}
+		}
+	}
+
+	// 4. Index rule states with visitors by language
 	const statesByLanguage = new Map<LanguageBase, VisitingRuleState[]>();
 
 	for (const state of ruleStates) {
@@ -116,7 +142,7 @@ export async function runRules(
 		}
 	}
 
-	// 4. For each language under each file, run its rule visitors
+	// 5. For each language under each file, run its rule visitors
 	for (const [filePath, languageAndFiles] of languageFilesByFilePath) {
 		for (const { file, language } of languageAndFiles) {
 			const statesForLanguage = statesByLanguage.get(language);
@@ -137,14 +163,14 @@ export async function runRules(
 		}
 	}
 
-	// 5. Run each rule's teardown, which may report on any file by path
+	// 6. Run each rule's teardown, which may report on any file by path
 	await Promise.all(
 		ruleStates.map(async (state) => {
 			await state.runtime?.teardown?.();
 		}),
 	);
 
-	// 6. Join each rule's reports together, keeping rules in configuration order
+	// 7. Join each rule's reports together, keeping rules in configuration order
 	const reportsByFilePath = new CachedFactory<string, FileReport[]>(() => []);
 
 	for (const state of ruleStates) {
@@ -153,5 +179,5 @@ export async function runRules(
 		}
 	}
 
-	return reportsByFilePath;
+	return { dependenciesByFilePath, reportsByFilePath };
 }
