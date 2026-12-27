@@ -109,7 +109,7 @@ Subpath patterns such as `"./*"` don't count as an entry for `./package.json`, e
 
 This rule is not configurable.
 
-## When Not To Use It
+## When Not to Use It
 
 If your package is only consumed by tools that read its `package.json` from the file system, you might not need to export it.
 If you intentionally keep `package.json` out of your package's public API, you can set `"./package.json": null` to make that explicit, or disable this rule.
