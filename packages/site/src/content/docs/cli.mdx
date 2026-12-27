@@ -21,6 +21,7 @@ Starts the Flint language server for editors, communicating over stdin and stdou
 Editors run this command themselves; you don't need to run it in a terminal.
 The language server reports Flint's diagnostics as you edit files and offers its fixes and suggestions as code actions.
 It loads the `flint.config.*` file in the root of the editor's workspace.
+It accepts the `--stdio` and `--clientProcessId` flags that some editors add to the command.
 
 Point your editor at the `flint` installed in your project rather than a global or downloaded copy.
 That keeps the language server on the same Flint, plugin, and TypeScript versions as your project's `flint.config.*` file.

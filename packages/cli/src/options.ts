@@ -1,5 +1,27 @@
 import { z } from "zod/v4";
 
+// Editors' language clients add these flags themselves.
+// vscode-languageserver reads --clientProcessId from process.argv.
+// https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#implementationConsiderations
+export const lspOptions: z.ZodObject<{
+	clientProcessId: z.ZodOptional<z.ZodNumber>;
+	stdio: z.ZodOptional<z.ZodBoolean>;
+}> = z.object({
+	clientProcessId: z
+		.number()
+		.optional()
+		.describe(
+			"Process ID of the editor, so the language server exits if the editor does.",
+		)
+		.meta({ placeholder: "pid" }),
+	stdio: z
+		.boolean()
+		.optional()
+		.describe(
+			"Communicates over stdin and stdout, which the language server always does.",
+		),
+});
+
 export const options: z.ZodObject<{
 	"cache-ignore": z.ZodOptional<z.ZodBoolean>;
 	"cache-location": z.ZodOptional<z.ZodString>;

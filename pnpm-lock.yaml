@@ -561,8 +561,8 @@ catalogs:
       specifier: ^2.0.0
       version: 2.0.2
     parse-standard-args:
-      specifier: ^0.6.0
-      version: 0.6.0
+      specifier: ^0.7.0
+      version: 0.7.0
     pathe:
       specifier: ^2.0.3
       version: 2.0.3
@@ -1068,7 +1068,7 @@ importers:
         version: 0.14.0
       parse-standard-args:
         specifier: catalog:prod
-        version: 0.6.0
+        version: 0.7.0
       pathe:
         specifier: catalog:prod
         version: 2.0.3
@@ -7535,6 +7535,10 @@ packages:
 
   parse-standard-args@0.6.0:
     resolution: {integrity: sha512-2fFKoQGwUKj78wdv8hIR3xGXVMqDW6hwdLts7rZXn5dcpmFu1VAYAqDYOYutcDyRR6EFhFWk51UpZJ1PiO6U/A==}
+    engines: {node: '>=18.7.0'}
+
+  parse-standard-args@0.7.0:
+    resolution: {integrity: sha512-I5UrmrRg3xjvHrQDGlDM8iwV8+azmQYOK4+Bx5Kw8TRLHb1KBR8hTRWdhb2yk3qk3uHTVebQKvulvN+GN8U3qA==}
     engines: {node: '>=18.7.0'}
 
   parse-statements@1.0.11:
@@ -14737,6 +14741,10 @@ snapshots:
       '@clack/prompts': 1.9.0
 
   parse-standard-args@0.6.0:
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+
+  parse-standard-args@0.7.0:
     dependencies:
       '@standard-schema/spec': 1.1.0
 
