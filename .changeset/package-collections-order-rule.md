@@ -1,5 +1,5 @@
 ---
-"@flint.fyi/package-json": patch
+"@flint.fyi/package-json": minor
 "@flint.fyi/rule-data": patch
 ---
 
