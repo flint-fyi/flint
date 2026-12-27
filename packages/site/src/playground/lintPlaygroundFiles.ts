@@ -14,6 +14,7 @@ import {
 	parsePlaygroundFile,
 	type PlaygroundParsedFile,
 } from "./parsePlaygroundFile.ts";
+import { playgroundDirectory } from "./playgroundDirectory.ts";
 import type {
 	PlaygroundFile,
 	PlaygroundFileResult,
@@ -22,7 +23,6 @@ import type {
 } from "./types.ts";
 
 const jsxFilePattern = /\.[jt]sx$/;
-const playgroundDirectory = "/playground";
 
 const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
 	json: json.presets.logical,
@@ -36,6 +36,7 @@ const parserRules: Record<PlaygroundParser, ConfigUseDefinition["rules"]> = {
 export async function lintPlaygroundFiles(
 	files: readonly PlaygroundFile[],
 	onReady?: () => void,
+	packageTypes: ReadonlyMap<string, string> = new Map(),
 ): Promise<Record<string, PlaygroundFileResult>> {
 	const host = createVFSLinterHost({
 		caseSensitive: true,
@@ -67,6 +68,7 @@ export async function lintPlaygroundFiles(
 	if (fileNamesByParser.has("typescript")) {
 		for (const [filePath, text] of await loadTypeScriptFiles(
 			playgroundDirectory,
+			packageTypes,
 		)) {
 			host.vfsUpsertFile(filePath, text);
 		}
