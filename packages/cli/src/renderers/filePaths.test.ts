@@ -97,7 +97,12 @@ describe.each([
 						allFileResults: new Map([
 							[
 								filePath,
-								{ dependencies: new Set(), languageReports: [], reports },
+								{
+									dependencies: new Set(),
+									languageReports: [],
+									reports,
+									timestamp: 0,
+								},
 							],
 						]),
 						cached: undefined,
