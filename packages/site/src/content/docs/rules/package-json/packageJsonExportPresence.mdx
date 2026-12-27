@@ -1,0 +1,132 @@
+---
+description: "Enforces that `exports` includes an entry for `./package.json`."
+title: "packageJsonExportPresence"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="package-json" rule="packageJsonExportPresence" />
+
+When a package defines `exports`, Node.js only allows importing the subpaths listed there.
+If `./package.json` isn't one of them, `import` and `require()` calls for `<package>/package.json` throw an `ERR_PACKAGE_PATH_NOT_EXPORTED` error.
+Tools that load a package's `package.json` that way, such as to read its version, then fail.
+
+This rule reports `exports` values that don't have a `"./package.json"` key.
+Packages without `exports` are not reported.
+
+Some package managers, such as pnpm, replace `exports` with `publishConfig.exports` when publishing.
+If `publishConfig.exports` is an object or a string, this rule checks it instead of the top-level `exports`.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"exports": "./index.js"
+}
+```
+
+```json
+{
+	"exports": {
+		"import": "./index.mjs",
+		"require": "./index.cjs"
+	}
+}
+```
+
+```json
+{
+	"exports": {
+		".": "./index.js"
+	}
+}
+```
+
+```json
+{
+	"exports": {
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
+	},
+	"publishConfig": {
+		"exports": {
+			".": "./lib/index.js"
+		}
+	}
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"exports": {
+		".": "./index.js",
+		"./package.json": "./package.json"
+	}
+}
+```
+
+```json
+{
+	"exports": {
+		".": {
+			"import": "./index.mjs",
+			"require": "./index.cjs"
+		},
+		"./package.json": "./package.json"
+	}
+}
+```
+
+```json
+{
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"publishConfig": {
+		"exports": {
+			".": "./lib/index.js",
+			"./package.json": "./package.json"
+		}
+	}
+}
+```
+
+</TabItem>
+</Tabs>
+
+Subpath patterns such as `"./*"` don't count as an entry for `./package.json`, even if they match it.
+
+## Options
+
+This rule is not configurable.
+
+## When Not To Use It
+
+If your package is only consumed by tools that read its `package.json` from the file system, you might not need to export it.
+If you intentionally keep `package.json` out of your package's public API, you can set `"./package.json": null` to make that explicit, or disable this rule.
+
+## Further Reading
+
+- [Node.js: Package entry points](https://nodejs.org/api/packages.html#package-entry-points)
+- [Node.js: Subpath exports](https://nodejs.org/api/packages.html#subpath-exports)
+- [Node.js: `ERR_PACKAGE_PATH_NOT_EXPORTED`](https://nodejs.org/api/errors.html#err_package_path_not_exported)
+- [pnpm: `publishConfig`](https://pnpm.io/package_json#publishconfig)
+
+## Related Rules
+
+- [exportsPresence](/rules/package-json/exportspresence/) - Enforces that the `exports` property is present.
+- [exportsSubpathsStyle](/rules/package-json/exportssubpathsstyle/) - Enforces consistent root `exports` subpath style.
+- [exportsValidity](/rules/package-json/exportsvalidity/) - Enforces that the `exports` property is valid.
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="package-json" ruleId="packageJsonExportPresence" />
