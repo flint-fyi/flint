@@ -9,7 +9,7 @@ import type {
 	LanguageCreateRule,
 	LanguageDefinition,
 	LanguageFile,
-	LanguageFileDefinition,
+	LanguageFileParsedDefinition,
 } from "../types/languages.ts";
 import type {
 	Rule,
@@ -30,7 +30,7 @@ const log = debugForFile(import.meta.url);
  * A file this language created, along with the visitors rules have added for it.
  */
 interface FileState<AstNodesByName, FileServices extends object> {
-	definition: LanguageFileDefinition<AstNodesByName, FileServices>;
+	definition: LanguageFileParsedDefinition<AstNodesByName, FileServices>;
 	fileVisitors: FileVisitors<AstNodesByName>[];
 
 	/**
@@ -57,6 +57,7 @@ export function createLanguage<
 		LanguageFile,
 		FileState<AstNodesByName, FileServices>
 	>();
+	const unparsedFiles = new WeakSet<LanguageFile>();
 
 	function createRuleWithServices<Extra extends object>(
 		noExtraServices: Partial<Extra>,
@@ -102,7 +103,10 @@ export function createLanguage<
 							parseOptions<OptionsSchema>(schema, options),
 						);
 					const createServices = (
-						definition: LanguageFileDefinition<AstNodesByName, FileServices>,
+						definition: LanguageFileParsedDefinition<
+							AstNodesByName,
+							FileServices
+						>,
 						options: unknown,
 					): VisitorServices<OptionsSchema> => ({
 						options: parsedOptionsByOptions
@@ -119,6 +123,10 @@ export function createLanguage<
 					return {
 						...rest,
 						addFileVisitors(file, options) {
+							if (unparsedFiles.has(file)) {
+								return;
+							}
+
 							const state = fileStates.get(file);
 							if (!state) {
 								throw new Error(
@@ -159,6 +167,17 @@ export function createLanguage<
 				...fileFactoryDefinition,
 				createFile: (data: FileAboutData) => {
 					const definition = fileFactoryDefinition.createFile(data);
+					if (!definition.runFileVisitors) {
+						const file: LanguageFile = {
+							...makeDisposable(definition),
+							runFileVisitors: () => {
+								// Rules don't visit files that failed to parse.
+							},
+						};
+						unparsedFiles.add(file);
+						return file;
+					}
+
 					const state: FileState<AstNodesByName, FileServices> = {
 						definition,
 						fileVisitors: [],
