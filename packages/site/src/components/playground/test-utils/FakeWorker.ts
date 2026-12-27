@@ -1,11 +1,8 @@
-import type {
-	PlaygroundRequest,
-	PlaygroundWorkerMessage,
-} from "~/playground/types.ts";
+import type { PlaygroundRequest } from "~/playground/types.ts";
 import { vi } from "vitest";
 
 /**
- * Stands in for the playground's web worker in tests, which send its messages by hand.
+ * Stands in for the playground's sandboxed worker in tests, which send its messages by hand.
  */
 export class FakeWorker extends EventTarget {
 	static instances: FakeWorker[] = [];
@@ -36,7 +33,9 @@ export class FakeWorker extends EventTarget {
 		FakeWorker.instances.push(this);
 	}
 
-	send(data: PlaygroundWorkerMessage): void {
-		this.dispatchEvent(new MessageEvent("message", { data }));
+	send(data: unknown): void {
+		this.dispatchEvent(
+			new MessageEvent("message", { data: JSON.stringify(data) }),
+		);
 	}
 }

@@ -14,8 +14,14 @@ const results: Record<string, PlaygroundFileResult> = {
 };
 
 describe("playgroundWorker", () => {
-	const postMessage = vi.fn();
+	const postMessage = vi.fn<(message: string) => void>();
 	let sendRequest: (request: PlaygroundRequest) => void;
+
+	function getMessages(): unknown[] {
+		return postMessage.mock.calls.map(
+			([message]) => JSON.parse(message) as unknown,
+		);
+	}
 
 	beforeEach(async () => {
 		vi.resetModules();
@@ -50,9 +56,9 @@ describe("playgroundWorker", () => {
 		sendRequest({ files, id: 1 });
 
 		await vi.waitFor(() => {
-			expect(postMessage.mock.calls).toEqual([
-				[{ kind: "ready" }],
-				[{ files: results, id: 1, kind: "success" }],
+			expect(getMessages()).toEqual([
+				{ kind: "ready" },
+				{ files: results, id: 1, kind: "success" },
 			]);
 		});
 	});
@@ -63,8 +69,8 @@ describe("playgroundWorker", () => {
 		sendRequest({ files, id: 1 });
 
 		await vi.waitFor(() => {
-			expect(postMessage.mock.calls).toEqual([
-				[{ error: "Oh no!", id: 1, kind: "failure" }],
+			expect(getMessages()).toEqual([
+				{ error: "Oh no!", id: 1, kind: "failure" },
 			]);
 		});
 	});
@@ -82,9 +88,9 @@ describe("playgroundWorker", () => {
 		firstLint.resolve(results);
 
 		await vi.waitFor(() => {
-			expect(postMessage.mock.calls).toEqual([
-				[{ files: results, id: 1, kind: "success" }],
-				[{ files: results, id: 3, kind: "success" }],
+			expect(getMessages()).toEqual([
+				{ files: results, id: 1, kind: "success" },
+				{ files: results, id: 3, kind: "success" },
 			]);
 		});
 	});

@@ -18,6 +18,12 @@ import { Playground } from "./Playground.tsx";
 import { FakeWorker } from "./test-utils/FakeWorker.ts";
 import { ignoreReplaceStateEvents } from "./test-utils/ignoreReplaceStateEvents.ts";
 
+vi.mock("~/playground/SandboxedWorker.ts", async () => {
+	const { FakeWorker } = await import("./test-utils/FakeWorker.ts");
+
+	return { SandboxedWorker: FakeWorker };
+});
+
 const report: PlaygroundReport = {
 	begin: 0,
 	column: 0,
@@ -65,7 +71,6 @@ describe(Playground, () => {
 		stopIgnoringEvents = ignoreReplaceStateEvents();
 		FakeWorker.instances = [];
 		history.replaceState(undefined, "", "/play");
-		vi.stubGlobal("Worker", FakeWorker);
 	});
 
 	afterEach(() => {

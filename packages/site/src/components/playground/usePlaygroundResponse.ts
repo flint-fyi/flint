@@ -1,8 +1,9 @@
+import { parsePlaygroundMessage } from "~/playground/parsePlaygroundMessage.ts";
+import { SandboxedWorker } from "~/playground/SandboxedWorker.ts";
 import type {
 	PlaygroundFile,
 	PlaygroundRequest,
 	PlaygroundResponse,
-	PlaygroundWorkerMessage,
 } from "~/playground/types.ts";
 import { useEffect, useRef, useState } from "react";
 
@@ -15,7 +16,7 @@ export interface PlaygroundResponseState {
 }
 
 /**
- * Lints files in a web worker, ignoring responses for outdated files.
+ * Lints files in a sandboxed web worker, ignoring responses for outdated files.
  * The worker is replaced if it fails to load or takes too long to lint.
  * Time spent loading doesn't count towards that limit, since connections can be slow.
  */
@@ -24,9 +25,12 @@ export function usePlaygroundResponse(
 ): PlaygroundResponseState {
 	const [requestId, setRequestId] = useState(0);
 	const [response, setResponse] = useState<PlaygroundResponse>();
+	const answeredRequestId = useRef(0);
 	const cancelTimeout = useRef<() => void>(undefined);
+	const isWorkerLoaded = useRef(false);
 	const latestRequestId = useRef(0);
-	const workerRef = useRef<Worker>(undefined);
+	const sentRequestId = useRef(0);
+	const workerRef = useRef<SandboxedWorker>(undefined);
 
 	function fail(error: string): void {
 		workerRef.current?.terminate();
@@ -34,28 +38,51 @@ export function usePlaygroundResponse(
 		setResponse({ error, id: latestRequestId.current, kind: "failure" });
 	}
 
-	function getWorker(): Worker {
+	function getWorker(): SandboxedWorker {
 		if (workerRef.current) {
 			return workerRef.current;
 		}
 
-		const worker = new Worker(
-			new URL("../../playground/playgroundWorker.ts", import.meta.url),
-			{ type: "module" },
-		);
+		const worker = new SandboxedWorker();
+		isWorkerLoaded.current = false;
 
-		worker.addEventListener(
-			"message",
-			(event: MessageEvent<PlaygroundWorkerMessage>) => {
-				cancelTimeout.current?.();
+		worker.addEventListener("message", (event) => {
+			const message = parsePlaygroundMessage((event as MessageEvent).data);
 
-				if (event.data.kind === "ready") {
+			if (message?.kind === "ready") {
+				// Only the first one counts, so the worker can't extend its time.
+				if (!isWorkerLoaded.current) {
+					isWorkerLoaded.current = true;
 					startTimeout();
-				} else if (event.data.id === latestRequestId.current) {
-					setResponse(event.data);
 				}
-			},
-		);
+				return;
+			}
+
+			if (!message) {
+				cancelTimeout.current?.();
+				fail("The playground's linter sent an invalid response.");
+				return;
+			}
+
+			// Repeated answers would also let the worker extend its time.
+			if (
+				message.id <= answeredRequestId.current ||
+				message.id > sentRequestId.current
+			) {
+				return;
+			}
+
+			answeredRequestId.current = message.id;
+			cancelTimeout.current?.();
+
+			if (message.id < sentRequestId.current) {
+				startTimeout();
+			}
+
+			if (message.id === latestRequestId.current) {
+				setResponse(message);
+			}
+		});
 
 		worker.addEventListener("error", () => {
 			cancelTimeout.current?.();
@@ -69,10 +96,12 @@ export function usePlaygroundResponse(
 
 	function startTimeout(): void {
 		const timeout = setTimeout(() => {
+			cancelTimeout.current = undefined;
 			fail("Linting took too long, so it was stopped.");
 		}, lintTimeout);
 		cancelTimeout.current = (): void => {
 			clearTimeout(timeout);
+			cancelTimeout.current = undefined;
 		};
 	}
 
@@ -92,6 +121,11 @@ export function usePlaygroundResponse(
 
 		const delay = setTimeout(() => {
 			getWorker().postMessage({ files, id } satisfies PlaygroundRequest);
+			sentRequestId.current = id;
+
+			if (isWorkerLoaded.current && !cancelTimeout.current) {
+				startTimeout();
+			}
 		}, lintDelay);
 
 		return (): void => {
