@@ -227,10 +227,7 @@ export function createVFSLinterHost(
 			if (file != null) {
 				return file.content;
 			}
-			if (baseHost?.fileTypeSync(filePathAbsolute) === "file") {
-				return baseHost.readFileSync(filePathAbsolute);
-			}
-			return;
+			return baseHost?.readFileSync(filePathAbsolute);
 		},
 		vfsDeleteFile(filePathAbsolute) {
 			const key = pathKey(filePathAbsolute, caseSensitiveFs);

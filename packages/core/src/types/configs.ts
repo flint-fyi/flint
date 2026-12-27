@@ -41,7 +41,8 @@ export interface ConfigDefinition {
 
 	/**
 	 * A list of glob patterns to ignore from linting.
-	 * `ignore` by default includes all patterns defined in a `.gitignore` file, if it exists.
+	 * Flint also applies `.gitignore` files in the working directory and its subdirectories.
+	 * At a Git worktree root, Flint also applies `.git/info/exclude`, with `.gitignore` taking precedence.
 	 * @see {@link https://flint.fyi/configuration/#ignore|flint.fyi/configuration#ignore}
 	 */
 	ignore?: string[];

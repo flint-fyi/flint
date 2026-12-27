@@ -27,6 +27,79 @@ describe("createGitignoreFilter", () => {
 		expect(isNotIgnored(filePath)).toBe(true);
 	});
 
+	it.each(["missing", "empty"])(
+		"applies info/exclude when the root .gitignore is %s",
+		(state) => {
+			host.vfsUpsertFile("/root/.git/info/exclude", "/local.ts\nbuild/");
+			if (state === "empty") {
+				host.vfsUpsertFile("/root/.gitignore", "");
+			}
+
+			const isNotIgnored = createGitignoreFilter(host);
+
+			expect(isNotIgnored("/root/local.ts")).toBe(false);
+			expect(isNotIgnored("/root/src/local.ts")).toBe(true);
+			expect(isNotIgnored("/root/build/index.ts")).toBe(false);
+		},
+	);
+
+	it("applies .gitignore when info/exclude is missing", () => {
+		host.vfsUpsertFile("/root/.git/HEAD", "ref: refs/heads/main\n");
+		host.vfsUpsertFile("/root/.gitignore", "*.log");
+
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/debug.log")).toBe(false);
+		expect(isNotIgnored("/root/index.ts")).toBe(true);
+	});
+
+	it.each(["root", "root "])(
+		"applies info/exclude at the root of a submodule named %j",
+		(name) => {
+			host.vfsUpsertFile("/root/.git", `gitdir: ../.git/modules/${name}\r\n`);
+			host.vfsUpsertFile(`/.git/modules/${name}/info/exclude`, "/local.ts");
+
+			const isNotIgnored = createGitignoreFilter(host);
+
+			expect(isNotIgnored("/root/local.ts")).toBe(false);
+			expect(isNotIgnored("/root/src/local.ts")).toBe(true);
+		},
+	);
+
+	it.each([true, false])(
+		"applies .gitignore over info/exclude in a VFS overlay with caseSensitive=%s",
+		(caseSensitive) => {
+			const baseHost = createVFSLinterHost({ caseSensitive, cwd: "/repo" });
+			baseHost.vfsUpsertFile(
+				"/root/.git",
+				"gitdir: ../repo/.git/worktrees/root\n",
+			);
+			baseHost.vfsUpsertFile(
+				"/repo/.git/worktrees/root/commondir",
+				"../..\r\n",
+			);
+			const workspace = createVFSLinterHost({ baseHost, cwd: "/root" });
+			workspace.vfsUpsertFile(
+				"/repo/.git/info/exclude",
+				"generated/\n*.log\n!debug.log\nLocal.ts",
+			);
+			workspace.vfsUpsertFile(
+				"/root/.gitignore",
+				"!generated/\n!keep.log\ndebug.log",
+			);
+			workspace.vfsUpsertFile("/root/src/.gitignore", "!nested.log");
+
+			const isNotIgnored = createGitignoreFilter(workspace);
+
+			expect(isNotIgnored("/root/generated/index.ts")).toBe(true);
+			expect(isNotIgnored("/root/generated/debug.log")).toBe(false);
+			expect(isNotIgnored("/root/generated/other.log")).toBe(false);
+			expect(isNotIgnored("/root/keep.log")).toBe(true);
+			expect(isNotIgnored("/root/src/nested.log")).toBe(true);
+			expect(isNotIgnored("/root/local.ts")).toBe(caseSensitive);
+		},
+	);
+
 	it.each([true, false])(
 		"matches file and directory names with caseSensitive=%s",
 		(caseSensitive) => {
