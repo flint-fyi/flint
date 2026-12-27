@@ -10,7 +10,7 @@ import {
 	lintSessionWithCache,
 	nodeModulesCache,
 	vcsDirectories,
-	withFileSystemWatcher,
+	withRelayFileSystemWatcher,
 	writeToCache,
 	type LinterHost,
 	type LintResultsWithChanges,
@@ -43,7 +43,7 @@ export async function runCliWatch(
 		directoryPath: cwd,
 		ignoredPaths,
 	});
-	const sessionHost = withFileSystemWatcher(host, sessionWatcher);
+	const sessionHost = withRelayFileSystemWatcher(host, sessionWatcher);
 
 	return new Promise<void>((resolve) => {
 		let configDefinition: ProcessedConfigDefinition | undefined;

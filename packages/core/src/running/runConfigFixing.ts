@@ -1,4 +1,6 @@
 import { writeToCache } from "../cache/writeToCache.ts";
+import { createRelayFileSystemWatcher } from "../host/createRelayFileSystemWatcher.ts";
+import { withRelayFileSystemWatcher } from "../host/withRelayFileSystemWatcher.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LintResultsWithChanges } from "../types/linting.ts";
@@ -25,7 +27,16 @@ export async function runConfigFixing(
 	const cacheLocation =
 		requestedCacheLocation || configDefinition.cacheLocation;
 
-	using session = await LintSession.create(configDefinition, host);
+	using session = await LintSession.create(
+		configDefinition,
+		withRelayFileSystemWatcher(
+			host,
+			createRelayFileSystemWatcher(host, {
+				directoryPath: host.getCurrentDirectory(),
+				ignoredPaths: [],
+			}),
+		),
+	);
 
 	const initialResults = await lintSessionWithCache(
 		session,

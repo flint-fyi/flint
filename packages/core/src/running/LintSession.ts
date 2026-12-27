@@ -70,6 +70,11 @@ export class LintSession implements Disposable {
 	 */
 	readonly #dependentsByDependencyKey = new Map<string, Set<string>>();
 	readonly #filePathByKey = new Map<string, string>();
+
+	/**
+	 * Keys of the config file and package.json, which every file depends on.
+	 */
+	readonly #globalDependencyKeys: Set<string>;
 	readonly #host: LinterHost;
 	readonly #languageFileFactories: CachedFactory<
 		LanguageBase,
@@ -79,6 +84,7 @@ export class LintSession implements Disposable {
 
 	private constructor(
 		allFilePaths: Set<string>,
+		configFilePath: string,
 		rulesOptionsByFile: Map<AnyRule, Map<string, object>>,
 		host: LinterHost,
 	) {
@@ -88,6 +94,11 @@ export class LintSession implements Disposable {
 		this.#rulesOptionsByFile = rulesOptionsByFile;
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(host),
+		);
+		this.#globalDependencyKeys = new Set(
+			[configFilePath, "package.json"].map((filePath) =>
+				this.#toPathKey(filePath),
+			),
 		);
 
 		for (const filePath of allFilePaths) {
@@ -106,6 +117,7 @@ export class LintSession implements Disposable {
 
 		return new LintSession(
 			allFilePaths,
+			configDefinition.filePath,
 			collectRulesOptionsByFile(useDefinitions),
 			host,
 		);
@@ -175,9 +187,11 @@ export class LintSession implements Disposable {
 		);
 		const changedFilePaths = this.#resolveFilePaths(changedPaths);
 		const allResults = new Map<string, FinalizedFileResults>();
-		let changedGlobalDependency = Array.from(changedFilePaths).some(
-			(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
-		);
+		let changedGlobalDependency =
+			!changedKeys.isDisjointFrom(this.#globalDependencyKeys) ||
+			Array.from(changedFilePaths).some(
+				(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
+			);
 
 		const lintPass = async (passFilePaths: Set<string>) => {
 			const results = await this.lintFiles(passFilePaths, options);
