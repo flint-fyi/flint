@@ -1,5 +1,11 @@
 # @flint/utils
 
+## 0.18.0
+
+### Minor Changes
+
+- [#4347](https://github.com/flint-fyi/flint/pull/4347) [`59f3977`](https://github.com/flint-fyi/flint/commit/59f3977a45d6029f7f062fc667cbdfa4e6f56170) - Added `flatten` and `AnyLevelDeep`, moved from `@flint.fyi/core`, with `flatten` accepting readonly arrays.
+
 ## 0.17.0
 
 ### Minor Changes
