@@ -26,7 +26,7 @@ export interface SvelteServices {
 export const svelteLanguage: VolarLanguage<SvelteServices> =
 	createVolarBasedLanguage<SvelteServices>((ts, options) => {
 		return {
-			createFile({ sourceFile, sourceScript }) {
+			createFile({ sourceScript }) {
 				const sourceText = sourceScript.snapshot.getText(
 					0,
 					sourceScript.snapshot.getLength(),
@@ -41,7 +41,7 @@ export const svelteLanguage: VolarLanguage<SvelteServices> =
 						modern: true,
 					});
 				} catch (error) {
-					reports.push(errorToLanguageReport(sourceFile.fileName, error));
+					reports.push(errorToLanguageReport(error));
 					ast = {
 						comments: [],
 						css: null,
