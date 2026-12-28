@@ -16,6 +16,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import {} from 'module';
@@ -50,6 +51,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import defaultExport, {} from 'module';
@@ -78,6 +80,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 import type {} from 'module';
@@ -106,6 +109,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 export {} from 'module';
@@ -140,6 +144,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 			snapshot: `
 export type {} from 'module';
@@ -174,6 +179,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -187,6 +193,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -200,6 +207,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -213,6 +221,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -226,6 +235,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -239,6 +249,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -252,6 +263,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -265,6 +277,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		`const local = 1; export { local };`,
@@ -280,6 +293,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 		{
@@ -293,6 +307,7 @@ export const named: unknown;
 export const something: unknown;
 export type Type = unknown;
 `,
+				"node_modules/module/package.json": "{}",
 			},
 		},
 	],

@@ -415,5 +415,19 @@ while (match = regex.exec("text") as any) {
     const value = match[1];
 }
 `,
+		{
+			code: `
+const match = /(?<foo>test)/u.exec("text");
+if (match) {
+    /** @type {any} */ (match)[1];
+}
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+		},
 	],
 });

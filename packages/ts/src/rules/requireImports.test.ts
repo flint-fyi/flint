@@ -105,6 +105,7 @@ export default defaultExport;
 export const x: unknown;
 export type X = unknown;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 		},
 		{
@@ -117,6 +118,7 @@ export default defaultExport;
 export const x: unknown;
 export type X = unknown;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 		},
 		{
@@ -129,6 +131,7 @@ export default defaultExport;
 export const x: unknown;
 export type X = unknown;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 		},
 		{
@@ -141,6 +144,7 @@ export default defaultExport;
 export const x: unknown;
 export type X = unknown;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 		},
 		`function requireSomething(specifier: string) { return specifier; }

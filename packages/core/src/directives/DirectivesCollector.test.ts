@@ -48,6 +48,20 @@ describe(DirectivesCollector, () => {
 		});
 	});
 
+	it("generates a report when a rules selection with only whitespace is added", () => {
+		const collector = new DirectivesCollector(0);
+		const range = createRange(0);
+
+		collector.add(range, "  ", "disable-file");
+
+		const actual = collector.collect();
+
+		expect(actual).toEqual({
+			directives: [],
+			reports: [directiveReports.createNoSelection("disable-file", range)],
+		});
+	});
+
 	describe("disable-file", () => {
 		it("generates a report when the directive is after the first statement index", () => {
 			const collector = new DirectivesCollector(1);

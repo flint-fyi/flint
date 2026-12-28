@@ -1,8 +1,32 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./anyArguments.ts";
 import { ruleTester } from "./ruleTester.ts";
 
 ruleTester.describe(rule, {
 	invalid: [
+		{
+			code: `
+/** @param {number} value */
+function takesNumber(value) {}
+takesNumber(/** @type {any} */ (1));
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+				noUnusedLocals: false,
+				noUnusedParameters: false,
+			}),
+			snapshot: `
+/** @param {number} value */
+function takesNumber(value) {}
+takesNumber(/** @type {any} */ (1));
+                               ~~~
+                               Unsafe argument of type \`any\` assigned to parameter of type \`number\`.
+`,
+		},
 		{
 			code: `
 declare const value: any;
@@ -411,5 +435,20 @@ declare function fn(x: string): string;
 declare const value: any;
 fn(value);
 		`,
+		{
+			code: `
+/** @param {number} value */
+function takesNumber(value) {}
+takesNumber(/** @type {number} */ (JSON.parse("1")));
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+				noUnusedLocals: false,
+				noUnusedParameters: false,
+			}),
+		},
 	],
 });

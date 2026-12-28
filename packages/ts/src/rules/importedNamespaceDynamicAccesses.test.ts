@@ -9,11 +9,13 @@ export function method() {}
 export const someKey = undefined;
 export function someHelper() {}
 `,
+	"node_modules/helpers/package.json": "{}",
 	"node_modules/module/index.ts": `
 export const property = "property";
 const defaultExport = { property };
 export default defaultExport;
 `,
+	"node_modules/module/package.json": "{}",
 	"utils.ts": `
 export const key = undefined;
 export function someFunction() {}
@@ -39,14 +41,14 @@ const value = mod[property];
 		},
 		{
 			code: `
-import * as utils from "./utils";
+import * as utils from "./utils.js";
 function getValue(key: keyof typeof utils) {
     return utils[key];
 }
 `,
 			files: supportingFiles,
 			snapshot: `
-import * as utils from "./utils";
+import * as utils from "./utils.js";
 function getValue(key: keyof typeof utils) {
     return utils[key];
            ~~~~~~~~~~
@@ -71,7 +73,7 @@ const result = helpers[key];
 		},
 		{
 			code: `
-import * as api from "./api";
+import * as api from "./api.js";
 function getMethod(): "method" {
     return "method";
 }
@@ -80,7 +82,7 @@ api[method]();
 `,
 			files: supportingFiles,
 			snapshot: `
-import * as api from "./api";
+import * as api from "./api.js";
 function getMethod(): "method" {
     return "method";
 }
@@ -101,7 +103,7 @@ const value = mod.property;
 		},
 		{
 			code: `
-import * as utils from "./utils";
+import * as utils from "./utils.js";
 function getValue() {
     return utils.someFunction();
 }

@@ -7,7 +7,6 @@ export const ruleTester = new RuleTester({
 	defaults: {
 		fileName: "file.ts",
 		files: createRuleTesterTSConfig({
-			module: "preserve",
 			types: ["node"],
 		}),
 	},

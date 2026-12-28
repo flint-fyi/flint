@@ -11,18 +11,18 @@ describe("errorToLanguageReport", () => {
 			start: { character: 10, column: 5, line: 1 },
 		};
 
-		expect(errorToLanguageReport("App.svelte", error)).toEqual({
+		expect(errorToLanguageReport(error)).toEqual({
 			kind: "syntax",
 			range: { begin: 10, end: 20 },
 			source: "svelte",
-			text: "App.svelte:1:5 - parse error",
+			text: "parse error",
 		});
 	});
 
 	it("omits range when no position info is available", () => {
 		const error = { message: "unknown error" };
 
-		expect(errorToLanguageReport("App.svelte", error).range).toBeUndefined();
+		expect(errorToLanguageReport(error).range).toBeUndefined();
 	});
 
 	it("reports loc and range from a real Svelte parse error", () => {
@@ -33,20 +33,18 @@ describe("errorToLanguageReport", () => {
 		} catch (error) {
 			parseError = error;
 		}
-		const result = errorToLanguageReport("App.svelte", parseError);
+		const result = errorToLanguageReport(parseError);
 
-		expect(result.text).toBe(
-			`App.svelte:3:4 - ${(parseError as { message: string }).message}`,
-		);
+		expect(result.text).toBe((parseError as { message: string }).message);
 		expect(result.range).toEqual({ begin: 16, end: 16 });
 		expect(result.source).toBe("svelte");
 	});
 
 	it("returns fallback text for non-object errors", () => {
-		expect(errorToLanguageReport("App.svelte", "oops")).toEqual({
+		expect(errorToLanguageReport("oops")).toEqual({
 			kind: "syntax",
 			source: "svelte",
-			text: "App.svelte - Unknown error",
+			text: "Unknown error",
 		});
 	});
 });

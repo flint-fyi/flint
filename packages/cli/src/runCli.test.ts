@@ -66,6 +66,64 @@ describe(runCli, () => {
 		expect(createRendererFactory).not.toHaveBeenCalled();
 	});
 
+	it("should start the language server when lsp is provided with flags added by language clients", async () => {
+		const exitCode = await runCli(
+			["lsp", "--stdio", "--clientProcessId=123"],
+			packageVersion,
+		);
+
+		expect(exitCode).toBe(0);
+		expect(startServer).toHaveBeenCalledExactlyOnceWith();
+	});
+
+	it("should print the lsp command's help instead of starting the language server when lsp --help is provided", async () => {
+		const exitCode = await runCli(["lsp", "--help"], packageVersion);
+
+		expect(exitCode).toBe(0);
+		expect(mockLog.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
+			"Usage: flint lsp [options]
+
+			Starts the Flint language server for editors, communicating over stdin and stdout.
+
+			Options:
+			      --clientProcessId <pid>  Process ID of the editor, so the language server exits if the editor does.
+			      --stdio                  Communicates over stdin and stdout, which the language server always does.
+			  -h, --help                   Show this help message"
+		`);
+		expect(startServer).not.toHaveBeenCalled();
+	});
+
+	it("should print an error when lsp is provided with a flag from the root command", async () => {
+		const exitCode = await runCli(["lsp", "--fix"], packageVersion);
+
+		expect(exitCode).toBe(2);
+		expect(mockError.mock.calls).toMatchInlineSnapshot(`
+			[
+			  [
+			    "Unknown flag: --fix
+			Run 'flint lsp --help' for usage.",
+			  ],
+			]
+		`);
+		expect(startServer).not.toHaveBeenCalled();
+	});
+
+	it("should print a suggestion when a command is misspelled", async () => {
+		const exitCode = await runCli(["lps"], packageVersion);
+
+		expect(exitCode).toBe(2);
+		expect(mockError.mock.calls).toMatchInlineSnapshot(`
+			[
+			  [
+			    "Unexpected argument: lps (did you mean lsp?)
+			Run 'flint --help' for usage.",
+			  ],
+			]
+		`);
+		expect(createRendererFactory).not.toHaveBeenCalled();
+		expect(startServer).not.toHaveBeenCalled();
+	});
+
 	it("should not start the language server when the lsp command is not provided", async () => {
 		const exitCode = await runCli([], packageVersion);
 
@@ -80,7 +138,7 @@ describe(runCli, () => {
 		expect(mockLog.mock.calls[0]?.[0]).toMatchInlineSnapshot(`
 			"flint 1.2.3
 
-			Usage: flint [options]
+			Usage: flint [command] [options]
 
 			Welcome to Flint!
 			Flint is still very early stage and experimental.

@@ -59,5 +59,36 @@ ruleTester.describe(rule, {
 `,
 			files: myComponentFixture,
 		},
+		{
+			code: `
+import MyComponent from "./MyComponent.svelte";
+
+export function foo() {
+	return MyComponent;
+}
+`,
+			fileName: "file.ts",
+			files: myComponentFixture,
+		},
+		`
+<script lang="ts">
+	const identity = <T>(value: T) => value;
+</script>
+
+{identity(1)}
+`,
+		`
+<script lang="ts">
+	const items = [1, 2];
+</script>
+
+{#snippet row<T>(item: T)}
+	<p>{item}</p>
+{/snippet}
+
+{#each items as item}
+	{@render row(item)}
+{/each}
+`,
 	],
 });

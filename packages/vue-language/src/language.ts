@@ -110,13 +110,8 @@ export const vueLanguage: VolarLanguage<VueServices> = createVolarBasedLanguage(
 					firstStatementPosition:
 						sfcAst.children.find((c) => c.type !== NodeTypes.COMMENT)?.loc.start
 							.offset ?? sourceText.length,
-					getLanguageReports(currentDirectory) {
+					getLanguageReports() {
 						return vueParsingErrorsToLanguageReports(
-							sourceFile.fileName.slice(
-								sourceFile.fileName.startsWith("./")
-									? 2
-									: currentDirectory.length + 1,
-							),
 							virtualCode.vueSfc?.errors ?? [],
 						);
 					},

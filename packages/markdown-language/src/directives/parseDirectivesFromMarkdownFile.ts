@@ -1,4 +1,4 @@
-import type { Root } from "mdast";
+import type { Root, RootContent } from "mdast";
 import { visit } from "unist-util-visit";
 
 import { DirectivesCollector, type DirectiveCollection } from "@flint.fyi/core";
@@ -8,10 +8,9 @@ export function parseDirectivesFromMarkdownFile(
 	root: Root,
 	sourceText: string,
 ): DirectiveCollection {
-	const index =
-		root.children.find((child) => child.position?.start.offset !== undefined)
-			?.position?.start.offset ?? sourceText.length;
-	const collector = new DirectivesCollector(index);
+	const collector = new DirectivesCollector(
+		getContentStartOffset(root) ?? sourceText.length,
+	);
 
 	visit(root, "html", (node) => {
 		const regex = /<!--([\s\S]*?)-->/g;
@@ -32,7 +31,7 @@ export function parseDirectivesFromMarkdownFile(
 				"Node position is expected to be present",
 			);
 
-			const [type, selection] = directiveMatch.slice(1);
+			const [type, selection = ""] = directiveMatch.slice(1);
 			collector.add(
 				{
 					begin: {
@@ -52,14 +51,36 @@ export function parseDirectivesFromMarkdownFile(
 						),
 					},
 				},
-				nullThrows(
-					selection,
-					"Selection is expected to be present by the regex match",
-				),
+				selection,
 				nullThrows(type, "Type is expected to be present by the regex match"),
 			);
 		}
 	});
 
 	return collector.collect();
+}
+
+function getContentStartOffset(root: Root): number | undefined {
+	const content = root.children.find(
+		(child) => !isFrontMatter(child) && !isCommentOnlyHtml(child),
+	);
+	const offset = content?.position?.start.offset;
+	if (content?.type !== "html" || offset === undefined) {
+		return offset;
+	}
+
+	// Directives are positioned at the start of their HTML node, so content has to
+	// start before the node for the directives that follow its HTML to be reported.
+	return content.value.trimStart().startsWith("<!--") ? offset : offset - 1;
+}
+
+function isCommentOnlyHtml(node: RootContent): boolean {
+	return (
+		node.type === "html" &&
+		node.value.replaceAll(/<!--[\s\S]*?-->/g, "").trim() === ""
+	);
+}
+
+function isFrontMatter(node: RootContent): boolean {
+	return node.type === "toml" || node.type === "yaml";
 }

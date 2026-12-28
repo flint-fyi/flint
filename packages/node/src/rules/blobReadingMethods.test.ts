@@ -99,7 +99,6 @@ await new Response(blob).text();
 `,
 			files: {
 				...createRuleTesterTSConfig({
-					module: "preserve",
 					types: [],
 				}),
 				"globals.d.ts": `

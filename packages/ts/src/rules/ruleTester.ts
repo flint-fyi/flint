@@ -16,9 +16,12 @@ export const ruleTester = new RuleTester({
 export const scriptRuleTester = new RuleTester({
 	defaults: {
 		fileName: "file.ts",
-		files: createRuleTesterTSConfig({
-			moduleDetection: "auto",
-		}),
+		files: {
+			...createRuleTesterTSConfig({
+				moduleDetection: "auto",
+			}),
+			"package.json": JSON.stringify({ type: "commonjs" }),
+		},
 	},
 	describe,
 	diskBackedFSRoot: import.meta.dirname,

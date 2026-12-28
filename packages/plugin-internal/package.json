@@ -17,7 +17,8 @@
 	"sideEffects": false,
 	"type": "module",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./package.json": "./package.json"
 	},
 	"scripts": {
 		"test": "vitest --config ../../vitest.config.ts --project plugin-internal --passWithNoTests"

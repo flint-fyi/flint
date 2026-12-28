@@ -37,7 +37,7 @@ export class DirectivesCollector {
 			return;
 		}
 
-		if (!selection) {
+		if (!selection.trim()) {
 			this.#reports.push(directiveReports.createNoSelection(type, range));
 			return;
 		}

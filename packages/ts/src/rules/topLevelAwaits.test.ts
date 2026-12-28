@@ -17,7 +17,6 @@ export const config = await import("./config.json");
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -41,7 +40,6 @@ export const config = 1;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -66,7 +64,6 @@ await import("./config.json");
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -92,7 +89,6 @@ export { json };
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -121,7 +117,6 @@ export default class App {}
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -148,7 +143,6 @@ export function run() {}
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -163,7 +157,7 @@ export function run() {}
 		},
 		{
 			code: `
-import { dep } from "./dep";
+import { dep } from "./dep.js";
 await dep();
 export const result = 1;
 `,
@@ -175,13 +169,12 @@ export const result = 1;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
 			},
 			snapshot: `
-import { dep } from "./dep";
+import { dep } from "./dep.js";
 await dep();
 ~~~~~~
 Top-level await in a module file causes imports from the module to wait on the asynchronous work.
@@ -202,7 +195,6 @@ await doSomething();
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -231,7 +223,6 @@ export const x = 1;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -262,7 +253,6 @@ export const x = 1;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -294,7 +284,6 @@ export const done = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -326,7 +315,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -353,7 +341,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -369,7 +356,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -385,7 +371,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -401,7 +386,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -417,7 +401,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -433,7 +416,6 @@ export const handled = true;
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -452,7 +434,6 @@ const data = await loadData();
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -468,14 +449,13 @@ const data = await loadData();
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
 			},
 		},
 		{
-			code: `import { dep } from "./dep"; await dep();`,
+			code: `import { dep } from "./dep.js"; await dep();`,
 			files: {
 				"config.json": `{
     "enabled": true
@@ -484,7 +464,6 @@ const data = await loadData();
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -503,7 +482,6 @@ async function inBlock() {}
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -522,7 +500,6 @@ if (true) { await inCondition(); }
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -541,7 +518,6 @@ for (const x of [1, 2, 3]) { await process(x); }
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -560,7 +536,6 @@ try { await risky(); } catch {}
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -580,7 +555,6 @@ while (condition) { await poll(); }
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -599,7 +573,6 @@ console.log(config);
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),
@@ -607,7 +580,7 @@ console.log(config);
 		},
 		{
 			code: `
-import { setup } from "./setup";
+import { setup } from "./setup.js";
 await setup();
 console.log("Done");
 `,
@@ -619,7 +592,6 @@ console.log("Done");
 				"setup.ts": `export async function setup() {}`,
 				...createRuleTesterTSConfig({
 					lib: ["esnext", "DOM"],
-					module: "esnext",
 					moduleDetection: "force",
 					resolveJsonModule: true,
 				}),

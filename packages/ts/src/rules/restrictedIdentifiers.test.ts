@@ -70,6 +70,7 @@ void data;
 declare const data: number;
 export default data;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 			options: { deny: ["data"] },
 			snapshot: `
@@ -128,6 +129,7 @@ void data;
 				"node_modules/lib/index.d.ts": `
 export const value: number;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 			options: { deny: ["data"] },
 			snapshot: `
@@ -158,6 +160,7 @@ void value;
 declare const value: number;
 export default value;
 `,
+				"node_modules/lib/package.json": "{}",
 			},
 		},
 		`
