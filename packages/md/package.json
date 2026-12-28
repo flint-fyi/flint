@@ -1,6 +1,6 @@
 {
 	"name": "@flint.fyi/md",
-	"version": "0.17.7",
+	"version": "0.17.8",
 	"description": "[Experimental] Markdown plugin for Flint.",
 	"homepage": "https://flint.fyi/rules/md/",
 	"repository": {
