@@ -12109,7 +12109,8 @@
 		"flint": {
 			"name": "packageJsonExportPresence",
 			"plugin": "package-json",
-			"preset": "logical"
+			"preset": "logical",
+			"status": "implemented"
 		},
 		"eslint": [
 			{
