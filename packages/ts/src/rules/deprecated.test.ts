@@ -965,7 +965,7 @@ const c = a[2];
 		},
 		{
 			code: `
-import { deprecatedModule } from "./re-export";
+import { deprecatedModule } from "./re-export.js";
 deprecatedModule.value;
 `,
 			files: {
@@ -973,7 +973,7 @@ deprecatedModule.value;
 				"re-export.ts": `export * as deprecatedModule from "deprecated-module";`,
 			},
 			snapshot: `
-import { deprecatedModule } from "./re-export";
+import { deprecatedModule } from "./re-export.js";
 deprecatedModule.value;
 ~~~~~~~~~~~~~~~~
 This is deprecated.
