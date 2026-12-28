@@ -12096,7 +12096,8 @@
 		"flint": {
 			"name": "packageCollectionsOrder",
 			"plugin": "package-json",
-			"preset": "sorting"
+			"preset": "sorting",
+			"status": "implemented"
 		},
 		"eslint": [
 			{
