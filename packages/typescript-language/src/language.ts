@@ -108,6 +108,7 @@ export const typescriptLanguage: Language<
 			const fileExtension = extname(data.filePathAbsolute);
 			if (typeScriptCoreSupportedExtensions.has(fileExtension)) {
 				const services: TypeScriptFileServices = {
+					filePath: data.filePath,
 					program,
 					sourceFile: sourceFile as AST.SourceFile,
 					// ew, I don't like this. the ts -> AST type story is not great
