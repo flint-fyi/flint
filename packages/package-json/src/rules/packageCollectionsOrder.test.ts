@@ -587,19 +587,19 @@ ruleTester.describe(rule, {
 		{
 			code: `
 {
-	"files": ["dist", "!dist/test"]
+	"os": ["linux", "!win32"]
 }
 `,
 			output: `
 {
-	"files": ["!dist/test", "dist"]
+	"os": ["!win32", "linux"]
 }
 `,
 			snapshot: `
 {
-	"files": ["dist", "!dist/test"]
-	          ~~~~~~
-	          \`files\` is not sorted in lexicographical order.
+	"os": ["linux", "!win32"]
+	       ~~~~~~~
+	       \`os\` is not sorted in lexicographical order.
 }
 `,
 		},
@@ -741,6 +741,19 @@ ruleTester.describe(rule, {
 	"files": [["z.txt", "a.txt"]]
 }
 `,
+		`
+{
+	"files": ["lib", "dist", "!dist/test"]
+}
+`,
+		{
+			code: `
+{
+	"files": ["lib", "dist", "!dist/test"]
+}
+`,
+			options: { collections: [{ key: "files", order: ["dist"] }] },
+		},
 		{
 			code: `
 {

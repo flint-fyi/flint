@@ -23,6 +23,9 @@ This rule enforces a consistent order for the entries of `package.json` collecti
 
 Arrays containing any value that isn't a string are not sorted.
 
+`files` is not sorted if any of its patterns start with `!`, even if it has a custom order.
+npm applies `files` patterns in order, so sorting `["dist", "!dist/test"]` into `["!dist/test", "dist"]` would cause `dist/test` to be published.
+
 ## Examples
 
 ### Objects
@@ -171,10 +174,6 @@ packageJson.rules({
 </Aside>
 
 ## When Not to Use It
-
-If the order of your entries is meaningful, sorting them can change how your package behaves.
-For example, npm applies `files` patterns in order, so sorting `["dist", "!dist/test"]` into `["!dist/test", "dist"]` causes `dist/test` to be published.
-You can set `collections` to a list without `files`, or give `files` a custom `order` that places negated patterns after the patterns they narrow.
 
 If you have a large existing project whose collections are grouped by purpose rather than by name, you might prefer to keep that grouping and disable this rule.
 

@@ -102,6 +102,11 @@ function getObjectCollection(node: ObjectNode, key: string): Collection {
 	};
 }
 
+// npm applies `files` patterns in order, so moving a negated pattern can change what's published.
+function hasNegatedFiles({ entries, key }: Collection): boolean {
+	return key === "files" && entries.some(({ name }) => name.startsWith("!"));
+}
+
 function sortEntries(
 	{ entries, isScripts }: Collection,
 	customOrder: string[] = [],
@@ -200,7 +205,10 @@ export default ruleCreator.createRule(jsonLanguage, {
 					);
 
 					for (const collection of collections) {
-						if (!customOrders.has(collection.key)) {
+						if (
+							!customOrders.has(collection.key) ||
+							hasNegatedFiles(collection)
+						) {
 							continue;
 						}
 
