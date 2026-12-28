@@ -17,7 +17,7 @@ export interface FileReportAbout extends BaseAbout {
 }
 
 export interface FileReportWithFix extends FileReport {
-	fix: Fix[];
+	fix: readonly Fix[];
 }
 
 export interface NormalizedReportRangeObject {
@@ -36,7 +36,7 @@ export interface NormalizedReport {
 	 */
 	dependencies?: string[];
 
-	fix?: Fix[] | undefined;
+	fix?: readonly Fix[] | undefined;
 	message: ReportMessageData;
 	range: NormalizedReportRangeObject;
 	suggestions?: Suggestion[] | undefined;
@@ -63,7 +63,7 @@ export interface RuleReport<Message extends string = string> {
 	 */
 	filePath?: string;
 
-	fix?: Fix | Fix[] | undefined;
+	fix?: Fix | readonly Fix[] | undefined;
 	message: Message;
 	suggestions?: Suggestion[] | undefined;
 

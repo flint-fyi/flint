@@ -1,5 +1,6 @@
+import { flatten } from "@flint.fyi/utils";
+
 import type { FilesValue } from "../types/files.ts";
-import { flatten } from "../utils/arrays.ts";
 
 export function collectFilesValues(
 	filesValues: FilesValue[],

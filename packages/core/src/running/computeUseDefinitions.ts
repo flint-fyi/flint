@@ -1,6 +1,8 @@
 import { debugForFile } from "debug-for-file";
 import { join } from "pathe";
 
+import { flatten } from "@flint.fyi/utils";
+
 import { commonlyIgnoredGlobs } from "../host/watcher.ts";
 import type {
 	ConfigRuleDefinition,
@@ -8,7 +10,6 @@ import type {
 	ProcessedConfigDefinition,
 } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import { flatten } from "../utils/arrays.ts";
 import { createGitignoreFilter } from "./createGitignoreFilter.ts";
 import { resolveUseFilesGlobs } from "./resolveUseFilesGlobs.ts";
 

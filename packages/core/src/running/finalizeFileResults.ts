@@ -16,7 +16,7 @@ export interface FinalizedFileResults {
 	dependencies: Set<string>;
 	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
-	reports: FileReport[];
+	reports: readonly FileReport[];
 
 	/**
 	 * Text the reports' ranges and changes were computed against.
