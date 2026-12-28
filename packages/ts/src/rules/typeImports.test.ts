@@ -1127,6 +1127,52 @@ export const globs = () => {
 };
 `,
 		},
+		{
+			code: `
+import { Value as ValueType, Value as ValueConstructor } from "./values.js";
+type Alias = ValueType & { extra: boolean };
+new ValueConstructor();
+`,
+			files: {
+				"values.ts": `
+export class Value {}
+`,
+			},
+			output: `
+import type { Value as ValueType} from "./values.js";
+import { Value as ValueConstructor } from "./values.js";
+type Alias = ValueType & { extra: boolean };
+new ValueConstructor();
+`,
+			snapshot: `
+import { Value as ValueType, Value as ValueConstructor } from "./values.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Imports "ValueType" are only used as types.
+type Alias = ValueType & { extra: boolean };
+new ValueConstructor();
+`,
+		},
+		{
+			code: `
+import { Type } from "./types.js";
+type Alias = \\u0054ype & { extra: boolean };
+`,
+			files: {
+				"types.ts": `
+export class Type {}
+`,
+			},
+			output: `
+import { type Type } from "./types.js";
+type Alias = \\u0054ype & { extra: boolean };
+`,
+			snapshot: `
+import { Type } from "./types.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+All imports in this declaration are only used as types. Use 'import type'.
+type Alias = \\u0054ype & { extra: boolean };
+`,
+		},
 	],
 	valid: [
 		{
