@@ -468,7 +468,9 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						forEachChild(node, collectReferences);
 					}
 
-					collectReferences(node);
+					if (importedSpecifiers.size) {
+						collectReferences(node);
+					}
 
 					for (const statement of node.statements) {
 						if (

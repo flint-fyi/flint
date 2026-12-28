@@ -1,5 +1,6 @@
+import type { AnyLevelDeep } from "@flint.fyi/utils";
+
 import type { defineConfig } from "../configs/defineConfig.ts";
-import type { AnyLevelDeep } from "./arrays.ts";
 import type { FilesValue } from "./files.ts";
 import type { AnyRule } from "./rules.ts";
 

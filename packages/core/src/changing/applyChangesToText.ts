@@ -2,7 +2,7 @@ import type { ChangeSet } from "../types/changes.ts";
 import { selectNonConflictingChanges } from "./selectNonConflictingChanges.ts";
 
 export function applyChangesToText(
-	changeSets: ChangeSet[],
+	changeSets: readonly ChangeSet[],
 	text: string,
 ): string {
 	let updatedText = "";

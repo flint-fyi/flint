@@ -4,12 +4,14 @@ import { isSuggestionForFiles } from "../utils/predicates.ts";
 export function resolveChange(
 	change: Change,
 	sourceFilePath: string,
-): ResolvedChange | ResolvedChange[] {
+): readonly ResolvedChange[] {
 	if (!isSuggestionForFiles(change)) {
-		return {
-			...change,
-			filePath: sourceFilePath,
-		};
+		return [
+			{
+				...change,
+				filePath: sourceFilePath,
+			},
+		];
 	}
 
 	return Object.entries(change.files).flatMap(

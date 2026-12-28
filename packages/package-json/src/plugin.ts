@@ -9,6 +9,7 @@ import emptyFields from "./rules/emptyFields.ts";
 import exportsSubpathsStyle from "./rules/exportsSubpathsStyle.ts";
 import filesRedundancy from "./rules/filesRedundancy.ts";
 import packageCollectionsOrder from "./rules/packageCollectionsOrder.ts";
+import packageJsonExportPresence from "./rules/packageJsonExportPresence.ts";
 import peerDependenciesInstallation from "./rules/peerDependenciesInstallation.ts";
 import peerDependenciesMetaRelationship from "./rules/peerDependenciesMetaRelationship.ts";
 import privatePackageProperties from "./rules/privatePackageProperties.ts";
@@ -32,6 +33,7 @@ export const packageJson = createPlugin({
 		exportsSubpathsStyle,
 		filesRedundancy,
 		packageCollectionsOrder,
+		packageJsonExportPresence,
 		peerDependenciesInstallation,
 		peerDependenciesMetaRelationship,
 		privatePackageProperties,

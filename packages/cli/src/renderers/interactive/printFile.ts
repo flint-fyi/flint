@@ -9,7 +9,7 @@ export async function printFile(
 	host: LinterHost,
 	filePath: string,
 	presenter: Presenter,
-	reports: FileReport[],
+	reports: readonly FileReport[],
 ): Promise<string> {
 	return (
 		await Array.fromAsync(

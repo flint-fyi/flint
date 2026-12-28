@@ -42,7 +42,7 @@ export class DirectivesFilterer {
 		}
 	}
 
-	filter(reports: FileReport[]): FilterResult {
+	filter(reports: readonly FileReport[]): FilterResult {
 		const selectionsForFile = this.#directivesForFile.flatMap((directive) =>
 			directive.selections.map((selection) => ({
 				directive,

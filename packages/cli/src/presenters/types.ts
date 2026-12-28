@@ -23,7 +23,7 @@ export interface PresenterFactory {
 
 export interface PresenterFileContext {
 	file: PresenterVirtualFile;
-	reports: FileReport[];
+	reports: readonly FileReport[];
 }
 
 export interface PresenterInitializeContext {

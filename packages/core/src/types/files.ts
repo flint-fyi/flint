@@ -1,4 +1,5 @@
-import type { AnyLevelDeep } from "./arrays.ts";
+import type { AnyLevelDeep } from "@flint.fyi/utils";
+
 import type { ProcessedConfigDefinition } from "./configs.ts";
 import type { Plugin } from "./plugins.ts";
 
