@@ -171,8 +171,37 @@ switch (value) {
 }
 `,
 		},
+		{
+			code: `
+declare const value: number;
+switch (value) {
+    case 1:
+        enum Direction { Up, Down }
+        break;
+}
+`,
+			snapshot: `
+declare const value: number;
+switch (value) {
+    case 1:
+        enum Direction { Up, Down }
+        ~~~~
+        Variables declared in case clauses without braces leak into the surrounding scope.
+        break;
+}
+`,
+		},
 	],
 	valid: [
+		`
+declare const value: number;
+switch (value) {
+    case 1:
+        interface Shape { size: number }
+        type Size = Shape["size"];
+        break;
+}
+`,
 		`
 declare const value: number;
 switch (value) { case 1: { let x = 1; break; } }

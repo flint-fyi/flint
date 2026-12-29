@@ -2,7 +2,9 @@ import ts, { SyntaxKind } from "typescript";
 
 import {
 	getTSNodeRange,
+	Precedence,
 	typescriptLanguage,
+	wrapInParenthesesIfNeeded,
 	type AST,
 } from "@flint.fyi/typescript-language";
 
@@ -42,16 +44,6 @@ function getRegexFlags(node: AST.Expression, sourceFile: AST.SourceFile) {
 		default:
 			return;
 	}
-}
-
-function needsParentheses(node: AST.AnyNode) {
-	return !(
-		node.kind === SyntaxKind.Identifier ||
-		node.kind === SyntaxKind.RegularExpressionLiteral ||
-		node.kind === SyntaxKind.ParenthesizedExpression ||
-		node.kind === SyntaxKind.CallExpression ||
-		node.kind === SyntaxKind.NewExpression
-	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {
@@ -148,9 +140,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					const flags = getRegexFlags(argument, sourceFile);
 					const hasGlobalFlag = flags === undefined || flags.includes("g");
 
-					const regexText = needsParentheses(argument)
-						? `(${argument.getText(sourceFile)})`
-						: argument.getText(sourceFile);
+					const regexText = wrapInParenthesesIfNeeded(
+						argument,
+						Precedence.Member,
+						sourceFile,
+					);
 
 					context.report({
 						data: { method: "match" },

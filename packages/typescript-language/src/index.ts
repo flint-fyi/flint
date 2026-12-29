@@ -33,11 +33,13 @@ export {
 export type * as AST from "./types/ast.ts";
 export type { Checker } from "./types/checker.ts";
 export type { TypeScriptFileServices } from "./types/services.ts";
+export { addLeadingSemicolonIfNeeded } from "./utils/addLeadingSemicolonIfNeeded.ts";
 export { createRuleTesterTSConfig } from "./utils/createRuleTesterTSConfig.ts";
 export { declarationIncludesGlobal } from "./utils/declarationIncludesGlobal.ts";
 export { forEachChild } from "./utils/forEachChild.ts";
 export { getDeclarationsIfGlobal } from "./utils/getDeclarationsIfGlobal.ts";
 export { getModifyingReferences } from "./utils/getModifyingReferences.ts";
+export { getStatementList } from "./utils/getStatementList.ts";
 export {
 	getStaticNumberValue,
 	getStaticStringValue,
@@ -45,6 +47,7 @@ export {
 	type StaticValue,
 } from "./utils/getStaticValue.ts";
 export { hasSameTokens } from "./utils/hasSameTokens.ts";
+export { isBlockScopedDeclaration } from "./utils/isBlockScopedDeclaration.ts";
 export {
 	type BuiltInArrayMethodNode,
 	isBuiltinArrayMethod,
@@ -59,5 +62,11 @@ export {
 	isStringRawNoSubstitution,
 	type StringRawNoSubstitution,
 } from "./utils/isStringRawNoSubstitution.ts";
+export { replaceStatement } from "./utils/replaceStatement.ts";
 export { unwrapParenthesizedNode } from "./utils/unwrapParenthesizedNode.ts";
 export { unwrapParentParenthesizedExpressions } from "./utils/unwrapParentParenthesizedExpressions.ts";
+export {
+	getPrecedence,
+	Precedence,
+	wrapInParenthesesIfNeeded,
+} from "./utils/wrapInParenthesesIfNeeded.ts";
