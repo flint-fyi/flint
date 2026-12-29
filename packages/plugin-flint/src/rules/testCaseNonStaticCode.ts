@@ -137,8 +137,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 		return {
 			visitors: {
-				CallExpression(node, { sourceFile }) {
-					const testArrays = getRuleTesterCaseArrays(node);
+				CallExpression(node, { sourceFile, typeChecker }) {
+					const testArrays = getRuleTesterCaseArrays(node, typeChecker);
 					if (!testArrays) {
 						return;
 					}
