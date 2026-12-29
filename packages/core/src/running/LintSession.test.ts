@@ -48,6 +48,33 @@ describe(LintSession, () => {
 		expect(createFileFactory).toHaveBeenCalledTimes(1);
 	});
 
+	it("passes the config file's directory to language file factories", async () => {
+		const { configDefinition, createFileFactory, host, root } =
+			await createTestProject();
+		using session = await LintSession.create(configDefinition, host);
+
+		await session.lintFiles([path.posix.join(root, "a.txt")]);
+
+		expect(createFileFactory).toHaveBeenCalledWith(host, {
+			configDirectoryPath: root,
+		});
+	});
+
+	it("resolves a relative config file path against the host's current directory", async () => {
+		const { configDefinition, createFileFactory, host, root } =
+			await createTestProject();
+		using session = await LintSession.create(
+			{ ...configDefinition, filePath: "flint.config.js" },
+			host,
+		);
+
+		await session.lintFiles([path.posix.join(root, "a.txt")]);
+
+		expect(createFileFactory).toHaveBeenCalledWith(host, {
+			configDirectoryPath: root,
+		});
+	});
+
 	it("only replaces stored results for requested files", async () => {
 		const { configDefinition, host, root } = await createTestProject();
 		using session = await LintSession.create(configDefinition, host);

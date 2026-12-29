@@ -67,7 +67,10 @@ export interface LanguageBase extends Pick<
 	LanguageDefinition<unknown, object>,
 	"about" | "orderFilePaths"
 > {
-	createFileFactory(host: LinterHost): LanguageFileFactory;
+	createFileFactory(
+		host: LinterHost,
+		options?: LanguageFileFactoryOptions,
+	): LanguageFileFactory;
 }
 
 export interface LanguageReport {
@@ -103,6 +106,7 @@ export interface LanguageDefinition<
 	about: LanguageAbout;
 	createFileFactory(
 		host: LinterHost,
+		options?: LanguageFileFactoryOptions,
 	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
 	orderFilePaths?: (filePaths: readonly string[], host: LinterHost) => string[];
 }
@@ -110,6 +114,17 @@ export interface LanguageDefinition<
 export interface LanguageFileCacheImpacts {
 	dependencies: string[];
 	isGlobalDependency: boolean;
+}
+
+/**
+ * Settings for creating a language's file factory.
+ */
+export interface LanguageFileFactoryOptions {
+	/**
+	 * Absolute path to the directory containing the Flint configuration file.
+	 * Languages may use it as the root for project config lookups, such as `tsconfig.json`.
+	 */
+	configDirectoryPath?: string;
 }
 
 /**

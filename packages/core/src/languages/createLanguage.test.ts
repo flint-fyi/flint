@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { RuleCreator } from "../rules/RuleCreator.ts";
+import type { FileAboutData } from "../types/languages.ts";
 import { createLanguage } from "./createLanguage.ts";
 
 describe(createLanguage, () => {
@@ -35,6 +36,27 @@ describe(createLanguage, () => {
 		file.runFileVisitors();
 
 		expect(runFileVisitors).not.toHaveBeenCalled();
+	});
+
+	it("forwards file factory options to the language definition", () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/" });
+		const createFileFactory = vi.fn(() => ({
+			createFile: (about: FileAboutData) => ({
+				about,
+				runFileVisitors: vi.fn(),
+				services: {},
+			}),
+		}));
+		const language = createLanguage<{ node: object }>({
+			about: { name: "Test" },
+			createFileFactory,
+		});
+
+		language.createFileFactory(host, { configDirectoryPath: "/root" });
+
+		expect(createFileFactory).toHaveBeenCalledWith(host, {
+			configDirectoryPath: "/root",
+		});
 	});
 
 	it("throws when a rule is given a file from another language", async () => {

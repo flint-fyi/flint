@@ -14,6 +14,9 @@ import {
 } from "./language.ts";
 
 const projectServices = vi.hoisted(() => [] as ts.server.ProjectService[]);
+const projectServiceSettings = vi.hoisted(
+	() => [] as (CreateProjectServiceSettings | undefined)[],
+);
 
 vi.mock("@typescript-eslint/project-service", async (importOriginal) => {
 	const original = await importOriginal<{
@@ -25,6 +28,7 @@ vi.mock("@typescript-eslint/project-service", async (importOriginal) => {
 		createProjectService(settings?: CreateProjectServiceSettings) {
 			const result = original.createProjectService(settings);
 			projectServices.push(result.service);
+			projectServiceSettings.push(settings);
 			return result;
 		},
 	};
@@ -75,6 +79,18 @@ describe("typescriptLanguage", () => {
 		});
 	});
 
+	it("uses the config directory as the project service's tsconfigRootDir", () => {
+		createTestFactory({ configDirectoryPath: "/root/config" });
+
+		expect(projectServiceSettings.at(-1)?.tsconfigRootDir).toBe("/root/config");
+	});
+
+	it("falls back to the host's current directory for tsconfigRootDir", () => {
+		createTestFactory();
+
+		expect(projectServiceSettings.at(-1)?.tsconfigRootDir).toBe("/root");
+	});
+
 	it("marks parse diagnostics as syntax reports and others as semantic reports", () => {
 		const { factory, vfs } = createTestFactory();
 		const sourceText = "const a: string = 1;\ntry {}";
@@ -114,7 +130,7 @@ function createAboutData(filePathAbsolute: string, sourceText: string) {
 	};
 }
 
-function createTestFactory() {
+function createTestFactory(options?: { configDirectoryPath?: string }) {
 	const vfs = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 	vfs.vfsUpsertFile(
 		"/root/tsconfig.json",
@@ -132,7 +148,10 @@ function createTestFactory() {
 			[Symbol.dispose]: vi.fn(),
 		}),
 	};
-	const factory = typescriptLanguage.createFileFactory(hostWithoutWatchers);
+	const factory = typescriptLanguage.createFileFactory(
+		hostWithoutWatchers,
+		options,
+	);
 
 	return {
 		factory,

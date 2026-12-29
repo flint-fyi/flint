@@ -10,6 +10,7 @@ import type {
 	LanguageDefinition,
 	LanguageFile,
 	LanguageFileDefinition,
+	LanguageFileFactoryOptions,
 } from "../types/languages.ts";
 import type {
 	Rule,
@@ -147,13 +148,16 @@ export function createLanguage<
 			orderFilePaths: languageDefinition.orderFilePaths,
 		}),
 
-		createFileFactory(host) {
+		createFileFactory(host, options?: LanguageFileFactoryOptions) {
 			log(
 				"Creating file factory for language: %s",
 				languageDefinition.about.name,
 			);
 
-			const fileFactoryDefinition = languageDefinition.createFileFactory(host);
+			const fileFactoryDefinition = languageDefinition.createFileFactory(
+				host,
+				options,
+			);
 
 			const fileFactory = {
 				...fileFactoryDefinition,

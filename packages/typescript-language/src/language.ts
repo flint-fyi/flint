@@ -71,9 +71,11 @@ export const typescriptLanguage: Language<
 	about: {
 		name: "TypeScript",
 	},
-	createFileFactory: (host) => {
+	createFileFactory: (host, options) => {
 		const { service } = createProjectService({
 			host: createTypeScriptServerHost(host),
+			tsconfigRootDir:
+				options?.configDirectoryPath ?? host.getCurrentDirectory(),
 		});
 		const openClientFilePaths = new Set<string>();
 

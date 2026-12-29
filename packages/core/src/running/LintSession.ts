@@ -1,6 +1,6 @@
 import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
-import { isAbsolute, resolve } from "pathe";
+import { dirname, isAbsolute, resolve } from "pathe";
 
 import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
@@ -92,8 +92,11 @@ export class LintSession implements Disposable {
 		this.#caseSensitiveFS = host.isCaseSensitiveFS();
 		this.#host = host;
 		this.#rulesOptionsByFile = rulesOptionsByFile;
+		const configDirectoryPath = dirname(
+			resolve(host.getCurrentDirectory(), configFilePath),
+		);
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
-			language.createFileFactory(host),
+			language.createFileFactory(host, { configDirectoryPath }),
 		);
 		this.#globalDependencyKeys = new Set(
 			[configFilePath, "package.json"].map((filePath) =>

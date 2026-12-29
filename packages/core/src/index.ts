@@ -127,6 +127,7 @@ export type {
 	LanguageFileDefinition,
 	LanguageFileFactory,
 	LanguageFileFactoryDefinition,
+	LanguageFileFactoryOptions,
 	LanguageFileMembers,
 	LanguageReport,
 	LanguageReportKind,
