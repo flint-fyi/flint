@@ -1,9 +1,11 @@
 import { CachedFactory } from "cached-factory";
+import { debugForFile } from "debug-for-file";
 import { isAbsolute, resolve } from "pathe";
 
 import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
+import { applyChangesToFiles } from "../changing/applyChangesToFiles.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
@@ -18,10 +20,30 @@ import {
 } from "./finalizeFileResults.ts";
 import { runRules } from "./runRules.ts";
 
+const log = debugForFile(import.meta.url);
+
+export const maximumFixIterations = 10;
+
 export interface LintSessionChangedLintOptions extends LintSessionLintOptions {
 	onResults?: (
 		results: Map<string, FinalizedFileResults>,
 	) => PromiseOrSync<void>;
+}
+
+export interface LintSessionFixOptions extends LintSessionLintOptions {
+	requestedSuggestions: Set<string>;
+}
+
+export interface LintSessionFixResults {
+	/**
+	 * Files written by fixes.
+	 */
+	changed: Set<string>;
+
+	/**
+	 * Files linted initially or re-linted after fixes.
+	 */
+	lintedFilePaths: Set<string>;
 }
 
 export interface LintSessionLintOptions {
@@ -48,6 +70,11 @@ export class LintSession implements Disposable {
 	 */
 	readonly #dependentsByDependencyKey = new Map<string, Set<string>>();
 	readonly #filePathByKey = new Map<string, string>();
+
+	/**
+	 * Keys of the config file and package.json, which every file depends on.
+	 */
+	readonly #globalDependencyKeys: Set<string>;
 	readonly #host: LinterHost;
 	readonly #languageFileFactories: CachedFactory<
 		LanguageBase,
@@ -57,6 +84,7 @@ export class LintSession implements Disposable {
 
 	private constructor(
 		allFilePaths: Set<string>,
+		configFilePath: string,
 		rulesOptionsByFile: Map<AnyRule, Map<string, object>>,
 		host: LinterHost,
 	) {
@@ -66,6 +94,11 @@ export class LintSession implements Disposable {
 		this.#rulesOptionsByFile = rulesOptionsByFile;
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
 			language.createFileFactory(host),
+		);
+		this.#globalDependencyKeys = new Set(
+			[configFilePath, "package.json"].map((filePath) =>
+				this.#toPathKey(filePath),
+			),
 		);
 
 		for (const filePath of allFilePaths) {
@@ -84,9 +117,56 @@ export class LintSession implements Disposable {
 
 		return new LintSession(
 			allFilePaths,
+			configDefinition.filePath,
 			collectRulesOptionsByFile(useDefinitions),
 			host,
 		);
+	}
+
+	/**
+	 * Applies fixes from results and re-lints the changed files,
+	 * for up to {@link maximumFixIterations} fixing rounds.
+	 * The re-lint after the last round verifies the stored results.
+	 */
+	async fixFiles(
+		initialResults: Map<string, FinalizedFileResults>,
+		{ requestedSuggestions, ...lintOptions }: LintSessionFixOptions,
+	): Promise<LintSessionFixResults> {
+		const changed = new Set<string>();
+		const lintedFilePaths = new Set(initialResults.keys());
+		let results = initialResults;
+
+		for (let iteration = 1; iteration <= maximumFixIterations; iteration += 1) {
+			log(
+				"Starting fix iteration %d of maximum %d",
+				iteration,
+				maximumFixIterations,
+			);
+
+			const fixedFilePaths = await applyChangesToFiles(
+				this.#host,
+				results,
+				requestedSuggestions,
+			);
+			if (!fixedFilePaths.length) {
+				log("No file changes found, stopping.");
+				break;
+			}
+
+			log("Applied changes to %d files.", fixedFilePaths.length);
+
+			for (const filePath of fixedFilePaths) {
+				changed.add(filePath);
+			}
+
+			results = await this.lintChangedFiles(fixedFilePaths, lintOptions);
+
+			for (const filePath of results.keys()) {
+				lintedFilePaths.add(filePath);
+			}
+		}
+
+		return { changed, lintedFilePaths };
 	}
 
 	hasDependents(filePath: string): boolean {
@@ -107,9 +187,11 @@ export class LintSession implements Disposable {
 		);
 		const changedFilePaths = this.#resolveFilePaths(changedPaths);
 		const allResults = new Map<string, FinalizedFileResults>();
-		let changedGlobalDependency = Array.from(changedFilePaths).some(
-			(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
-		);
+		let changedGlobalDependency =
+			!changedKeys.isDisjointFrom(this.#globalDependencyKeys) ||
+			Array.from(changedFilePaths).some(
+				(filePath) => this.storedResults.get(filePath)?.isGlobalDependency,
+			);
 
 		const lintPass = async (passFilePaths: Set<string>) => {
 			const results = await this.lintFiles(passFilePaths, options);

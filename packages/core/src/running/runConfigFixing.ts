@@ -1,15 +1,11 @@
-import { debugForFile } from "debug-for-file";
-
 import { writeToCache } from "../cache/writeToCache.ts";
-import { applyChangesToFiles } from "../changing/applyChangesToFiles.ts";
+import { createRelayFileSystemWatcher } from "../host/createRelayFileSystemWatcher.ts";
+import { withRelayFileSystemWatcher } from "../host/withRelayFileSystemWatcher.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LintResultsWithChanges } from "../types/linting.ts";
-import { runConfig } from "./runConfig.ts";
-
-const log = debugForFile(import.meta.url);
-
-export const maximumFixIterations = 10;
+import { LintSession } from "./LintSession.ts";
+import { lintSessionWithCache } from "./lintSessionWithCache.ts";
 
 export interface RunConfigFixingOptions {
 	cacheLocation?: string | undefined;
@@ -22,67 +18,54 @@ export async function runConfigFixing(
 	configDefinition: ProcessedConfigDefinition,
 	host: LinterHost,
 	{
-		cacheLocation,
+		cacheLocation: requestedCacheLocation,
 		ignoreCache,
 		requestedSuggestions,
 		skipLanguageReports,
 	}: RunConfigFixingOptions,
 ): Promise<LintResultsWithChanges> {
-	let changed = new Set<string>();
-	let iteration = 0;
+	const cacheLocation =
+		requestedCacheLocation || configDefinition.cacheLocation;
 
-	while (true) {
-		iteration += 1;
-		log(
-			"Starting fix iteration %d of maximum %d",
-			iteration,
-			maximumFixIterations,
-		);
-
-		// TODO: Investigate reusing file contents from previous iterations.
-		// Why read file many times when only a few will do the trick?
-		// Or, at least it should all be virtual...
-		// https://github.com/flint-fyi/flint/issues/73
-		const lintResults = await runConfig(configDefinition, host, {
-			cacheLocation,
-			ignoreCache,
-			skipCacheWrite: true,
-			skipLanguageReports,
-		});
-
-		log("Applying fixes from file results.");
-
-		const fixedFilePaths = await applyChangesToFiles(
+	using session = await LintSession.create(
+		configDefinition,
+		withRelayFileSystemWatcher(
 			host,
-			lintResults.allFileResults,
-			requestedSuggestions,
-		);
+			createRelayFileSystemWatcher(host, {
+				directoryPath: host.getCurrentDirectory(),
+				ignoredPaths: [],
+			}),
+		),
+	);
 
-		log("Fixed %d files.", fixedFilePaths.length);
+	const initialResults = await lintSessionWithCache(
+		session,
+		configDefinition.filePath,
+		host,
+		{ cacheLocation, ignoreCache, skipLanguageReports },
+	);
+	const { changed } = await session.fixFiles(initialResults.allFileResults, {
+		requestedSuggestions,
+		skipLanguageReports,
+	});
 
-		if (!fixedFilePaths.length) {
-			log("No file changes found, stopping.");
-			await writeToCache(
-				host,
-				configDefinition.filePath,
-				lintResults,
-				cacheLocation || configDefinition.cacheLocation,
-			);
-			return { ...lintResults, changed };
-		}
-
-		log("Applied changes to %d files.", fixedFilePaths.length);
-
-		changed = changed.union(new Set(fixedFilePaths));
-
-		if (iteration >= maximumFixIterations) {
-			log("Reached maximum iterations of %d, verifying.", maximumFixIterations);
-			const finalLintResults = await runConfig(configDefinition, host, {
-				cacheLocation,
-				ignoreCache: true,
-				skipLanguageReports,
-			});
-			return { ...finalLintResults, changed };
+	for (const [filePath, fileResults] of session.storedResults) {
+		if (fileResults !== initialResults.allFileResults.get(filePath)) {
+			initialResults.cached?.delete(filePath);
 		}
 	}
+
+	const lintResults = {
+		...initialResults,
+		allFileResults: new Map(session.storedResults),
+	};
+
+	await writeToCache(
+		host,
+		configDefinition.filePath,
+		lintResults,
+		cacheLocation,
+	);
+
+	return { ...lintResults, changed };
 }
