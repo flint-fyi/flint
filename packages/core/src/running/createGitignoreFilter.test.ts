@@ -27,6 +27,60 @@ describe("createGitignoreFilter", () => {
 		expect(isNotIgnored(filePath)).toBe(true);
 	});
 
+	it.each([true, false])(
+		"matches file and directory names with caseSensitive=%s",
+		(caseSensitive) => {
+			const workspace = createVFSLinterHost({ caseSensitive, cwd: "/root" });
+			workspace.vfsUpsertFile("/root/.gitignore", "Local.ts\nBuild/");
+			workspace.vfsUpsertFile("/root/src/.gitignore", "/Generated.ts");
+
+			const isNotIgnored = createGitignoreFilter(workspace);
+
+			expect(isNotIgnored("/root/Local.ts")).toBe(false);
+			expect(isNotIgnored("/root/local.ts")).toBe(caseSensitive);
+			expect(isNotIgnored("/root/build/index.ts")).toBe(caseSensitive);
+			expect(isNotIgnored("/root/src/generated.ts")).toBe(caseSensitive);
+		},
+	);
+
+	it("keeps ignore rules within the working directory", () => {
+		host.vfsUpsertFile("/.gitignore", "*.ts");
+		host.vfsUpsertFile("/root/.gitignore", "*.log");
+		host.vfsUpsertFile("/root-other/.gitignore", "*.ts");
+
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root")).toBe(true);
+		expect(isNotIgnored("/root/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/debug.log")).toBe(false);
+		expect(isNotIgnored("/root-other/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/../root-other/debug.log")).toBe(true);
+	});
+
+	it("normalizes Windows paths before checking the working directory", () => {
+		const workspace = createVFSLinterHost({
+			caseSensitive: false,
+			cwd: "C:/Root",
+		});
+		workspace.vfsUpsertFile("C:/Root/.gitignore", "/src/local.ts");
+
+		const isNotIgnored = createGitignoreFilter(workspace);
+
+		expect(isNotIgnored("C:/root/src/local.ts")).toBe(false);
+		expect(isNotIgnored("C:\\ROOT\\src\\local.ts")).toBe(false);
+		expect(isNotIgnored("C:/other/../Root/src/local.ts")).toBe(false);
+		expect(isNotIgnored("C:/Root/src/index.ts")).toBe(true);
+	});
+
+	it.each(["/", "C:/"])("applies rules at the file system root %s", (cwd) => {
+		const workspace = createVFSLinterHost({ caseSensitive: false, cwd });
+		workspace.vfsUpsertFile(`${cwd}.gitignore`, "/src/local.ts");
+		const isNotIgnored = createGitignoreFilter(workspace);
+
+		expect(isNotIgnored(`${cwd}src/local.ts`)).toBe(false);
+		expect(isNotIgnored(`${cwd}src/index.ts`)).toBe(true);
+	});
+
 	it("ignores comments and empty lines", () => {
 		host.vfsUpsertFile(
 			path.join(integrationRoot, ".gitignore"),

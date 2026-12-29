@@ -16,6 +16,7 @@ import type {
 	LinterHostFileWatcherEvent,
 	VFSLinterHost,
 } from "../types/host.ts";
+import { relativeWithinDirectory } from "../utils/relativeWithinDirectory.ts";
 
 export type CreateVFSLinterHostOpts =
 	| {
@@ -56,7 +57,7 @@ export function createVFSLinterHost(
 		cwd = normalizePath(opts.cwd);
 	} else {
 		baseHost = opts.baseHost;
-		cwd = opts.cwd ?? baseHost.getCurrentDirectory();
+		cwd = normalizePath(opts.cwd ?? baseHost.getCurrentDirectory());
 		caseSensitiveFs = baseHost.isCaseSensitiveFS();
 	}
 
@@ -149,7 +150,7 @@ export function createVFSLinterHost(
 			const found: string[] = [];
 			const seen = new Set<PathKey>();
 			for (const file of fileMap.values()) {
-				const relative = relativeWithinCwd(
+				const relative = relativeWithinDirectory(
 					file.path,
 					cwdNormalized,
 					caseSensitiveFs,
@@ -331,25 +332,4 @@ function createExcludeMatcher(patterns: string[] | undefined) {
 	});
 
 	return picomatch(withDescendants, { dot: true });
-}
-
-function relativeWithinCwd(
-	filePathAbsolute: string,
-	cwdNormalized: string,
-	caseSensitiveFs: boolean,
-): string | undefined {
-	const fileKey = pathKey(filePathAbsolute, caseSensitiveFs);
-	const cwdKey = pathKey(cwdNormalized, caseSensitiveFs);
-	if (fileKey === cwdKey) {
-		return "";
-	}
-
-	const prefix = cwdKey.endsWith("/") ? cwdKey : `${cwdKey}/`;
-	if (!fileKey.startsWith(prefix)) {
-		return undefined;
-	}
-
-	return filePathAbsolute.slice(
-		cwdNormalized.length + (cwdNormalized.endsWith("/") ? 0 : 1),
-	);
 }
