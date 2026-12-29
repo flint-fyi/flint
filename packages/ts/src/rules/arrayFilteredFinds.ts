@@ -1,5 +1,6 @@
 import { SyntaxKind } from "typescript";
 
+import type { Fix } from "@flint.fyi/core";
 import {
 	getStaticNumberValue,
 	getTSNodeRange,
@@ -9,12 +10,45 @@ import {
 } from "@flint.fyi/typescript-language";
 
 import { ruleCreator } from "./ruleCreator.ts";
+import { countCommentsInRange } from "./utils/countCommentsInRange.ts";
 import { isArrayOrTupleTypeAtLocation } from "./utils/isArrayOrTupleTypeAtLocation.ts";
+
+function createFindFix(
+	node: AST.Expression,
+	filterCall: AST.CallExpression & { expression: AST.PropertyAccessExpression },
+	sourceFile: AST.SourceFile,
+): Fix[] | undefined {
+	const accessorRange = { begin: filterCall.getEnd(), end: node.getEnd() };
+
+	if (countCommentsInRange(sourceFile.text, accessorRange)) {
+		return undefined;
+	}
+
+	return [
+		{
+			range: getTSNodeRange(filterCall.expression.name, sourceFile),
+			text: "find",
+		},
+		{
+			range: accessorRange,
+			text: "",
+		},
+	];
+}
+
+function hasFindLast(
+	filterCall: AST.CallExpression,
+	typeChecker: Checker,
+): boolean {
+	return !!typeChecker
+		.getNonNullableType(typeChecker.getTypeAtLocation(filterCall))
+		.getProperty("findLast");
+}
 
 function isArrayFilterCall(
 	node: AST.Expression,
 	typeChecker: Checker,
-): node is AST.CallExpression {
+): node is AST.CallExpression & { expression: AST.PropertyAccessExpression } {
 	return (
 		node.kind === SyntaxKind.CallExpression &&
 		node.expression.kind === SyntaxKind.PropertyAccessExpression &&
@@ -30,7 +64,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 		description:
 			"Reports using `.filter()` when only the first or last matching element is needed.",
 		id: "arrayFilteredFinds",
-		presets: ["logical", "logicalStrict"],
+		presets: ["stylistic", "stylisticStrict"],
 	},
 	messages: {
 		preferFind: {
@@ -68,7 +102,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						case "pop":
 							if (
 								!node.arguments.length &&
-								isArrayFilterCall(objectExpression, typeChecker)
+								isArrayFilterCall(objectExpression, typeChecker) &&
+								hasFindLast(objectExpression, typeChecker)
 							) {
 								context.report({
 									message: "preferFindLast",
@@ -83,6 +118,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 								isArrayFilterCall(objectExpression, typeChecker)
 							) {
 								context.report({
+									fix: createFindFix(node, objectExpression, sourceFile),
 									message: "preferFind",
 									range: getTSNodeRange(node, sourceFile),
 								});
@@ -99,6 +135,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 									isArrayFilterCall(objectExpression, typeChecker)
 								) {
 									context.report({
+										fix: createFindFix(node, objectExpression, sourceFile),
 										message: "preferFind",
 										range: getTSNodeRange(node, sourceFile),
 									});
@@ -107,7 +144,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 								if (
 									getStaticNumberValue(arg) === -1 &&
-									isArrayFilterCall(objectExpression, typeChecker)
+									isArrayFilterCall(objectExpression, typeChecker) &&
+									hasFindLast(objectExpression, typeChecker)
 								) {
 									context.report({
 										message: "preferFindLast",
@@ -123,6 +161,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						isArrayFilterCall(node.expression, typeChecker)
 					) {
 						context.report({
+							fix: createFindFix(node, node.expression, sourceFile),
 							message: "preferFind",
 							range: getTSNodeRange(node, sourceFile),
 						});

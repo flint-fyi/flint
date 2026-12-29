@@ -16,7 +16,6 @@ import arrayElementDeletions from "./rules/arrayElementDeletions.ts";
 import arrayEmptyCallbackSlots from "./rules/arrayEmptyCallbackSlots.ts";
 import arrayExistenceChecksConsistency from "./rules/arrayExistenceChecksConsistency.ts";
 import arrayFilteredFinds from "./rules/arrayFilteredFinds.ts";
-import arrayFinds from "./rules/arrayFinds.ts";
 import arrayFlatMapMethods from "./rules/arrayFlatMapMethods.ts";
 import arrayFlatMethods from "./rules/arrayFlatMethods.ts";
 import arrayFlatUnnecessaryDepths from "./rules/arrayFlatUnnecessaryDepths.ts";
@@ -330,7 +329,6 @@ export const ts = createPlugin({
 		arrayEmptyCallbackSlots,
 		arrayExistenceChecksConsistency,
 		arrayFilteredFinds,
-		arrayFinds,
 		arrayFlatMapMethods,
 		arrayFlatMethods,
 		arrayFlatUnnecessaryDepths,

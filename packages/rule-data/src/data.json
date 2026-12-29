@@ -17134,26 +17134,6 @@
 		"flint": {
 			"name": "arrayFilteredFinds",
 			"plugin": "ts",
-			"preset": "logical",
-			"status": "implemented"
-		},
-		"eslint": [
-			{
-				"name": "unicorn/prefer-array-find",
-				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-array-find.md"
-			}
-		],
-		"oxlint": [
-			{
-				"name": "unicorn/prefer-array-find",
-				"url": "https://oxc.rs/docs/guide/usage/linter/rules/unicorn/prefer-array-find.html"
-			}
-		]
-	},
-	{
-		"flint": {
-			"name": "arrayFinds",
-			"plugin": "ts",
 			"preset": "stylistic",
 			"status": "implemented"
 		},
@@ -17167,12 +17147,20 @@
 			{
 				"name": "@typescript-eslint/prefer-find",
 				"url": "https://typescript-eslint.io/rules/prefer-find/"
+			},
+			{
+				"name": "unicorn/prefer-array-find",
+				"url": "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/HEAD/docs/rules/prefer-array-find.md"
 			}
 		],
 		"oxlint": [
 			{
 				"name": "typescript/prefer-find",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/prefer-find.html"
+			},
+			{
+				"name": "unicorn/prefer-array-find",
+				"url": "https://oxc.rs/docs/guide/usage/linter/rules/unicorn/prefer-array-find.html"
 			}
 		]
 	},
