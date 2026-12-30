@@ -41,7 +41,7 @@ export default typescriptLanguage.createRule({
 	valid: [
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 export default ruleCreator.createRule(typescriptLanguage, {
 	about: {

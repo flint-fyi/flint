@@ -230,7 +230,7 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 			      "id": "commentDirectiveAlreadyDisabled",
 			    },
 			    "message": {
-			      "primary": "The selection "ts/noExplicitAny" is already disabled by a previous flint-disable-next-line comment directive.",
+			      "primary": "The selection "ts/noExplicitAny" is already disabled by a previous flint-disable-file comment directive.",
 			      "secondary": [
 			        "Disabling a rule multiple times in the same scope is redundant.",
 			        "Redundant directives add noise and can make it harder to tell which directive is active.",

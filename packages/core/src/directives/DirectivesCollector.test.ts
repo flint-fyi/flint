@@ -111,12 +111,9 @@ describe(DirectivesCollector, () => {
 				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-file",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -194,7 +191,7 @@ describe(DirectivesCollector, () => {
 			const collector = new DirectivesCollector(2);
 
 			collector.add(createRange(0), "a b", "disable-file");
-			collector.add(createRange(1), "b c", "disable-next-line");
+			collector.add(createRange(1), "b c", "disable-lines-begin");
 
 			const actual = collector.collect();
 
@@ -208,7 +205,7 @@ describe(DirectivesCollector, () => {
 					{
 						range: createRange(1),
 						selections: ["b", "c"],
-						type: "disable-next-line",
+						type: "disable-lines-begin",
 					},
 				],
 				fileDirective: {
@@ -218,12 +215,9 @@ describe(DirectivesCollector, () => {
 				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["b", "c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -252,12 +246,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-lines-begin",
-						},
+						createRange(1),
 						"b",
+						"disable-lines-begin",
 					),
 				],
 			});
@@ -322,12 +313,9 @@ describe(DirectivesCollector, () => {
 				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -356,12 +344,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["b", "c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-lines-begin",
 					),
 				],
 			});

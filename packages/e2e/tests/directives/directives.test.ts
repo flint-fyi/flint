@@ -25,7 +25,7 @@ describe("directives", () => {
 
 			<red>✖ Found <bold>4 reports</bold> across <bold>3 files</bold>.
 			</fg>
-			<grey>Finished in <time> on 4 files with 138 rules.
+			<grey>Finished in <time> on 4 files with 137 rules.
 			</fg>"
 		`);
 		// cspell:enable

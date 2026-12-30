@@ -2,7 +2,9 @@ import { SyntaxKind } from "typescript";
 
 import {
 	getTSNodeRange,
+	Precedence,
 	typescriptLanguage,
+	wrapInParenthesesIfNeeded,
 	type AST,
 } from "@flint.fyi/typescript-language";
 
@@ -23,49 +25,6 @@ function isIfWithoutElse(
 	return (
 		node.kind === SyntaxKind.IfStatement && node.elseStatement === undefined
 	);
-}
-
-const lowerPrecedenceThanLogicalAnd = new Set([
-	SyntaxKind.BinaryExpression,
-	SyntaxKind.ConditionalExpression,
-	SyntaxKind.YieldExpression,
-]);
-
-function needsParentheses(node: AST.Expression) {
-	if (node.kind !== SyntaxKind.BinaryExpression) {
-		return lowerPrecedenceThanLogicalAnd.has(node.kind);
-	}
-
-	const operator = node.operatorToken.kind;
-	return (
-		operator === SyntaxKind.BarBarToken ||
-		operator === SyntaxKind.QuestionQuestionToken ||
-		operator === SyntaxKind.CommaToken ||
-		operator === SyntaxKind.EqualsToken ||
-		operator === SyntaxKind.PlusEqualsToken ||
-		operator === SyntaxKind.MinusEqualsToken ||
-		operator === SyntaxKind.AsteriskEqualsToken ||
-		operator === SyntaxKind.SlashEqualsToken ||
-		operator === SyntaxKind.PercentEqualsToken ||
-		operator === SyntaxKind.AsteriskAsteriskEqualsToken ||
-		operator === SyntaxKind.LessThanLessThanEqualsToken ||
-		operator === SyntaxKind.GreaterThanGreaterThanEqualsToken ||
-		operator === SyntaxKind.GreaterThanGreaterThanGreaterThanEqualsToken ||
-		operator === SyntaxKind.AmpersandEqualsToken ||
-		operator === SyntaxKind.BarEqualsToken ||
-		operator === SyntaxKind.CaretEqualsToken ||
-		operator === SyntaxKind.BarBarEqualsToken ||
-		operator === SyntaxKind.AmpersandAmpersandEqualsToken ||
-		operator === SyntaxKind.QuestionQuestionEqualsToken
-	);
-}
-
-function wrapWithParenthesesIfNeeded(
-	expression: AST.Expression,
-	sourceFile: AST.SourceFile,
-) {
-	const text = expression.getText(sourceFile);
-	return needsParentheses(expression) ? `(${text})` : text;
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {
@@ -171,12 +130,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 				return;
 			}
 
-			const outerCondition = wrapWithParenthesesIfNeeded(
+			const outerCondition = wrapInParenthesesIfNeeded(
 				outerIf.expression,
+				Precedence.LogicalAnd,
 				sourceFile,
 			);
-			const innerCondition = wrapWithParenthesesIfNeeded(
+			const innerCondition = wrapInParenthesesIfNeeded(
 				node.expression,
+				Precedence.LogicalAnd,
 				sourceFile,
 			);
 
@@ -200,12 +161,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			parent: AST.IfStatement,
 			sourceFile: AST.SourceFile,
 		) {
-			const outerCondition = wrapWithParenthesesIfNeeded(
+			const outerCondition = wrapInParenthesesIfNeeded(
 				parent.expression,
+				Precedence.LogicalAnd,
 				sourceFile,
 			);
-			const innerCondition = wrapWithParenthesesIfNeeded(
+			const innerCondition = wrapInParenthesesIfNeeded(
 				node.expression,
+				Precedence.LogicalAnd,
 				sourceFile,
 			);
 

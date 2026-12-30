@@ -1,0 +1,187 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`brief file paths > renders workspace-relative paths with interactive, repository=false, windows=false 1`] = `
+"<underline>src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>"
+`;
+
+exports[`brief file paths > renders workspace-relative paths with interactive, repository=true, windows=false 1`] = `
+"<underline>packages/application/src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>"
+`;
+
+exports[`brief file paths > renders workspace-relative paths with interactive, repository=true, windows=true 1`] = `
+"<underline>packages/application/src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>"
+`;
+
+exports[`brief file paths > renders workspace-relative paths with single, repository=false, windows=false 1`] = `
+"
+<underline>src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`brief file paths > renders workspace-relative paths with single, repository=true, windows=false 1`] = `
+"
+<underline>packages/application/src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`brief file paths > renders workspace-relative paths with single, repository=true, windows=true 1`] = `
+"
+<underline>packages/application/src/example.ts</underline>
+<grey>  1:1</fg>  Example report.  <yellow>example</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with interactive, repository=false, windows=false 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73msrc/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with interactive, repository=true, windows=false 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mpackages/application/src/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with interactive, repository=true, windows=true 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mpackages/application/src/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with single, repository=false, windows=false 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73msrc/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with single, repository=true, windows=false 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mpackages/application/src/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`detailed file paths > renders workspace-relative paths with single, repository=true, windows=true 1`] = `
+"<grey>╭</fg>[38;2;255;119;119m./</fg><bold>[38;2;255;73;73mpackages/application/src/example.ts</fg></bold>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;238;170;119m[38;2;204;170;170m[[38;2;238;170;119m[38;2;255;153;153m<bold>example</bold>[38;2;238;170;119m[38;2;204;170;170m][38;2;238;170;119m Example report.</fg>
+<grey>│ </fg>
+<grey>│ </fg>[38;2;187;187;187m1:1 </fg><grey>│ </fg>[38;2;129;161;193mdebugger;</fg>
+<grey>│ </fg><grey>    │ </fg>[38;2;255;204;204m~~~~~~~~</fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;204;187;170m<italic></italic></fg>
+<grey>│ </fg>
+<grey>│ </fg> [38;2;187;238;255mSuggestion: [38;2;187;204;221m[38;2;187;204;221mRemove it.[38;2;187;238;255m</fg></fg>
+<grey>│ </fg>
+<grey>╰──────────────────</fg>
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`github file paths > renders workspace-relative paths with interactive, repository=false, windows=false 1`] = `"::error file=src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [src/example.ts:1:1]"`;
+
+exports[`github file paths > renders workspace-relative paths with interactive, repository=true, windows=false 1`] = `"::error file=packages/application/src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [packages/application/src/example.ts:1:1]"`;
+
+exports[`github file paths > renders workspace-relative paths with interactive, repository=true, windows=true 1`] = `"::error file=packages/application/src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [packages/application/src/example.ts:1:1]"`;
+
+exports[`github file paths > renders workspace-relative paths with single, repository=false, windows=false 1`] = `
+"::error file=src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [src/example.ts:1:1]
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`github file paths > renders workspace-relative paths with single, repository=true, windows=false 1`] = `
+"::error file=packages/application/src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [packages/application/src/example.ts:1:1]
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;
+
+exports[`github file paths > renders workspace-relative paths with single, repository=true, windows=true 1`] = `
+"::error file=packages/application/src/example.ts,line=1,col=1,endColumn=9,endLine=1,title=example::example: Example report. [packages/application/src/example.ts:1:1]
+
+<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
+</fg>
+<grey>Finished in 0ms on 1 file with 1 rule.
+</fg>"
+`;

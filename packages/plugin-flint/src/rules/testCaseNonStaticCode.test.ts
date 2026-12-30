@@ -6,7 +6,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -19,7 +19,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -36,7 +36,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -51,7 +51,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -70,7 +70,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -85,7 +85,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -104,7 +104,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -119,7 +119,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -138,7 +138,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -152,7 +152,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -170,7 +170,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -184,7 +184,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -202,7 +202,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -217,7 +217,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -236,7 +236,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -251,7 +251,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -270,7 +270,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -284,7 +284,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -302,7 +302,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -317,7 +317,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -336,7 +336,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -351,7 +351,7 @@ ruleTester.describe(rule, {
 `,
 			snapshot: `
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -371,7 +371,7 @@ ruleTester.describe(rule, {
 	valid: [
 		`
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -382,7 +382,7 @@ ruleTester.describe(rule, {
 `,
 		`
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -393,7 +393,7 @@ ruleTester.describe(rule, {
 `,
 		`
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 
@@ -409,7 +409,7 @@ ruleTester.describe(rule, {
 `,
 		`
 import { RuleTester } from "@flint.fyi/rule-tester";
-import rule from "../ruleCreationMethods";
+import rule from "../ruleCreationMethods.js";
 
 const ruleTester = new RuleTester();
 

@@ -14,7 +14,8 @@ import data from "./data.json" with {};
 				"tsconfig.json": `{
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "module": "esnext",
+        "module": "preserve",
+        "moduleResolution": "bundler",
         "resolveJsonModule": true
     }
 }`,
@@ -30,68 +31,50 @@ import data from "./data.json" with {};
 		},
 		{
 			code: `
-import { x } from "./module" with {};
+import { x } from "./module.js" with {};
 `,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 			output: `
-import { x } from "./module" ;
+import { x } from "./module.js" ;
 `,
 			snapshot: `
-import { x } from "./module" with {};
-                             ~~~~~~~
-                             Empty import attributes serve no purpose and should be removed.
+import { x } from "./module.js" with {};
+                                ~~~~~~~
+                                Empty import attributes serve no purpose and should be removed.
 `,
 		},
 		{
 			code: `
-export { x } from "./module" with {};
+export { x } from "./module.js" with {};
 `,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 			output: `
-export { x } from "./module" ;
+export { x } from "./module.js" ;
 `,
 			snapshot: `
-export { x } from "./module" with {};
-                             ~~~~~~~
-                             Empty import attributes serve no purpose and should be removed.
+export { x } from "./module.js" with {};
+                                ~~~~~~~
+                                Empty import attributes serve no purpose and should be removed.
 `,
 		},
 		{
 			code: `
-export * from "./module" with {};
+export * from "./module.js" with {};
 `,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 			output: `
-export * from "./module" ;
+export * from "./module.js" ;
 `,
 			snapshot: `
-export * from "./module" with {};
-                         ~~~~~~~
-                         Empty import attributes serve no purpose and should be removed.
+export * from "./module.js" with {};
+                            ~~~~~~~
+                            Empty import attributes serve no purpose and should be removed.
 `,
 		},
 	],
@@ -105,7 +88,6 @@ export * from "./module" with {};
 				"tsconfig.json": `{
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "module": "esnext",
         "resolveJsonModule": true
     }
 }`,
@@ -113,52 +95,34 @@ export * from "./module" with {};
 		},
 		{
 			code: `
-import { x } from "./module";
+import { x } from "./module.js";
 x;
 `,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 		},
 		{
-			code: `export { x } from "./module";`,
+			code: `export { x } from "./module.js";`,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 		},
 		{
-			code: `export * from "./module";`,
+			code: `export * from "./module.js";`,
 			files: {
 				"module.ts": `export const x = 1;`,
-				"tsconfig.json": `{
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "module": "esnext"
-    }
-}`,
 			},
 		},
 		{
 			code: `import styles from "./styles.css" with { type: "css" };`,
 			files: {
-				"styles.css.d.ts": `declare const styles: string;
+				"styles.d.css.ts": `declare const styles: string;
 export default styles;`,
 				"tsconfig.json": `{
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "module": "esnext"
+        "allowArbitraryExtensions": true
     }
 }`,
 			},

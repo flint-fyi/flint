@@ -35,6 +35,7 @@ import * as test from "node:test";
 			code: `import { describe } from "other";`,
 			files: {
 				"node_modules/other/index.d.ts": `export const describe: () => void;`,
+				"node_modules/other/package.json": "{}",
 			},
 		},
 		`import { describe } from "vitest";`,

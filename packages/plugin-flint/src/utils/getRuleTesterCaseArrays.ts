@@ -1,8 +1,9 @@
 import { SyntaxKind } from "typescript";
 
-import type { AST } from "@flint.fyi/typescript-language";
+import type { AST, Checker } from "@flint.fyi/typescript-language";
 
 import { findProperty } from "./findProperty.ts";
+import { isRuleTesterDescribeCall } from "./isRuleTesterDescribeCall.ts";
 
 export interface RuleTesterCases {
 	invalid: AST.ArrayLiteralExpression;
@@ -11,19 +12,11 @@ export interface RuleTesterCases {
 
 export function getRuleTesterCaseArrays(
 	node: AST.CallExpression,
+	typeChecker: Checker,
 ): RuleTesterCases | undefined {
-	if (
-		node.expression.kind !== SyntaxKind.PropertyAccessExpression ||
-		node.expression.expression.kind !== SyntaxKind.Identifier ||
-		node.expression.name.kind !== SyntaxKind.Identifier ||
-		node.expression.name.text !== "describe" ||
-		node.arguments.length !== 2
-	) {
+	if (node.arguments.length !== 2) {
 		return;
 	}
-
-	// TODO: Check node.expression.expression's type for being a RuleTester
-	// https://github.com/flint-fyi/flint/issues/152
 
 	const argument = node.arguments[1];
 	if (argument?.kind !== SyntaxKind.ObjectLiteralExpression) {
@@ -44,7 +37,7 @@ export function getRuleTesterCaseArrays(
 			node.kind === SyntaxKind.ArrayLiteralExpression,
 	);
 
-	if (!valid || !invalid) {
+	if (!valid || !invalid || !isRuleTesterDescribeCall(node, typeChecker)) {
 		return;
 	}
 

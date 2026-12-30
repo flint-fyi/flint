@@ -267,6 +267,42 @@ declare const second: boolean;
 				},
 			],
 		},
+		{
+			code: `
+declare let value: string | null;
+declare const next: string;
+const previous = next
+value! = next;
+`,
+			snapshot: `
+declare let value: string | null;
+declare const next: string;
+const previous = next
+value! = next;
+     ~
+     Non-null assertion before assignment (\`a! = b\`) looks similar to not-equals (\`a != b\`).
+`,
+			suggestions: [
+				{
+					id: "removeAssertion",
+					updated: `
+declare let value: string | null;
+declare const next: string;
+const previous = next
+value = next;
+`,
+				},
+				{
+					id: "wrapInParentheses",
+					updated: `
+declare let value: string | null;
+declare const next: string;
+const previous = next
+;(value!) = next;
+`,
+				},
+			],
+		},
 	],
 	valid: [
 		`

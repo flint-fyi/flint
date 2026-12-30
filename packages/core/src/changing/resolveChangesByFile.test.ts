@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import type { FileResults } from "../types/linting.ts";
 import { resolveChangesByFile } from "./resolveChangesByFile.ts";
 
 describe(resolveChangesByFile, () => {
 	it("keeps each fix and each requested suggestion's changes per file as one change set", () => {
-		const filesResults = new Map([
+		const filesResults = new Map<string, FileResults>([
 			[
 				"/root/source.ts",
 				{

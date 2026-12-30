@@ -47,6 +47,9 @@ function rehypeEmptyCodeText(): (tree: HastNode) => void {
 const astro2tsxStubId = "\0astro2tsx-stub";
 
 export default defineConfig({
+	experimental: {
+		parallelPrerender: { workers: 4 },
+	},
 	image: {
 		domains: [
 			"ampcode.com",
@@ -222,6 +225,10 @@ export default defineConfig({
 	vite: {
 		define: {
 			__filename: "import.meta.filename",
+			// @typescript-eslint/project-service reads this in the playground, but
+			// browsers don't have process and Vite only replaces it in builds.
+			"process.env.TYPESCRIPT_ESLINT_INTERNAL_REUSE_DECLARATION_FILES":
+				"undefined",
 		},
 		plugins: [
 			Macros(),

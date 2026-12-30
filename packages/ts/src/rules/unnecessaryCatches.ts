@@ -1,111 +1,37 @@
-import { isNodeFlagSet } from "ts-api-utils";
-import ts, { SyntaxKind } from "typescript";
+import { SyntaxKind } from "typescript";
 
 import type { Fix } from "@flint.fyi/core";
-import { typescriptLanguage, type AST } from "@flint.fyi/typescript-language";
+import {
+	getStatementList,
+	isBlockScopedDeclaration,
+	replaceStatement,
+	typescriptLanguage,
+	type AST,
+} from "@flint.fyi/typescript-language";
 
 import { ruleCreator } from "./ruleCreator.ts";
 
 function createFix(node: AST.CatchClause, sourceFile: AST.SourceFile): Fix {
-	const tryStatement = node.parent;
+	const { finallyBlock, tryBlock } = node.parent;
 
-	if (tryStatement.finallyBlock) {
+	if (finallyBlock) {
 		return {
 			range: {
-				begin: tryStatement.tryBlock.getEnd(),
+				begin: tryBlock.getEnd(),
 				end: node.getEnd(),
 			},
 			text: "",
 		};
 	}
 
-	const range = {
-		begin: tryStatement.getStart(sourceFile),
-		end: tryStatement.getEnd(),
-	};
-
-	const { statements } = tryStatement.tryBlock;
-	const siblings = getSiblingStatements(tryStatement);
-
-	if (!siblings || statements.some(isScopedDeclaration)) {
-		return { range, text: tryStatement.tryBlock.getText(sourceFile) };
-	}
-
-	const index = siblings.indexOf(tryStatement);
-	const previous = siblings[index - 1];
-	const next = siblings[index + 1];
-	const last = statements.at(-1);
-	const prefix =
-		startsWithContinuation(statements[0] ?? next, sourceFile) &&
-		endsWithoutSemicolon(previous, sourceFile)
-			? ";"
-			: "";
-	const suffix =
-		startsWithContinuation(next, sourceFile) &&
-		endsWithoutSemicolon(last, sourceFile)
-			? ";"
-			: "";
-
-	return {
-		range,
-		text:
-			prefix +
-			sourceFile.text
-				.slice(
-					tryStatement.tryBlock.getStart(sourceFile) + 1,
-					tryStatement.tryBlock.getEnd() - 1,
-				)
-				.trim() +
-			suffix,
-	};
-}
-
-function endsWithoutSemicolon(
-	node: AST.Statement | undefined,
-	sourceFile: AST.SourceFile,
-): boolean {
-	return !!node && !node.getText(sourceFile).endsWith(";");
-}
-
-function getSiblingStatements(
-	node: AST.TryStatement,
-): readonly AST.Statement[] | undefined {
-	switch (node.parent.kind) {
-		case SyntaxKind.Block:
-		case SyntaxKind.CaseClause:
-		case SyntaxKind.DefaultClause:
-		case SyntaxKind.ModuleBlock:
-		case SyntaxKind.SourceFile:
-			return node.parent.statements;
-
-		default:
-			return undefined;
-	}
-}
-
-function isScopedDeclaration(node: AST.Statement): boolean {
-	switch (node.kind) {
-		case SyntaxKind.ClassDeclaration:
-		case SyntaxKind.EnumDeclaration:
-		case SyntaxKind.FunctionDeclaration:
-		case SyntaxKind.InterfaceDeclaration:
-		case SyntaxKind.ModuleDeclaration:
-		case SyntaxKind.TypeAliasDeclaration:
-			return true;
-
-		case SyntaxKind.VariableStatement:
-			return isNodeFlagSet(node.declarationList, ts.NodeFlags.BlockScoped);
-
-		default:
-			return false;
-	}
-}
-
-function startsWithContinuation(
-	node: AST.Statement | undefined,
-	sourceFile: AST.SourceFile,
-): boolean {
-	return !!node && "([`+-/<".includes(node.getText(sourceFile).charAt(0));
+	return replaceStatement(
+		node.parent,
+		!getStatementList(node.parent) ||
+			tryBlock.statements.some(isBlockScopedDeclaration)
+			? [tryBlock]
+			: tryBlock.statements,
+		sourceFile,
+	);
 }
 
 export default ruleCreator.createRule(typescriptLanguage, {

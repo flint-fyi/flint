@@ -135,7 +135,8 @@
         "maintenance",
         "code",
         "review",
-        "doc"
+        "doc",
+        "bug"
       ]
     },
     {

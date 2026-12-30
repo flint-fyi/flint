@@ -34,6 +34,7 @@ export {
 	vcsDirectories,
 } from "./host/watcher.ts";
 export { withFileSystemWatcher } from "./host/withFileSystemWatcher.ts";
+export { withRelayFileSystemWatcher } from "./host/withRelayFileSystemWatcher.ts";
 export { withRepositoryRoot } from "./host/withRepositoryRoot.ts";
 export { createLanguage } from "./languages/createLanguage.ts";
 export {
@@ -48,10 +49,14 @@ export {
 export { createPlugin } from "./plugins/createPlugin.ts";
 export { formatReport } from "./reporting/formatReport.ts";
 export { RuleCreator, type RuleCreatorOptions } from "./rules/RuleCreator.ts";
+export type { FinalizedFileResults } from "./running/finalizeFileResults.ts";
 export {
 	LintSession,
 	type LintSessionChangedLintOptions,
+	type LintSessionFixOptions,
+	type LintSessionFixResults,
 	type LintSessionLintOptions,
+	maximumFixIterations,
 } from "./running/LintSession.ts";
 export {
 	lintSessionWithCache,
@@ -60,10 +65,7 @@ export {
 export { parseOptions } from "./running/parseOptions.ts";
 export { processRuleReport } from "./running/processRuleReport.ts";
 export { runConfig } from "./running/runConfig.ts";
-export {
-	maximumFixIterations,
-	runConfigFixing,
-} from "./running/runConfigFixing.ts";
+export { runConfigFixing } from "./running/runConfigFixing.ts";
 export type { BaseAbout } from "./types/about.ts";
 export type {
 	CacheStorage,

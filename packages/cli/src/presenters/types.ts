@@ -1,6 +1,7 @@
 import type {
 	FileReport,
 	FormattingResults,
+	LanguageReport,
 	LintResultsMaybeWithChanges,
 	RunMode,
 } from "@flint.fyi/core";
@@ -22,7 +23,7 @@ export interface PresenterFactory {
 
 export interface PresenterFileContext {
 	file: PresenterVirtualFile;
-	reports: FileReport[];
+	reports: readonly FileReport[];
 }
 
 export interface PresenterInitializeContext {
@@ -31,9 +32,15 @@ export interface PresenterInitializeContext {
 	runMode: RunMode;
 }
 
+export interface PresenterLanguageReportsFile {
+	file: PresenterVirtualFile;
+	languageReports: LanguageReport[];
+}
+
 export interface PresenterSummarizeContext {
 	duration: number;
 	formattingResults: FormattingResults | undefined;
+	languageReportFiles: PresenterLanguageReportsFile[];
 	lintResults: LintResultsMaybeWithChanges;
 }
 

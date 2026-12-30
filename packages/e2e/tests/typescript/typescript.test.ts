@@ -17,7 +17,7 @@ describe("typescript", () => {
 
 			<red>✖ Found <bold>1 report</bold> across <bold>1 file</bold>.
 			</fg>
-			<grey>Finished in <time> on 2 files with 137 rules.
+			<grey>Finished in <time> on 2 files with 136 rules.
 			</fg>"
 		`);
 	});

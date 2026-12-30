@@ -1,5 +1,6 @@
 import type {
 	CommentDirective,
+	CommentDirectiveType,
 	CommentDirectiveWithinFile,
 } from "../types/directives.ts";
 import type {
@@ -106,7 +107,7 @@ export class DirectivesCollector {
 
 		for (const directive of nextLineDirectives) {
 			const effectiveTarget = getDisableNextLineRange(directive).end;
-			const activeAtTarget = new Set();
+			const activeAtTarget = new Set<string>();
 
 			for (const bed of beginEndDirectives) {
 				if (bed.range.begin.line >= effectiveTarget) {
@@ -125,18 +126,36 @@ export class DirectivesCollector {
 			}
 
 			for (const selection of directive.selections) {
-				if (
-					this.#selectionsForFile.has(selection) ||
-					activeAtTarget.has(selection)
-				) {
+				const previousType = this.#getPreviousDisableType(
+					selection,
+					activeAtTarget,
+				);
+				if (previousType) {
 					reports.push(
-						directiveReports.createAlreadyDisabled(directive, selection),
+						directiveReports.createAlreadyDisabled(
+							directive.range,
+							selection,
+							previousType,
+						),
 					);
 				}
 			}
 		}
 
 		return reports;
+	}
+
+	#getPreviousDisableType(
+		selection: string,
+		selectionsForRanges: Set<string>,
+	): CommentDirectiveType | undefined {
+		if (this.#selectionsForFile.has(selection)) {
+			return "disable-file";
+		}
+
+		return selectionsForRanges.has(selection)
+			? "disable-lines-begin"
+			: undefined;
 	}
 
 	#validateDisableFileDirective(directive: CommentDirective) {
@@ -152,7 +171,11 @@ export class DirectivesCollector {
 		for (const selection of directive.selections) {
 			if (this.#selectionsForFile.has(selection)) {
 				this.#reports.push(
-					directiveReports.createAlreadyDisabled(directive, selection),
+					directiveReports.createAlreadyDisabled(
+						directive.range,
+						selection,
+						"disable-file",
+					),
 				);
 			} else {
 				this.#selectionsForFile.add(selection);
@@ -162,12 +185,17 @@ export class DirectivesCollector {
 
 	#validateDisableLinesBeginDirective(directive: CommentDirective) {
 		for (const selection of directive.selections) {
-			if (
-				this.#selectionsForFile.has(selection) ||
-				this.#selectionsForRanges.has(selection)
-			) {
+			const previousType = this.#getPreviousDisableType(
+				selection,
+				this.#selectionsForRanges,
+			);
+			if (previousType) {
 				this.#reports.push(
-					directiveReports.createAlreadyDisabled(directive, selection),
+					directiveReports.createAlreadyDisabled(
+						directive.range,
+						selection,
+						previousType,
+					),
 				);
 			} else {
 				this.#selectionsForRanges.add(selection);

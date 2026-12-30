@@ -5,7 +5,7 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
-import { dangerous } from "./restricted";
+import { dangerous } from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const dangerous = 42;`,
@@ -22,14 +22,14 @@ import { dangerous } from "./restricted";
 				],
 			},
 			snapshot: `
-import { dangerous } from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'dangerous' import from './restricted' is restricted.
+import { dangerous } from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'dangerous' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import { dangerous } from "./restricted";
+import { dangerous } from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const dangerous = 42;`,
@@ -47,14 +47,37 @@ import { dangerous } from "./restricted";
 				],
 			},
 			snapshot: `
-import { dangerous } from "./restricted";
+import { dangerous } from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'dangerous' import from './restricted.js' is restricted. Use safeFn instead.
+`,
+		},
+		{
+			code: `
+import { helper } from "./restricted.js";
+`,
+			files: {
+				"restricted.ts": `export const helper = 42;`,
+			},
+			options: {
+				restrictions: [
+					{
+						specifier: {
+							from: "file",
+							path: "./restricted.ts",
+						},
+					},
+				],
+			},
+			snapshot: `
+import { helper } from "./restricted.js";
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'dangerous' import from './restricted' is restricted. Use safeFn instead.
+'helper' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import { helper } from "./restricted";
+import * as ns from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const helper = 42;`,
@@ -70,37 +93,14 @@ import { helper } from "./restricted";
 				],
 			},
 			snapshot: `
-import { helper } from "./restricted";
+import * as ns from "./restricted.js";
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'helper' import from './restricted' is restricted.
+'./restricted.js' import is restricted.
 `,
 		},
 		{
 			code: `
-import * as ns from "./restricted";
-`,
-			files: {
-				"restricted.ts": `export const helper = 42;`,
-			},
-			options: {
-				restrictions: [
-					{
-						specifier: {
-							from: "file",
-							path: "./restricted.ts",
-						},
-					},
-				],
-			},
-			snapshot: `
-import * as ns from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'./restricted' import is restricted.
-`,
-		},
-		{
-			code: `
-import * as ns from "./restricted";
+import * as ns from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const badExport = 42;`,
@@ -117,14 +117,14 @@ import * as ns from "./restricted";
 				],
 			},
 			snapshot: `
-import * as ns from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-* import is invalid because 'badExport' from './restricted' is restricted.
+import * as ns from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* import is invalid because 'badExport' from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import { foo } from "./restricted";
+import { foo } from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const foo = 42;`,
@@ -141,14 +141,14 @@ import { foo } from "./restricted";
 				],
 			},
 			snapshot: `
-import { foo } from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'foo' import from './restricted' is restricted.
+import { foo } from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'foo' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import { type A, b } from "./restricted";
+import { type A, b } from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export type A = string; export const b = 42;`,
@@ -166,14 +166,14 @@ import { type A, b } from "./restricted";
 				],
 			},
 			snapshot: `
-import { type A, b } from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'b' import from './restricted' is restricted.
+import { type A, b } from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'b' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-export { dangerous } from "./restricted";
+export { dangerous } from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const dangerous = 42;`,
@@ -190,14 +190,14 @@ export { dangerous } from "./restricted";
 				],
 			},
 			snapshot: `
-export { dangerous } from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'dangerous' import from './restricted' is restricted.
+export { dangerous } from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'dangerous' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-export * from "./restricted";
+export * from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const helper = 42;`,
@@ -213,14 +213,14 @@ export * from "./restricted";
 				],
 			},
 			snapshot: `
-export * from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'./restricted' import is restricted.
+export * from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'./restricted.js' import is restricted.
 `,
 		},
 		{
 			code: `
-export * from "./restricted";
+export * from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const badExport = 42;`,
@@ -237,14 +237,14 @@ export * from "./restricted";
 				],
 			},
 			snapshot: `
-export * from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-* import is invalid because 'badExport' from './restricted' is restricted.
+export * from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* import is invalid because 'badExport' from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import foo from "./restricted";
+import foo from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `const foo = 42; export default foo;`,
@@ -261,14 +261,14 @@ import foo from "./restricted";
 				],
 			},
 			snapshot: `
-import foo from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-'default' import from './restricted' is restricted.
+import foo from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+'default' import from './restricted.js' is restricted.
 `,
 		},
 		{
 			code: `
-import * as ns from "./restricted";
+import * as ns from "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const a = 1; export const b = 2;`,
@@ -286,14 +286,14 @@ import * as ns from "./restricted";
 				],
 			},
 			snapshot: `
-import * as ns from "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-* import is invalid because 'a', 'b' from './restricted' is restricted. Import specific allowed names.
+import * as ns from "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+* import is invalid because 'a', 'b' from './restricted.js' is restricted. Import specific allowed names.
 `,
 		},
 		{
 			code: `
-import "./restricted";
+import "./restricted.js";
 `,
 			files: {
 				"restricted.ts": `export const x = 42;`,
@@ -309,9 +309,9 @@ import "./restricted";
 				],
 			},
 			snapshot: `
-import "./restricted";
-~~~~~~~~~~~~~~~~~~~~~~
-'./restricted' import is restricted.
+import "./restricted.js";
+~~~~~~~~~~~~~~~~~~~~~~~~~
+'./restricted.js' import is restricted.
 `,
 		},
 		{
@@ -530,7 +530,7 @@ import { restricted } from "test-pkg";
 	],
 	valid: [
 		{
-			code: `import { allowed } from "./allowed";`,
+			code: `import { allowed } from "./allowed.js";`,
 			files: {
 				"allowed.ts": `export const allowed = 42;`,
 			},
@@ -546,7 +546,7 @@ import { restricted } from "test-pkg";
 			},
 		},
 		{
-			code: `import { safeExport } from "./restricted";`,
+			code: `import { safeExport } from "./restricted.js";`,
 			files: {
 				"restricted.ts": `export const safeExport = 1; export const badExport = 2;`,
 			},
@@ -563,7 +563,7 @@ import { restricted } from "test-pkg";
 			},
 		},
 		{
-			code: `import type { Foo } from "./restricted";`,
+			code: `import type { Foo } from "./restricted.js";`,
 			files: {
 				"restricted.ts": `export type Foo = string;`,
 			},
@@ -580,7 +580,7 @@ import { restricted } from "test-pkg";
 			},
 		},
 		{
-			code: `import { type Foo } from "./restricted";`,
+			code: `import { type Foo } from "./restricted.js";`,
 			files: {
 				"restricted.ts": `export type Foo = string; export const bar = 42;`,
 			},
@@ -617,7 +617,7 @@ import { restricted } from "test-pkg";
 			},
 		},
 		{
-			code: `export type { Foo } from "./restricted";`,
+			code: `export type { Foo } from "./restricted.js";`,
 			files: {
 				"restricted.ts": `export type Foo = string;`,
 			},
@@ -634,7 +634,7 @@ import { restricted } from "test-pkg";
 			},
 		},
 		{
-			code: `import "./allowed";`,
+			code: `import "./allowed.js";`,
 			files: {
 				"allowed.ts": `export const x = 42;`,
 			},

@@ -59,6 +59,62 @@ describe(runConfig, () => {
 		expect(results.ruleCount).toBe(1);
 	});
 
+	it("re-lints a file that changed while it was being linted", async () => {
+		const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		const filePath = "/root/a.ts";
+		const visited: string[] = [];
+		const language = createLanguage<{ text: string }>({
+			about: { name: "test" },
+			createFileFactory: () => ({
+				createFile: (about) => ({
+					about,
+					runFileVisitors({ enter }): void {
+						visited.push(about.sourceText);
+						for (const subscription of getFileVisitorSubscriptions(
+							enter,
+							"text",
+						) ?? []) {
+							subscription(about.sourceText);
+						}
+					},
+					services: {},
+				}),
+			}),
+		});
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "Edit the file mid-lint.", id: "edit" },
+			messages: {},
+			setup: () => ({
+				visitors: {
+					text(text): void {
+						if (text !== "before") {
+							return;
+						}
+						clock.mockReturnValue(2000);
+						host.vfsUpsertFile(filePath, "after");
+						clock.mockReturnValue(3000);
+					},
+				},
+			}),
+		});
+		const config = {
+			filePath: "/root/flint.config.ts",
+			use: [{ files: ["a.ts"], rules: [rule] }],
+		};
+		const options = { cacheLocation: "/root/cache.json" };
+		host.vfsUpsertFile(config.filePath, "");
+		host.vfsUpsertFile("package.json", "{}");
+		host.vfsUpsertFile(filePath, "before");
+
+		await runConfig(config, host, options);
+		clock.mockReturnValue(4000);
+		const rerun = await runConfig(config, host, options);
+
+		expect(visited).toEqual(["before", "after"]);
+		expect(rerun.cached?.has(filePath)).toBe(false);
+	});
+
 	it("writes the cache only when a file was linted or deleted since it was read", async () => {
 		vi.spyOn(Date, "now").mockReturnValue(1000);
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });

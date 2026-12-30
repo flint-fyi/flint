@@ -42,8 +42,13 @@ describe(finalizeFileResults, () => {
 
 			expect(cwd).not.toBe(process.cwd());
 			expect(
-				finalizeFileResults(file.about.filePath, [{ file, language }], [], host)
-					.dependencies,
+				finalizeFileResults(
+					file.about.filePath,
+					[{ file, language }],
+					[],
+					host,
+					0,
+				).dependencies,
 			).toEqual(
 				new Set(
 					[
@@ -89,6 +94,7 @@ describe(finalizeFileResults, () => {
 				report("test/second", 1),
 			],
 			host,
+			0,
 			{ includeDisableDirectives: true },
 		);
 
@@ -138,6 +144,7 @@ describe(finalizeFileResults, () => {
 			],
 			[report(ruleId, 1), report(ruleId, 3)],
 			host,
+			0,
 			{ includeDisableDirectives: true },
 		);
 		expect(reports).toStrictEqual([
@@ -163,6 +170,7 @@ describe(finalizeFileResults, () => {
 			[{ file, language }],
 			input,
 			host,
+			0,
 			{ includeDisableDirectives: true },
 		);
 		expect(file.prepareDisableDirectives).toHaveBeenCalledOnce();
@@ -196,6 +204,7 @@ describe(finalizeFileResults, () => {
 			[{ file, language }],
 			[report("test/rule", 1)],
 			host,
+			0,
 			{ includeDisableDirectives: true },
 		);
 		expect(reports).toEqual([]);

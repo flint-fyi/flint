@@ -49,6 +49,19 @@ describe(createVFSLinterHost, () => {
 		expect(host.isCaseSensitiveFS()).toEqual(true);
 	});
 
+	it("normalizes a cwd that overrides the base host's directory", () => {
+		const baseHost = createVFSLinterHost({
+			caseSensitive: false,
+			cwd: "C:/Root",
+		});
+		const host = createVFSLinterHost({
+			baseHost,
+			cwd: "C:\\Root\\src\\..\\Packages\\",
+		});
+
+		expect(host.getCurrentDirectory()).toBe("C:/Root/Packages");
+	});
+
 	it("does not find repository roots", () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 
@@ -870,6 +883,16 @@ describe(createVFSLinterHost, () => {
 				);
 			},
 		);
+
+		it("preserves relative paths when lowercasing changes the length of a directory name", async () => {
+			const cwd = "/i\u0307";
+			const host = createVFSLinterHost({ caseSensitive: false, cwd });
+			host.vfsUpsertFile("/İ/.../Index.ts", "");
+
+			await expect(
+				host.glob(["**/*.ts"], { cwd, exclude: [] }),
+			).resolves.toEqual([".../Index.ts"]);
+		});
 
 		it.each(["/", "C:/"])(
 			"preserves root cwd containment for %s",

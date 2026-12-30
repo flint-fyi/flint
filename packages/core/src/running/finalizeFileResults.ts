@@ -18,7 +18,7 @@ export interface FinalizedFileResults {
 	dependencies: Set<string>;
 	isGlobalDependency?: boolean;
 	languageReports: LanguageReport[];
-	reports: FileReport[];
+	reports: readonly FileReport[];
 
 	/**
 	 * Text the reports' ranges and changes were computed against.
@@ -27,9 +27,9 @@ export interface FinalizedFileResults {
 	sourceText?: string | undefined;
 
 	/**
-	 * Unix milliseconds the results were cached at, for results restored from the cache.
+	 * Unix milliseconds at the start of the lint pass that produced these results.
 	 */
-	timestamp?: number;
+	timestamp: number;
 }
 
 /**
@@ -43,6 +43,7 @@ export function finalizeFileResults(
 	languageAndFiles: LanguageAndFile[],
 	reports: FileReport[],
 	host: LinterHost,
+	timestamp: number,
 	options?: LintSessionLintOptions,
 ): FinalizedFileResults {
 	const directivesFilterer = new DirectivesFilterer();
@@ -120,5 +121,6 @@ export function finalizeFileResults(
 		languageReports,
 		reports: fileReports,
 		sourceText: languageAndFiles[0]?.file.about.sourceText,
+		timestamp,
 	};
 }
