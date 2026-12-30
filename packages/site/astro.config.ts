@@ -47,6 +47,9 @@ function rehypeEmptyCodeText(): (tree: HastNode) => void {
 const astro2tsxStubId = "\0astro2tsx-stub";
 
 export default defineConfig({
+	experimental: {
+		parallelPrerender: { workers: 4 },
+	},
 	image: {
 		domains: [
 			"ampcode.com",
