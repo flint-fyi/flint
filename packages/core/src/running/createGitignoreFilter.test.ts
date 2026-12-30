@@ -292,12 +292,12 @@ describe("createGitignoreFilter", () => {
 	it("skips .gitignore lookups inside excluded directories", () => {
 		host.vfsUpsertFile("/root/.gitignore", "dist/");
 		host.vfsUpsertFile("/root/dist/.gitignore", "!index.ts");
-		const fileTypeSync = vi.spyOn(host, "fileTypeSync");
 		const isNotIgnored = createGitignoreFilter(host);
+		const readFileSync = vi.spyOn(host, "readFileSync");
 
 		expect(isNotIgnored("/root/dist/src/index.ts")).toBe(false);
 		expect(isNotIgnored("/root/dist/index.ts")).toBe(false);
-		expect(fileTypeSync).toHaveBeenCalledExactlyOnceWith("/root/.gitignore");
+		expect(readFileSync).not.toHaveBeenCalled();
 	});
 
 	it("allows nested rules when only the directory contents are excluded", () => {
@@ -520,17 +520,17 @@ describe("createGitignoreFilter", () => {
 		});
 		workspace.vfsUpsertFile("/root/.gitignore", "*.log");
 		workspace.vfsUpsertFile("/root/src/.gitignore", "!/nested/keep.log");
-		const fileTypeSync = vi.spyOn(workspace, "fileTypeSync");
 		const isNotIgnored = createGitignoreFilter(workspace);
+		const readFileSync = vi.spyOn(workspace, "readFileSync");
 
 		expect(isNotIgnored("/root/src/nested/debug.log")).toBe(false);
-		expect(fileTypeSync).toHaveBeenCalledTimes(3);
+		expect(readFileSync).toHaveBeenCalledTimes(2);
 
-		fileTypeSync.mockClear();
+		readFileSync.mockClear();
 
 		expect(isNotIgnored("/root/SRC/NESTED/keep.log")).toBe(true);
 		expect(isNotIgnored("/root/src/nested/keep.log")).toBe(true);
-		expect(fileTypeSync).not.toHaveBeenCalled();
+		expect(readFileSync).not.toHaveBeenCalled();
 	});
 
 	it("handles negation with leading slash in subdirectory", () => {

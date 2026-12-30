@@ -42,20 +42,13 @@ export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 		),
 	);
 
-	function readIgnoreFile(directory: string): string | undefined {
-		const filePath = join(directory, ".gitignore");
-		return host.fileTypeSync(filePath) === "file"
-			? host.readFileSync(filePath)
-			: undefined;
-	}
-
 	function includeDirectory(
 		directory: string,
 		inherited: IncludedDirectory,
 		excludePath?: string,
 	): IncludedDirectory {
 		const exclude = excludePath && host.readFileSync(excludePath);
-		const gitignore = readIgnoreFile(directory);
+		const gitignore = host.readFileSync(join(directory, ".gitignore"));
 		if (!exclude && !gitignore) {
 			return inherited;
 		}
