@@ -118,6 +118,31 @@ describe("createDiskBackedLinterHost", () => {
 		},
 	);
 
+	it.skipIf(process.platform === "win32")(
+		"treats a symlink as missing when it loops",
+		async () => {
+			const host = createDiskBackedLinterHost(integrationRoot);
+			const loopPath = path.join(integrationRoot, "loop");
+			fs.writeFileSync(path.join(integrationRoot, "file.txt"), "hello");
+			fs.symlinkSync(loopPath, loopPath);
+
+			const entries = [{ name: "file.txt", type: "file" }];
+			expect(host.fileTypeSync(loopPath)).toBeUndefined();
+			expect(host.getFileTouchTimeSync(loopPath)).toBeUndefined();
+			expect(await host.getFileTouchTime(loopPath)).toBeUndefined();
+			expect(host.readDirectorySync(integrationRoot)).toEqual(entries);
+			expect(await host.readDirectory(integrationRoot)).toEqual(entries);
+		},
+	);
+
+	it("reports a scandir error when a directory cannot be listed", () => {
+		const host = createDiskBackedLinterHost(integrationRoot);
+
+		expect(() =>
+			host.readDirectorySync(path.join(integrationRoot, "missing")),
+		).toThrow(expect.objectContaining({ syscall: "scandir" }));
+	});
+
 	describe("file touch times", () => {
 		it("returns the modification time of an existing file", async () => {
 			const host = createDiskBackedLinterHost(integrationRoot);
