@@ -45,7 +45,9 @@ See [CLI > --cache-location](https://flint.fyi/cli#--cache-location) for more.
 A list of glob patterns to ignore from linting.
 This can be a `string`, any level deep array of `string`s, or an object containing [`exclude` and `include`](#exclude-and-include).
 
-`ignore` by default includes all patterns defined in a `.gitignore` file, if it exists.
+In addition to these patterns, Flint respects `.gitignore` files in the working directory and its subdirectories.
+When the working directory is the root of a Git repository or linked worktree, Flint also respects the repository's [`.git/info/exclude`](https://git-scm.com/docs/gitignore#_description).
+Patterns in `.gitignore` take precedence over those in `.git/info/exclude`.
 
 This `ignore` directive ignores all files under `src/legacy/`:
 
