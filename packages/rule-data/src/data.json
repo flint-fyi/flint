@@ -12286,7 +12286,8 @@
 		"flint": {
 			"name": "propertyAliasStyles",
 			"plugin": "package-json",
-			"preset": "stylistic"
+			"preset": "stylistic",
+			"status": "implemented"
 		},
 		"eslint": [
 			{
