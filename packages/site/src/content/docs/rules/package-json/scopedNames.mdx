@@ -12,7 +12,7 @@ import RuleSummary from "~/components/RuleSummary.astro";
 
 Using a consistent npm scope clarifies package ownership and prevents naming collisions across registries and workspaces.
 
-This rule enforces that the `name` field in `package.json` uses the `preferred` scope or one of the `additionallyAllowed` scopes.
+This rule enforces that the `name` field in `package.json` uses the `preferred` scope or one of the `alsoAllowed` scopes.
 The rule applies when either option is configured.
 
 When `preferred` is configured, the rule offers a suggestion to rename the package.
@@ -51,7 +51,7 @@ With `preferred` set to `"@team"`:
 
 ## Options
 
-### `additionallyAllowed`
+### `alsoAllowed`
 
 - Type: `string[]`
 - Default: `[]`
@@ -62,7 +62,7 @@ Unscoped package names are also allowed when `preferred` is unset.
 ```ts
 packageJson.rules({
 	scopedNames: {
-		additionallyAllowed: ["@team", "@partner"],
+		alsoAllowed: ["@team", "@partner"],
 	},
 });
 ```
@@ -77,7 +77,7 @@ The scope to suggest when a package name needs to change.
 ```ts
 packageJson.rules({
 	scopedNames: {
-		additionallyAllowed: ["@partner"],
+		alsoAllowed: ["@partner"],
 		preferred: "@team",
 	},
 });

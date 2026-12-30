@@ -42,7 +42,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 		},
 	},
 	options: {
-		additionallyAllowed: z
+		alsoAllowed: z
 			.array(z.string().regex(scopePattern))
 			.default([])
 			.describe("Additional permitted scopes, each starting with `@`."),
@@ -56,7 +56,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 		return {
 			visitors: {
 				Document(node, { options }) {
-					if (!options.preferred && !options.additionallyAllowed.length) {
+					if (!options.preferred && !options.alsoAllowed.length) {
 						return;
 					}
 
@@ -80,10 +80,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 					}
 
 					if (!options.preferred) {
-						if (
-							!actualScope ||
-							options.additionallyAllowed.includes(actualScope)
-						) {
+						if (!actualScope || options.alsoAllowed.includes(actualScope)) {
 							return;
 						}
 
@@ -100,7 +97,7 @@ export default ruleCreator.createRule(jsonLanguage, {
 					if (
 						actualScope &&
 						(actualScope === options.preferred ||
-							options.additionallyAllowed.includes(actualScope))
+							options.alsoAllowed.includes(actualScope))
 					) {
 						return;
 					}

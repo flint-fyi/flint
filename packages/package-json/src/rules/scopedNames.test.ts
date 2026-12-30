@@ -115,7 +115,7 @@ ruleTester.describe(rule, {
 	"name": "@other/pkg"
 }
 `,
-			options: { additionallyAllowed: ["@team"] },
+			options: { alsoAllowed: ["@team"] },
 			snapshot: `
 {
 	"name": "@other/pkg"
@@ -131,7 +131,7 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
-			options: { additionallyAllowed: ["@team"] },
+			options: { alsoAllowed: ["@team"] },
 			snapshot: `
 {
 	"name": "@other/pkg",
@@ -147,7 +147,7 @@ ruleTester.describe(rule, {
 	"name": "@other/pkg"
 }
 `,
-			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
+			options: { alsoAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "@other/pkg"
@@ -172,7 +172,7 @@ ruleTester.describe(rule, {
 	"name": "pkg"
 }
 `,
-			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
+			options: { alsoAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "pkg"
@@ -198,7 +198,7 @@ ruleTester.describe(rule, {
 	"private": true
 }
 `,
-			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
+			options: { alsoAllowed: ["@partner"], preferred: "@team" },
 			snapshot: `
 {
 	"name": "pkg",
@@ -381,19 +381,19 @@ ruleTester.describe(rule, {
 		},
 		{
 			code: `{ "name": "@partner/pkg" }`,
-			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
+			options: { alsoAllowed: ["@partner"], preferred: "@team" },
 		},
 		{
 			code: `{ "name": "@team/pkg" }`,
-			options: { additionallyAllowed: ["@partner"], preferred: "@team" },
+			options: { alsoAllowed: ["@partner"], preferred: "@team" },
 		},
 		{
 			code: `{ "name": "@team/pkg" }`,
-			options: { additionallyAllowed: ["@team"] },
+			options: { alsoAllowed: ["@team"] },
 		},
 		{
 			code: `{ "name": "pkg" }`,
-			options: { additionallyAllowed: ["@team"] },
+			options: { alsoAllowed: ["@team"] },
 		},
 	],
 });
