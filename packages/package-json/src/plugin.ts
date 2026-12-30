@@ -18,6 +18,7 @@ import propertyOrder from "./rules/propertyOrder.ts";
 import publishConfigRedundancy from "./rules/publishConfigRedundancy.ts";
 import repositoryDirectoryValidity from "./rules/repositoryDirectoryValidity.ts";
 import repositoryShorthand from "./rules/repositoryShorthand.ts";
+import scopedNames from "./rules/scopedNames.ts";
 import scriptsNameCasing from "./rules/scriptsNameCasing.ts";
 
 export const packageJson = createPlugin({
@@ -42,6 +43,7 @@ export const packageJson = createPlugin({
 		publishConfigRedundancy,
 		repositoryDirectoryValidity,
 		repositoryShorthand,
+		scopedNames,
 		scriptsNameCasing,
 		...Object.values(directPropertyPresenceRules),
 		...Object.values(directPropertyValidityRules),
