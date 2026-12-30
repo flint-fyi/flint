@@ -60,8 +60,10 @@ export default ruleCreator.createRule(jsonLanguage, {
 						return;
 					}
 
-					const propertiesByName = Map.groupBy(root.members, (property) =>
-						property.name.type === "String" ? property.name.value : undefined,
+					const propertiesByName = Map.groupBy(
+						root.members,
+						(property) =>
+							property.name.type === "String" && property.name.value,
 					);
 
 					for (const [canonical, alternative] of aliasPairs) {
