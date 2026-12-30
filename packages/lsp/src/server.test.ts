@@ -1,4 +1,10 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempDisposableSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { Writable } from "node:stream";
@@ -454,7 +460,7 @@ describe(startServer, () => {
 		]);
 	});
 
-	it("sends code action edits for the document version that was linted", async () => {
+	it("returns requested quick fixes for the document version that was linted", async () => {
 		const filePath = normalizePath(path.join(workspaceRoot, "src/index.ts"));
 		const fileUri = pathToFileURL(filePath).href;
 		const range = {
@@ -498,6 +504,7 @@ describe(startServer, () => {
 							source: "flint",
 						},
 					],
+					only: ["quickfix"],
 				},
 				textDocument: { uri: fileUri },
 			}),
@@ -511,6 +518,7 @@ describe(startServer, () => {
 						},
 					],
 				},
+				kind: "quickfix",
 			},
 		]);
 	});
@@ -597,6 +605,35 @@ describe(startServer, () => {
 			},
 		]);
 		expect(mocks.lintChangedFiles).toHaveBeenCalledTimes(2);
+	});
+
+	it("uses the updated config when fix-all is requested before a pending rebuild", async () => {
+		const filePath = normalizePath(path.join(workspaceRoot, "src/index.ts"));
+
+		mocks.lintPasses.push(
+			[new Map([[filePath, createFileResults("opened")]])],
+			[
+				new Map([
+					[
+						filePath,
+						{ ...createFileResults("rebuilt"), reports: [renameReport] },
+					],
+				]),
+			],
+		);
+
+		await startInitializedServer();
+		openDocument(filePath, "const value = 1;\n");
+		await flushQueuedWork();
+		changeWatchedFile(path.join(workspaceRoot, "flint.config.mjs"));
+
+		await expect(
+			callback("codeAction")({
+				context: { diagnostics: [], only: ["source.fixAll.flint"] },
+				textDocument: { uri: pathToFileURL(filePath).href },
+			}),
+		).resolves.toMatchObject([{ kind: "source.fixAll.flint" }]);
+		expect(mocks.lintSessionCreate).toHaveBeenCalledTimes(2);
 	});
 
 	it("returns only the fix-all action when the client only requests fix-all", async () => {
@@ -972,6 +1009,35 @@ describe(startServer, () => {
 			expect(mocks.lintSessionCreate).not.toHaveBeenCalled();
 		},
 	);
+
+	it("does not rebuild when opening a new file outside the workspace", async () => {
+		using sibling = mkdtempDisposableSync(workspaceRoot);
+		const filePath = path.join(sibling.path, "new.ts");
+
+		vi.setSystemTime(Date.now() - 60_000);
+		await startInitializedServer();
+		writeFileSync(filePath, "value");
+		openDocument(filePath);
+		await flushQueuedWork();
+
+		expect(mocks.lintSessionCreate).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		"node_modules/lib/index.ts",
+		"packages/app/node_modules/lib/index.ts",
+	])("does not rebuild when opening a new file at %s", async (relativePath) => {
+		const filePath = path.join(workspaceRoot, relativePath);
+
+		vi.setSystemTime(Date.now() - 60_000);
+		await startInitializedServer();
+		mkdirSync(path.dirname(filePath), { recursive: true });
+		writeFileSync(filePath, "value");
+		openDocument(filePath);
+		await flushQueuedWork();
+
+		expect(mocks.lintSessionCreate).toHaveBeenCalledOnce();
+	});
 
 	it("rebuilds when an external watched file is created", async () => {
 		await startInitializedServer();

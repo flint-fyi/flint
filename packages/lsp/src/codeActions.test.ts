@@ -324,7 +324,7 @@ describe(createFixAllAction, () => {
 				],
 			},
 			kind: fixAllCodeActionKind,
-			title: "Fix all auto-fixable Flint problems",
+			title: "Apply non-conflicting Flint fixes in one pass",
 		});
 	});
 

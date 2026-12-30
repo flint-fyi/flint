@@ -22,6 +22,7 @@ import {
 	createVFSLinterHost,
 	findConfigFileName,
 	isConfig,
+	isIgnoredRelativePath,
 	LintSession,
 	validateConfigDefinition,
 	withFileSystemWatcher,
@@ -289,7 +290,7 @@ export function startServer(): void {
 
 		if (
 			workspace.vfsHost.fileTypeSync(filePath) === undefined ||
-			isMissingFromLastFileScan(filePath)
+			isMissingFromLastFileScan(filePath, workspace.root)
 		) {
 			requestRebuild();
 		}
@@ -298,8 +299,17 @@ export function startServer(): void {
 	// Clients can report a created file only after it was opened, edited, and saved.
 	// Other files the session does not know are ones the config does not include,
 	// and rebuilding for each of those would relint every open file.
-	function isMissingFromLastFileScan(filePath: string): boolean {
+	function isMissingFromLastFileScan(filePath: string, root: string): boolean {
 		if (lintSession?.hasFilePath(filePath)) {
+			return false;
+		}
+
+		const relativePath = normalizePath(path.relative(root, filePath));
+		if (
+			relativePath.startsWith("../") ||
+			path.isAbsolute(relativePath) ||
+			isIgnoredRelativePath(`/${relativePath}`, commonlyIgnoredPaths)
+		) {
 			return false;
 		}
 

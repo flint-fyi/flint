@@ -53,6 +53,22 @@ vim.lsp.enable("flint")
 Neovim starts `cmd` in the workspace root, so `npx` finds the project's `flint`.
 The `--no` flag stops `npx` from downloading a different copy of `flint` when the project doesn't have one installed.
 
+### Fix on save
+
+The `source.fixAll.flint` code action applies non-conflicting fixes to the current file in a single pass.
+If fixes overlap, run the action again to apply any remaining fixes.
+The [`--fix`](#--fix) CLI option repeats the process automatically for up to 10 passes.
+
+In VS Code, the following `settings.json` entry runs the action whenever you explicitly save a file.
+
+```json
+{
+	"editor.codeActionsOnSave": {
+		"source.fixAll.flint": "explicit"
+	}
+}
+```
+
 ## `--cache-ignore`
 
 Whether to ignore any existing cache data on disk.
