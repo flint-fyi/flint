@@ -1,0 +1,526 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+@import "../../kits/poster/menu.css";
+/*
+Hairline letters at up to 140px against the right edge, small dense text far away on the left, and nothing in between. The one picture is a small flame in full color.
+Type: Libre Franklin 200 for the huge, 400 and 600 for the small. Palette: cool silver and black, with a sharp yellow-green only under links and on what's selected.
+Spacing: 12 strict columns, where the middle ones are usually empty. Shape: square, and no lines but the letters' own.
+*/
+:root {
+	--font-text: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 600;
+	--head-track: -0.01em;
+	--round: 0px;
+	--round-small: 0px;
+	--huge: clamp(2.875rem, 9.8vw, 8.75rem);
+
+	--page: #0a0c0e;
+	--card: #15191c;
+	--wash: #1c2125;
+	--ink: #f3f6f8;
+	--text: #b9c1c7;
+	--muted: #8b959c;
+	--line: #262c31;
+	--edge: #4b545b;
+	--brand: #f3f6f8;
+	--brand-wash: #3f4a08;
+	--sharp: #cdf02a;
+	--button: #cdf02a;
+	--button-text: #0a0c0e;
+	--button-hover: #e0fb5c;
+	--bad: #ff8f86;
+	--good: #a5dc7a;
+	--warn: #e8c069;
+	--syn-plain: #f3f6f8;
+	--syn-key: #9fb3c2;
+	--syn-punct: #8b959c;
+	--syn-string: #cbe07a;
+	--syn-name: #f3f6f8;
+	--syn-type: #a8d4ec;
+	--syn-number: #cbe07a;
+	--syn-comment: #8b959c;
+}
+:root[data-theme="light"] {
+	--page: #dde2e6;
+	--card: #cfd6db;
+	--wash: #cfd6db;
+	--ink: #0c0e10;
+	--text: #333b41;
+	--muted: #4f5a62;
+	--line: #c1c9cf;
+	--edge: #8b969e;
+	--brand: #0c0e10;
+	--brand-wash: #dcf47a;
+	--sharp: #a9cc00;
+	--button: #c6ec12;
+	--button-text: #0c0e10;
+	--button-hover: #b4d900;
+	--bad: #a81710;
+	--good: #2f6112;
+	--warn: #6b4a00;
+	--syn-plain: #0c0e10;
+	--syn-key: #3d5566;
+	--syn-punct: #4f5a62;
+	--syn-string: #465600;
+	--syn-name: #0c0e10;
+	--syn-type: #0d5575;
+	--syn-number: #465600;
+	--syn-comment: #4f5a62;
+}
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+:root {
+	--flint-frame-offset: 0px;
+	--sl-nav-pad-x: var(--gutter);
+	--sl-content-pad-x: var(--gutter);
+}
+:root header.header,
+:root .sl-banner {
+	border: 0;
+}
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	font-size: 0.875rem;
+	padding: 0 var(--gutter);
+	text-align: start;
+}
+/* The flame is on the page once. Elsewhere it's in the header. */
+:root[data-has-hero] .site-title img {
+	display: none;
+}
+:root site-search button[data-open-modal] {
+	border-color: transparent;
+	padding-inline: 0;
+}
+
+/* Every link carries the one sharp color as a thick line. */
+.k-home :is(p, li, dd) a:not(.sl-link-button),
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.sl-anchor-link, .sl-blog-preview-link),
+:root .details a:is(a) {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--sharp);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+.k-home :is(p, li, dd) a:not(.sl-link-button):hover,
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.sl-anchor-link, .sl-blog-preview-link):hover,
+:root .details a:is(a):hover {
+	background: linear-gradient(var(--sharp), var(--sharp)) 0 100% / 100% 4px no-repeat;
+	color: var(--ink);
+	text-decoration-color: transparent;
+}
+:root .right-sidebar-panel a[aria-current="true"],
+:root .k-side a[aria-current="true"],
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	color: var(--ink);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--sharp);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+
+/* Home */
+.k-home > section {
+	column-gap: 2rem;
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	padding-block: clamp(5rem, 13vw, 12rem) 0;
+}
+.k-home :is(h1, .k-huge, .k-number, dt) {
+	color: var(--ink);
+	font-weight: 200;
+	letter-spacing: -0.045em;
+	text-align: end;
+	text-wrap: balance;
+}
+.k-home h1,
+.k-home .k-huge {
+	font-size: var(--huge);
+	line-height: 0.98;
+}
+.k-home > .k-hero {
+	min-block-size: calc(100svh - var(--sl-nav-height) - 1.5rem);
+	padding-block: clamp(1.5rem, 3vw, 2.5rem) 3rem;
+}
+.k-hero h1 {
+	grid-area: 1 / 4 / 2 / -1;
+}
+.k-small {
+	align-content: start;
+	display: grid;
+	font-size: 0.9375rem;
+	gap: 1rem;
+	grid-column: 1 / span 3;
+	line-height: 1.5;
+}
+.k-small h2 {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+.k-hero .k-small {
+	align-content: end;
+	grid-row: 1;
+}
+.k-hero .k-logo {
+	inline-size: 3.25rem;
+	margin-block-end: auto;
+}
+.k-hero .k-small {
+	grid-template-rows: 1fr;
+}
+.k-hero .k-logo {
+	align-self: start;
+}
+:root .k-small .install-command {
+	background: none;
+	border-color: var(--edge);
+	grid-template-columns: auto minmax(0, 1fr) 2.5rem;
+}
+:root .k-small .install-command .package-manager {
+	inline-size: 5.5rem;
+	padding-inline-start: 0.5rem;
+}
+:root .k-small .install-command code {
+	font-size: 0.875rem;
+	padding-inline: 0.625rem;
+}
+.k-links {
+	display: grid;
+	gap: 0.375rem;
+	justify-items: start;
+}
+.k-rows h2 {
+	font-size: 0.9375rem;
+	grid-column: 1 / span 3;
+	margin-block-end: 2rem;
+}
+.k-rows dl {
+	display: grid;
+	gap: clamp(1.75rem, 3.6vw, 3.25rem);
+	grid-column: 1 / -1;
+}
+.k-rows dl > div {
+	align-items: end;
+	column-gap: 2rem;
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.k-rows dt {
+	font-size: clamp(2.5rem, 7.4vw, 7rem);
+	grid-area: 1 / 4 / 2 / -1;
+	line-height: 0.95;
+}
+.k-rows dd {
+	font-size: 0.9375rem;
+	grid-area: 1 / 1 / 2 / span 3;
+	line-height: 1.5;
+}
+.k-try .k-huge {
+	grid-area: 1 / 4 / 2 / -1;
+	margin-block-end: clamp(2.5rem, 6vw, 6rem);
+}
+.k-try .k-small {
+	grid-row: 1;
+	align-content: end;
+	margin-block-end: clamp(2.5rem, 6vw, 6rem);
+}
+.k-home .k-output {
+	background: var(--card);
+	border: 0;
+	grid-column: 1 / span 8;
+}
+.k-home .k-count {
+	align-items: end;
+}
+.k-number {
+	font-size: clamp(9rem, 38vw, 36rem);
+	font-weight: 100 !important;
+	font-feature-settings: "lnum";
+	grid-area: 1 / 3 / 2 / -1;
+	letter-spacing: -0.07em !important;
+	line-height: 0.78;
+	margin-inline-end: 0.03em !important;
+}
+.k-count .k-small {
+	grid-row: 1;
+}
+.k-count ul {
+	columns: 3;
+	column-gap: 2rem;
+	font-size: 0.9375rem;
+	grid-column: 1 / -1;
+	line-height: 1.5;
+	margin-block-start: clamp(3rem, 6vw, 5rem) !important;
+}
+.k-count li {
+	break-inside: avoid;
+	padding-block-end: 1.25rem;
+}
+.k-count li a {
+	display: block;
+	font-weight: 600;
+	inline-size: fit-content;
+	overflow-wrap: anywhere;
+}
+.k-gather .k-huge {
+	grid-area: 1 / 4 / 2 / -1;
+}
+.k-gather .k-small {
+	align-content: end;
+	grid-row: 1;
+}
+.k-home .k-sponsors ul {
+	align-content: start;
+	display: grid;
+	font-size: 1rem;
+	grid-column: 4 / span 4;
+	margin: 0;
+}
+.k-home .k-sponsors .k-small:last-child {
+	grid-column: -5 / -1;
+}
+.k-footer {
+	margin-block-start: clamp(5rem, 10vw, 9rem);
+}
+.k-footer footer {
+	border: 0;
+}
+@media (width < 60rem) {
+	.k-home > section,
+	.k-rows dl > div {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		align-items: stretch;
+	}
+	.k-home :is(h1, .k-huge, .k-rows dt) {
+		order: -1;
+	}
+	.k-home .k-huge,
+	.k-try .k-small {
+		margin-block-end: 0;
+	}
+	.k-hero .k-logo {
+		margin-block-end: 0;
+		order: -2;
+	}
+	.k-hero .k-small {
+		grid-template-rows: none;
+	}
+	.k-home > .k-hero {
+		min-block-size: 0;
+	}
+	.k-count ul {
+		columns: 1;
+	}
+	.k-rows dl > div {
+		gap: 0.75rem;
+	}
+	.k-number {
+		order: -1;
+	}
+}
+
+/* Reading. The title is as thin and huge as on the homepage. */
+:root:not([data-ready-thin]) main:has(.details) {
+	visibility: hidden;
+}
+:root:not([data-has-hero]) .content-panel h1:is(h1) {
+	font-size: clamp(2.5rem, 8vw, 7.5rem);
+	text-align: end;
+	font-weight: 200;
+	letter-spacing: -0.045em;
+	line-height: 0.98;
+	text-wrap: balance;
+}
+/* Long names give up size before they take a third line. */
+:root[data-ready-thin="rule"]:not([data-has-hero]) .content-panel h1:is(h1) {
+	font-size: clamp(2.25rem, min(calc(290vw / var(--letters, 20)), 9.8vw), 8.75rem);
+}
+:root main > .content-panel:first-of-type .sl-container {
+	margin: 0;
+	max-inline-size: none;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 2.25rem;
+	font-weight: 250;
+	letter-spacing: -0.03em;
+}
+:root .sl-markdown-content .plugin-top-main {
+	font-style: normal;
+}
+:root .sl-markdown-content .expressive-code pre {
+	border: 0;
+}
+:root .flint-preset,
+:root .flint-preset[data-preset] {
+	font-family: inherit;
+	font-size: inherit;
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] .main-frame > div {
+		column-gap: 2rem;
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		padding-inline: var(--gutter);
+	}
+	:root[data-has-toc] :is(.main-pane, main) {
+		display: contents;
+	}
+	:root[data-has-toc] main > .content-panel {
+		grid-column: 4 / -1;
+		padding-inline: 0;
+	}
+	:root[data-has-toc] main > .content-panel:nth-of-type(2) {
+		grid-row: 2;
+	}
+	:root:has([data-blog-page="posts"]) main > .content-panel:nth-of-type(2) {
+		padding-block-start: 3rem;
+	}
+	:root[data-has-toc] main > .content-panel:first-of-type {
+		grid-area: 1 / 1 / 2 / -1;
+		padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(3rem, 6vw, 6rem);
+	}
+	:root[data-has-toc] main > .content-panel .sl-container {
+		margin: 0;
+	}
+	:root[data-has-toc] .right-sidebar-container {
+		grid-area: 2 / 1 / 3 / span 3;
+		inline-size: auto;
+		margin: 0;
+	}
+	:root[data-has-toc] .right-sidebar {
+		block-size: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1.5rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 2rem);
+		padding: 0;
+		position: sticky;
+	}
+	:root[data-has-toc] .right-sidebar .sl-container {
+		inline-size: auto;
+	}
+	:root[data-has-toc] .right-sidebar-panel {
+		padding: 0.5rem 0 0;
+	}
+
+	:root[data-ready-thin="rule"] main > .content-panel {
+		grid-column: 1 / -1;
+	}
+	:root[data-ready-thin="rule"] main > .content-panel .sl-container {
+		max-inline-size: none;
+	}
+	:root[data-ready-thin="rule"] .right-sidebar-container {
+		display: none;
+	}
+	:root[data-ready-thin="rule"] .sl-markdown-content {
+		column-gap: 2rem;
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+	.k-side {
+		align-self: start;
+		grid-column: 1 / span 3;
+		max-block-size: calc(100vh - var(--sl-nav-height) - 2rem);
+		overflow-y: auto;
+		position: sticky;
+		scrollbar-width: none;
+		inset-block-start: calc(var(--sl-nav-height) + 1.5rem);
+	}
+	.k-lines {
+		grid-column: 4 / -1;
+	}
+	.k-line {
+		column-gap: 2rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.k-line-wide {
+		display: block;
+	}
+}
+@media (width < 72rem) {
+	.k-side starlight-toc {
+		display: none;
+	}
+}
+.k-line > * {
+	margin-block: 0;
+	min-inline-size: 0;
+}
+.k-line + .k-line {
+	margin-block-start: 1.25rem;
+}
+.k-line:has(> .k-words > .level-h2) {
+	margin-block-start: 5rem;
+}
+.k-line:has(> .k-words > .level-h3) {
+	margin-block-start: 3rem;
+}
+:root .k-words > .sl-heading-wrapper:first-child {
+	margin-block-start: 0;
+}
+.k-side .details {
+	font-size: 0.9375rem;
+	margin: 0.25rem 0 2.5rem;
+}
+:root .sl-markdown-content .k-side starlight-toc h2:is(#starlight__on-this-page) {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	font-weight: 400;
+	letter-spacing: 0;
+	margin: 0 0 0.375rem;
+}
+.k-side starlight-toc ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.k-side starlight-toc ul ul {
+	padding-inline-start: 1rem;
+}
+.k-side starlight-toc li {
+	margin: 0;
+}
+:root .sl-markdown-content .k-side starlight-toc a:is(a) {
+	color: var(--text);
+	display: block;
+	font-size: 0.9375rem;
+	inline-size: fit-content;
+	line-height: 1.35;
+	padding: 0.1875rem 0;
+	text-decoration-color: transparent;
+}
+:root .sl-markdown-content .k-side starlight-toc a:is(a)[aria-current="true"] {
+	color: var(--ink);
+	text-decoration-color: var(--sharp);
+}
+.k-verdict {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	gap: 0.5rem;
+}
+.k-pane > * + * {
+	margin-block-start: 0.75rem;
+}
+@media (width < 72rem) {
+	.k-pane + .k-pane {
+		margin-block-start: 2rem !important;
+	}
+}
+:root .sl-menu-button {
+	background: none;
+	border: 1px solid var(--edge);
+	color: var(--ink);
+}

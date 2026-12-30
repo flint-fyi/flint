@@ -1,0 +1,391 @@
+@import "./fonts.css";
+@import "../../kits/render/base.css";
+/*
+A wide pixel landscape with one small camp: a clear morning in light mode, and the same place at night with the fire lit in dark mode. Every plugin's pages end at their own stretch of the trail.
+Type: Golos Text for everything, bold for headings; Fira Code for code.
+Palette: pine and morning mist by day, lake blue and firelight by night, all taken from the picture.
+Spacing: the sky holds the headline and the page below is wide and calm.
+Shape: small steps cut from the corners of buttons and panels, two pixels of the picture at a time. Nothing else is pixelated.
+*/
+:root {
+	color-scheme: dark;
+	--page: #0b181b;
+	--sky: #0c1b22;
+	--card: #13262a;
+	--wash: #1b3236;
+	--code-inset: #0b181b;
+	--ink: #f0f5ea;
+	--text: #c5d5cd;
+	--muted: #92aaa3;
+	--line: #21393d;
+	--edge: #4b6b6b;
+	--brand: #8fd3b4;
+	--brand-wash: #1d4a42;
+	--button: #ffd08a;
+	--button-text: #2b1907;
+	--button-hover: #ffe0b2;
+	--bad: #ff9d7e;
+	--bad-wash: #3a241d;
+	--good: #8fd3b4;
+	--good-wash: #17382f;
+	--warn: #ffd08a;
+	--syn-plain: #dce8e0;
+	--syn-key: #8fd3b4;
+	--syn-name: #f0f5ea;
+	--syn-string: #f5c786;
+	--syn-type: #9cc9ee;
+	--syn-number: #ffb08f;
+	--syn-punct: #92aaa3;
+	--syn-comment: #86a099;
+	--logo: url("/__gallery/themes/pixel-camp/logo-dark.svg");
+	--land: url("camp-dark.webp");
+	--trail: url("strip-dark.webp");
+	--font-text: "Golos Text", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Golos Text", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Fira Code", ui-monospace, Menlo, monospace;
+	--head-weight: 700;
+	--head-track: -0.025em;
+	--round: 0.25rem;
+	--round-small: 0.25rem;
+	--step: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px);
+	--steps: polygon(8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px, 100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px), 0 8px, 4px 8px, 4px 4px, 8px 4px);
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #f7faf4;
+	--sky: #dcebf2;
+	--card: #eaf2e6;
+	--wash: #dfeadb;
+	--code-inset: #f7faf4;
+	--ink: #14352f;
+	--text: #35534b;
+	--muted: #54706a;
+	--line: #d2dfce;
+	--edge: #87a297;
+	--brand: #1c6652;
+	--brand-wash: #c9e4d3;
+	--button: #1f5148;
+	--button-text: #ffffff;
+	--button-hover: #143a33;
+	--bad: #b0381a;
+	--bad-wash: #f8e2d7;
+	--good: #1c6652;
+	--good-wash: #dcefe0;
+	--warn: #805000;
+	--syn-plain: #26463e;
+	--syn-key: #1c6652;
+	--syn-name: #14352f;
+	--syn-string: #93480d;
+	--syn-type: #22618c;
+	--syn-number: #a63a18;
+	--syn-punct: #54706a;
+	--syn-comment: #5a7169;
+	--logo: url("/__gallery/themes/pixel-camp/logo-light.svg");
+	--land: url("camp-light.webp");
+	--trail: url("strip-light.webp");
+}
+
+:root a.sl-link-button.primary,
+.k-report,
+:root .starlight-aside,
+:root .expressive-code .frame pre {
+	border: 0;
+	border-radius: 0;
+	clip-path: var(--step);
+}
+.k-report {
+	clip-path: var(--steps);
+}
+:root a.sl-link-button.primary:focus-visible {
+	outline-color: var(--button-text);
+	outline-offset: -5px;
+}
+:root .expressive-code pre:focus-visible {
+	outline-offset: -5px;
+}
+:root .expressive-code .frame.has-title:not(.is-terminal) pre {
+	clip-path: none;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+}
+
+/* Docs: the menu is on the right, and the contents on the left */
+@media (width >= 50rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) .sidebar-pane {
+		border-inline: 1px solid var(--line) 0;
+		inset-inline: auto 0;
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) .main-frame {
+		padding-inline: 0 var(--sl-sidebar-width);
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) mobile-starlight-toc nav {
+		inset-inline: 0 var(--sl-sidebar-width);
+	}
+}
+@media (width >= 72rem) {
+	:root[data-has-toc]:not([data-has-hero]) .main-frame > .lg\:sl-flex {
+		flex-direction: row-reverse;
+		justify-content: flex-end;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar-container {
+		flex: none;
+		inline-size: 16rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar {
+		inline-size: 16rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar-panel {
+		padding-inline: 1.5rem 0.5rem;
+	}
+	:root[data-has-toc]:not([data-has-hero]) .right-sidebar-panel .sl-container {
+		inline-size: auto;
+	}
+	:root[data-has-sidebar][data-has-toc]:not([data-has-hero]) .main-pane.main-pane {
+		--sl-content-margin-inline: 0 auto;
+		flex: 1;
+		inline-size: auto;
+		min-inline-size: 0;
+	}
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	background: var(--brand-wash);
+	border-radius: 0;
+	clip-path: var(--step);
+	color: var(--ink);
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0.5rem;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2rem, 1.3rem + 2.1vw, 3rem);
+}
+:root starlight-tabs [role="tab"][aria-selected="true"] {
+	border-color: var(--button);
+}
+.m-trail {
+	background: var(--trail) calc(50% + 3570px - var(--stop, 3) * 340px - 170px) 100% / 7140px 192px repeat-x;
+	block-size: 192px;
+	image-rendering: pixelated;
+	inset: auto 0 0;
+	pointer-events: none;
+	position: absolute;
+}
+:root:not([data-has-hero]) .main-frame:has(> .m-trail) {
+	padding-block-end: 15rem;
+	position: relative;
+}
+@media (width >= 50rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) .m-trail {
+		inset-inline-end: var(--sl-sidebar-width);
+	}
+}
+
+/* Homepage */
+:root[data-has-hero] {
+	--header: var(--sky);
+}
+:root[data-has-hero] header.header {
+	border-color: transparent;
+}
+:root[data-has-hero] .sl-banner {
+	background: var(--sky);
+}
+.k-home h1 {
+	font-size: clamp(2.25rem, 1.2rem + 3.1vw, 4rem);
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+	margin-inline: auto;
+	max-inline-size: 17.5em;
+}
+.k-home h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.5rem);
+	line-height: 1.1;
+}
+.k-home .k-hero {
+	--left: calc(50% - 1280px);
+
+	background: var(--sky);
+	block-size: clamp(48rem, calc(100svh - 6rem), 64rem);
+	overflow: hidden;
+	padding-block-start: clamp(1rem, 3vh, 3rem);
+	position: relative;
+	text-align: center;
+}
+.m-land {
+	background: var(--land) 0 0 / 2560px 580px no-repeat;
+	block-size: 580px;
+	image-rendering: pixelated;
+	inline-size: 2560px;
+	inset: auto auto 0 var(--left);
+	position: absolute;
+}
+@media (width > 2560px) {
+	.m-land {
+		image-rendering: pixelated;
+		inset-inline: 0;
+		inline-size: auto;
+		background-size: cover;
+	}
+}
+.m-land canvas {
+	block-size: 260px;
+	image-rendering: pixelated;
+	inline-size: 192px;
+	inset: 196px auto auto 1440px;
+	max-inline-size: none;
+	opacity: 0;
+	position: absolute;
+}
+.m-land canvas[data-drawn] {
+	opacity: 1;
+}
+.k-hero .k-copy {
+	position: relative;
+	z-index: 1;
+}
+.k-hero .k-tagline {
+	color: var(--ink);
+	margin: 1rem auto 1.5rem;
+	max-inline-size: 44rem;
+	text-wrap: balance;
+}
+.m-start {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: center;
+}
+.m-start .install-command {
+	background: var(--page);
+	border-color: transparent;
+	border-radius: 0;
+	clip-path: var(--step);
+	inline-size: min(100%, 24rem);
+	margin: 0;
+}
+.m-start .sl-link-button {
+	min-block-size: 3rem;
+}
+
+.m-try,
+.m-features,
+.m-rules,
+.k-home .k-sponsors {
+	padding-block: 5.5rem;
+}
+.m-try {
+	display: grid;
+	gap: 2.5rem;
+}
+.m-try .m-words {
+	align-items: end;
+	display: grid;
+	gap: 1rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+}
+.m-try .k-lede {
+	margin: 0 !important;
+}
+.m-try .k-report {
+	gap: 1.25rem;
+	padding: clamp(1.25rem, 4vw, 3rem);
+}
+.k-home .m-try .k-message {
+	font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+.m-try .k-code {
+	font-size: clamp(1.125rem, 0.9rem + 1vw, 1.625rem);
+}
+.m-try .k-more {
+	column-gap: 3rem;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.m-features,
+.m-rules {
+	display: grid;
+	gap: 2.5rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+}
+.m-features dl {
+	display: grid;
+	gap: 2rem;
+}
+.m-features dt,
+.m-rules li > a {
+	color: var(--ink) !important;
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	line-height: 1.3;
+}
+.m-features dd {
+	font-size: 1.125rem;
+	line-height: 1.6;
+	margin-block-start: 0.25rem;
+	max-inline-size: 38rem;
+}
+.m-rules {
+	background: var(--card);
+}
+.m-rules ul {
+	display: grid;
+	gap: 1.75rem 2.5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.m-rules li > a {
+	font-size: 1.0625rem;
+	overflow-wrap: anywhere;
+	text-decoration-color: var(--edge) !important;
+}
+.m-rules li p {
+	line-height: 1.5;
+	margin-block-start: 0.25rem;
+}
+.k-home .k-gather {
+	background: var(--trail) calc(50% - 6.35 * 340px + 3570px - 170px) 100% / 7140px 192px repeat-x;
+	image-rendering: pixelated;
+	padding-block: 3rem 17rem;
+	text-align: center;
+}
+.k-gather .k-lede {
+	margin-inline: auto;
+}
+.k-gather .k-actions {
+	justify-content: center;
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 60rem) {
+	.m-features,
+	.m-rules,
+	.m-try .m-words,
+	.m-try .k-more {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.m-try,
+	.m-features,
+	.m-rules,
+	.k-home .k-sponsors {
+		padding-block: 3.5rem;
+	}
+}
+@media (width < 40rem) {
+	.k-home .k-hero {
+		--left: calc(50% - 1510px);
+
+		block-size: auto;
+		padding-block-end: 460px;
+	}
+	.m-rules ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

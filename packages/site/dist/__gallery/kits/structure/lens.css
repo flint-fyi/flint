@@ -1,0 +1,113 @@
+/* The wall and its lens. A theme sets --names, and --w-slab, --w-ink, --w-faint, --w-glass and --w-hot in plain colors, since the canvas reads them. */
+
+.w-wall {
+	background: var(--w-slab);
+	overflow: clip;
+	position: relative;
+	touch-action: pan-y;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.w-names {
+	color: var(--w-ink);
+	font-family: var(--names);
+	font-weight: 600;
+	padding: 0 0.5em;
+	text-align: justify;
+	text-align-last: justify;
+}
+
+.w-names :is(i, u, b) {
+	font-style: normal;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.w-names u {
+	color: var(--w-faint);
+	font-weight: 450;
+}
+
+.w-names b {
+	color: var(--w-hot);
+	font-weight: 900;
+}
+
+.w-lens {
+	border-radius: 50%;
+	contain: layout style;
+	inset: 0 auto auto 0;
+	outline: none;
+	position: absolute;
+	will-change: transform;
+}
+
+.w-lens canvas {
+	display: block;
+}
+
+.w-caption {
+	background: var(--page);
+	color: var(--ink);
+	contain: layout style;
+	font-family: var(--sans);
+	font-size: 1.0625rem;
+	inset: 0 auto auto 0;
+	line-height: 1.35;
+	max-width: 22rem;
+	opacity: 0;
+	padding: 0.5rem 0.75rem 0.5625rem;
+	pointer-events: none;
+	position: absolute;
+	text-wrap: pretty;
+	transition: opacity 160ms ease-out;
+	width: max-content;
+	z-index: 2;
+}
+
+.w-caption[data-shown] {
+	opacity: 1;
+}
+
+.w-caption code {
+	font-family: var(--mono);
+	font-size: 0.9em;
+}
+
+.w-caption span {
+	color: var(--muted);
+	white-space: nowrap;
+}
+
+/* Outside the wall, it's a tab hanging from it. */
+:not(.w-wall) > .w-caption {
+	background: var(--w-slab);
+	color: var(--w-ink);
+}
+
+:not(.w-wall) > .w-caption span {
+	color: var(--w-faint);
+}
+
+/* Holds the wall's one tab stop, and what screen readers hear. */
+.w-keys {
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+
+:root .w-keys:focus-visible {
+	border-radius: 0;
+	outline: 3px solid var(--w-hot);
+	outline-offset: -3px;
+}
+
+.w-keys > * {
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	width: 1px;
+}

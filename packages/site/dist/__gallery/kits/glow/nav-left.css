@@ -1,0 +1,72 @@
+/* The site's sections beside the logo, with search and the rest at the right. For themes that call sectionLinks(). */
+
+/* The sidebar doesn't repeat them, except on phones, where the header has no links. */
+@media (width >= 50rem) {
+	:root header.header > .header {
+		column-gap: 1.625rem;
+		display: flex;
+	}
+
+	:root header.header .title-wrapper {
+		margin-inline-end: 0.5rem;
+	}
+
+	:root header.header .right-group {
+		display: contents !important;
+	}
+
+	:root header.header .right-group > :is(.section-link, .playground-link, .sl-blog-header-links) {
+		order: 1;
+	}
+
+	:root header.header > .header > :has(> site-search) {
+		flex: 0 0 auto;
+		margin-inline-start: auto;
+		order: 2;
+	}
+
+	:root header.header .social-icons {
+		order: 3;
+	}
+
+	:root header.header .social-icons::after {
+		display: none;
+	}
+
+	:root header.header .sl-blog-header-links {
+		border: 0;
+		padding: 0;
+	}
+
+	:root header.header starlight-theme-select {
+		order: 4;
+	}
+
+	:root site-search button[data-open-modal] {
+		max-width: none;
+		width: 13rem;
+	}
+
+	:root .starlight-sidebar-topics {
+		display: none;
+	}
+
+	/* The links appear all at once instead of pushing Playground along. */
+	:root:not([data-refined], [data-has-hero]) header.header .right-group > :is(.playground-link, .sl-blog-header-links) {
+		visibility: hidden;
+	}
+}
+
+@media (50rem <= width < 66rem) {
+	:root header.header > .header {
+		column-gap: 1.125rem;
+	}
+
+	:root site-search button[data-open-modal] {
+		width: auto;
+	}
+
+	:root site-search button[data-open-modal] > :is(span, kbd) {
+		display: none;
+	}
+}

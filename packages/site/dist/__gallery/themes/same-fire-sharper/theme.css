@@ -1,0 +1,315 @@
+@import "./fonts.css";
+@import "../../kits/refined/base.css";
+/*
+Today's site with every joint tightened: the same campfire, layout and navy, drawn finer and set on one grid.
+Type: Schibsted Grotesk throughout, a plain and firm Nordic news face, heavy and close-set for headings. JetBrains Mono stays for code.
+Palette: white and navy ink, or navy and near-white. Ember orange is the only accent, for links, the one main button and where you are.
+Spacing: an 8px step, 6rem between the homepage's sections, and the header, sidebar and page all starting from the same left edge.
+Shape: 6px corners on anything you can press or copy, hairlines between things, no boxes around them.
+*/
+:root {
+	--page: #0b1628;
+	--surface: #13213a;
+	--raised: #13213a;
+	--ink: #f4f6fa;
+	--text: #c3ccdb;
+	--muted: #8f9db4;
+	--line: #223250;
+	--line-strong: #3c4f70;
+	--accent: #ff9b52;
+	--accent-soft: #2c2027;
+	--button: #ff8f3f;
+	--button-hover: #ffa463;
+	--button-text: #1b0c02;
+	--bad: #ff8a75;
+	--good: #7fcba4;
+
+	--code: #dbe3f0;
+	--code-keyword: #ff9f66;
+	--code-string: #8fd0b0;
+	--code-function: #8db8f5;
+	--code-type: #a9c6ef;
+	--code-constant: #f2c27a;
+	--code-comment: #8090aa;
+	--code-quiet: #93a2ba;
+
+	--mark: url("/__gallery/themes/same-fire-sharper/mark-dark.svg");
+	--outline: #0b1628;
+	--squiggle: #f3dcc4;
+	--squiggle-drop: 0px;
+	--squiggle-width: 16;
+	--sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--radius: 6px;
+	--radius-small: 6px;
+	--radius-button: 6px;
+	--weight-heading: 700;
+	--weight-title: 750;
+	--sl-nav-height: 3.5rem;
+}
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f3f5f9;
+	--raised: #ffffff;
+	--ink: #0b1628;
+	--text: #36435a;
+	--muted: #5b6981;
+	--line: #e0e5ed;
+	--line-strong: #b4bfcf;
+	--accent: #bd3d08;
+	--accent-soft: #fdeee4;
+	--button: #c2410c;
+	--button-hover: #a33307;
+	--button-text: #ffffff;
+	--bad: #c0291b;
+	--good: #1c7a4d;
+
+	--code: #1d2a40;
+	--code-keyword: #b03a08;
+	--code-string: #17694a;
+	--code-function: #1f55a8;
+	--code-type: #2f5f9e;
+	--code-constant: #8a5200;
+	--code-comment: #606e86;
+	--code-quiet: #5f6d85;
+
+	--mark: url("/__gallery/themes/same-fire-sharper/mark-light.svg");
+	--squiggle: #0b1628;
+}
+
+:root header.header {
+	border-block-end: 1px solid var(--line);
+}
+
+/* Rule pages: what plugin and presets it's in, on one line under the summary. */
+
+:root .content-panel h1 {
+	font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+	margin-top: 1.25rem;
+}
+
+:root .sl-markdown-content .details {
+	border-bottom: 1px solid var(--line);
+	column-gap: 0.625rem;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	margin-top: 1rem;
+	padding-bottom: 1.5rem;
+}
+
+:root .sl-markdown-content .details + * {
+	margin-top: 1.5rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dd {
+	font-weight: 500;
+	margin-inline-end: 1.5rem;
+}
+
+:root .details .presets {
+	align-items: baseline;
+	gap: 0 0.75rem;
+}
+
+:root .sl-markdown-content .details a {
+	color: var(--ink);
+	text-decoration-color: var(--line-strong);
+}
+
+:root .sl-markdown-content .details a:hover {
+	color: var(--accent);
+}
+
+/* The logo's squiggle, small, under the tab you're on. */
+:root .tab > [role="tab"] {
+	padding: 0.375rem 0 0.75rem;
+	position: relative;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	box-shadow: none;
+}
+
+:root .tab > [role="tab"][aria-selected="true"]::after {
+	background: var(--accent);
+	content: "";
+	height: 5px;
+	inset: auto 0 0;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5'%3E%3Cpath d='M-3 4 3 1 9 4 15 1' fill='none' stroke='%23000' stroke-width='1.75'/%3E%3C/svg%3E") 0 0 / 12px 5px repeat-x;
+	position: absolute;
+}
+
+:root .tablist-wrapper ul {
+	border: 0;
+}
+
+:root .tablist-wrapper .tab + .tab {
+	margin-inline-start: 1.75rem;
+}
+
+/* Homepage */
+
+:root .sl-banner {
+	border-bottom: 1px solid var(--line);
+	background: var(--page);
+	color: var(--muted);
+}
+
+:root .hero h1 {
+	font-size: clamp(2.375rem, 1rem + 4.6vw, 4.25rem);
+	font-weight: 750;
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+	max-width: 15em;
+}
+
+:root .hero .copy {
+	gap: 0;
+}
+
+:root .hero .tagline {
+	margin-top: 1.5rem;
+	max-width: 38rem;
+}
+
+:root .hero .install-command {
+	margin-top: 2rem;
+}
+
+:root .hero .actions {
+	margin-top: 1rem;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) {
+	border: 0;
+	border-top: 1px solid var(--line);
+	padding: clamp(3.5rem, 7vw, 6rem) 0;
+}
+
+:root :is(.try-it-out, .pack, .trail-map, .gather, .sponsors) h2 {
+	font-size: clamp(1.875rem, 1.25rem + 2vw, 2.625rem);
+	line-height: 1.1;
+}
+
+:root .try-it-out .aside {
+	margin-top: 1.25rem;
+	max-width: 30rem;
+}
+
+:root .pack .intro {
+	margin: 0;
+	max-width: none;
+	text-align: start;
+}
+
+:root .pack .grid {
+	gap: 2.5rem 4rem;
+	margin-top: 3rem;
+}
+
+:root .pack .feature {
+	gap: 1rem;
+	padding: 0;
+}
+
+:root .pack .feature .icon {
+	background: none;
+	block-size: 1.75rem;
+	color: var(--accent);
+	inline-size: 1.75rem;
+}
+
+:root .pack .feature .icon svg {
+	height: 1.625rem;
+	width: 1.625rem;
+}
+
+:root .pack .feature h3 {
+	font-size: 1.25rem;
+	line-height: 1.4;
+}
+
+:root .pack .feature p {
+	color: var(--text);
+	font-size: 1.0625rem;
+	margin-top: 0.25rem;
+	max-width: 34rem;
+}
+
+:root .trail-map .rules {
+	gap: 0 3rem;
+}
+
+:root .trail-map .rule {
+	border: 0;
+	border-radius: 0;
+	border-top: 1px solid var(--line);
+	padding: 1.125rem 0 1.25rem;
+}
+
+:root .gather {
+	gap: 1rem;
+}
+
+:root .gather img {
+	inline-size: 5rem;
+}
+
+:root .sponsors {
+	margin: 0;
+	max-width: none;
+}
+
+:root .sponsors > p {
+	max-width: 42rem;
+}
+
+@media (width >= 50rem) {
+	:root {
+		--sl-content-pad-x: 2rem;
+		--sl-nav-pad-x: 2rem;
+		--sl-sidebar-pad-x: 2rem;
+	}
+
+	:root .hero {
+		align-items: center;
+		gap: 4rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-block: clamp(3rem, 8vh, 5.5rem) clamp(3.5rem, 9vh, 6rem);
+	}
+
+	:root .hero .art {
+		padding-inline: 2rem 4rem;
+	}
+
+	:root .hero .mark img {
+		inline-size: clamp(9rem, 17vw, 14.5rem);
+	}
+
+	:root .trail-map {
+		gap: 4rem;
+		grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+	}
+
+	:root .trail-map .rules {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (width < 30rem) {
+	:root .sl-markdown-content .details {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+
+	:root .sl-markdown-content .details dd {
+		margin-inline-end: 0;
+	}
+}

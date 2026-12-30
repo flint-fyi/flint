@@ -1,0 +1,473 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+@import "../../kits/poster/menu.css";
+/*
+One sharp, upright serif at launch size over a plain grotesque. Nothing sits squarely inside its section: every sample hangs over the edge into the next one, and one enormous ampersand does the same.
+Type: Gloock for names and headlines only, Golos Text for everything else. Palette: cool gray-blue, navy ink, and a clear coral. By night the same blues go deep.
+Spacing: 12 columns, headlines on nine, samples off to the right. Shape: 4px corners, and depth only from one panel lying over two colors.
+*/
+:root {
+	--font-text: "Golos Text", "Helvetica Neue", system-ui, sans-serif;
+	--font-serif: "Gloock", "Bodoni 72", Didot, Georgia, serif;
+	--font-head: var(--font-text);
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 600;
+	--head-track: -0.015em;
+	--round: 4px;
+	--round-small: 4px;
+
+	--page: #0d1829;
+	--band: #182a45;
+	--card: #21375a;
+	--wash: #1d3150;
+	--ink: #ecf2f9;
+	--text: #c2cfdf;
+	--muted: #98abc2;
+	--line: #2a4064;
+	--edge: #52709a;
+	--brand: #ff8f77;
+	--brand-wash: #5a2c2b;
+	--picture: #ff8469;
+	--button: #ff8469;
+	--button-text: #0d1829;
+	--button-hover: #ffa48f;
+	--bad: #ff9c87;
+	--good: #8fd9bd;
+	--warn: #efc97e;
+	--syn-plain: #ecf2f9;
+	--syn-key: #9cc4ff;
+	--syn-punct: #98abc2;
+	--syn-string: #8fd9bd;
+	--syn-name: #ecf2f9;
+	--syn-type: #d8bdf5;
+	--syn-number: #ffb8a6;
+	--syn-comment: #98abc2;
+	--lift: 0 1.5rem 3.5rem -1.5rem rgb(2 8 18 / 70%);
+}
+:root[data-theme="light"] {
+	--page: #e6edf4;
+	--band: #cddae7;
+	--card: #f6f9fc;
+	--wash: #d8e2ec;
+	--ink: #10264a;
+	--text: #36496a;
+	--muted: #51647f;
+	--line: #c3d1df;
+	--edge: #8ba1bb;
+	--brand: #b8301b;
+	--brand-wash: #f9cdc4;
+	--picture: #ee5b43;
+	--button: #c93a23;
+	--button-text: #ffffff;
+	--button-hover: #a82a16;
+	--bad: #b8301b;
+	--good: #0f6148;
+	--warn: #7c4d00;
+	--syn-plain: #10264a;
+	--syn-key: #1f55b0;
+	--syn-punct: #51647f;
+	--syn-string: #0f6148;
+	--syn-name: #10264a;
+	--syn-type: #6a3aa0;
+	--syn-number: #a83a1b;
+	--syn-comment: #51647f;
+	--lift: 0 1.5rem 3.5rem -1.5rem rgb(16 38 74 / 35%);
+}
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+:root {
+	--flint-frame-width: 84rem;
+	--gutter: max(clamp(1.25rem, 3.2vw, 3.5rem), (100vw - 84rem) / 2);
+	--flint-frame-offset: 0px;
+	--sl-nav-pad-x: var(--gutter);
+}
+:root header.header,
+:root .sl-banner {
+	border: 0;
+}
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding-block: 0;
+	padding-inline: var(--gutter);
+	text-align: start;
+}
+:root site-search button[data-open-modal] {
+	background: var(--wash);
+	border-color: transparent;
+}
+:root .sl-menu-button {
+	background: var(--wash);
+	color: var(--ink);
+}
+
+/* Home */
+.k-home {
+	--hang: clamp(4rem, 9vw, 9rem);
+}
+.k-grid {
+	column-gap: 2rem;
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+:root .k-home :is(h1, h2) {
+	font-family: var(--font-serif);
+	font-weight: 400;
+	letter-spacing: -0.022em;
+}
+.k-home h1 {
+	font-size: clamp(2.75rem, 7.6vw, 7rem);
+	grid-column: 1 / span 10;
+	line-height: 1;
+}
+.k-home h2 {
+	font-size: clamp(2.25rem, 5vw, 4.5rem);
+	line-height: 1.03;
+}
+.k-hero {
+	padding-block-start: clamp(2rem, 4vw, 4rem);
+	position: relative;
+	z-index: 1;
+}
+.k-lede {
+	font-size: 1.125rem;
+	line-height: 1.6;
+}
+.k-start {
+	align-content: start;
+	display: grid;
+	gap: 1.25rem;
+	grid-column: 1 / span 5;
+	margin-block-start: clamp(2rem, 4vw, 3.5rem);
+	padding-block-end: 3rem;
+}
+:root .k-start .install-command {
+	border-color: var(--edge);
+	inline-size: min(100%, 26rem);
+}
+.k-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 1.5rem;
+}
+.k-sample,
+.k-home .k-output {
+	background: var(--card);
+	border: 0;
+	border-radius: var(--round);
+	box-shadow: var(--lift);
+}
+.k-sample {
+	grid-column: 7 / -1;
+	margin-block: clamp(2rem, 4vw, 3.5rem) calc(var(--hang) * -1);
+	padding: clamp(1.25rem, 2.6vw, 2.25rem);
+}
+.k-home .k-sample .k-code {
+	--wave: 6px;
+	font-size: clamp(0.875rem, 0.5rem + 0.85vw, 1.25rem);
+	line-height: 1.65;
+	padding-block-end: 0.375rem;
+}
+.k-note {
+	display: grid;
+	font-size: 1rem;
+	gap: 0.625rem;
+	line-height: 1.55;
+	margin-block-start: 1.5rem;
+}
+.k-home .k-found {
+	color: var(--bad);
+	font-weight: 600;
+}
+.k-band {
+	background: var(--band);
+}
+.k-features {
+	padding-block: calc(var(--hang) + clamp(3rem, 6vw, 6rem)) clamp(4rem, 8vw, 8rem);
+}
+.k-features h2 {
+	grid-column: 1 / span 5;
+}
+.k-features dl {
+	display: grid;
+	gap: 2.25rem 2rem;
+	grid-column: 7 / -1;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.k-features dt {
+	color: var(--ink);
+	font-size: 1.125rem;
+	font-weight: 600;
+	margin-block-end: 0.375rem;
+}
+.k-features dd {
+	line-height: 1.6;
+}
+.k-rules {
+	padding-block: clamp(4rem, 9vw, 9rem) clamp(5rem, 9vw, 9rem);
+	position: relative;
+	z-index: 1;
+}
+.k-rules h2 {
+	font-size: clamp(2.5rem, 7vw, 6.25rem);
+	grid-area: 1 / 1 / 2 / span 9;
+}
+.k-pick {
+	display: grid;
+	gap: 2.5rem;
+	grid-area: 2 / 1 / 3 / span 6;
+	margin-block-start: clamp(2rem, 4vw, 3.5rem);
+}
+.k-pick ul {
+	display: grid;
+	gap: 1.5rem 2rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.k-pick li p {
+	font-size: 1rem;
+	line-height: 1.5;
+	margin-block-start: 0.25rem;
+}
+.k-pick li a {
+	color: var(--ink) !important;
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+/* The picture: an ampersand as tall as the section, hanging into the next. */
+.k-home .k-and {
+	align-self: end;
+	color: var(--picture);
+	font-family: var(--font-serif);
+	font-size: clamp(16rem, 62vw, 60rem);
+	grid-area: 1 / 6 / 3 / -1;
+	justify-self: end;
+	line-height: 0.7;
+	margin-block-end: calc(var(--hang) * -2.1);
+	margin-inline-end: -0.06em;
+	pointer-events: none;
+	z-index: -1;
+}
+.k-try {
+	position: relative;
+}
+.k-try .k-grid {
+	align-items: end;
+}
+.k-side {
+	align-self: start;
+	display: grid;
+	gap: 1.25rem;
+	grid-column: 1 / span 4;
+	padding-block: clamp(4rem, 7vw, 7rem);
+}
+.k-home .k-output {
+	grid-column: 5 / -1;
+	margin-block: calc(var(--hang) * 1.9) calc(var(--hang) * -1);
+}
+.k-end {
+	padding-block: calc(var(--hang) + clamp(4rem, 7vw, 7rem)) 2rem;
+}
+.k-end #campfire {
+	display: grid;
+	gap: 1.25rem;
+	grid-column: 1 / span 6;
+	align-content: start;
+}
+.k-end .k-sponsors {
+	grid-column: 8 / -1;
+	line-height: 1.6;
+}
+.k-end h3 {
+	font-size: 1.125rem;
+}
+@media (width < 60rem) {
+	.k-grid {
+		display: flex;
+		flex-direction: column;
+	}
+	.k-features dl,
+	.k-pick ul {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		margin-block-start: 2rem;
+	}
+	.k-home .k-and {
+		align-self: flex-end;
+		margin-block: 3rem calc(var(--hang) * -1.4);
+	}
+	.k-side {
+		padding-block-end: 1rem;
+	}
+	.k-home .k-output {
+		align-self: stretch;
+		margin-block-start: 1rem;
+	}
+	.k-end .k-sponsors {
+		margin-block-start: 3rem;
+	}
+}
+
+/* Reading. The title's color stops partway down the first sample, which is wider than the text on both sides. */
+:root:not([data-ready-serif]) main:has(.details) {
+	visibility: hidden;
+}
+:root:not([data-has-hero]) .content-panel h1:is(h1) {
+	font-family: var(--font-serif);
+	font-size: clamp(2.375rem, 1rem + 5vw, 5.25rem);
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	line-height: 1.02;
+	text-wrap: balance;
+}
+:root[data-has-toc] {
+	--wide: min(76rem, 100vw - 2 * clamp(1.25rem, 3.2vw, 3.5rem));
+}
+:root main > .content-panel:first-of-type:has(> .sl-container > h1) {
+	isolation: isolate;
+	padding: clamp(2rem, 4vw, 4rem) 0 clamp(2rem, 3.4vw, 3.25rem);
+	position: relative;
+}
+:root main > .content-panel:first-of-type:has(> .sl-container > h1)::before {
+	background: var(--band);
+	content: "";
+	inset: 0 0 var(--uncovered, 0px);
+	position: absolute;
+	z-index: -1;
+}
+:root main > .content-panel:first-of-type:has(> .sl-container > h1) .sl-container {
+	inline-size: var(--wide);
+	margin-inline: auto;
+	max-inline-size: none;
+}
+:root main > .content-panel:first-of-type:has(.k-pair) {
+	padding-block-end: 0;
+	--uncovered: 6rem;
+}
+.k-under {
+	display: grid;
+	gap: 1.25rem 2rem;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	margin-block: 1.5rem 2.25rem;
+}
+.k-under > * {
+	margin: 0;
+}
+:root .k-under .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+	max-inline-size: 36rem;
+	text-wrap: pretty;
+}
+.k-under .details {
+	font-size: 1rem;
+	justify-self: end;
+}
+:root .k-under .details a:is(a) {
+	color: var(--brand);
+	font-family: inherit;
+	font-size: inherit;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.k-pair {
+	background: var(--card);
+	border-radius: var(--round);
+	box-shadow: var(--lift);
+	display: grid;
+	gap: 0 2.5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: 1.75rem 2rem 2rem;
+}
+.k-pair .expressive-code,
+:root .k-pair .expressive-code pre {
+	border: 0;
+}
+:root .k-pair .expressive-code {
+	--ec-codePadInl: 0px;
+	--ec-codePadBlk: 0.5rem;
+}
+.k-pair > .k-pane {
+	margin-block-start: 0;
+	min-inline-size: 0;
+}
+.k-pane > * {
+	margin-block: 0;
+}
+.k-verdict {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 600;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem !important;
+}
+@media (width < 50rem) {
+	.k-under,
+	.k-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.k-under .details {
+		justify-self: start;
+	}
+	.k-pair > .k-pane + .k-pane {
+		margin-block-start: 1.75rem;
+	}
+	.k-pair {
+		padding-inline: 1.25rem;
+	}
+	:root main > .content-panel:not(:first-of-type) {
+		padding-inline: clamp(1.25rem, 3.2vw, 3.5rem);
+	}
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] .main-frame {
+		padding-inline: 0;
+	}
+	:root[data-has-toc] .main-frame > div {
+		display: grid;
+		grid-template-columns: 1fr 13rem 44rem 13rem 1fr;
+	}
+	:root[data-has-toc] :is(.main-pane, main) {
+		display: contents;
+	}
+	:root[data-has-toc] main > .content-panel {
+		grid-column: 3;
+		min-inline-size: 0;
+		padding-block-start: 2.5rem;
+		padding-inline: 0;
+	}
+	:root[data-has-toc] main > .content-panel:nth-of-type(2) {
+		grid-row: 2;
+	}
+	:root[data-has-toc] main > .content-panel:first-of-type {
+		grid-area: 1 / 1 / 2 / -1;
+	}
+	:root[data-has-toc] .right-sidebar-container {
+		grid-area: 2 / 2;
+		inline-size: auto;
+		margin: 0;
+	}
+	:root[data-has-toc] .right-sidebar {
+		block-size: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 1rem);
+		padding-block-start: 1.75rem;
+		position: sticky;
+	}
+	:root[data-has-toc] .right-sidebar .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+	:root[data-has-toc] .right-sidebar-panel {
+		padding-inline: 0 2.75rem;
+	}
+	/* Samples further down break out too, with their code in line with the text, and stop short of the contents. */
+	.sl-markdown-content .k-pair {
+		inline-size: 59rem;
+		margin-inline: -2rem -13rem;
+	}
+}

@@ -1,0 +1,10 @@
+{
+	"definitionuses": "Reports | definitions(unused; reference)",
+	"headingrootduplicates": "Reports | headings(multiple; H1; in:document(the; same))",
+	"imagealttexts": "Reports | images(without:text(alternative))",
+	"labelreferences": "Reports | references(missing; label)",
+	"labelreferencevalidity": "Reports | references(invalid; label; with:whitespace)",
+	"linkfragments": "Reports | fragments(link; ^that | do exist(n't; in:document(the)))",
+	"referencelikeurls": "Reports | links/images(resource; with:URLs(^that | match | identifiers(definition)))",
+	"tablecolumncounts": "Reports | rows(table; with:counts(column; ^that | do match(n't) | header(the)))"
+}

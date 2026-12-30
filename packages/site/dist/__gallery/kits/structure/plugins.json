@@ -1,0 +1,162 @@
+[
+ {
+  "all": 11,
+  "done": 3,
+  "group": "core",
+  "id": "json",
+  "name": "JSON",
+  "about": "Rules for linting .json files containing arbitrary data in the JavaScript Object Notation (JSON) format."
+ },
+ {
+  "all": 26,
+  "done": 16,
+  "group": "core",
+  "id": "md",
+  "name": "Markdown",
+  "about": "Rules for linting .md files containing Markdown, the lightweight markup language."
+ },
+ {
+  "all": 106,
+  "done": 93,
+  "group": "core",
+  "id": "package-json",
+  "name": "PackageJSON",
+  "about": "Rules for linting Node.js package.json manifest files in repositories and workspaces."
+ },
+ {
+  "all": 651,
+  "done": 302,
+  "group": "core",
+  "id": "ts",
+  "name": "TypeScript (and JavaScript)",
+  "about": "Rules for linting JavaScript and TypeScript code, including the latest and greatest powerful typed linting rules."
+ },
+ {
+  "all": 17,
+  "done": 10,
+  "group": "core",
+  "id": "yaml",
+  "name": "YAML",
+  "about": "Rules for linting .yaml/.yml files containing arbitrary data in the Yet Another Markup Language (YAML) format."
+ },
+ {
+  "all": 36,
+  "done": 17,
+  "group": "focused",
+  "id": "browser",
+  "name": "Browser",
+  "about": "Rules for code that runs in browsers and other environments with DOM (Document Object Model) elements."
+ },
+ {
+  "all": 20,
+  "done": 14,
+  "group": "focused",
+  "id": "flint",
+  "name": "Flint",
+  "about": "Rules for writing third-party Flint plugins and custom rules. Meta!"
+ },
+ {
+  "all": 85,
+  "done": 43,
+  "group": "focused",
+  "id": "jsx",
+  "name": "JSX",
+  "about": "Rules for code that describes UI with the \"JSX\" markup language, commonly in .jsx and/or .tsx files."
+ },
+ {
+  "all": 31,
+  "done": 11,
+  "group": "focused",
+  "id": "node",
+  "name": "Node.js",
+  "about": "Rules for code that runs in Node.js and other server runtimes that include Node.js-like APIs."
+ },
+ {
+  "all": 1,
+  "done": 1,
+  "group": "focused",
+  "id": "spelling",
+  "name": "Spelling",
+  "about": "Rules that detect misspelling typos in source files using the code-optimized \"CSpell\" spell-checker."
+ },
+ {
+  "all": 49,
+  "done": 2,
+  "group": "incubator",
+  "id": "astro",
+  "name": "Astro",
+  "about": "Rules for Astro, the web framework for content-driven websites."
+ },
+ {
+  "all": 3,
+  "done": 3,
+  "group": "incubator",
+  "id": "changesets",
+  "name": "Changesets",
+  "about": "Rules for Changesets, a tool for managing versioning and changelogs with a focus on multi-package repositories."
+ },
+ {
+  "all": 132,
+  "done": 1,
+  "group": "incubator",
+  "id": "css",
+  "name": "CSS",
+  "about": "Rules for CSS (Cascading Style Sheets), a browser language for styling documents."
+ },
+ {
+  "all": 21,
+  "done": 0,
+  "group": "incubator",
+  "id": "next",
+  "name": "Next.js",
+  "about": "Rules for Next.js, the React meta-framework for high-quality web applications."
+ },
+ {
+  "all": 4,
+  "done": 0,
+  "group": "incubator",
+  "id": "nuxt",
+  "name": "Nuxt",
+  "about": "Rules for Nuxt, the progressive web framework that makes full-stack development with Vue.js intuitive."
+ },
+ {
+  "all": 92,
+  "done": 0,
+  "group": "incubator",
+  "id": "react",
+  "name": "React",
+  "about": "Rules for React, the library for web and native user interfaces."
+ },
+ {
+  "all": 15,
+  "done": 0,
+  "group": "incubator",
+  "id": "solid",
+  "name": "SolidJS",
+  "about": "Rules for SolidJS, the library for building effortless UIs with reactive precision."
+ },
+ {
+  "all": 52,
+  "done": 1,
+  "group": "incubator",
+  "id": "svelte",
+  "name": "Svelte",
+  "about": "Rules for Svelte, a UI framework that uses a compiler to let you write breathtakingly concise components that do minimal work in the browser."
+ },
+ {
+  "all": 58,
+  "done": 14,
+  "group": "incubator",
+  "id": "vitest",
+  "name": "Vitest",
+  "about": "Rules for Vitest, a next generation testing framework built on Vite. It's fast!"
+ },
+ {
+  "all": 178,
+  "done": 1,
+  "group": "incubator",
+  "id": "vue",
+  "name": "Vue",
+  "about": "Rules for Vue, the Progressive JavaScript framework for building web user interfaces."
+ }
+]

@@ -1,0 +1,653 @@
+@import "./fonts.css";
+@import "../../kits/demo/base.css";
+/*
+Flint lints nine languages, so the page is about whichever one you pick: their names are the hero, and picking one changes the examples, counts, links and color of everything below. Rule pages wear their language's color, and the sidebar is a list of languages.
+Type: Funnel Display, wide open and a little odd at huge sizes, with Funnel Sans to read and the site's JetBrains Mono for code. Palette: one hue at a time, the whole page a pale tint of it by day and a deep one by night. TypeScript's yellow is the one you meet first.
+Spacing and shape: names set like a sentence across the full width, then plain bands with no boxes. Corners are soft where there are any.
+*/
+:root {
+	--sans: "Funnel Sans", ui-sans-serif, system-ui, sans-serif;
+	--display: "Funnel Display", var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--weight-heading: 600;
+	--radius: 0.75rem;
+	--radius-small: 0.5rem;
+	--radius-button: 0.625rem;
+	--mark: url("/__gallery/themes/every-language/logo-dark.svg");
+	--gutter: clamp(1.25rem, 3.4vw, 4rem);
+	--sl-nav-height: 4rem;
+	--sl-text-h1: clamp(2.25rem, 4.4vw, 3.75rem);
+	--sl-text-h2: 1.875rem;
+
+	/* The language: a hue, and how strongly its light and dark tints take it. */
+	--h: 92;
+	--light: 0.095;
+	--dark: 0.05;
+
+	--page: oklch(0.215 var(--dark) var(--h));
+	--surface: oklch(0.285 calc(var(--dark) * 1.25) var(--h));
+	--raised: oklch(0.255 calc(var(--dark) * 1.15) var(--h));
+	--ink: oklch(0.965 0.025 var(--h));
+	--text: oklch(0.855 0.035 var(--h));
+	--muted: oklch(0.735 0.05 var(--h));
+	--faded: oklch(0.55 0.075 var(--h));
+	--line: oklch(0.345 calc(var(--dark) * 1.3) var(--h));
+	--line-strong: oklch(0.5 0.075 var(--h));
+	--accent: oklch(0.86 0.12 var(--h));
+	--accent-soft: oklch(0.36 0.075 var(--h));
+	--button: oklch(0.87 0.135 var(--h));
+	--button-hover: oklch(0.92 0.1 var(--h));
+	--button-text: oklch(0.21 0.05 var(--h));
+	--bad: #ff9b88;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23ff8a74' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #46211a;
+	--good: #92dba6;
+	--good-soft: #1d4029;
+	--code: oklch(0.9 0.03 var(--h));
+	--code-keyword: oklch(0.86 0.12 var(--h));
+	--code-string: oklch(0.88 0.075 calc(var(--h) + 150));
+	--code-function: oklch(0.975 0.02 var(--h));
+	--code-type: oklch(0.85 0.085 calc(var(--h) + 215));
+	--code-constant: oklch(0.86 0.095 calc(var(--h) + 60));
+	--code-comment: oklch(0.735 0.05 var(--h));
+	--code-quiet: oklch(0.735 0.05 var(--h));
+}
+
+:root[data-theme="light"] {
+	--mark: url("/__gallery/themes/every-language/logo-light.svg");
+
+	--page: oklch(0.945 var(--light) var(--h));
+	--surface: oklch(0.9 calc(var(--light) * 1.15) var(--h));
+	--raised: oklch(0.972 calc(var(--light) * 0.5) var(--h));
+	--ink: oklch(0.21 0.04 var(--h));
+	--text: oklch(0.355 0.05 var(--h));
+	--muted: oklch(0.435 0.06 var(--h));
+	--faded: oklch(0.625 calc(var(--light) * 1.05) var(--h));
+	--line: oklch(0.845 calc(var(--light) * 1.1) var(--h));
+	--line-strong: oklch(0.62 0.085 var(--h));
+	--accent: oklch(0.42 0.105 var(--h));
+	--accent-soft: oklch(0.9 calc(var(--light) * 1.15) var(--h));
+	--button: oklch(0.27 0.06 var(--h));
+	--button-hover: oklch(0.37 0.08 var(--h));
+	--button-text: oklch(0.975 0.03 var(--h));
+	--bad: #ad1c06;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23c8220a' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #ffd9cf;
+	--good: #17643a;
+	--good-soft: #c6ecd1;
+	--code: oklch(0.31 0.045 var(--h));
+	--code-keyword: oklch(0.43 0.125 var(--h));
+	--code-string: oklch(0.42 0.1 calc(var(--h) + 150));
+	--code-function: oklch(0.21 0.04 var(--h));
+	--code-type: oklch(0.43 0.115 calc(var(--h) + 215));
+	--code-constant: oklch(0.45 0.12 calc(var(--h) + 60));
+	--code-comment: oklch(0.45 0.055 var(--h));
+	--code-quiet: oklch(0.45 0.055 var(--h));
+}
+
+/* Which page is about which language is in its address, so there's nothing to wait for. */
+:root:is([data-language="jsx"], :has(link[rel="canonical"]:is([href*="/rules/jsx/"], [href*="/rules/react/"], [href*="/rules/next/"], [href*="/rules/solid/"]))) {
+	--h: 195;
+	--light: 0.055;
+	--dark: 0.042;
+}
+
+:root:is([data-language="json"], :has(link[rel="canonical"]:is([href*="/rules/json/"], [href*="/rules/package-json/"]))) {
+	--h: 122;
+	--light: 0.095;
+	--dark: 0.047;
+}
+
+:root:is([data-language="markdown"], :has(link[rel="canonical"]:is([href*="/rules/md/"], [href*="/rules/changesets/"]))) {
+	--h: 300;
+	--light: 0.045;
+	--dark: 0.062;
+}
+
+:root:is([data-language="yaml"], :has(link[rel="canonical"][href*="/rules/yaml/"])) {
+	--h: 352;
+	--light: 0.05;
+	--dark: 0.055;
+}
+
+:root:is([data-language="css"], :has(link[rel="canonical"][href*="/rules/css/"])) {
+	--h: 255;
+	--light: 0.042;
+	--dark: 0.06;
+}
+
+:root:is([data-language="astro"], :has(link[rel="canonical"][href*="/rules/astro/"])) {
+	--h: 58;
+	--light: 0.07;
+	--dark: 0.05;
+}
+
+:root:is([data-language="svelte"], :has(link[rel="canonical"][href*="/rules/svelte/"])) {
+	--h: 28;
+	--light: 0.055;
+	--dark: 0.058;
+}
+
+:root:is([data-language="vue"], :has(link[rel="canonical"]:is([href*="/rules/vue/"], [href*="/rules/nuxt/"]))) {
+	--h: 155;
+	--light: 0.07;
+	--dark: 0.047;
+}
+
+/* Homepage */
+
+:root .l-top {
+	padding: clamp(1.25rem, 4vh, 3rem) var(--gutter) 0;
+}
+
+:root .l-title {
+	align-items: end;
+	display: grid;
+	gap: 1rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 38rem);
+}
+
+:root .l-title h1 {
+	font-size: clamp(1.75rem, 2.65vw, 3.25rem);
+	letter-spacing: -0.03em;
+	max-width: 17em;
+}
+
+:root .l-title p {
+	text-wrap: pretty;
+}
+
+:root .l-title .l-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	margin-top: 0.875rem;
+}
+
+:root .l-pick {
+	margin-top: clamp(0.75rem, 3vh, 3rem);
+	position: relative;
+}
+
+:root .l-names {
+	font-family: var(--display);
+	font-size: clamp(3.25rem, 8.5vw, 11rem);
+	font-weight: 600;
+	letter-spacing: -0.05em;
+	line-height: 0.98;
+	margin-inline-start: -0.04em;
+	word-spacing: 0.04em;
+}
+
+:root .l-names button {
+	color: var(--faded);
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: inherit;
+	padding: 0 0.03em 0.04em;
+	transition: color 160ms ease-out;
+}
+
+:root .l-names button:hover {
+	color: var(--muted);
+}
+
+:root .l-names button[aria-selected="true"] {
+	color: var(--ink);
+}
+
+:root .l-play {
+	align-items: center;
+	border: 2px solid var(--line-strong);
+	border-radius: 50%;
+	bottom: 0.75rem;
+	color: var(--ink);
+	display: flex;
+	height: clamp(3rem, 4.6vw, 5rem);
+	inset-inline-end: 0;
+	justify-content: center;
+	position: absolute;
+	width: clamp(3rem, 4.6vw, 5rem);
+}
+
+:root .l-play:hover {
+	background: var(--surface);
+}
+
+:root .l-play svg {
+	fill: currentColor;
+	width: 50%;
+}
+
+:root .l-play[aria-pressed="true"] .l-start,
+:root .l-play[aria-pressed="false"] .l-stop {
+	display: none;
+}
+
+/* The big example */
+
+:root .l-example {
+	align-items: start;
+	background: var(--raised);
+	display: grid;
+	gap: 2rem 4rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr);
+	margin-top: clamp(1.25rem, 3.5vh, 3rem);
+	padding: clamp(1.75rem, 4.5vh, 4rem) var(--gutter) clamp(2.5rem, 7vh, 5rem);
+}
+
+:root .l-count b {
+	color: var(--ink);
+	display: block;
+	font-family: var(--display);
+	font-size: clamp(4.5rem, 10vw, 11rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	letter-spacing: -0.06em;
+	line-height: 0.85;
+}
+
+:root .l-count span {
+	color: var(--ink);
+	display: block;
+	font-size: 1.25rem;
+	line-height: 1.35;
+	margin-top: 1.25rem;
+	text-wrap: balance;
+}
+
+:root .l-count p + p {
+	margin-top: 0.5rem;
+}
+
+:root .l-report .d-code {
+	font-size: clamp(1.0625rem, 1.95vw, 2.125rem);
+	line-height: 1.55;
+	padding-bottom: 0.25rem;
+}
+
+:root .l-says {
+	border-top: 1px solid var(--line-strong);
+	margin-top: 1.5rem;
+	padding-top: 1.125rem;
+}
+
+:root .l-says p + p {
+	margin-top: 0.5rem;
+	max-width: 44rem;
+	text-wrap: pretty;
+}
+
+:root .l-message {
+	color: var(--bad);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.45;
+	text-wrap: pretty;
+}
+
+:root .l-says .l-message {
+	font-size: clamp(1.1875rem, 1.6vw, 1.625rem);
+	letter-spacing: -0.01em;
+}
+
+:root .d-home p a:not(.sl-link-button),
+:root .d-home h2 a {
+	color: var(--accent);
+	text-decoration-color: var(--line-strong);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	transition: text-decoration-color 120ms ease-out;
+}
+
+:root .d-home :is(p, h2) a:not(.sl-link-button):hover {
+	text-decoration-color: currentColor;
+}
+
+/* More examples */
+
+:root .l-more {
+	padding: clamp(3.5rem, 10vh, 7rem) var(--gutter) 0;
+}
+
+:root :is(.l-more, .l-setup, .l-install, .l-together) h2 {
+	font-size: clamp(1.75rem, 3vw, 3.25rem);
+	letter-spacing: -0.04em;
+}
+
+:root .l-more ul {
+	margin-top: 1.75rem;
+}
+
+:root .l-more li {
+	align-items: center;
+	border-top: 1px solid var(--line-strong);
+	display: grid;
+	gap: 0.75rem 4rem;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	padding-block: 1.5rem;
+}
+
+:root .l-more .d-code {
+	font-size: clamp(0.9375rem, 1.15vw, 1.1875rem);
+}
+
+:root .l-more p + p {
+	margin-top: 0.25rem;
+}
+
+/* Plugins and config */
+
+:root .l-setup {
+	display: grid;
+	gap: 3rem 5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: clamp(3.5rem, 10vh, 7rem) var(--gutter);
+}
+
+:root .l-setup dl {
+	margin-top: 1.5rem;
+}
+
+:root .l-setup dl > div {
+	border-top: 1px solid var(--line-strong);
+	padding-block: 0.875rem 1.125rem;
+}
+
+:root .l-setup dt {
+	color: var(--ink);
+	font-family: var(--display);
+	font-size: 1.375rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+:root .l-setup dt a {
+	text-decoration: none;
+}
+
+:root .l-setup dt a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .l-setup dd {
+	max-width: 36rem;
+	text-wrap: pretty;
+}
+
+:root .l-setup dd + dd {
+	color: var(--muted);
+}
+
+:root .l-setup .d-code {
+	border-top: 1px solid var(--line-strong);
+	font-size: clamp(0.875rem, 1.08vw, 1.0625rem);
+	margin-block: 1.5rem 1.25rem;
+	padding-top: 1.125rem;
+}
+
+:root .l-later {
+	border-top: 1px solid var(--line-strong);
+	color: var(--ink);
+	columns: 2 14rem;
+	font-size: 1rem;
+	margin-block: 1.5rem 1rem;
+	padding-top: 1rem;
+}
+
+:root .l-later span {
+	break-inside: avoid;
+	display: block;
+	padding-block: 0.125rem;
+}
+
+/* The same for every language */
+
+:root .l-every {
+	background: var(--surface);
+	padding: clamp(3rem, 9vh, 6rem) var(--gutter);
+}
+
+:root .l-every h2 {
+	font-size: clamp(2.25rem, 5.6vw, 6.5rem);
+	letter-spacing: -0.05em;
+	line-height: 1;
+	max-width: 15em;
+}
+
+:root .l-install {
+	align-items: center;
+	display: grid;
+	gap: 1.5rem 5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: clamp(3rem, 8vh, 5.5rem) var(--gutter) 0;
+}
+
+:root .l-together {
+	display: grid;
+	gap: 2.5rem 5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: clamp(3rem, 8vh, 5.5rem) var(--gutter) 2rem;
+}
+
+:root .l-together p {
+	margin-top: 0.875rem;
+	max-width: 34rem;
+}
+
+:root .l-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+
+:root .d-sponsors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem 1.75rem;
+	margin-top: 1.25rem;
+}
+
+:root .d-sponsors a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 600;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+:root .d-sponsors img {
+	border-radius: var(--radius-small);
+	height: 2.25rem;
+	width: 2.25rem;
+}
+
+@media (width < 60rem) {
+	:root :is(.l-title, .l-example, .l-more li, .l-setup, .l-install, .l-together) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:root .l-more li {
+		align-items: start;
+	}
+}
+
+@media (width < 44rem) {
+	:root .l-names {
+		font-size: 15.5vw;
+		padding-bottom: 4rem;
+	}
+
+	:root .l-play {
+		inset-inline: 0 auto;
+	}
+}
+
+/* Every page: the frame takes the language's full tint, and the page to read on is paler. */
+
+:root:not(:has(.d-home)) {
+	--reading: oklch(0.19 calc(var(--dark) * 0.62) var(--h));
+}
+
+:root[data-theme="light"]:not(:has(.d-home)) {
+	--reading: oklch(0.984 calc(var(--light) * 0.24) var(--h));
+}
+
+:root:not(:has(.d-home)) :is(body, .main-frame, mobile-starlight-toc nav) {
+	background: var(--reading);
+}
+
+/* The sidebar's color carries on to the window's edge. */
+:root .sidebar-pane {
+	border: 0;
+	border-image: conic-gradient(var(--page) 0 0) fill 0 / 0 / 0 0 0 100vw;
+}
+
+/* The two examples are named the way languages are on the homepage. */
+:root .tablist-wrapper ul {
+	border: 0;
+	gap: 1.25rem;
+}
+
+:root .tab > [role="tab"] {
+	color: var(--muted);
+	font-family: var(--display);
+	font-size: 1.375rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	opacity: 0.8;
+	padding: 0.25rem 0;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	box-shadow: none;
+	opacity: 1;
+}
+
+:root starlight-tabs > [role="tabpanel"] {
+	margin-top: 0.5rem;
+}
+
+:root .expressive-code {
+	--code-surface: var(--raised);
+}
+
+:root[data-theme="light"]:not(:has(.d-home)) {
+	--code-surface: oklch(0.955 calc(var(--light) * 0.62) var(--h));
+	--sl-color-bg-inline-code: oklch(0.935 calc(var(--light) * 0.75) var(--h));
+}
+
+:root .d-messages {
+	background: var(--ec-codeBg);
+	border-radius: 0 0 var(--radius) var(--radius);
+	margin-top: calc(var(--radius) * -1);
+	padding: 0.25rem 1.125rem 0.875rem;
+	position: relative;
+}
+
+:root [data-verdict="bad"] .d-message {
+	color: var(--bad);
+	font-weight: 600;
+}
+
+:root .sl-markdown-content .details {
+	display: grid;
+	gap: 0 3rem;
+	grid-auto-flow: column;
+	grid-template-rows: auto auto;
+	justify-content: start;
+	margin-top: 1.75rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dt::after {
+	content: "";
+}
+
+:root .sl-markdown-content .details dd {
+	display: flex;
+	flex-wrap: wrap;
+	font-family: var(--display);
+	font-size: 1.25rem;
+	font-weight: 600;
+	gap: 0 1rem;
+	letter-spacing: -0.015em;
+}
+
+/* The sidebar, by language */
+
+:root:not([data-ready-every-language]) #starlight__sidebar .top-level {
+	visibility: hidden;
+}
+
+:root #starlight__sidebar .l-swatch {
+	--in: oklch(0.8 0.135 var(--h));
+
+	background: var(--in);
+	border-radius: 50%;
+	flex: none;
+	height: 0.625rem;
+	width: 0.625rem;
+}
+
+:root[data-theme="light"] #starlight__sidebar .l-swatch {
+	--in: oklch(0.7 0.155 var(--h));
+}
+
+:root #starlight__sidebar .top-level .l-language {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-family: var(--display);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	gap: 0.625rem;
+	padding: 0.25rem 0;
+	text-decoration: none;
+}
+
+:root #starlight__sidebar .l-group ul {
+	list-style: none;
+	margin: 0 0 0.375rem 1.25rem;
+	padding: 0;
+}
+
+:root #starlight__sidebar .l-group ul li {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+:root #starlight__sidebar .l-group ul a {
+	font-size: 0.9375rem;
+	padding: 0.1875rem 0;
+}
+
+:root #starlight__sidebar .l-group[data-current] > .l-language,
+:root #starlight__sidebar .l-group ul a:is(:hover, [aria-current]) {
+	color: var(--accent);
+}
+
+:root #starlight__sidebar .l-group ul a[aria-current] {
+	background: none;
+	font-weight: 600;
+}
+
+/* Whole panels of code, so the page's own tint is too much there. */
+:root[data-theme="light"]:has(link[rel="canonical"][href*="/playground/"]) {
+	--page: oklch(0.975 calc(var(--light) * 0.4) var(--h));
+	--surface: oklch(0.94 calc(var(--light) * 0.85) var(--h));
+}
+
+:root .starlight-aside {
+	background: var(--code-surface, var(--raised));
+}

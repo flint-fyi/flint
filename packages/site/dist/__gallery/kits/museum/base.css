@@ -1,0 +1,1037 @@
+/*
+Shared by the two museum themes. Maps a short list of variables to everything the site draws, so that each theme only sets those and adds its own layout.
+A theme sets, for both modes: --page --card --wash --ink --text --muted --line --edge --brand --brand-wash --button --button-text --button-hover --bad --bad-wash --good --good-wash --warn --syn-*
+and once: --font-text --font-head --font-code --head-weight --head-track --round --round-small --logo
+*/
+:root:root {
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--text);
+	--sl-color-gray-3: var(--muted);
+	--sl-color-gray-4: var(--edge);
+	--sl-color-gray-5: var(--line);
+	--sl-color-gray-6: var(--wash);
+	--sl-color-gray-7: var(--card);
+	--sl-color-black: var(--page);
+	--sl-color-bg: var(--page);
+	--sl-color-bg-nav: var(--page);
+	--sl-color-bg-sidebar: var(--page);
+	--sl-color-bg-inline-code: var(--wash);
+	--sl-color-hairline: var(--line);
+	--sl-color-hairline-light: var(--line);
+	--sl-color-hairline-shade: var(--line);
+	--sl-color-text: var(--text);
+	--sl-color-text-accent: var(--brand);
+	--sl-color-text-invert: var(--button-text);
+	--sl-color-accent-low: var(--brand-wash);
+	--sl-color-accent: var(--brand);
+	--sl-color-accent-high: var(--brand);
+	--sl-color-red: var(--bad);
+	--sl-color-banner-bg: var(--wash);
+	--sl-color-banner-text: var(--text);
+	--sl-color-backdrop-overlay: rgb(0 0 0 / 45%);
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+	--sl-shadow-lg: 0 1.25rem 3rem -1rem rgb(0 0 0 / 35%);
+	--sl-font: var(--font-text);
+	--sl-font-mono: var(--font-code);
+	--sl-content-width: 44rem;
+	--sl-line-height: 1.65;
+	--sl-text-code: 0.875rem;
+	--sl-text-code-sm: 0.8125rem;
+	--sl-nav-height: 4rem;
+
+	--flint-font-display: var(--font-head);
+	--flint-accent-fill: var(--button);
+	--flint-accent-fill-text: var(--button-text);
+	--flint-secondary: var(--brand);
+	--flint-paper: var(--card);
+	--flint-secondary-surface: var(--wash);
+	--flint-secondary-text: var(--ink);
+	--flint-button-hover-surface: var(--wash);
+	--flint-button-hover-filter: none;
+	--flint-button-pressed-filter: none;
+	--flint-frame-width: 84rem;
+
+	--sl-color-asides-text-accent: var(--ink);
+	--sl-color-asides-border: var(--line);
+	--ec-brdRad: var(--round);
+	--ec-brdCol: var(--line);
+	--ec-codeBg: var(--code-page, var(--card));
+	--ec-codeFg: var(--syn-plain);
+	--ec-codeSelBg: var(--brand-wash);
+	--ec-codePadBlk: 0.875rem;
+	--ec-codePadInl: 1.125rem;
+	--ec-focusBrd: var(--brand);
+	--ec-frm-edBg: var(--code-page, var(--card));
+	--ec-frm-trmBg: var(--code-page, var(--card));
+	--ec-frm-edActTabBg: var(--code-page, var(--card));
+	--ec-frm-edActTabFg: var(--text);
+	--ec-frm-edActTabIndTopCol: transparent;
+	--ec-frm-edTabBarBg: var(--code-page, var(--card));
+	--ec-frm-edTabBarBrdCol: var(--line);
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-trmTtbBg: var(--code-page, var(--card));
+	--ec-frm-trmTtbBrdBtmCol: transparent;
+	--ec-twoSlash-bg: var(--card);
+	--ec-twoSlash-brdCol: var(--edge);
+	--ec-twoSlash-textCol: var(--ink);
+	--ec-twoSlash-hoverUnderlineCol: var(--edge);
+	--ec-twoSlash-tagCol: var(--muted);
+	--ec-twoSlash-linkCol: var(--brand);
+	--ec-twoSlash-linkColVisited: var(--brand);
+	--ec-twoSlash-linkColHover: var(--ink);
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+}
+
+:root :is(h1, h2, h3, h4, .site-title, .flint-display) {
+	font-family: var(--font-head);
+	font-weight: var(--head-weight, 650);
+	letter-spacing: var(--head-track, -0.02em);
+}
+
+:root .sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) {
+	color: var(--ink);
+}
+
+:root :focus-visible {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--brand-wash);
+	color: var(--ink);
+}
+
+/* Header */
+:root header.header {
+	background: var(--header, var(--page));
+	border-block-end: 1px solid var(--line);
+}
+:root .site-title {
+	color: var(--ink);
+	font-size: 1.25rem;
+	gap: 0.625rem;
+}
+:root .site-title img {
+	content: var(--logo);
+	block-size: 2rem;
+	inline-size: auto;
+}
+:root .site-title:hover {
+	color: var(--ink);
+}
+:root site-search button[data-open-modal] {
+	background: var(--field, transparent);
+	border: 1px solid var(--edge);
+	border-radius: var(--round-small);
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+:root site-search button[data-open-modal]:hover {
+	border-color: var(--muted);
+	color: var(--ink);
+}
+:root site-search button[data-open-modal] > kbd {
+	background: transparent;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+:root site-search dialog {
+	background: var(--page);
+	border: 1px solid var(--line);
+	border-radius: calc(var(--round) * 1.5);
+}
+#starlight__search {
+	--sl-color-black: var(--page);
+	--sl-color-gray-6: var(--card);
+	--pagefind-ui-border-radius: var(--round-small);
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root .social-icons a {
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+:root .social-icons a {
+	color: var(--muted);
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link, .social-icons a):hover {
+	color: var(--ink);
+	opacity: 1;
+}
+:root .right-group a[aria-current="page"] {
+	color: var(--brand);
+}
+:root .social-icons::after,
+:root .sl-blog-header-links::after {
+	border-color: var(--line);
+	height: 1.25rem;
+}
+:root starlight-theme-select label {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+:root starlight-theme-select label:hover {
+	color: var(--ink);
+}
+:root starlight-theme-select option {
+	background: var(--card);
+	color: var(--ink);
+}
+:root .sl-banner {
+	background: var(--wash);
+	border-block-end: 1px solid var(--line);
+	color: var(--text);
+	font-size: 0.875rem;
+	padding-block: 0.5rem;
+}
+
+/* Sidebar */
+:root .sidebar-content {
+	padding-block: 1.5rem 3rem;
+}
+:root .starlight-sidebar-topics a {
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-weight: 550;
+	gap: 0.625rem;
+	padding-block: 0.3125rem;
+}
+:root .starlight-sidebar-topics .starlight-sidebar-topics-icon {
+	background: transparent;
+	border: 0;
+	color: var(--muted);
+	padding: 0;
+}
+:root .starlight-sidebar-topics a:is(:hover, :focus-visible) {
+	color: var(--ink);
+}
+:root .starlight-sidebar-topics a:is(.starlight-sidebar-topics-current, :hover, :focus-visible) .starlight-sidebar-topics-icon {
+	background: transparent;
+	border: 0;
+	color: currentColor;
+}
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current {
+	color: var(--brand);
+}
+:root #starlight__sidebar .top-level a {
+	color: var(--text);
+	font-size: 0.9375rem;
+	line-height: 1.4;
+	padding-block: 0.3125rem;
+}
+:root #starlight__sidebar .top-level a:hover {
+	color: var(--ink);
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	background: transparent;
+	color: var(--brand);
+	font-weight: 600;
+}
+:root #starlight__sidebar summary {
+	padding-block: 0.375rem;
+}
+:root #starlight__sidebar .large {
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+:root #starlight__sidebar .caret {
+	color: var(--muted);
+}
+:root #starlight__sidebar ul ul li {
+	border-color: var(--line);
+}
+:root .sl-menu-button {
+	background: var(--button);
+	border-radius: var(--round-small);
+	box-shadow: none;
+	color: var(--button-text);
+}
+
+/* Contents */
+:root .right-sidebar {
+	border: 0;
+}
+:root .right-sidebar h2 {
+	color: var(--ink);
+	font-family: var(--font-text);
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0;
+}
+:root .right-sidebar-panel a {
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+	padding-block: 0.25rem;
+}
+:root .right-sidebar-panel a:hover {
+	color: var(--ink);
+}
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--brand);
+}
+:root mobile-starlight-toc nav {
+	background: var(--page);
+	border-block-end: 1px solid var(--line);
+}
+:root mobile-starlight-toc .toggle {
+	border-color: var(--edge);
+	border-radius: var(--round-small);
+}
+:root mobile-starlight-toc .dropdown {
+	background: var(--card);
+	border: 1px solid var(--line);
+}
+
+/* Reading */
+:root:not([data-has-hero]) .content-panel h1 {
+	color: var(--ink);
+	font-size: clamp(2rem, 1.4rem + 2vw, 2.75rem);
+	line-height: 1.1;
+	overflow-wrap: break-word;
+}
+:root .sl-markdown-content {
+	color: var(--text);
+	font-size: 1.0625rem;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.625rem;
+	line-height: 1.2;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.25rem;
+	line-height: 1.3;
+}
+:root .sl-markdown-content h4:not(:where(.not-content *)) {
+	font-size: 1.0625rem;
+	line-height: 1.4;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h2) {
+	margin-block-start: 3rem;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h3) {
+	margin-block-start: 2.25rem;
+}
+:root .sl-anchor-link {
+	color: var(--muted);
+}
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link) {
+	color: var(--link, var(--brand));
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link):hover {
+	color: var(--link-hover, var(--ink));
+	text-decoration-color: currentColor;
+}
+:root .sl-markdown-content :not(pre, a) > code:not(:where(.not-content *)),
+:root .sl-markdown-content a > code:not(:where(.not-content *)) {
+	background: var(--wash);
+	border-radius: 0.25rem;
+	color: inherit;
+	font-size: 0.875em;
+	padding: 0.1em 0.3em;
+}
+:root .sl-markdown-content :not(a, small, th, td) > code:not(:where(.not-content *)) {
+	color: var(--ink);
+}
+:root .sl-markdown-content hr {
+	border-color: var(--line);
+}
+:root .sl-markdown-content blockquote {
+	border-inline-start: 1px solid var(--edge);
+	color: var(--text);
+}
+:root .sl-markdown-content li::marker {
+	color: var(--muted);
+}
+:root .lede {
+	color: var(--ink);
+	font-size: 1.1875rem;
+	line-height: 1.5;
+}
+:root .details {
+	font-size: 0.9375rem;
+	gap: 0.375rem 1.5rem;
+}
+:root .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+:root .details dd {
+	color: var(--ink);
+}
+:root .flint-preset,
+:root .flint-preset[data-preset] {
+	background: transparent;
+	border-radius: 0;
+	color: var(--ink);
+	font-family: var(--font-code);
+	font-size: 0.875em;
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}
+:root .flint-preset:hover {
+	text-decoration-color: currentColor;
+}
+:root .details .presets {
+	gap: 0.25rem 0.875rem;
+}
+
+:root .sl-markdown-content svg:has(+ p) {
+	flex: none;
+}
+
+/* Tables */
+:root .sl-markdown-content table:not(:where(.not-content *)) {
+	font-size: 0.9375rem;
+}
+:root .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	background: transparent;
+	border-block-end: 1px solid var(--line);
+	padding: 0.625rem 1rem 0.625rem 0;
+	vertical-align: baseline;
+}
+:root .sl-markdown-content th:not(:where(.not-content *)) {
+	border-color: var(--edge);
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-weight: 500;
+	text-align: start;
+}
+:root .sl-markdown-content table a:not(:where(.not-content *)):not(.flint-preset) {
+	text-decoration-color: transparent;
+}
+:root .sl-markdown-content table a:not(:where(.not-content *)):hover {
+	text-decoration-color: currentColor;
+}
+:root .sl-markdown-content [class*="_rulesTable_"] :is(td, small, a) > code:not(:where(.not-content *)),
+:root .sl-markdown-content td:first-child a > code:not(:where(.not-content *)) {
+	background: none;
+	padding: 0;
+}
+:root [class*="_rulesTable_"] :is(td, th) {
+	padding-block: 0.6875rem;
+	vertical-align: baseline;
+}
+:root [class*="_rulesTable_"] code a {
+	color: var(--ink);
+	font-size: 0.9375rem;
+	font-weight: 550;
+}
+:root [class*="_rulesTable_"] small {
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-style: normal;
+	line-height: 1.5;
+	margin-block-start: 0.125rem;
+	max-width: 42rem;
+}
+:root [class*="_rulesTable_"] small code {
+	color: inherit;
+	font-size: 0.9em;
+}
+:root [class*="_rulesTable_"] [class*="_linkCell_"] a {
+	color: var(--text);
+}
+:root [class*="_noneCell_"] {
+	color: var(--muted);
+	font-style: normal;
+}
+/* Rules that aren't built yet have no page, so they step back. */
+:root [class*="_ruleNameCell_"] > code:not(:has(a)) {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+@media (width < 40rem) {
+	:root .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+		font-size: 0.875rem;
+		padding-inline-end: 0.75rem;
+	}
+}
+
+/* Tabs. The words stand on their own once kit.mjs has swapped the emoji for a drawn mark. */
+:root starlight-tabs .tab {
+	margin-block-end: -1px;
+}
+:root starlight-tabs [role="tablist"] {
+	border-block-end: 1px solid var(--line);
+	gap: 1.5rem;
+}
+:root starlight-tabs [role="tab"] {
+	border-block-end: 2px solid transparent;
+	box-shadow: none;
+	color: var(--muted);
+	font-size: 0.9375rem;
+	font-weight: 550;
+	gap: 0.5rem;
+	padding: 0.5rem 0;
+}
+:root starlight-tabs [role="tab"]:hover {
+	color: var(--ink);
+}
+:root starlight-tabs [role="tab"][aria-selected="true"] {
+	border-color: var(--tab, var(--brand));
+	box-shadow: none;
+	color: var(--ink);
+	font-weight: 550;
+}
+:root:not([data-kit-render]) .sl-markdown-content starlight-tabs [role="tab"],
+:root:not([data-kit-render]) .sl-markdown-content td:nth-child(2):nth-last-child(2) {
+	color: transparent;
+}
+.k-mark {
+	block-size: 1rem;
+	flex: none;
+	inline-size: 1rem;
+}
+.k-mark-bad {
+	color: var(--bad);
+}
+.k-mark-good {
+	color: var(--good);
+}
+
+/* Asides: one quiet box, and only the icon and title say which kind it is. */
+:root .starlight-aside {
+	--aside: var(--brand);
+
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	color: var(--text);
+	padding: 0.875rem 1.125rem;
+}
+:root .starlight-aside--tip {
+	--aside: var(--good);
+}
+:root .starlight-aside--caution {
+	--aside: var(--warn);
+}
+:root .starlight-aside--danger {
+	--aside: var(--bad);
+}
+:root .starlight-aside__title {
+	color: var(--aside);
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+:root .starlight-aside__icon {
+	block-size: 1.125rem;
+	inline-size: 1.125rem;
+}
+:root .starlight-aside__content {
+	font-size: 1rem;
+}
+:root .starlight-aside__title + .starlight-aside__content {
+	margin-block-start: 0.25rem;
+}
+
+/* Buttons */
+:root a.sl-link-button {
+	align-items: center;
+	border: 1px solid transparent;
+	border-radius: var(--round-button, var(--round-small));
+	display: inline-flex;
+	justify-content: center;
+	line-height: 1.4;
+	text-decoration: none;
+	filter: none;
+	font-size: 1rem;
+	font-weight: 550;
+	padding: 0.625rem 1.125rem;
+}
+:root a.sl-link-button.primary {
+	background: var(--button);
+	border-color: var(--button);
+	color: var(--button-text);
+}
+:root a.sl-link-button.primary:hover {
+	background: var(--button-hover);
+	border-color: var(--button-hover);
+}
+:root a.sl-link-button.secondary {
+	border-color: var(--edge);
+	color: var(--ink);
+}
+:root a.sl-link-button.secondary:hover {
+	background: var(--wash);
+	border-color: var(--muted);
+}
+:root a.sl-link-button.minimal {
+	color: var(--ink);
+	padding-inline: 0.25rem;
+}
+
+/* The install command */
+:root .install-command {
+	background: var(--card);
+	border-color: var(--edge);
+	border-radius: var(--round-small);
+	grid-template-columns: auto minmax(0, 1fr) 3rem;
+}
+:root .install-command .package-manager {
+	background: transparent;
+	border-color: var(--line);
+	color: var(--text);
+	inline-size: 6.5rem;
+}
+:root .install-command select {
+	font-size: 0.875rem;
+	font-weight: 550;
+}
+:root .install-command select::picker(select) {
+	background: var(--card);
+	border-color: var(--edge);
+	border-radius: var(--round-small);
+}
+:root .install-command option {
+	font-size: 0.875rem;
+}
+:root .install-command option:is(:hover, :focus-visible, :checked) {
+	background: var(--wash);
+}
+:root .install-command code {
+	color: var(--ink);
+	font-size: 0.9375rem;
+	min-block-size: 2.875rem;
+}
+:root .install-command .copy-button {
+	border: 0;
+	color: var(--muted);
+}
+:root .install-command .copy-button:is(:hover, [data-copied="true"]) {
+	background: transparent;
+	color: var(--ink);
+	filter: none;
+}
+
+/* Code. Every token's inline colors become the theme's own. */
+.expressive-code .ec-line span:is([style*="--0:#D6DEEB"], [style*="--0:#D7DBE0"], [style*="--0:#5CA7E4"], [style*="--0:#C3CEE3"], [style^="--1:#403F53"]) {
+	--0: var(--syn-plain) !important;
+	--1: var(--syn-plain) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#C792EA"], [style*="--0:#CAECE6"], [style*="--0:#E2817F"], [style*="--0:#FF6363"], [style^="--1:#8844AE"], [style*="--0:#7FDBCA"]) {
+	--0: var(--syn-key) !important;
+	--1: var(--syn-key) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#D9F5DD"], [style*="--0:#FFD700"], [style*="--0:#DA70D6"], [style*="--0:#179FFF"]) {
+	--0: var(--syn-punct) !important;
+	--1: var(--syn-punct) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#ECC48D"], [style*="--0:#C789D6"], [style*="--0:#FF869A"]) {
+	--0: var(--syn-string) !important;
+	--1: var(--syn-string) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#82AAFF"], [style*="--0:#FAF39F"]) {
+	--0: var(--syn-name) !important;
+	--1: var(--syn-name) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#C5E478"], [style*="--0:#FFCB8B"], [style^="--1:#111111"]) {
+	--0: var(--syn-type) !important;
+	--1: var(--syn-type) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#F78C6C"], [style*="--0:#FF6A83"]) {
+	--0: var(--syn-number) !important;
+	--1: var(--syn-number) !important;
+}
+.expressive-code .ec-line span:is([style*="--0:#919F9F"], [style*="--0:#889FB2"], [style*="--0:#637777"]) {
+	--0: var(--syn-comment) !important;
+	--1: var(--syn-comment) !important;
+}
+:root .expressive-code :is(pre, .frame, .frame .header) {
+	border-radius: var(--round);
+}
+:root .expressive-code .frame.is-terminal .header {
+	display: none;
+}
+:root .expressive-code .frame.is-terminal pre {
+	border-block-start: 1px solid var(--line);
+	border-radius: var(--round);
+}
+:root .expressive-code .frame.has-title .title {
+	font-family: var(--font-code);
+	font-size: 0.8125rem;
+}
+:root .expressive-code .frame.has-title:not(.is-terminal) .title {
+	border: 0;
+	padding-inline: 1.125rem;
+}
+:root .expressive-code .frame.has-title:not(.is-terminal) .header {
+	border: 1px solid var(--line);
+	border-block-end: 0;
+	border-radius: var(--round) var(--round) 0 0;
+	background: var(--code-page, var(--card));
+}
+:root .expressive-code .frame.has-title:not(.is-terminal) .header::before {
+	border: 0;
+}
+:root .expressive-code .frame.has-title:not(.is-terminal) pre {
+	border-radius: 0 0 var(--round) var(--round);
+}
+:root .expressive-code .copy button {
+	border-radius: var(--round-small);
+}
+
+/* What Flint prints */
+.expressive-code [data-language="ansi"] span[style*="--0"] {
+	--0: var(--ink) !important;
+	--1: var(--ink) !important;
+}
+.expressive-code [data-language="ansi"] span:is([style*="--0:#787878"], [style*="--0:#b9c4d6"], [style*="--0:#505050"], [style*="--0:#575656"], [style*="--0:#bbbbbb"], [style*="--0:#ccaaaa"], [style*="--0:#c64f4f"], [style*="--0:#5a5a5a"], [style*="--0:#eceff4"]) {
+	--0: var(--muted) !important;
+	--1: var(--muted) !important;
+}
+.expressive-code [data-language="ansi"] span:is([style*="--0:#ccbbaa"], [style*="--0:#96693c"], [style*="--0:#bbccdd"], [style*="--0:#3c3c3c"]) {
+	--0: var(--text) !important;
+	--0fs: normal !important;
+	--1: var(--text) !important;
+	--1fs: normal !important;
+}
+.expressive-code [data-language="ansi"] span:is([style*="--0:#ff7777"], [style*="--0:#c82828"], [style*="--0:#ff4949"], [style*="--0:#aa0000"], [style*="--0:#ff9b92"], [style*="--0:#962900"], [style*="--0:#ef5350"], [style*="--0:#ffcccc"], [style*="--0:#eb8c8c"], [style*="--0:#ff9999"]) {
+	--0: var(--bad) !important;
+	--1: var(--bad) !important;
+}
+.expressive-code [data-language="ansi"] span:is([style*="--0:#81a1c1"], [style*="--0:#bbeeff"], [style*="--0:#005cb8"]) {
+	--0: var(--syn-key) !important;
+	--1: var(--syn-key) !important;
+}
+.expressive-code [data-language="ansi"] span:is([style*="--0:#aaccaa"], [style*="--0:#00805a"], [style*="--0:#a3be8c"]) {
+	--0: var(--good) !important;
+	--0fs: normal !important;
+	--1: var(--good) !important;
+	--1fs: normal !important;
+}
+
+/* The end of every page */
+:root .pagination-links a {
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	box-shadow: none;
+	color: var(--muted);
+}
+:root .pagination-links a:hover {
+	border-color: var(--muted);
+}
+:root .pagination-links .link-title {
+	color: var(--ink);
+	font-family: var(--font-head);
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+:root footer .credits {
+	border-color: var(--line);
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+:root footer .credits a {
+	color: var(--text);
+}
+
+/* The blog */
+:root .sl-markdown-content :is(.card, article) {
+	border-color: var(--line);
+}
+
+/* The playground */
+:root:root [class*="_playground_"] {
+	--playground-color-error: var(--bad);
+	--playground-color-warning: var(--warn);
+	--playground-syntax-comment: var(--syn-comment);
+	--playground-syntax-keyword: var(--syn-key);
+	--playground-syntax-literal: var(--syn-number);
+	--playground-syntax-string: var(--syn-string);
+	--playground-syntax-type: var(--syn-type);
+	background: var(--page);
+}
+:root [class*="_filesPane_"],
+:root [class*="_pane_"]:last-child {
+	background: var(--card);
+}
+:root [class*="_playground_"] [class*="_heading_"] {
+	color: var(--ink);
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+:root [class*="_viewButton_"][aria-pressed="true"] {
+	background: var(--wash);
+	border-color: transparent;
+	color: var(--ink);
+}
+:root [class*="_file_"]:has([aria-current="true"])::before {
+	display: none;
+}
+:root [class*="_playground_"] [class*="_report_"] {
+	border-inline-start: 0;
+	padding-inline-start: 1rem;
+}
+
+/* The caret and the highlighted line already show where the focus is. */
+:root [class*="_playground_"] .cm-content {
+	outline: 0;
+}
+
+/* Used by the homepages */
+.k-home :is(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+	margin: 0;
+}
+.k-home :is(h1, h2, h3) {
+	color: var(--ink);
+	font-family: var(--font-head);
+	font-weight: var(--head-weight, 650);
+	letter-spacing: var(--head-track, -0.02em);
+	text-wrap: balance;
+}
+.k-home :is(ul, ol) {
+	list-style: none;
+	padding: 0;
+}
+.k-home p {
+	text-wrap: pretty;
+}
+.k-home :is(p, li, dd) {
+	color: var(--text);
+}
+.k-home code {
+	font-family: var(--font-code);
+}
+.k-home :is(p, small, span, dd) > code {
+	font-size: 0.9em;
+}
+.k-home .k-code {
+	color: var(--syn-plain);
+	font-family: var(--font-code);
+	font-size: 0.9375rem;
+	line-height: 1.7;
+	margin: 0;
+	overflow-x: auto;
+	white-space: pre;
+}
+@media (width < 40rem) {
+	.k-home .k-code {
+		font-size: 0.875rem;
+	}
+}
+.k-home .k-code code {
+	font-size: inherit;
+}
+.s-key { color: var(--syn-key); }
+.s-punct { color: var(--syn-punct); }
+.s-string { color: var(--syn-string); }
+.s-name { color: var(--syn-name); }
+.s-type { color: var(--syn-type); }
+.s-number { color: var(--syn-number); }
+.s-comment { color: var(--syn-comment); }
+/* One wave across the whole report, whatever tokens are in it. */
+.k-squiggle {
+	color: inherit;
+	position: relative;
+	text-decoration: none;
+}
+.k-squiggle::after {
+	background: var(--bad);
+	block-size: var(--wave, 4px);
+	content: "";
+	inset: auto 0 calc(var(--wave, 4px) * -0.75);
+	mask: url("wave.svg") 0 0 / auto 100% repeat-x;
+	pointer-events: none;
+	position: absolute;
+}
+.k-home .expressive-code pre {
+	border: 0;
+}
+.k-home .expressive-code .frame.is-terminal pre {
+	border: 0;
+}
+.k-home .k-output pre {
+	line-height: 1.45;
+}
+.k-home .k-output pre .code {
+	line-height: 1.45 !important;
+}
+
+.k-home {
+	overflow-x: clip;
+}
+.k-home,
+.k-footer {
+	--gutter: max(clamp(1.25rem, 2vw, 1.5rem), calc((100% - 81rem) / 2));
+}
+.k-home > *,
+.k-footer > * {
+	padding-inline: var(--gutter);
+}
+.k-home h1 {
+	font-size: clamp(2.375rem, 1.2rem + 3.6vw, 4rem);
+	line-height: 1.04;
+}
+.k-home h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.375rem);
+	line-height: 1.12;
+}
+.k-tagline,
+.k-lede {
+	font-size: 1.1875rem;
+	line-height: 1.55;
+}
+.k-lede {
+	margin-block-start: 0.875rem !important;
+	max-width: 34rem;
+}
+.k-actions {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.k-lede + .k-actions {
+	margin-block-start: 1.5rem;
+}
+.k-home :is(p, li, dd, td) a:not(.sl-link-button, .flint-preset, .k-squiggle) {
+	color: var(--link, var(--brand));
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.k-home :is(p, li, dd, td) a:not(.sl-link-button, .flint-preset, .k-squiggle):hover {
+	color: var(--link-hover, var(--ink));
+	text-decoration-color: currentColor;
+}
+.k-logo {
+	block-size: auto;
+	content: var(--logo);
+	inline-size: 5rem;
+}
+.k-output {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	container-type: inline-size;
+	min-inline-size: 0;
+	overflow: hidden;
+}
+@container (width < 36.25rem) {
+	.k-output .wide {
+		display: none;
+	}
+}
+@container (width >= 36.25rem) {
+	.k-output .narrow {
+		display: none;
+	}
+}
+.k-sponsors ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	margin-block: 1.5rem;
+}
+.k-sponsors li a {
+	align-items: center;
+	color: var(--ink) !important;
+	display: flex;
+	font-weight: 600;
+	gap: 0.75rem;
+	text-decoration: none;
+}
+.k-sponsors li a:hover {
+	text-decoration: underline;
+}
+.k-sponsors img {
+	block-size: 2.5rem;
+	border-radius: 0.5rem;
+	inline-size: 2.5rem;
+}
+.k-sponsors p:last-child:has(a) {
+	margin-block-start: 1.25rem;
+}
+.k-gather .k-logo {
+	margin-block-end: 1rem;
+}
+.k-footer footer {
+	border-block-start: 1px solid var(--line);
+	margin: 0;
+	padding-block: 1.5rem 2rem;
+}
+.k-footer footer .credits {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] ::before,
+[data-motion="reduced"] ::after {
+	transition-duration: 0s !important;
+}
+
+/* Report panels on the homepages: what Flint prints, set as text instead of as a terminal. */
+.k-report {
+	background: var(--card);
+	border-radius: var(--round);
+	color: var(--text);
+	display: grid;
+	gap: 1rem;
+	min-inline-size: 0;
+	padding: clamp(1.25rem, 3vw, 2rem);
+}
+.k-report figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9375rem;
+	gap: 0.25rem 1rem;
+	justify-content: space-between;
+}
+.k-report figcaption a {
+	color: var(--ink);
+	font-weight: 600;
+	text-decoration-color: var(--edge);
+	text-underline-offset: 0.25em;
+}
+.k-home .k-report .k-message {
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 550;
+	line-height: 1.35;
+}
+.k-report .k-code {
+	background: var(--code-inset, var(--wash));
+	border-radius: var(--round-small);
+	font-size: 1.0625rem;
+	padding: 1.125rem 1.25rem;
+}
+.k-report .k-more {
+	display: grid;
+	gap: 0.5rem;
+	line-height: 1.6;
+}
+
+@media (width >= 50rem) {
+	:root .right-group {
+		gap: 1.125rem;
+	}
+}
+@media (50rem <= width < 66rem) {
+	:root .right-group > .social-icons {
+		display: none;
+	}
+}
+
+/* Code shows the characters you type, never joined ones. */
+:is(code, pre, kbd, samp, .expressive-code, .monaco-editor, [class*="install"], [class*="code"]) {
+	font-variant-ligatures: none;
+}

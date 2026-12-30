@@ -1,0 +1,670 @@
+@import "./fonts.css";
+@import "./fallbacks.css";
+@import "../../kits/docs/base.css";
+
+/*
+ * Rules Explorer. Finding a rule is the front door: the lists open with their counts and a filter,
+ * the filter lives in the URL, and rule pages know which list you came from.
+ *
+ * Type: Libre Franklin for everything, 700 for titles; Intel One Mono for code.
+ * Color: white and an indigo ink, dark mode in the same ink. Orange marks what you asked for:
+ *   the matched letters, the main button, the open tab.
+ * Space: dense where it's a table (52px rows), open where it's prose.
+ * Shape: 6px controls. Examples are tinted strips, close together, with no outlines.
+ */
+
+:root:root {
+	--page: light-dark(#ffffff, #10142a);
+	--panel: light-dark(#f4f5fa, #191e39);
+	--raised: light-dark(#ffffff, #1f2543);
+	--line: light-dark(#e2e4ef, #2a3052);
+	--line-strong: light-dark(#b9bdd6, #4e5783);
+	--ink: light-dark(#1d1f52, #f3f4ff);
+	--text: light-dark(#40436a, #c9cce8);
+	--muted: light-dark(#666a90, #9a9ec8);
+	--accent: light-dark(#c74a06, #ff9a55);
+	--link: light-dark(#3338a3, #b9beff);
+	--fill: light-dark(#c74a06, #ff8b3d);
+	--on-fill: light-dark(#ffffff, #1c0f02);
+	--tint: light-dark(#eceefa, #232a4e);
+	--bad: light-dark(#b92333, #ff8d95);
+	--bad-tint: light-dark(#fdf0ee, #33193a);
+	--good: light-dark(#17704c, #74d3a5);
+	--good-tint: light-dark(#eaf6f0, #143440);
+	--s-keyword: light-dark(#5a35ae, #c9adff);
+	--s-string: light-dark(#17704c, #8adbb4);
+	--s-name: light-dark(#1d1f52, #eceeff);
+	--s-type: light-dark(#0b61a4, #8cc8ff);
+	--s-value: light-dark(#b34205, #ffb27a);
+	--s-mark: light-dark(#666a90, #9a9ec8);
+	--s-comment: light-dark(#63678c, #959ac4);
+	--radius: 6px;
+	--logo: url("/__gallery/themes/rules-explorer/logo-light.svg");
+
+	--sl-font: "Libre Franklin", "Libre Franklin Fallback", "Franklin Gothic Book", "Helvetica Neue", sans-serif;
+	--sl-font-mono: "Intel One Mono", ui-monospace, "SF Mono", Menlo, monospace;
+	--flint-font-display: var(--sl-font);
+	--display-weight: 700;
+	--display-tracking: -0.022em;
+	--reading: 1rem;
+	--measure: 41rem;
+	--h1: clamp(1.875rem, 1.5rem + 1.5vw, 2.5rem);
+	--h2: 1.5rem;
+	--h3: 1.1875rem;
+
+	--sl-line-height: 1.65;
+	--sl-text-code: 0.8125rem;
+	--sl-nav-height: 4rem;
+	--sl-sidebar-width: 14.5rem;
+	--sl-content-width: 47rem;
+	--sl-content-pad-x: 1.25rem;
+	--flint-frame-width: 84rem;
+	--toc: 13.5rem;
+	--row: 2.8rem;
+	--row-pad: 0.5rem;
+}
+
+:root[data-theme="dark"][data-theme] {
+	--logo: url("/__gallery/themes/rules-explorer/logo-dark.svg");
+}
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-content-pad-x: 2.25rem;
+	}
+}
+
+:root .site-title {
+	font-size: 1.25rem;
+}
+
+/* The lists use the contents' room too: their page has little else on it. */
+@media (width >= 72rem) {
+	:root[data-has-toc]:has([class*="rulesTable"]) {
+		--sl-content-width: 54rem;
+	}
+}
+
+/* Rules above everything else on a plugin's page. The script moves them, so wait for it. */
+:root:not([data-kit]) main:has(.plugin-top-main):has([class*="rulesTable"]) .sl-markdown-content > :not(.plugin-top-main) {
+	visibility: hidden;
+}
+
+:root .rules-counts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2.75rem;
+	margin: 0;
+	padding: 0;
+}
+
+:root .rules-counts div {
+	display: flex;
+	flex-direction: column-reverse;
+	margin: 0;
+}
+
+:root .rules-counts :is(dt, dd) {
+	margin: 0;
+	padding: 0;
+}
+
+:root .rules-counts dt {
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+
+:root .rules-counts dd {
+	color: var(--ink);
+	font-size: 1.875rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+}
+
+/* Counts and filter together are as tall as this, so nothing moves when they arrive. */
+:root:root {
+	--filter: 13.9rem;
+}
+
+:root .rules-tools {
+	background: var(--page);
+	margin: 0;
+	min-block-size: var(--filter);
+	padding-block: 0.25rem 0.75rem;
+}
+
+:root .rules-tools + table {
+	margin-block-start: 0;
+}
+
+:root .rules-filter {
+	align-items: end;
+	display: grid;
+	gap: 0.75rem;
+	grid-auto-columns: minmax(7.4rem, 9.5rem);
+	grid-auto-flow: column;
+	grid-template-columns: minmax(20.5rem, 1fr);
+	margin-block-start: 1.25rem;
+	min-block-size: 0;
+}
+
+:root .rules-filter input {
+	block-size: 2.625rem;
+	max-inline-size: none;
+}
+
+:root .rules-filter > :is(input, label) {
+	grid-row: 1;
+}
+
+:root .rules-filter label {
+	color: var(--muted);
+	display: grid;
+	font-size: 0.8125rem;
+	gap: 0.2rem;
+	line-height: 1.3;
+	margin: 0;
+}
+
+:root .rules-filter select {
+	appearance: none;
+	background: var(--panel) url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='m2.5 4.5 3.5 3.5 3.5-3.5' fill='none' stroke='%237d82b0' stroke-width='1.5'/></svg>") no-repeat right 0.6rem center / 0.75rem;
+	block-size: 2.625rem;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius);
+	color: var(--ink);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.9375rem;
+	inline-size: 100%;
+	min-inline-size: 0;
+	padding: 0 1.75rem 0 0.7rem;
+	text-overflow: ellipsis;
+}
+
+:root .rules-filter option {
+	background: var(--raised);
+}
+
+:root .rules-filter select:focus-visible {
+	outline-offset: -1px;
+}
+
+:root .rules-filter > button {
+	background: none;
+	border: 0;
+	color: var(--link);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.875rem;
+	grid-column: 1;
+	grid-row: 2;
+	justify-self: end;
+	padding: 0;
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+:root .rules-filter output {
+	grid-column: 1;
+	grid-row: 2;
+}
+
+::highlight(rules-match) {
+	background: light-dark(#ffd9bd, #6b3410);
+}
+
+@media (width < 50rem) {
+	:root .rules-filter {
+		align-items: center;
+		display: flex;
+	}
+
+	:root .rules-counts {
+		display: grid;
+		gap: 0.5rem;
+		grid-template-columns: repeat(auto-fit, minmax(4.9rem, max-content));
+		justify-content: space-between;
+	}
+
+	:root .rules-counts dt {
+		font-size: 0.8125rem;
+	}
+
+	:root .rules-counts dd {
+		font-size: 1.5rem;
+	}
+
+	:root .rules-filter > input {
+		flex: 0 0 100%;
+	}
+
+	:root .rules-filter > label {
+		flex: 1 1 6rem;
+	}
+
+	/* The count has its own line, with the way to clear it. */
+	:root .rules-filter > output {
+		flex: 1 1 calc(100% - 5rem);
+	}
+
+	:root:root {
+		--filter: 16.7rem;
+	}
+
+	:root .rules-filter > button {
+		order: 1;
+	}
+}
+
+/* Rows */
+
+:root [class*="rulesTable"] tr {
+	margin-inline: -0.75rem;
+	padding-inline: 0.75rem;
+}
+
+:root [class*="rulesTable"] tr:hover {
+	background: var(--panel);
+}
+
+:root .sl-markdown-content [class*="rulesTable"] thead {
+	font-size: 0.875rem;
+}
+
+:root .rules-status {
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+/* Rule pages: where you came from, and what's next in that list */
+
+:root .rules-from,
+:root:not([data-kit]):has(main dl.details) .main-frame::before {
+	background: var(--panel);
+	block-size: 2.75rem;
+	border-radius: var(--radius);
+	content: "";
+	display: flex;
+	margin: 1.25rem var(--sl-content-pad-x) 0;
+}
+
+:root .rules-from {
+	align-items: center;
+	color: var(--muted);
+	font-size: 0.875rem;
+	gap: 1.25rem;
+	justify-content: space-between;
+	line-height: 1.4;
+	padding-inline: 0.875rem;
+	position: relative;
+	z-index: 2;
+}
+
+:root .rules-from > a {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The title's panel reaches up behind the bar, so the contents still see the title at the top of the page. */
+:root main:has(dl.details) .content-panel:first-of-type {
+	margin-block-start: -2.5rem;
+	padding-block-start: 0;
+}
+
+:root main:has(dl.details) h1:where(#_top) {
+	padding-block-start: 4.25rem;
+}
+
+:root main:has(dl.details) .content-panel .sl-container {
+	margin-inline: 0 auto;
+}
+
+:root .rules-from a {
+	color: var(--link);
+	text-decoration: none;
+}
+
+:root .rules-from a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+:root .rules-from span {
+	display: flex;
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+	gap: 1rem;
+}
+
+:root .details {
+	column-gap: 0.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	margin-block-start: 1rem;
+}
+
+:root .details dd {
+	margin-inline-end: 1.5rem;
+}
+
+@media (width < 40rem) {
+	:root .details {
+		display: grid;
+		gap: 0.25rem 1.25rem;
+		grid-template-columns: auto 1fr;
+	}
+
+	:root .details dd {
+		margin: 0;
+	}
+}
+
+:root .details dd a,
+:root a.flint-preset {
+	color: var(--link);
+	font-weight: 400;
+}
+
+:root [role="tabpanel"] > .expressive-code + .expressive-code {
+	margin-block-start: 0.375rem;
+}
+
+:root .expressive-code {
+	--ec-brdCol: transparent;
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-edTabBarBrdCol: transparent;
+}
+
+:root starlight-tabs [data-verdict] {
+	--tab: var(--accent);
+}
+
+/* Homepage */
+
+:root .banner {
+	box-shadow: 0 0 0 100vmax var(--panel);
+	clip-path: inset(0 -100vmax);
+	background: var(--panel);
+	color: var(--text);
+	font-size: 0.875rem;
+	margin: 0;
+	padding: 0.45rem 1.25rem;
+	text-align: center;
+}
+
+:root .home {
+	margin-inline: auto;
+	max-inline-size: var(--flint-frame-width);
+	padding-inline: var(--sl-nav-pad-x);
+}
+
+:root .home .hero {
+	display: grid;
+	gap: 1.75rem 4rem;
+	padding-block: 3.25rem 3rem;
+}
+
+:root .home h1 {
+	font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.125rem);
+	line-height: 1.08;
+}
+
+:root .home .tagline {
+	font-size: 1.125rem;
+	line-height: 1.55;
+	margin-block-start: 1.1rem;
+	max-inline-size: 40rem;
+}
+
+:root .home .install-command {
+	inline-size: 100%;
+}
+
+:root .home .hero .actions {
+	margin-block-start: 0.875rem;
+}
+
+:root .home .hero .actions > a {
+	flex: 1 1 calc(50% - 0.5rem);
+	justify-content: center;
+	white-space: nowrap;
+}
+
+:root .home h2 {
+	font-size: clamp(1.5rem, 1.25rem + 1vw, 1.875rem);
+	line-height: 1.15;
+}
+
+:root .home h2 + p {
+	margin-block-start: 0.6rem;
+	max-inline-size: 40rem;
+}
+
+:root .explorer {
+	border: 1px solid var(--line-strong);
+	border-radius: 10px;
+	padding: 1.5rem;
+}
+
+:root .explorer-top {
+	align-items: start;
+	display: grid;
+	gap: 1.25rem 3rem;
+}
+
+:root .explorer .counts {
+	display: flex;
+	gap: 2.25rem;
+}
+
+:root .explorer .counts div {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+:root .explorer .counts dt {
+	color: var(--muted);
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+:root .explorer .counts dd {
+	color: var(--ink);
+	font-size: 1.875rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	line-height: 1.15;
+}
+
+/* Six rows, always, so nothing below moves as you type. */
+:root .explorer-rows {
+	margin-block-start: 1rem;
+}
+
+:root .explorer-rows li {
+	align-items: baseline;
+	block-size: 2.9rem;
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0 1.5rem;
+	grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 13rem);
+	line-height: 2.9rem;
+	margin-inline: -0.75rem;
+	padding-inline: 0.75rem;
+}
+
+:root .explorer-rows li:hover {
+	background: var(--panel);
+}
+
+:root .explorer-rows li.empty {
+	visibility: hidden;
+}
+
+:root .explorer-rows li > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:root .explorer-rows a {
+	color: var(--ink);
+	font-family: var(--sl-font-mono);
+	font-size: 0.8125rem;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+:root .explorer-rows a:hover {
+	color: var(--link);
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+:root .explorer-rows :is(p, span) {
+	font-size: 0.875rem;
+}
+
+:root .explorer-rows p code {
+	font-family: var(--sl-font-mono);
+	font-size: 0.8125rem;
+}
+
+:root .explorer-rows span {
+	color: var(--muted);
+}
+
+:root .explorer-more {
+	border-block-start: 1px solid var(--line);
+	color: var(--muted);
+	display: flex;
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+	justify-content: space-between;
+	padding-block-start: 1rem;
+}
+
+:root .home .split,
+:root .home .guide,
+:root .home .ends {
+	align-items: center;
+	display: grid;
+	gap: 2rem 4rem;
+	margin-block-start: 5rem;
+}
+
+:root .home .split .actions,
+:root .home .ends .actions {
+	margin-block-start: 1.25rem;
+}
+
+:root .home .guide,
+:root .home .ends {
+	align-items: start;
+}
+
+:root .home .features {
+	display: grid;
+	gap: 1.75rem 2.5rem;
+}
+
+:root .home .features h3 {
+	font-size: 1.0625rem;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+
+:root .home .features p {
+	font-size: 0.9375rem;
+	margin-block-start: 0.3rem;
+}
+
+:root .home .ends p {
+	font-size: 0.9375rem;
+}
+
+:root .home .ends .sponsor-list {
+	margin-block: 1.1rem;
+}
+
+:root .home .ends p + p {
+	margin-block-start: 0.75rem;
+}
+
+:root .home .last {
+	margin-block-start: 4rem;
+}
+
+@media (width >= 40rem) {
+	:root .home .features {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (width >= 62rem) {
+	:root .home .hero {
+		align-items: end;
+		grid-template-columns: minmax(0, 1fr) 25rem;
+	}
+
+	:root .explorer-top {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	:root .home .split {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+
+	:root .home .guide {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+
+	:root .home .ends {
+		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+	}
+}
+
+@media (width < 62rem) {
+	:root .explorer-rows li {
+		block-size: 4.75rem;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto auto;
+		line-height: 1.45;
+		padding-block: 0.6rem;
+	}
+
+	:root .explorer-rows span {
+		display: none;
+	}
+
+	:root .explorer-rows li p {
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		display: -webkit-box;
+		white-space: normal;
+	}
+}
+
+@media (width < 40rem) {
+	:root .explorer {
+		padding: 1.25rem 1rem;
+	}
+
+	:root .explorer .counts {
+		justify-content: space-between;
+	}
+}
+
+/* The output's longest line just fits a phone. */
+@media (width < 40rem) {
+	:root .home.home .expressive-code.expressive-code {
+		--ec-codePadInl: 0.7rem;
+	}
+}

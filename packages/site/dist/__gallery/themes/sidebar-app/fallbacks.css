@@ -1,0 +1,19 @@
+/* Written by kits/docs/fallbacks.py */
+@font-face {
+	ascent-override: 90.2%;
+	descent-override: 28.5%;
+	font-family: "Onest Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 105.4%;
+	src: local("Arial");
+}
+@font-face {
+	ascent-override: 95.0%;
+	descent-override: 30.0%;
+	font-family: "Onest Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 100.0%;
+	src: local("Arial Bold");
+}

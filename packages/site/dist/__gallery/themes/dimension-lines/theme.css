@@ -1,0 +1,931 @@
+@import url("./fonts.css");
+@import url("../../kits/blueprint/base.css");
+@import url("../../kits/blueprint/menu.css");
+
+/*
+Dimension Lines: the layout shows its own measurements. Drafting lines mark the headline's cap height, baselines, margins
+and width with their real sizes, a report is drawn with its parts named, and rule pages have a ruler for contents.
+Type: Mona Sans, medium, up to 148px and always left-aligned, over 17px text. Code in Sometype Mono.
+Palette: pale blue-gray paper and navy ink with drafting blue lines; in the dark, a deep blueprint blue with pale lines.
+Spacing: a 40px margin that gets measured. Shape: square, hairlines, no boxes around anything.
+*/
+
+:root {
+	--sans: "Mona Sans", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "Sometype Mono", "JetBrains Mono", ui-monospace, monospace;
+	--sl-font: var(--sans);
+	--sl-font-mono: var(--mono);
+	--weight-heading: 550;
+	--tracking-heading: -0.025em;
+	--tracking-title: -0.045em;
+	--radius: 2px;
+	--radius-small: 2px;
+	--radius-button: 2px;
+	--margin: 2.5rem;
+	--sl-nav-height: 4rem;
+	--sl-nav-pad-x: var(--margin);
+	--flint-frame-offset: 0rem;
+	--flint-frame-width: 100vw;
+	--sl-content-width: 42.5rem;
+	--menu-inset: 0.875rem auto auto 10rem;
+	--menu-panel-inset: 4rem auto auto 2.5rem;
+
+	--page: #0a2342;
+	--surface: #0f2c50;
+	--raised: #0f2c50;
+	--ink: #eef5ff;
+	--text: #bfd2ea;
+	--muted: #8eabcd;
+	--line: #274a74;
+	--line-strong: #41679a;
+	--draft: #6fb0f0;
+	--accent: #8cc4ff;
+	--accent-soft: #17406f;
+	--button: #8cc4ff;
+	--button-hover: #b0d7ff;
+	--button-text: #071a33;
+	--bad: #ff9c94;
+	--good: #8fdcb2;
+	--code: #dfebfa;
+	--code-keyword: #8cc4ff;
+	--code-string: #a5e0b9;
+	--code-function: #ffffff;
+	--code-type: #b9cdf5;
+	--code-constant: #ffc48a;
+	--code-comment: #86a4c8;
+	--code-quiet: #93aecf;
+	--code-surface: transparent;
+	--mark: url("/__gallery/themes/dimension-lines/logo-dark.svg");
+}
+
+:root[data-theme="light"] {
+	--page: #e6edf3;
+	--surface: #dbe5ed;
+	--raised: #f2f6f9;
+	--ink: #10294a;
+	--text: #324b6b;
+	--muted: #4e6580;
+	--line: #bccbd9;
+	--line-strong: #94abc2;
+	--draft: #2368a8;
+	--accent: #1a5c9c;
+	--accent-soft: #cbdcec;
+	--button: #1a5c9c;
+	--button-hover: #134a81;
+	--button-text: #fff;
+	--bad: #b3261e;
+	--good: #1b6b45;
+	--code: #17304f;
+	--code-keyword: #1a5c9c;
+	--code-string: #1b6b45;
+	--code-function: #10294a;
+	--code-type: #48509c;
+	--code-constant: #9a4a08;
+	--code-comment: #4e6580;
+	--code-quiet: #4f6784;
+	--mark: url("/__gallery/themes/dimension-lines/logo-light.svg");
+}
+
+@media (width < 50rem) {
+	:root {
+		--margin: 1.25rem;
+		--sl-nav-height: 3.5rem;
+	}
+}
+
+/* Header */
+
+:root header.header {
+	background: var(--page);
+	border-color: var(--line);
+}
+
+:root .site-title img {
+	height: 1.875rem;
+}
+
+:root .site-title {
+	font-weight: 650;
+}
+
+@media (width >= 50rem) {
+	:root header.header > .header {
+		display: flex;
+		gap: 1.5rem;
+		justify-content: flex-start;
+	}
+
+	:root[data-has-sidebar] header .title-wrapper {
+		margin-inline-end: 6.5rem;
+	}
+
+	:root .right-group {
+		gap: 1.5rem;
+		margin-inline-start: auto;
+	}
+
+	:root site-search button[data-open-modal] {
+		background: none;
+		border-color: var(--line-strong);
+		width: 15rem;
+	}
+}
+
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding-inline: var(--margin);
+	text-align: start;
+}
+
+:root[data-has-hero] main {
+	background: var(--page);
+}
+
+/* Lines */
+
+.k-home {
+	overflow-x: clip;
+	position: relative;
+}
+
+.k-home > section {
+	padding-inline: var(--margin);
+	position: relative;
+}
+
+.d-sheet {
+	height: 100%;
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+	width: 100%;
+}
+
+.d-sheet path {
+	fill: none;
+	stroke: var(--draft);
+	stroke-width: 1;
+}
+
+.d-sheet .faint {
+	opacity: 0.38;
+}
+
+.d-sheet .dot,
+.d-sheet .arrow {
+	fill: var(--draft);
+	stroke: none;
+}
+
+.d-sheet text,
+.d-probe span,
+.d-span span {
+	fill: var(--draft);
+	color: var(--draft);
+	font-family: var(--sans);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+}
+
+/* What the pointer rests on gets measured. */
+.d-probe {
+	color: var(--draft);
+	left: 0;
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+	top: 0;
+	transition: opacity 1100ms ease;
+	z-index: 2;
+}
+
+.d-probe[data-on] {
+	opacity: 1;
+}
+
+.d-probe i {
+	background: currentColor;
+	position: absolute;
+}
+
+.d-probe i:nth-of-type(1),
+.d-probe i:nth-of-type(2) {
+	height: 1px;
+	inset-inline: -1.25rem;
+}
+
+.d-probe i:nth-of-type(1) { top: -1px; }
+.d-probe i:nth-of-type(2) { bottom: -1px; }
+
+.d-probe i:nth-of-type(3),
+.d-probe i:nth-of-type(4) {
+	inset-block: -1.25rem;
+	width: 1px;
+}
+
+.d-probe i:nth-of-type(3) { left: -1px; }
+.d-probe i:nth-of-type(4) { right: -1px; }
+
+.d-probe span {
+	background: var(--page);
+	bottom: calc(100% + 0.25rem);
+	left: 50%;
+	line-height: 1;
+	padding: 0.1875rem 0.375rem;
+	position: absolute;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+
+/* Homepage */
+
+.d-hero {
+	padding-block: 2.5rem 6rem;
+}
+
+:root .d-hero h1 {
+	font-size: clamp(2.75rem, 9vw, 9.5rem);
+	font-weight: 550;
+	letter-spacing: -0.055em;
+	line-height: 1;
+	margin-inline-start: -0.045em;
+	max-width: 11.2em;
+	text-wrap: balance;
+}
+
+.d-under {
+	align-items: start;
+	display: flex;
+	gap: 4rem;
+	justify-content: space-between;
+	margin-block-start: 5.5rem;
+}
+
+.d-say {
+	max-width: 43rem;
+}
+
+.d-say > p {
+	color: var(--text);
+	font-size: 1.375rem;
+	letter-spacing: -0.015em;
+	line-height: 1.45;
+	text-wrap: pretty;
+}
+
+:root .d-say .install-command {
+	background: none;
+	margin-block: 1.75rem 1rem;
+	max-width: 26rem;
+}
+
+.d-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+}
+
+:root .d-logo {
+	content: var(--mark);
+	height: 11.25rem;
+	margin-inline-end: 1.5rem;
+	width: auto;
+}
+
+.k-home h2 {
+	font-size: clamp(2.25rem, 5vw, 4.5rem);
+	font-weight: 550;
+	letter-spacing: -0.05em;
+	line-height: 1;
+	max-width: 12em;
+	text-wrap: balance;
+	width: fit-content;
+}
+
+.d-lead {
+	align-items: end;
+	display: grid;
+	gap: 1.25rem 4rem;
+	grid-template-columns: 1.4fr 1fr;
+}
+
+.d-lead p,
+.d-end p {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.55;
+	max-width: 34em;
+	text-wrap: pretty;
+}
+
+.d-anatomy,
+.d-features,
+.d-rules,
+.d-end {
+	border-block-start: 1px solid var(--line);
+	padding-block: 6rem;
+}
+
+/* A report, with its parts named */
+.d-drawing {
+	display: grid;
+	gap: 5rem;
+	grid-template-columns: 1fr minmax(0, 36rem) 1fr;
+	margin-block-start: 5rem;
+}
+
+.d-drawing dl {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	margin: 0;
+	padding-block: 1.25rem 4rem;
+}
+
+.d-right {
+	padding-block-start: 5rem;
+}
+
+.d-drawing dt {
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+
+.d-drawing dd {
+	color: var(--text);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	margin-block-start: 0.25rem;
+}
+
+.d-left {
+	text-align: end;
+}
+
+:root .d-drawing .k-output {
+	--ec-codePadInl: 0rem;
+
+	margin-inline: 0;
+}
+
+:root .d-drawing .expressive-code pre[data-language="ansi"] > code {
+	font-size: 0.875rem;
+}
+
+.d-four {
+	display: grid;
+	gap: 4rem;
+	grid-template-columns: 1fr 1fr;
+	margin-block-start: 5rem;
+}
+
+/* A dimension line as wide as what's under it, ending in ticks. The script writes the width into it. */
+:root .d-span {
+	align-items: center;
+	border-inline: 1px solid var(--draft);
+	display: flex;
+	gap: 0.625rem;
+	height: 0.75rem;
+	line-height: 1;
+	margin-block-end: 1.5rem;
+	max-width: none;
+}
+
+.d-span::before,
+.d-span::after {
+	background: var(--draft);
+	content: "";
+	flex: 1;
+	height: 1px;
+}
+
+.d-span span:empty {
+	margin-inline: -0.3125rem;
+}
+
+.k-home h3 {
+	font-size: 2rem;
+	letter-spacing: -0.035em;
+	line-height: 1.1;
+}
+
+.d-four h3 + p {
+	color: var(--text);
+	font-size: 1.125rem;
+	line-height: 1.55;
+	margin-block-start: 0.75rem;
+	max-width: 32em;
+	text-wrap: pretty;
+}
+
+.d-rules ul {
+	margin-block: 4rem 2.5rem;
+}
+
+.d-rules li {
+	align-items: baseline;
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0.25rem 4rem;
+	grid-template-columns: 1.4fr 1fr;
+	padding-block: 1.125rem 1.25rem;
+}
+
+.k-home .d-rules li a {
+	color: var(--ink);
+	font-size: clamp(1.625rem, 3.4vw, 3rem);
+	font-weight: 500;
+	letter-spacing: -0.045em;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+	transition: color 120ms ease-out;
+}
+
+.k-home .d-rules li a:hover {
+	color: var(--accent);
+}
+
+.d-rules li p {
+	color: var(--text);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+.d-rules li code {
+	color: var(--ink);
+	font-size: 0.9em;
+}
+
+.d-end {
+	display: grid;
+	gap: 4rem;
+	grid-template-columns: 1fr 1fr;
+}
+
+.d-end h2 {
+	font-size: clamp(2rem, 3.6vw, 3.25rem);
+}
+
+.d-end p {
+	margin-block: 1.25rem 2rem;
+}
+
+.d-end ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	margin-block: 0 2rem;
+}
+
+.k-home .d-end li a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 550;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+.k-home .d-end li a:hover {
+	color: var(--accent);
+}
+
+.d-end img {
+	border-radius: var(--radius);
+	height: 2rem;
+	width: 2rem;
+}
+
+:root .k-footer footer {
+	align-items: center;
+	border-block-start: 1px solid var(--line);
+	flex-direction: row;
+	justify-content: space-between;
+	margin: 0;
+	padding: 1.5rem var(--margin);
+}
+
+:root .k-footer .meta {
+	display: none;
+}
+
+:root .k-footer :is(.credits, .netlify) {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+/* Docs: the ruler at the left, the page beside it, and what Flint says in the space at the right. */
+
+:root[data-has-sidebar] .content-panel {
+	padding-inline: 0;
+}
+
+:root[data-has-sidebar] .main-frame {
+	box-sizing: border-box;
+	margin-inline: auto;
+	max-width: 88rem;
+	padding-inline: var(--margin);
+	width: 100%;
+}
+
+:root[data-has-sidebar] .sl-container {
+	max-width: none;
+}
+
+:root .content-panel h1#_top {
+	font-size: clamp(2.5rem, 1rem + 5.4vw, 6rem);
+	font-weight: 550;
+	letter-spacing: -0.055em;
+	line-height: 0.98;
+	margin-inline-start: -0.04em;
+	padding-block: 2.5rem 0.25rem;
+	text-wrap: balance;
+}
+
+:root[data-has-sidebar] .sl-markdown-content > *,
+:root[data-has-sidebar] footer {
+	max-width: min(100%, var(--sl-content-width));
+}
+
+:root .sl-markdown-content h2 {
+	font-size: 2.125rem;
+	letter-spacing: -0.04em;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h2:not(:first-child) {
+	border-block-start: 1px solid var(--line);
+	margin-block-start: 3.5rem;
+	padding-block-start: 1.5rem;
+}
+
+:root .sl-markdown-content .lede {
+	color: var(--ink);
+	font-size: 1.5rem;
+	letter-spacing: -0.02em;
+	line-height: 1.4;
+}
+
+:root .sl-markdown-content .expressive-code {
+	--ec-codePadInl: 0.75rem;
+	--ec-codePadBlk: 0.75rem;
+
+	border-block: 1px solid var(--line);
+}
+
+/* Plugin and presets, measured off like everything else. */
+:root .sl-markdown-content > .details {
+	display: grid;
+	gap: 0.375rem 2.5rem;
+	grid-auto-flow: column;
+	grid-template-columns: auto 1fr;
+	grid-template-rows: auto auto;
+	margin-block: 1.75rem 2rem;
+}
+
+:root .sl-markdown-content > .details dt {
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+:root .sl-markdown-content > .details dd {
+	font-size: 1.0625rem;
+	font-weight: 550;
+}
+
+:root .sl-markdown-content > .details .presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1rem;
+}
+
+:root starlight-tabs[data-open] > [role="group"] {
+	margin-block-start: 1.75rem;
+}
+
+:root starlight-tabs[data-open] .verdict {
+	font-size: 1.25rem;
+	letter-spacing: -0.02em;
+	margin-block-end: 0.75rem;
+}
+
+:root starlight-tabs[data-open] [data-verdict="bad"] .verdict {
+	color: var(--bad);
+}
+
+:root starlight-tabs[data-open] [data-verdict="good"] .verdict {
+	color: var(--good);
+}
+
+:root starlight-tabs[data-open] .expressive-code + .expressive-code {
+	border-block-start: 0;
+	margin-block-start: 0;
+}
+
+:root .sl-markdown-content .k-message {
+	padding: 0 0 0.875rem 0.75rem;
+}
+
+.d-leader {
+	display: none;
+}
+
+@media (width >= 72rem) {
+	:root[data-has-sidebar][data-has-toc] .main-frame > .lg\:sl-flex {
+		display: grid;
+		gap: 3rem;
+		grid-template-columns: 12.5rem minmax(0, 1fr);
+	}
+
+	:root[data-has-sidebar][data-has-toc] .main-pane {
+		width: auto;
+	}
+
+	:root .right-sidebar-container {
+		grid-column: 1;
+		grid-row: 1;
+		margin: 0;
+		order: 0;
+		width: auto;
+	}
+
+	:root .right-sidebar {
+		border: 0;
+		box-sizing: border-box;
+		height: calc(100vh - var(--sl-nav-height));
+		overflow: visible;
+		padding: 0;
+		position: sticky;
+		top: var(--sl-nav-height);
+	}
+
+	/* The ruler. Its marks are 100 pixels of the page apart, and longer every 500. */
+	:root .right-sidebar-panel {
+		box-sizing: border-box;
+		height: 100%;
+		overflow: hidden auto;
+		padding: 1.5rem 0;
+		position: relative;
+		scrollbar-width: none;
+	}
+
+	:root .right-sidebar-panel::before {
+		--tick: 8px;
+
+		background:
+			linear-gradient(var(--draft) 1px, transparent 1px) 0 0 / 14px calc(var(--tick) * 5) repeat-y,
+			linear-gradient(var(--draft) 1px, transparent 1px) 0 0 / 7px var(--tick) repeat-y;
+		border-inline-start: 1px solid var(--draft);
+		content: "";
+		inset: 1.5rem auto 1.5rem 0;
+		opacity: 0.6;
+		position: absolute;
+		width: 14px;
+	}
+
+	:root .right-sidebar-panel .sl-container {
+		max-width: none;
+		padding-inline-start: 1.625rem;
+		width: auto;
+	}
+
+	:root .right-sidebar-panel h2 {
+		clip-path: inset(50%);
+		position: absolute;
+	}
+
+	:root .right-sidebar-panel li a {
+		--pad-inline: 0rem;
+
+		font-size: 0.84375rem;
+		letter-spacing: -0.015em;
+		line-height: 1.25;
+		padding: 0.25rem 0;
+	}
+
+	:root .right-sidebar-panel li a[aria-current="true"] {
+		color: var(--ink);
+		font-weight: 600;
+	}
+
+	:root [data-ruled] .sl-container,
+	:root [data-ruled] ul {
+		display: contents;
+	}
+
+	:root [data-ruled] li {
+		display: contents;
+	}
+
+	:root [data-ruled] li a {
+		align-items: baseline;
+		box-sizing: border-box;
+		display: flex;
+		gap: 0.375rem;
+		inset: 0 0 auto 1.625rem;
+		padding: 0;
+		position: absolute;
+	}
+
+	:root [data-ruled] li a span:first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	:root [data-ruled] li a small {
+		color: var(--draft);
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 500;
+		opacity: 0;
+		position: absolute;
+		right: 0;
+		transition: opacity 160ms ease-out;
+	}
+
+	:root [data-ruled] li a:is(:hover, :focus-visible, [aria-current="true"]) small {
+		opacity: 1;
+	}
+
+	:root [data-ruled] li li a {
+		font-size: 0.8125rem;
+	}
+
+	:root[data-has-sidebar]:not(:has(.sl-markdown-content > .details)) .sl-markdown-content > :is(table, .expressive-code, .not-content) {
+		max-width: none;
+	}
+
+	/* Where the window is on the page */
+	.d-here {
+		background: var(--accent);
+		height: 0;
+		left: 0;
+		opacity: 0.18;
+		position: absolute;
+		top: 1.5rem;
+		transform-origin: 0 0;
+		width: 14px;
+	}
+
+	.d-here[style] {
+		height: 100px;
+	}
+
+	/* What Flint says stands beside the example, tied to the code by a line. */
+	:root .sl-markdown-content .expressive-code:has(> .k-message) {
+		position: relative;
+	}
+
+	:root .sl-markdown-content .expressive-code > .k-message {
+		inset: 0.875rem auto auto calc(100% + 3.5rem);
+		padding: 0;
+		position: absolute;
+		width: min(15.5rem, 100vw - 66.5rem);
+	}
+
+	:root .sl-markdown-content .expressive-code > .k-message p + p {
+		margin-block-start: 0.5rem;
+	}
+
+	.d-leader {
+		display: block;
+		height: 100%;
+		inset: 0 auto auto 0;
+		margin: 0 !important;
+		overflow: visible;
+		pointer-events: none;
+		position: absolute;
+		width: 100%;
+	}
+
+	.d-leader path {
+		fill: none;
+		stroke: var(--bad);
+		stroke-width: 1;
+	}
+
+	.d-leader circle {
+		fill: var(--bad);
+	}
+}
+
+:root .pagination-links a {
+	border-color: var(--line-strong);
+}
+
+:root[data-has-sidebar] footer .credits {
+	text-align: start;
+}
+
+@media (50rem <= width < 64rem) {
+	:root .right-group .social-icons {
+		display: none;
+	}
+
+	:root site-search button[data-open-modal] {
+		justify-content: center;
+		min-width: 0;
+		padding: 0;
+		width: 2.5rem;
+	}
+
+	:root site-search button[data-open-modal] > :is(span, kbd) {
+		display: none !important;
+	}
+
+	:root .right-group,
+	:root header.header > .header {
+		gap: 1.125rem;
+	}
+}
+
+@media (width < 72rem) {
+	:root[data-has-sidebar] .right-group .social-icons {
+		display: none;
+	}
+
+	:root[data-has-sidebar][data-has-toc] .content-panel:first-child {
+		padding-block-start: 1rem;
+	}
+
+	.d-drawing {
+		gap: 2rem;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.d-drawing .k-output {
+		grid-column: 1 / -1;
+		grid-row: 1;
+	}
+
+	.d-drawing dl {
+		gap: 1.25rem;
+		justify-content: flex-start;
+		padding: 0;
+		text-align: start;
+	}
+}
+
+@media (width < 50rem) {
+	.d-hero {
+		padding-block: 1.5rem 3.5rem;
+	}
+
+	.d-under {
+		margin-block-start: 3.5rem;
+	}
+
+	.d-logo {
+		display: none;
+	}
+
+	.d-say > p {
+		font-size: 1.125rem;
+	}
+
+	.d-lead,
+	.d-four,
+	.d-rules li,
+	.d-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.d-four {
+		gap: 2.5rem;
+	}
+
+	:is(.d-anatomy, .d-features, .d-rules, .d-end) {
+		padding-block: 3.5rem;
+	}
+
+	:is(.d-drawing, .d-four, .d-rules ul) {
+		margin-block-start: 2.5rem;
+	}
+
+	:root .d-drawing .expressive-code pre[data-language="ansi"] > code {
+		font-size: 0.75rem;
+	}
+
+	:root .k-footer footer {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	:root .sl-markdown-content .lede {
+		font-size: 1.25rem;
+	}
+
+	:root .content-panel h1#_top {
+		padding-block-start: 1rem;
+	}
+}

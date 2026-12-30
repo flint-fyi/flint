@@ -1,0 +1,15 @@
+{
+	"afterallpaddinglines": "Enforces | padding(around:blocks(afterAll))",
+	"aftereachpaddinglines": "Enforces | padding(around:blocks(afterEach))",
+	"allpaddinglines": "Enforces | padding(around:blocks(Vitest))",
+	"beforeallpaddinglines": "Enforces | padding(around:blocks(beforeAll))",
+	"beforeeachpaddinglines": "Enforces | padding(around:blocks(beforeEach))",
+	"conditionalexpects": "Enforces | <that: statements(expect) | are executed(n't; conditionally)>",
+	"describepaddinglines": "Enforces | padding(around:blocks(describe))",
+	"expectgrouppaddinglines": "Enforces | padding(around:groups(expect))",
+	"hookduplicates": "Reports | hooks(duplicate; lifecycle; in:scope(the; same))",
+	"hooksbeforetestcases": "Enforces | <that: hooks(all; lifecycle) | should come(before:cases(all; test))>",
+	"nodetestimports": "Reports | ~importing(from:`node:test`)",
+	"testcasepaddinglines": "Enforces | padding(around:blocks(test))",
+	"testcaseswithindescribes": "Reports | ~importing(from:`node:test`)"
+}

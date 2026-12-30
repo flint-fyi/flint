@@ -1,0 +1,21 @@
+/* Written by kits/signs/thumb-index.mjs. The alphabet goes once around the color wheel: 18 degrees for every plugin. */
+.thumbs [data-plugin="astro"], .of-astro, li[class*="_pluginCard_"]:has(a[href="/rules/astro/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/astro/"]:is(dd a, [aria-current="page"])) { --hue: 332; }
+.thumbs [data-plugin="browser"], .of-browser, li[class*="_pluginCard_"]:has(a[href="/rules/browser/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/browser/"]:is(dd a, [aria-current="page"])) { --hue: 350; }
+.thumbs [data-plugin="changesets"], .of-changesets, li[class*="_pluginCard_"]:has(a[href="/rules/changesets/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/changesets/"]:is(dd a, [aria-current="page"])) { --hue: 8; }
+.thumbs [data-plugin="css"], .of-css, li[class*="_pluginCard_"]:has(a[href="/rules/css/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/css/"]:is(dd a, [aria-current="page"])) { --hue: 26; }
+.thumbs [data-plugin="flint"], .of-flint, li[class*="_pluginCard_"]:has(a[href="/rules/flint/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/flint/"]:is(dd a, [aria-current="page"])) { --hue: 44; }
+.thumbs [data-plugin="json"], .of-json, li[class*="_pluginCard_"]:has(a[href="/rules/json/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/json/"]:is(dd a, [aria-current="page"])) { --hue: 62; }
+.thumbs [data-plugin="jsx"], .of-jsx, li[class*="_pluginCard_"]:has(a[href="/rules/jsx/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/jsx/"]:is(dd a, [aria-current="page"])) { --hue: 80; }
+.thumbs [data-plugin="md"], .of-md, li[class*="_pluginCard_"]:has(a[href="/rules/md/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/md/"]:is(dd a, [aria-current="page"])) { --hue: 98; }
+.thumbs [data-plugin="next"], .of-next, li[class*="_pluginCard_"]:has(a[href="/rules/next/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/next/"]:is(dd a, [aria-current="page"])) { --hue: 116; }
+.thumbs [data-plugin="node"], .of-node, li[class*="_pluginCard_"]:has(a[href="/rules/node/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/node/"]:is(dd a, [aria-current="page"])) { --hue: 134; }
+.thumbs [data-plugin="nuxt"], .of-nuxt, li[class*="_pluginCard_"]:has(a[href="/rules/nuxt/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/nuxt/"]:is(dd a, [aria-current="page"])) { --hue: 152; }
+.thumbs [data-plugin="package-json"], .of-package-json, li[class*="_pluginCard_"]:has(a[href="/rules/package-json/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/package-json/"]:is(dd a, [aria-current="page"])) { --hue: 170; }
+.thumbs [data-plugin="react"], .of-react, li[class*="_pluginCard_"]:has(a[href="/rules/react/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/react/"]:is(dd a, [aria-current="page"])) { --hue: 188; }
+.thumbs [data-plugin="solid"], .of-solid, li[class*="_pluginCard_"]:has(a[href="/rules/solid/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/solid/"]:is(dd a, [aria-current="page"])) { --hue: 206; }
+.thumbs [data-plugin="spelling"], .of-spelling, li[class*="_pluginCard_"]:has(a[href="/rules/spelling/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/spelling/"]:is(dd a, [aria-current="page"])) { --hue: 224; }
+.thumbs [data-plugin="svelte"], .of-svelte, li[class*="_pluginCard_"]:has(a[href="/rules/svelte/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/svelte/"]:is(dd a, [aria-current="page"])) { --hue: 242; }
+.thumbs [data-plugin="ts"], .of-ts, li[class*="_pluginCard_"]:has(a[href="/rules/ts/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/ts/"]:is(dd a, [aria-current="page"])) { --hue: 260; }
+.thumbs [data-plugin="vitest"], .of-vitest, li[class*="_pluginCard_"]:has(a[href="/rules/vitest/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/vitest/"]:is(dd a, [aria-current="page"])) { --hue: 278; }
+.thumbs [data-plugin="vue"], .of-vue, li[class*="_pluginCard_"]:has(a[href="/rules/vue/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/vue/"]:is(dd a, [aria-current="page"])) { --hue: 296; }
+.thumbs [data-plugin="yaml"], .of-yaml, li[class*="_pluginCard_"]:has(a[href="/rules/yaml/"]), :root:has(:is(.details, nav.sidebar) a[href="/rules/yaml/"]:is(dd a, [aria-current="page"])) { --hue: 314; }

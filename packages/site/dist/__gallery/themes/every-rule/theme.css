@@ -1,0 +1,868 @@
+@import "./fonts.css";
+@import "../../kits/demo/base.css";
+/*
+Every rule Flint has, at once: one tile each, across the whole window, colored where a preset turns it on. Rule pages open with the same tiles for their plugin, with that rule's own one marked and its neighbors a click away.
+Type: Sofia Sans, narrow and quick to scan, with Intel One Mono for code. Palette: plain white or charcoal and pale gray tiles, with a color for each plugin. Raspberry is TypeScript's, and so the site's.
+Spacing and shape: everything is set on the tile. Tiles are small, a little wider than they are tall, with 2px between them. What's bigger is the same tile, larger.
+*/
+:root {
+	--sans: "Sofia Sans", ui-sans-serif, system-ui, sans-serif;
+	--display: var(--sans);
+	--mono: "Intel One Mono", ui-monospace, Menlo, monospace;
+	--weight-heading: 700;
+	--radius: 0.25rem;
+	--radius-small: 0.1875rem;
+	--radius-button: 0.1875rem;
+	--mark: url("/__gallery/themes/every-rule/logo-dark.svg");
+	--gutter: clamp(1.25rem, 2.5vw, 2.75rem);
+	--sl-nav-height: 3.5rem;
+	--sl-text-body: 1.125rem;
+	--sl-text-h1: 3rem;
+	--sl-text-h2: 1.875rem;
+	--sl-text-h3: 1.4375rem;
+
+	--page: #131417;
+	--surface: #22242a;
+	--raised: #1b1d21;
+	--ink: #f5f5f7;
+	--text: #c6c8cf;
+	--muted: #9699a4;
+	--line: #2b2d34;
+	--line-strong: #4b4e59;
+	--accent: #ff8db4;
+	--accent-soft: #47182b;
+	--button: #ff6f9f;
+	--button-hover: #ff93b7;
+	--button-text: #2b0413;
+	--bad: #ff9580;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23ff8570' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #3d1d1b;
+	--good: #86d79d;
+	--good-soft: #1c3b27;
+	--code: #dddee4;
+	--code-keyword: #ff9abd;
+	--code-string: #a5d8a0;
+	--code-function: #f5f5f7;
+	--code-type: #9fc3ff;
+	--code-constant: #f1bd80;
+	--code-comment: #9699a4;
+	--code-quiet: #9699a4;
+
+	--off: #2e3037;
+	--lightness: 0.72;
+	--strength: 1;
+	--tile: oklch(var(--lightness) calc(var(--c, 0.17) * var(--strength)) var(--h, 5));
+	--tint: oklch(0.27 calc(var(--c, 0.17) * 0.36) var(--h, 5));
+}
+
+:root[data-theme="light"] {
+	--mark: url("/__gallery/themes/every-rule/logo-light.svg");
+
+	--page: #fff;
+	--surface: #f0f0f3;
+	--raised: #f6f6f8;
+	--ink: #17181c;
+	--text: #464853;
+	--muted: #656874;
+	--line: #e3e4e8;
+	--line-strong: #b4b6c0;
+	--accent: #b80f54;
+	--accent-soft: #ffe0ea;
+	--button: #cc1a60;
+	--button-hover: #a90f4c;
+	--button-text: #fff;
+	--bad: #b92a12;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23cf2e14' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #ffe5df;
+	--good: #1c7038;
+	--good-soft: #daf1e0;
+	--code: #30323a;
+	--code-keyword: #a80f4e;
+	--code-string: #21683a;
+	--code-function: #17181c;
+	--code-type: #234fb0;
+	--code-constant: #8a4a00;
+	--code-comment: #5d606c;
+	--code-quiet: #5d606c;
+
+	--off: #e4e5e9;
+	--lightness: 0.6;
+	--strength: 1.2;
+	--tint: oklch(0.945 calc(var(--c, 0.17) * 0.24) var(--h, 5));
+}
+
+/* A color for each plugin */
+
+[data-plugin="ts"] {
+	--h: 5;
+	--c: 0.18;
+}
+
+[data-plugin="package-json"] {
+	--h: 288;
+	--c: 0.15;
+}
+
+[data-plugin="jsx"] {
+	--h: 245;
+	--c: 0.13;
+}
+
+[data-plugin="browser"] {
+	--h: 185;
+	--c: 0.1;
+}
+
+[data-plugin="md"] {
+	--h: 72;
+	--c: 0.13;
+}
+
+[data-plugin="json"] {
+	--h: 150;
+	--c: 0.13;
+}
+
+[data-plugin="flint"] {
+	--h: 40;
+	--c: 0.155;
+}
+
+[data-plugin="vitest"] {
+	--h: 125;
+	--c: 0.14;
+}
+
+[data-plugin="yaml"] {
+	--h: 330;
+	--c: 0.17;
+}
+
+[data-plugin="node"] {
+	--h: 145;
+	--c: 0.14;
+}
+
+[data-plugin="changesets"] {
+	--h: 215;
+	--c: 0.1;
+}
+
+[data-plugin="astro"] {
+	--h: 305;
+	--c: 0.17;
+}
+
+[data-plugin="css"] {
+	--h: 260;
+	--c: 0.15;
+}
+
+[data-plugin="spelling"] {
+	--h: 95;
+	--c: 0.12;
+}
+
+[data-plugin="svelte"] {
+	--h: 28;
+	--c: 0.17;
+}
+
+[data-plugin="vue"] {
+	--h: 162;
+	--c: 0.13;
+}
+
+:is(.t-group, .t-open li, .t-strip, .t-page) {
+	--tile: oklch(var(--lightness) calc(var(--c, 0.17) * var(--strength)) var(--h, 5));
+	--tint: oklch(0.27 calc(var(--c, 0.17) * 0.36) var(--h, 5));
+}
+
+:root[data-theme="light"] :is(.t-group, .t-open li, .t-strip, .t-page) {
+	--tint: oklch(0.945 calc(var(--c, 0.17) * 0.24) var(--h, 5));
+}
+
+/* Homepage */
+
+:root .t-top {
+	align-items: end;
+	display: grid;
+	gap: clamp(0.625rem, 1.6vh, 1.25rem) 2rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	padding: clamp(1rem, 3.2vh, 2.5rem) var(--gutter) 0;
+}
+
+:root .t-top h1 {
+	font-size: clamp(2.125rem, 3.6vw, 5rem);
+	font-weight: 750;
+	grid-column: 1 / -1;
+	letter-spacing: -0.035em;
+	line-height: 1;
+}
+
+:root .t-top > p {
+	font-size: 1.125rem;
+	line-height: 1.4;
+	max-width: 40rem;
+	text-wrap: pretty;
+}
+
+:root .t-tools {
+	display: flex;
+	gap: 0.5rem;
+}
+
+:root .t-actions {
+	display: flex;
+	gap: 0.5rem;
+}
+
+:root .t-actions a.sl-link-button {
+	min-height: 2.75rem;
+	padding: 0.4375rem 1rem;
+	white-space: nowrap;
+}
+
+:root .t-search {
+	width: 15rem;
+}
+
+:root .t-search input {
+	background: var(--surface);
+	border: 1px solid transparent;
+	border-radius: var(--radius-small);
+	color: var(--ink);
+	font-size: 1.0625rem;
+	height: 2.75rem;
+	padding: 0 0.875rem;
+	width: 100%;
+}
+
+:root .t-search input::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+:root .t-search input:focus-visible {
+	border-color: var(--accent);
+	outline: 1px solid var(--accent);
+	outline-offset: 0;
+}
+
+/* The field: 38 tiles across, whatever the window. */
+
+:root .t-field {
+	container-type: inline-size;
+	margin: clamp(0.75rem, 2vh, 1.5rem) var(--gutter) 0;
+}
+
+:root .t-groups {
+	--cell: calc(100cqw / 38);
+	--tall: calc(var(--cell) * 0.77);
+	--gap: 2px;
+
+	column-gap: var(--cell);
+	display: flex;
+}
+
+:root .t-group {
+	width: calc(var(--cell) * var(--columns));
+}
+
+:root .t-group > p {
+	color: var(--ink);
+	font-size: clamp(0.75rem, 0.98vw, 1.125rem);
+	font-weight: 600;
+	height: calc(var(--cell) * 0.62);
+	line-height: calc(var(--cell) * 0.58);
+	white-space: nowrap;
+}
+
+:root .t-group > p a {
+	text-decoration: none;
+}
+
+:root .t-group > p a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .t-rest {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+:root .t-row {
+	display: flex;
+	justify-content: space-between;
+}
+
+.t-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	margin-inline-end: calc(var(--gap) * -1);
+}
+
+.t-tiles a {
+	background: var(--off) content-box;
+	border-radius: calc(var(--radius) + 1px);
+	display: block;
+	height: var(--tall);
+	outline-offset: -1px;
+	padding: 0 var(--gap) var(--gap) 0;
+	position: relative;
+	width: var(--cell);
+}
+
+/* The gap belongs to the tile, so the pointer is never between two. */
+.t-tiles a::before {
+	background: var(--off);
+	border-radius: var(--radius-small);
+	content: "";
+	inset: 0 var(--gap) var(--gap) 0;
+	position: absolute;
+}
+
+.t-tiles a {
+	background: none;
+}
+
+.t-tiles a[data-on]::before {
+	background: var(--tile);
+}
+
+.t-finding .t-tiles a::before {
+	background: var(--off);
+}
+
+.t-finding .t-tiles a[data-found]::before {
+	background: var(--tile);
+}
+
+:root .t-tiles a:is([data-now], :focus-visible) {
+	outline: none;
+	z-index: 1;
+}
+
+:root[data-theme] .t-tiles a:is([data-now], :focus-visible):not([data-this])::before {
+	background: var(--ink);
+	inset: -2px calc(var(--gap) - 2px) calc(var(--gap) - 2px) -2px;
+}
+
+:root .t-under {
+	align-items: start;
+	border-top: 1px solid var(--line-strong);
+	display: grid;
+	gap: 0.75rem 3rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin-top: 0.625rem;
+	padding-top: 0.625rem;
+}
+
+:root .t-reading {
+	color: var(--text);
+	font-size: 1.0625rem;
+	height: 4.5rem;
+	line-height: 1.35;
+	overflow: hidden;
+}
+
+:root .t-reading b {
+	color: var(--ink);
+	display: block;
+	font-size: 1.375rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	line-height: 1.25;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+:root .t-reading b a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .t-reading i {
+	color: var(--muted);
+	font-style: normal;
+	font-weight: 400;
+}
+
+:root .t-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	justify-content: end;
+	max-width: 33rem;
+}
+
+:root .t-presets button {
+	background: var(--surface);
+	border-radius: var(--radius-small);
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	line-height: 1.35;
+	padding: 0.25rem 0.6875rem;
+}
+
+:root .t-presets button:hover {
+	background: var(--off);
+	color: var(--ink);
+}
+
+:root .t-presets button[aria-pressed="true"] {
+	background: var(--button);
+	color: var(--button-text);
+	font-weight: 650;
+}
+
+:root .t-presets button[aria-pressed="true"]:hover {
+	background: var(--button-hover);
+}
+
+/* Tiles, opened */
+
+:root :is(.t-open, .t-sets, .t-end) {
+	padding: clamp(3rem, 10vh, 6.5rem) var(--gutter) 0;
+}
+
+:root :is(.t-open, .t-sets) h2 {
+	font-size: clamp(2.25rem, 4.6vw, 5rem);
+	font-weight: 750;
+	letter-spacing: -0.045em;
+	line-height: 1;
+}
+
+:root .t-open ul {
+	display: grid;
+	gap: 0.375rem;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	margin-top: 1.75rem;
+}
+
+:root .t-open li {
+	background: var(--tint);
+	border-radius: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	grid-column: span 2;
+	min-height: 15rem;
+	padding: 1.125rem 1.375rem 1.25rem;
+}
+
+:root .t-open li:nth-child(1),
+:root .t-open li:nth-child(4) {
+	grid-column: span 4;
+}
+
+:root .t-open .t-name {
+	font-size: 1.0625rem;
+	font-weight: 650;
+}
+
+:root .t-open .t-name a {
+	color: var(--ink);
+	text-decoration: none;
+}
+
+:root .t-open .t-name a::before {
+	background: var(--tile);
+	border-radius: var(--radius-small);
+	content: "";
+	display: inline-block;
+	height: 0.875rem;
+	margin-inline-end: 0.5rem;
+	vertical-align: -0.0625rem;
+	width: 1.125rem;
+}
+
+:root .t-open .t-name a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .t-open .d-code {
+	font-size: clamp(0.875rem, 1.1vw, 1.125rem);
+	margin-block: auto;
+	padding-block: 1.25rem;
+}
+
+:root .t-open :is(li:nth-child(1), li:nth-child(4)) .d-code {
+	font-size: clamp(1rem, 1.75vw, 1.875rem);
+}
+
+:root .t-message {
+	color: var(--bad);
+	font-size: 1.125rem;
+	font-weight: 600;
+	line-height: 1.35;
+	text-wrap: pretty;
+}
+
+/* Presets */
+
+:root .t-sets dl {
+	margin-top: 1.75rem;
+}
+
+:root .t-sets dl > div {
+	align-items: center;
+	border-top: 1px solid var(--line);
+	display: grid;
+	gap: 0.25rem 2.5rem;
+	grid-template-columns: minmax(0, 13rem) minmax(0, 1fr) minmax(0, 1.35fr);
+	padding-block: 0.875rem;
+}
+
+:root .t-sets dt {
+	color: var(--ink);
+	font-size: 1.5rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+}
+
+:root .t-sets dt a {
+	text-decoration: none;
+}
+
+:root .t-sets dt a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .t-sets dd {
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+
+:root .t-sets dd span {
+	color: var(--muted);
+}
+
+:root .t-strip {
+	align-items: center;
+	color: var(--ink);
+	display: grid;
+	gap: 1.25rem;
+	grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+:root .t-strip b {
+	font-size: 2rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.03em;
+	text-align: end;
+}
+
+:root .t-strip path {
+	fill: var(--tile);
+}
+
+:root .t-end {
+	display: grid;
+	gap: 2.5rem 4rem;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	padding-bottom: 2rem;
+}
+
+:root .t-end h2 {
+	font-size: 1.75rem;
+}
+
+:root .t-end :is(p, .install-command) {
+	margin-top: 0.75rem;
+}
+
+:root .t-end p a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .t-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 1.25rem;
+}
+
+:root .d-sponsors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin-top: 1rem;
+}
+
+:root .d-sponsors a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 650;
+	gap: 0.5rem;
+	text-decoration: none;
+}
+
+:root .d-sponsors img {
+	border-radius: var(--radius);
+	height: 2rem;
+	width: 2rem;
+}
+
+@media (width < 62rem) {
+	:root :is(.t-top, .t-under, .t-end) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:root .t-tools {
+		flex-wrap: wrap;
+	}
+
+	:root .t-presets {
+		justify-content: start;
+		max-width: none;
+	}
+
+	:root .t-open li:nth-child(n) {
+		grid-column: span 6;
+		min-height: 0;
+	}
+
+	:root .t-open .d-code {
+		margin-block: 0;
+		padding-block: 0.75rem;
+	}
+
+	:root .t-sets dl > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:root .t-strip {
+		grid-template-columns: 3.5rem minmax(0, 1fr);
+	}
+
+	:root .t-strip b {
+		text-align: start;
+	}
+}
+
+/* On a phone the plugins go below each other, 14 tiles across. */
+@media (width < 50rem) {
+	:root .t-groups {
+		--cell: calc(100cqw / 14);
+
+		display: block;
+	}
+
+	:root .t-row {
+		flex-wrap: wrap;
+		gap: 0 var(--cell);
+		justify-content: start;
+	}
+
+	:root .t-group {
+		margin-bottom: 0.875rem;
+		max-width: 100%;
+		min-width: max-content;
+	}
+
+	:root .t-group > p {
+		font-size: 0.9375rem;
+		height: auto;
+		line-height: 1.6;
+	}
+
+	/* What you've tapped stays in view while you look around. */
+	:root .t-under {
+		background: var(--page);
+		bottom: 0;
+		position: sticky;
+		z-index: 2;
+	}
+
+	:root .t-reading {
+		height: 5.75rem;
+	}
+
+	:root .t-presets {
+		flex-wrap: nowrap;
+		margin-inline: calc(var(--gutter) * -1);
+		overflow-x: auto;
+		padding: 0 var(--gutter) 0.75rem;
+		scrollbar-width: none;
+	}
+
+	:root .t-presets button {
+		flex: none;
+		min-height: 2.25rem;
+	}
+}
+
+/* Rules and plugins: the plugin's own tiles, first thing on the page. */
+
+.t-page {
+	--cell: calc(100% / var(--columns));
+	--gap: 2px;
+	--tall: 0.8125rem;
+
+	margin-bottom: 1.75rem;
+}
+
+.t-page .t-tiles {
+	min-height: calc(var(--rows) * var(--tall));
+}
+
+.t-page .t-tiles a::before {
+	background: oklch(0.42 calc(var(--c) * 0.5) var(--h));
+}
+
+:root[data-theme="light"] .t-page .t-tiles a::before {
+	background: oklch(0.875 calc(var(--c) * 0.42) var(--h));
+}
+
+:root[data-theme] .t-page .t-tiles a[data-this]::before {
+	background: var(--tile);
+	inset: -3px calc(var(--gap) - 3px) calc(var(--gap) - 3px) -3px;
+	outline: 2px solid var(--sl-color-bg);
+}
+
+.t-page .t-tiles a[data-this] {
+	z-index: 1;
+}
+
+.t-page-line {
+	color: var(--muted);
+	display: grid;
+	font-size: 0.9375rem;
+	gap: 1.5rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	line-height: 1.4;
+	margin: 0.5rem 0 0;
+	min-height: 1.4em;
+}
+
+.t-page-line > * {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.t-page-line a {
+	color: var(--text);
+	text-decoration: none;
+}
+
+.t-page-line a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+.t-page-line > :last-child:not(:only-child) {
+	text-align: end;
+}
+
+.t-page-line[data-reading] {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.t-page-line[data-reading] b {
+	color: var(--ink);
+	font-weight: 650;
+}
+
+@media (width < 50rem) {
+	.t-page {
+		--tall: 0.75rem;
+	}
+
+	.t-page-line {
+		gap: 0.125rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.t-page-line > :last-child:not(:only-child) {
+		text-align: start;
+	}
+}
+
+:root .content-panel h1 {
+	font-weight: 750;
+}
+
+:root .sl-markdown-content .details {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem;
+	gap: 0 0.5rem;
+	margin-top: 1rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dt::after {
+	content: "";
+}
+
+:root .sl-markdown-content .details dd {
+	display: flex;
+	flex-wrap: wrap;
+	font-weight: 650;
+	gap: 0 0.875rem;
+	margin-inline-end: 1.5rem;
+}
+
+/* The two kinds of example are tiles too. */
+:root .tablist-wrapper ul {
+	border: 0;
+	gap: 2px;
+}
+
+:root .tab > [role="tab"] {
+	background: var(--surface);
+	border-radius: var(--radius-small);
+	color: var(--text);
+	font-size: 1rem;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 0.3125rem 0.875rem;
+}
+
+:root .tab > [role="tab"][aria-selected="true"] {
+	background: var(--ink);
+	box-shadow: none;
+	color: var(--page);
+	font-weight: 650;
+}
+
+:root starlight-tabs > [role="tabpanel"] {
+	margin-top: 0.5rem;
+}
+
+:root .d-messages {
+	background: var(--ec-codeBg);
+	border-radius: 0 0 var(--radius) var(--radius);
+	margin-top: calc(var(--radius) * -1);
+	padding: 0.125rem 1.125rem 0.75rem;
+	position: relative;
+}
+
+:root [data-verdict="bad"] .d-message {
+	color: var(--bad);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}

@@ -1,0 +1,692 @@
+@import "./fonts.css";
+@import "../../kits/demo/base.css";
+/*
+The product tells its own story: one big sample stays pinned on an emerald field at the right while short statements go by at the left. On a rule page, the examples stay pinned there in the same way while you read why.
+Type: Schibsted Grotesk throughout, large and tight, with the site's JetBrains Mono for code. Palette: off-white or near-black with one emerald, which is only ever the field, links and buttons.
+Spacing and shape: two halves, each a full screen tall. The field runs to the window's edge, and samples sit straight on it without boxes.
+*/
+:root {
+	--sans: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--weight-heading: 600;
+	--radius: 0.5rem;
+	--radius-small: 0.375rem;
+	--radius-button: 0.375rem;
+	--mark: url("/__gallery/themes/pinned-story/logo-dark.svg");
+	--gutter: clamp(1.25rem, 3.5vw, 4rem);
+	--sl-nav-height: 4rem;
+
+	--page: #0e1211;
+	--surface: #1a2220;
+	--raised: #161d1b;
+	--ink: #f1f6f3;
+	--text: #c1cbc6;
+	--muted: #8f9d96;
+	--line: #26302d;
+	--line-strong: #43524d;
+	--accent: #5cdaa4;
+	--accent-soft: #143a2c;
+	--button: #46cd95;
+	--button-hover: #6be0b0;
+	--button-text: #04251a;
+	--bad: #ff8b7b;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23ff8b7b' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #3a1f1c;
+	--good: #5cdaa4;
+	--good-soft: #1d5040;
+	--field: #0f3327;
+	--field-ink: #effaf4;
+	--field-text: #bcd8cb;
+	--field-line: #245343;
+	--field-solid: #1b4a39;
+	--code: #d6e6de;
+	--code-keyword: #7fe0b6;
+	--code-string: #f0cf8e;
+	--code-function: #f1f6f3;
+	--code-type: #9ad4ee;
+	--code-constant: #ffb393;
+	--code-comment: #a0b5ab;
+	--code-quiet: #a0b5ab;
+}
+
+:root[data-theme="light"] {
+	--mark: url("/__gallery/themes/pinned-story/logo-light.svg");
+
+	--page: #fafbfa;
+	--surface: #ecf1ee;
+	--raised: #fff;
+	--ink: #0e1a15;
+	--text: #3e4b45;
+	--muted: #5d6b64;
+	--line: #dfe6e2;
+	--line-strong: #aebbb4;
+	--accent: #04724d;
+	--accent-soft: #d8f0e4;
+	--button: #04724d;
+	--button-hover: #035c3e;
+	--button-text: #fff;
+	--bad: #c52c17;
+	--squiggle-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5'%3E%3Cpath d='M-3 4L0 1L3 4L6 1L9 4L12 1L15 4' fill='none' stroke='%23c52c17' stroke-width='1.6'/%3E%3C/svg%3E");
+	--bad-soft: #fde5df;
+	--good: #04724d;
+	--good-soft: #96dfba;
+	--field: #bdebd2;
+	--field-ink: #06281b;
+	--field-text: #21493a;
+	--field-line: #8fcfae;
+	--field-solid: #9fddbd;
+	--code: #143327;
+	--code-keyword: #045a3d;
+	--code-string: #7a3f00;
+	--code-function: #06281b;
+	--code-type: #0b4a72;
+	--code-constant: #9a2a0c;
+	--code-comment: #3a5d4d;
+	--code-quiet: #3a5d4d;
+}
+
+/* Homepage */
+
+:root .s-story {
+	display: grid;
+	grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+	grid-template-rows: repeat(5, auto);
+}
+
+:root .s-story::before {
+	background: var(--field);
+	content: "";
+	grid-column: 2;
+	grid-row: 1 / -1;
+}
+
+:root .s-step {
+	display: contents;
+}
+
+:root .s-words {
+	align-content: center;
+	grid-column: 1;
+	min-height: calc(100vh - var(--sl-nav-height));
+	padding: 3rem clamp(2rem, 4vw, 5rem) 3rem var(--gutter);
+	scroll-margin-top: var(--sl-nav-height);
+}
+
+:root .s-step:first-child .s-words {
+	min-height: calc(100vh - var(--sl-nav-height) - 2.5rem);
+}
+
+:root .s-words h1 {
+	font-size: clamp(2.75rem, 4.7vw, 5.25rem);
+	font-weight: 600;
+	letter-spacing: -0.045em;
+	line-height: 0.99;
+}
+
+:root .s-words h2 {
+	font-size: clamp(2.25rem, 3.9vw, 4.25rem);
+	font-weight: 600;
+	letter-spacing: -0.04em;
+	line-height: 1.02;
+}
+
+:root .s-words p {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	margin-top: 1.5rem;
+	max-width: 32rem;
+	text-wrap: pretty;
+}
+
+:root .s-words p + p {
+	margin-top: 1rem;
+}
+
+:root .s-words p a,
+:root .s-people a {
+	color: var(--accent);
+	font-weight: 500;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:root .s-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	margin-top: 2rem;
+}
+
+:root .s-pane {
+	align-content: center;
+	align-self: start;
+	color: var(--field-text);
+	grid-column: 2;
+	grid-row: 1 / -1;
+	height: calc(100vh - var(--sl-nav-height));
+	opacity: 0;
+	padding: 1.5rem clamp(1.5rem, 3.5vw, 4.5rem) 4rem;
+	position: sticky;
+	top: var(--sl-nav-height);
+	transform: translateY(1rem);
+	transition:
+		opacity 300ms ease-out,
+		transform 400ms ease-out,
+		visibility 0s 300ms;
+	visibility: hidden;
+}
+
+:root .s-pane:is([data-on], .s-story:not([data-ready]) .s-step:first-child .s-pane) {
+	opacity: 1;
+	transform: none;
+	transition-delay: 60ms, 60ms, 0s;
+	visibility: visible;
+}
+
+:root[data-motion="reduced"] .s-pane {
+	transform: none;
+}
+
+:root .s-nav {
+	align-self: start;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.5rem;
+	grid-column: 2;
+	grid-row: 1 / -1;
+	padding: 0 clamp(1.5rem, 3.5vw, 4.5rem);
+	position: sticky;
+	top: calc(100vh - 3.25rem);
+}
+
+:root .s-nav a {
+	color: var(--field-text);
+	font-size: 0.9375rem;
+	padding-block: 0.25rem;
+	text-decoration: none;
+}
+
+:root .s-nav a:hover {
+	color: var(--field-ink);
+}
+
+:root .s-nav a[aria-current] {
+	box-shadow: 0 2px 0 currentColor;
+	color: var(--field-ink);
+	font-weight: 600;
+}
+
+:root .s-pane .d-code {
+	font-size: clamp(0.875rem, 1.3vw, 1.25rem);
+	line-height: 1.7;
+	margin-inline: -0.5rem;
+	padding-inline: 0.5rem;
+}
+
+:root .s-pane .d-line {
+	display: block;
+}
+
+:root .s-label {
+	color: var(--field-ink);
+	font-size: 1.1875rem;
+	font-weight: 600;
+	margin-bottom: 1rem;
+}
+
+:root :is(.d-managers, .s-tabs) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+
+:root :is(.d-managers, .s-tabs) button {
+	border: 1px solid var(--field-line);
+	border-radius: var(--radius-small);
+	color: var(--field-text);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	padding: 0.25rem 0.75rem;
+}
+
+:root :is(.d-managers, .s-tabs) button:hover {
+	border-color: currentColor;
+	color: var(--field-ink);
+}
+
+:root :is(.d-managers, .s-tabs) button[aria-selected="true"] {
+	background: var(--field-ink);
+	border-color: var(--field-ink);
+	color: var(--field);
+	font-weight: 600;
+}
+
+:root .s-huge {
+	margin-top: 1.5rem;
+}
+
+:root .s-huge .d-command {
+	color: var(--field-ink);
+	display: block;
+	font-size: clamp(1.5rem, 3.6vw, 4rem);
+	font-variant-ligatures: none;
+	font-weight: 500;
+	letter-spacing: -0.06em;
+	line-height: 1.2;
+	overflow-wrap: break-word;
+}
+
+:root .s-copy,
+:root .s-fixes button {
+	background: var(--field-ink);
+	border-radius: var(--radius-button);
+	color: var(--field);
+	font-weight: 600;
+	margin-top: 2rem;
+	min-width: 6rem;
+	padding: 0.5rem 1.125rem;
+}
+
+:root [data-pane="install"] .d-command {
+	font-size: clamp(2rem, 5vw, 6.5rem);
+}
+
+:root .s-tabs + div {
+	margin-top: 0;
+}
+
+:root .s-pane [role="tabpanel"] {
+	min-height: 32rem;
+	padding-top: 1.75rem;
+}
+
+:root .s-note {
+	color: var(--field-text);
+	margin-top: 1rem;
+}
+
+:root .s-found {
+	border-top: 1px solid var(--field-line);
+	color: var(--field-ink);
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	margin-top: 2.5rem;
+	padding-top: 1.75rem;
+}
+
+:root .s-found p + p {
+	margin-top: 0.5rem;
+}
+
+:root .s-found p:first-child {
+	font-weight: 600;
+}
+
+:root .s-found :is(span, p:last-child) {
+	color: var(--field-text);
+}
+
+:root .s-pane a {
+	color: var(--field-ink);
+	font-weight: 600;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	white-space: nowrap;
+}
+
+:root [data-pane="read"] .d-code {
+	font-size: clamp(1rem, 1.75vw, 1.75rem);
+	line-height: 1.6;
+}
+
+:root .s-report {
+	margin-top: 1.75rem;
+	max-width: 40rem;
+}
+
+:root .s-report p {
+	font-size: 1rem;
+	line-height: 1.5;
+}
+
+:root .s-report p + p {
+	margin-top: 0.625rem;
+}
+
+:root .s-report .s-message {
+	color: var(--field-ink);
+	font-size: clamp(1.25rem, 1.75vw, 1.625rem);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+}
+
+:root .s-report .s-message + p {
+	margin-top: 1rem;
+}
+
+:root .s-report b {
+	color: var(--field-ink);
+	font-weight: 600;
+}
+
+:root .s-fixes {
+	border-top: 1px solid var(--field-line);
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+}
+
+:root .s-fixes .d-code {
+	display: block;
+	font-size: clamp(0.8125rem, 1.32vw, 1.375rem);
+	letter-spacing: -0.02em;
+	overflow-y: hidden;
+	padding-block: 0.625rem;
+}
+
+:root .d-after,
+:root [data-fixed] .d-before,
+:root .s-fixes button span:last-child,
+:root [data-fixed] button span:first-child {
+	display: none;
+}
+
+:root [data-fixed] .d-after {
+	background: var(--good-soft);
+	border-radius: 0.2em;
+	box-shadow: 0 0 0 0.25em var(--good-soft);
+	display: inline;
+}
+
+:root [data-fixed] button span:last-child {
+	display: inline;
+}
+
+/* The end */
+
+:root .s-end {
+	padding: clamp(5rem, 14vh, 9rem) var(--gutter) 2rem;
+}
+
+:root .s-end h2 {
+	font-size: clamp(3rem, 8.6vw, 9.5rem);
+	font-weight: 600;
+	letter-spacing: -0.055em;
+	line-height: 0.95;
+}
+
+:root .s-plugins {
+	column-gap: 2rem;
+	columns: 4 12rem;
+	margin-top: clamp(2.5rem, 7vh, 4.5rem);
+}
+
+:root .s-plugins a {
+	color: var(--ink);
+	display: block;
+	font-size: 1.375rem;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	padding-block: 0.25rem;
+	text-decoration: none;
+}
+
+:root .s-plugins a:hover {
+	color: var(--accent);
+}
+
+:root .s-plugins b {
+	color: var(--muted);
+	font-size: 1rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+:root .s-people {
+	border-top: 1px solid var(--line-strong);
+	display: grid;
+	gap: 1.5rem 4rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-top: clamp(4rem, 10vh, 6rem);
+	padding-top: 1.75rem;
+}
+
+:root .s-people p {
+	max-width: 36rem;
+}
+
+@media (width < 56rem) {
+	:root .s-story {
+		display: block;
+	}
+
+	:root :is(.s-story::before, .s-nav) {
+		display: none;
+	}
+
+	:root .s-step {
+		display: block;
+	}
+
+	:root .s-words {
+		min-height: 0 !important;
+		padding: 4rem var(--gutter) 2rem;
+	}
+
+	:root .s-step:first-child .s-words {
+		padding-top: 2.5rem;
+	}
+
+	:root .s-pane {
+		background: var(--field);
+		height: auto;
+		opacity: 1;
+		padding: 2rem var(--gutter);
+		position: static;
+		transform: none;
+		visibility: visible;
+	}
+
+	:root .s-pane [role="tabpanel"] {
+		min-height: 0;
+	}
+
+	:root .s-pane .s-huge .d-command {
+		font-size: min(7.6vw, 2.5rem);
+	}
+
+	:root .s-pane a {
+		white-space: normal;
+	}
+
+	:root .s-people {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (height < 46rem) and (width >= 56rem) {
+	:root .s-pane .d-code {
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+
+	:root .s-pane [role="tabpanel"] {
+		min-height: 0;
+	}
+}
+
+/* Rules: Examples stay pinned at the right, and the list of contents becomes a bar over the text. */
+
+:root .sl-markdown-content .details {
+	border-block: 1px solid var(--line);
+	display: grid;
+	gap: 0.125rem 1.25rem;
+	grid-template-columns: max-content minmax(0, 1fr);
+	margin-top: 1.5rem;
+	padding-block: 0.75rem;
+}
+
+:root .sl-markdown-content .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .sl-markdown-content .details dt::after {
+	content: "";
+}
+
+:root .sl-markdown-content .details dd {
+	display: flex;
+	flex-wrap: wrap;
+	font-weight: 600;
+	gap: 0 0.875rem;
+}
+
+:root .d-messages {
+	padding: 0.25rem 1.125rem 0.5rem;
+}
+
+:root [data-verdict="bad"] .d-message {
+	color: var(--said, var(--bad));
+}
+
+:root[data-theme="light"] .d-message {
+	--said: #a01c08;
+}
+
+@media (width >= 72rem) {
+	:root:not([data-ready-pinned-story]) dl.details ~ starlight-tabs {
+		visibility: hidden;
+	}
+
+	:root[data-pinned] {
+		--sl-content-inline-start: 15.5rem;
+		--sl-content-pad-x: 2.5rem;
+		--sl-mobile-toc-height: 2.75rem;
+		--sl-sidebar-width: 15.5rem;
+		--pinned: clamp(29rem, 41vw, 60rem);
+
+		/* The site stops growing and centers itself at 88rem, and the examples carry on to the window's edge. */
+		--beside: max(0px, (100vw - 88rem) / 2);
+	}
+
+	:root[data-pinned] .right-sidebar-container {
+		flex: none;
+		width: calc(var(--pinned) - var(--beside));
+
+		/* It holds the bar of contents too, which goes over the text. */
+		z-index: 2;
+	}
+
+	:root[data-pinned] .right-sidebar {
+		background: var(--field);
+		border: 0;
+		inset-block: var(--sl-nav-height) 0;
+		height: auto;
+		inset-inline-end: 0;
+		padding: 0;
+		scrollbar-width: thin;
+		width: var(--pinned);
+	}
+
+	:root[data-pinned] .right-sidebar .right-sidebar-panel {
+		display: none;
+	}
+
+	:root[data-pinned] :is(.right-sidebar > div:has(mobile-starlight-toc)) {
+		display: block;
+	}
+
+	:root[data-pinned] mobile-starlight-toc nav {
+		border: 0;
+		inset-inline: calc(var(--sl-content-inline-start) + var(--beside)) var(--pinned);
+		padding-inline: calc(var(--sl-content-pad-x) - 0.5rem);
+		width: auto;
+	}
+
+	:root[data-pinned] mobile-starlight-toc summary {
+		padding-inline: 0.5rem;
+	}
+
+	:root[data-pinned] .main-pane {
+		min-width: 0;
+		width: calc(100% - var(--pinned) + var(--beside));
+	}
+
+	:root[data-pinned] .main-pane .sl-container {
+		margin-inline: 0 auto;
+		max-width: 42rem;
+	}
+
+	.s-pinned {
+		color: var(--field-text);
+		font-size: 1rem;
+		padding: 1.625rem 2rem 3rem;
+	}
+
+	:root .s-pinned.sl-markdown-content :is(h2, h3, h4):not(:where(.not-content *)) {
+		color: var(--field-ink);
+	}
+
+	:root .s-pinned h2 {
+		font-size: 1.375rem;
+	}
+
+	:root .s-pinned .sl-heading-wrapper.level-h3 h3 {
+		font-size: 1.0625rem;
+	}
+
+	:root .s-pinned .sl-markdown-content .sl-heading-wrapper.level-h3:not(:first-child) {
+		margin-top: 2rem;
+	}
+
+	:root .s-pinned.sl-markdown-content a:not(:where(.not-content *)) {
+		color: var(--field-ink);
+	}
+
+	:root .s-pinned code:not(:where(.not-content *)) {
+		background: var(--field-solid);
+		color: var(--field-ink);
+	}
+
+	:root .s-pinned .tablist-wrapper ul {
+		border-color: var(--field-line);
+	}
+
+	:root .s-pinned .tab > [role="tab"] {
+		color: var(--field-text);
+		padding-inline: 0;
+	}
+
+	:root .s-pinned .tab {
+		margin-inline-end: 1.5rem;
+	}
+
+	:root .s-pinned .tab > [role="tab"][aria-selected="true"] {
+		box-shadow: 0 2px 0 var(--field-ink);
+		color: var(--field-ink);
+	}
+
+	:root .s-pinned .expressive-code {
+		--code-pad-inline: 0rem;
+		--code-surface: var(--field);
+		--ec-codeBg: var(--field);
+		margin: 0;
+	}
+
+	:root .s-pinned [role="tabpanel"] .expressive-code + .expressive-code {
+		border-top: 1px solid var(--field-line);
+		margin: 0;
+	}
+
+	:root .s-pinned .d-messages {
+		padding: 0 0 0.875rem;
+	}
+
+	:root .s-pinned .starlight-aside {
+		background: var(--field-solid);
+		color: var(--field-ink);
+	}
+}

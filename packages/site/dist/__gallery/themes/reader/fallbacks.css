@@ -1,0 +1,28 @@
+/* Written by kits/docs/fallbacks.py */
+@font-face {
+	ascent-override: 112.0%;
+	descent-override: 28.0%;
+	font-family: "Literata Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 107.2%;
+	src: local("Georgia");
+}
+@font-face {
+	ascent-override: 125.3%;
+	descent-override: 31.3%;
+	font-family: "Literata Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 95.7%;
+	src: local("Georgia Bold");
+}
+@font-face {
+	ascent-override: 98.6%;
+	descent-override: 29.6%;
+	font-family: "Hedvig Letters Sans Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 101.4%;
+	src: local("Arial");
+}

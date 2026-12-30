@@ -1,0 +1,390 @@
+@import "./fonts.css";
+@import "./fallbacks.css";
+@import "../../kits/docs/base.css";
+
+/*
+ * Side Facts. Prose in the middle, facts at the side. A rule's page opens straight into what it does and why,
+ * and everything you'd look up (plugin, presets, options, names in other linters) is a sheet on the right.
+ *
+ * Type: Source Serif 4 600 for titles, Source Sans 3 at 17px to read. The serif stays roman and upright.
+ * Color: soft white and slate; brick for links. Dark mode is slate too, lighter than most.
+ * Space: ordinary docs columns, 15 / 42 / 17rem, with the facts wider than contents usually are.
+ * Shape: barely rounded. Facts are ruled like a table; code sits on slate tint.
+ */
+
+:root:root {
+	--page: light-dark(#fafbfc, #1b222d);
+	--panel: light-dark(#eff2f6, #242d3a);
+	--raised: light-dark(#ffffff, #28323f);
+	--line: light-dark(#dce2ea, #343f4f);
+	--line-strong: light-dark(#b3becc, #55637a);
+	--ink: light-dark(#1e293b, #eef2f7);
+	--text: light-dark(#3b485b, #c4cdda);
+	--muted: light-dark(#5d6b80, #98a5b8);
+	--accent: light-dark(#a2392a, #f0907c);
+	--link: light-dark(#a2392a, #f29d8b);
+	--fill: light-dark(#1e293b, #eef2f7);
+	--on-fill: light-dark(#ffffff, #1b222d);
+	--tint: light-dark(#e6ebf1, #2d3848);
+	--bad: light-dark(#a2392a, #f0907c);
+	--bad-tint: light-dark(#f7ebe8, #3a2b30);
+	--good: light-dark(#2c6a4f, #86cfa9);
+	--good-tint: light-dark(#e9f2ee, #24372f);
+	--s-keyword: light-dark(#a2392a, #f29d8b);
+	--s-string: light-dark(#2c6a4f, #92d4b1);
+	--s-name: light-dark(#1e293b, #eef2f7);
+	--s-type: light-dark(#345b92, #a3c3f0);
+	--s-value: light-dark(#855600, #e3ba70);
+	--s-mark: light-dark(#5d6b80, #98a5b8);
+	--s-comment: light-dark(#5d6b80, #98a5b8);
+	--radius: 3px;
+	--logo: url("/__gallery/themes/side-facts/logo-light.svg");
+
+	--sl-font: "Source Sans 3", "Source Sans 3 Fallback", "Source Sans Pro", "Segoe UI", sans-serif;
+	--flint-font-display: "Source Serif 4", "Source Serif 4 Fallback", "Source Serif Pro", Georgia, serif;
+	--display-weight: 600;
+	--display-tracking: -0.015em;
+	--reading: 1.0625rem;
+	--measure: 42rem;
+	--h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+	--h2: 1.75rem;
+	--h3: 1.3125rem;
+
+	--sl-line-height: 1.6;
+	--sl-nav-height: 4rem;
+	--sl-sidebar-width: 14rem;
+	--sl-content-width: 42rem;
+	--sl-content-pad-x: 1.25rem;
+	--flint-frame-width: 82rem;
+	--toc: 17.5rem;
+}
+
+:root[data-theme="dark"][data-theme] {
+	--logo: url("/__gallery/themes/side-facts/logo-dark.svg");
+}
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-content-pad-x: 2.5rem;
+	}
+}
+
+:root .site-title {
+	font-size: 1.4375rem;
+	font-weight: 600;
+}
+
+/* The facts */
+
+:root .facts {
+	border-block-start: 2px solid var(--ink);
+	font-size: 0.9375rem;
+	line-height: 1.45;
+	margin: 0 0 2rem;
+}
+
+:root .facts > div {
+	border-block-end: 1px solid var(--line);
+	column-gap: 1rem;
+	display: grid;
+	grid-template-columns: 5.75rem minmax(0, 1fr);
+	margin: 0;
+	padding-block: 0.55rem;
+}
+
+:root .facts :is(dt, dd) {
+	margin: 0;
+}
+
+:root .facts dt {
+	color: var(--muted);
+}
+
+:root .facts dd {
+	color: var(--ink);
+	overflow-wrap: anywhere;
+}
+
+:root .facts dd a {
+	color: var(--ink);
+	display: block;
+	font-size: inherit;
+	line-height: inherit;
+	margin: 0;
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-underline-offset: 0.2em;
+}
+
+:root .facts dd a + a {
+	margin-block-start: 0.2rem;
+}
+
+:root .facts dd a:hover {
+	color: var(--link);
+	text-decoration-color: currentColor;
+}
+
+@media (width >= 72rem) {
+	:root main dl.details {
+		display: none;
+	}
+
+	/* They're in the facts. A link to them still shows them. */
+	:root .sl-markdown-content .in-facts:not(:target, :has(:target), :has(:target) + .in-facts),
+	:root starlight-toc .in-facts {
+		display: none;
+	}
+
+	:root:not([data-kit]):has(main dl.details) .right-sidebar-panel {
+		visibility: hidden;
+	}
+
+	:root .right-sidebar-panel {
+		padding-inline: 0.5rem 1.5rem;
+	}
+}
+
+@media (width < 72rem) {
+	:root main dl.details {
+		border-block-end: 1px solid var(--line);
+		margin-block: 1.25rem 1.5rem;
+		padding-block-end: 1.25rem;
+	}
+}
+
+/* The first words of the page, not a subtitle. */
+:root .sl-markdown-content .lede {
+	font-size: 1.1875em;
+}
+
+/* All of a tab's examples are one panel, with a line between them. */
+:root .sl-markdown-content [role="tabpanel"] > .expressive-code + .expressive-code {
+	margin-block-start: 0;
+}
+
+:root [role="tabpanel"] > .expressive-code {
+	--ec-brdRad: 0px;
+	--ec-brdWd: 0px;
+	background: var(--panel);
+}
+
+:root [role="tabpanel"] > .expressive-code + .expressive-code .frame::before {
+	border-block-start: 1px solid var(--line-strong);
+	content: "";
+	inset: 0 1rem auto;
+	opacity: 0.55;
+	position: absolute;
+	z-index: 1;
+}
+
+:root starlight-tabs .tablist-wrapper ul {
+	border: 0;
+}
+
+:root [role="tabpanel"]:not([hidden]) {
+	margin-block-start: 0.5rem;
+}
+
+:root .expressive-code {
+	--ec-brdCol: transparent;
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-edTabBarBrdCol: transparent;
+}
+
+:root .starlight-sidebar-topics .starlight-sidebar-topics-icon svg {
+	block-size: 1.0625rem;
+	inline-size: 1.0625rem;
+}
+
+:root #starlight__sidebar [aria-current="page"] {
+	background: none;
+	color: var(--link);
+}
+
+/* Homepage: the site's index, in two columns */
+
+:root .home {
+	font-size: var(--reading);
+	margin-inline: auto;
+	max-inline-size: var(--flint-frame-width);
+	padding-inline: var(--sl-nav-pad-x);
+}
+
+:root .home .hero,
+:root .home .index {
+	display: grid;
+	gap: 1.5rem 5rem;
+}
+
+:root .home .hero {
+	border-block-end: 2px solid var(--ink);
+	padding-block: 3rem 2.75rem;
+}
+
+:root .home h1 {
+	font-size: clamp(2.25rem, 1.5rem + 2.7vw, 3.375rem);
+	line-height: 1.08;
+}
+
+:root .home .tagline {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	margin-block-end: 1.25rem;
+}
+
+:root .home .install-command {
+	inline-size: 100%;
+}
+
+:root .home .note {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	margin-block-start: 0.75rem;
+}
+
+:root .home section {
+	padding-block: 2.25rem 0;
+}
+
+:root .home h2 {
+	font-size: 1.625rem;
+	line-height: 1.15;
+}
+
+:root .home h2 + p {
+	margin-block-start: 0.5rem;
+}
+
+:root .home p a + a {
+	margin-inline-start: 1.25rem;
+}
+
+:root .home .output {
+	margin-block: 1.25rem;
+}
+
+:root .home section > div:not([class]) {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0 1.25rem;
+	grid-template-columns: 10.5rem minmax(0, 1fr);
+	padding-block: 0.7rem;
+}
+
+:root .home h2 + p + div:not([class]) {
+	margin-block-start: 1.1rem;
+}
+
+:root .home section > div > h3 {
+	font-family: var(--sl-font);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	line-height: 1.6;
+}
+
+:root .home .index h3:has(a) {
+	font-family: var(--sl-font);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	margin-block: 1.25rem 0.35rem;
+}
+
+:root .home .index h3 a {
+	color: inherit;
+	text-decoration: none;
+}
+
+:root .home .index h3 a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+:root .home .key {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	margin-block-start: 0.6rem;
+}
+
+:root .home :is(.pages, .tally) li {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0 1.25rem;
+	line-height: 1.45;
+	margin: 0;
+	padding-block: 0.4rem;
+}
+
+:root .home .pages {
+	margin-block-start: 0.9rem;
+}
+
+:root .home .pages li {
+	grid-template-columns: 7.5rem minmax(0, 1fr);
+}
+
+:root .home .tally li {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+:root .home h2 + .tally {
+	margin-block-start: 0.9rem;
+}
+
+:root .home :is(.pages, .tally) a {
+	color: var(--link);
+	text-decoration: none;
+}
+
+:root .home :is(.pages, .tally) a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+:root .home :is(.pages, .tally) span {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+}
+
+:root .home .sponsor-list {
+	margin-block: 1.1rem;
+}
+
+:root .home .sponsor-list + p {
+	font-size: 0.9375rem;
+}
+
+:root .home section p + p {
+	margin-block-start: 0.75rem;
+}
+
+:root .home .last {
+	margin-block-start: 3rem;
+}
+
+@media (width >= 58rem) {
+	:root .home .hero {
+		align-items: end;
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	}
+
+	:root .home .index {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	}
+}
+
+@media (width < 36rem) {
+	:root .home section > div:not([class]) {
+		display: block;
+	}
+}
+
+:root .home p > a:only-child,
+:root .home p a:has(+ a),
+:root .home p a + a {
+	white-space: nowrap;
+}

@@ -1,0 +1,742 @@
+@import "./fonts.css";
+@import "../../kits/glow/base.css";
+@import "../../kits/glow/nav-left.css";
+/*
+Painted Field. Each section's sample lies on a big field of paint, brushed in two close colors and lit from the side. Around it there's nothing but plain page.
+Type: Radio Canada Big throughout, medium weight, set calmly.
+Palette: dark brown on white. The paint is chalk by day: terracotta, sage, slate, straw. By night the same four are deep and dusky.
+Spacing: a third of the page is empty on purpose. Shape: the paint has hard edges and the paper on it has soft corners.
+*/
+
+:root {
+	--page: #17110e;
+	--surface: #221a16;
+	--raised: #211915;
+	--ink: #f5ebe2;
+	--text: #cbbcb0;
+	--muted: #a39387;
+	--line: #352a24;
+	--line-strong: #62524a;
+	--accent: #f0a786;
+	--accent-soft: #43261b;
+	--button: #f2dfca;
+	--button-hover: #fff3e6;
+	--button-text: #2b1810;
+	--bad: #ff9d86;
+	--good: #a5cfae;
+	--code: #efe4da;
+	--code-keyword: #f0a786;
+	--code-string: #a5cfae;
+	--code-function: #a6c4e6;
+	--code-type: #e6c983;
+	--code-constant: #a5cfae;
+	--code-comment: #a39387;
+	--code-quiet: #a39387;
+	--mark: url("/__gallery/themes/painted-field/logo-dark.svg");
+
+	--sans: "Radio Canada Big", "Helvetica Neue", Arial, sans-serif;
+	--display: var(--sans);
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--radius: 10px;
+	--radius-small: 8px;
+	--radius-button: 8px;
+	--weight-heading: 500;
+	--weight-title: 500;
+	--tracking-heading: -0.025em;
+	--tracking-title: -0.04em;
+	--sl-text-h1: 3.25rem;
+	--sl-text-h2: 1.75rem;
+
+	/* The paint's two colors, by hue, on rule pages. */
+	--hue: 45;
+	--rich: 1;
+	--under: oklch(0.27 calc(0.055 * var(--rich)) var(--hue));
+	--over: oklch(0.42 calc(0.075 * var(--rich)) calc(var(--hue) + 14));
+	--lift: 0 2px 4px rgb(0 0 0 / 30%), 0 24px 56px rgb(0 0 0 / 38%);
+}
+
+:root[data-theme="light"] {
+	--page: #ffffff;
+	--surface: #f8f3ee;
+	--raised: #ffffff;
+	--ink: #3a2419;
+	--text: #644d40;
+	--muted: #7a6356;
+	--line: #ece2d9;
+	--line-strong: #c8b5a7;
+	--accent: #9a4326;
+	--accent-soft: #f8e4d8;
+	--button: #3a2419;
+	--button-hover: #573a2c;
+	--button-text: #ffffff;
+	--bad: #ad2f1c;
+	--good: #38694a;
+	--code: #3a2419;
+	--code-keyword: #9a4326;
+	--code-string: #38694a;
+	--code-function: #2f5f94;
+	--code-type: #7d5a0c;
+	--code-constant: #38694a;
+	--code-comment: #7a6356;
+	--code-quiet: #7a6356;
+	--mark: url("/__gallery/themes/painted-field/logo-light.svg");
+	--under: oklch(0.8 calc(0.065 * var(--rich)) var(--hue));
+	--over: oklch(0.915 calc(0.032 * var(--rich)) calc(var(--hue) + 18));
+	--lift: 0 1px 2px rgb(58 36 25 / 12%), 0 22px 48px rgb(58 36 25 / 20%);
+}
+
+/* The paint: one flat color, a second brushed over it, and the light catching the ridges. */
+.k-paint {
+	background: var(--under);
+	isolation: isolate;
+	position: relative;
+}
+
+:root .k-paint::before,
+:root .k-paint::after {
+	content: "";
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+	z-index: -1;
+}
+
+:root .k-paint::before {
+	background: var(--over);
+	mask: var(--tone) center / cover;
+	mask-mode: luminance;
+}
+
+:root .k-paint::after {
+	background: var(--relief) center / cover;
+	mix-blend-mode: hard-light;
+	opacity: 0.78;
+}
+
+.k-paint-1 {
+	--over: #6a2f2c;
+	--relief: url("../../kits/glow/paint/relief-1.avif");
+	--tone: url("../../kits/glow/paint/tone-1.avif");
+	--under: #371a2a;
+}
+
+.k-paint-2 {
+	--over: #235349;
+	--relief: url("../../kits/glow/paint/relief-2.avif");
+	--tone: url("../../kits/glow/paint/tone-2.avif");
+	--under: #0f2b2c;
+}
+
+.k-paint-3 {
+	--over: #38486b;
+	--relief: url("../../kits/glow/paint/relief-3.avif");
+	--tone: url("../../kits/glow/paint/tone-3.avif");
+	--under: #171f38;
+}
+
+.k-paint-4 {
+	--over: #6d4d1f;
+	--relief: url("../../kits/glow/paint/relief-2.avif");
+	--tone: url("../../kits/glow/paint/tone-1.avif");
+	--under: #38260f;
+}
+
+:root[data-theme="light"] .k-paint-1 {
+	--over: #f2dfca;
+	--under: #efbfa6;
+}
+
+:root[data-theme="light"] .k-paint-2 {
+	--over: #dde6d2;
+	--under: #a9c8bb;
+}
+
+:root[data-theme="light"] .k-paint-3 {
+	--over: #dfe1e4;
+	--under: #a9bdd6;
+}
+
+:root[data-theme="light"] .k-paint-4 {
+	--over: #f4e8c6;
+	--under: #e5c47c;
+}
+
+/* Homepage */
+
+.k-home {
+	overflow-x: clip;
+}
+
+.k-hero {
+	padding-block: 9.5rem 0;
+}
+
+.k-top {
+	align-items: end;
+	display: grid;
+	gap: 2rem 5rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 29rem);
+}
+
+.k-hero h1 {
+	font-size: clamp(2.75rem, 5vw, 4.5rem);
+	font-weight: 500;
+	letter-spacing: -0.05em;
+	line-height: 1.02;
+}
+
+.k-hero .k-copy {
+	display: grid;
+	gap: 1.25rem;
+	justify-items: start;
+}
+
+.k-hero .k-paint {
+	align-content: center;
+	display: grid;
+	margin-block-start: 4rem;
+	margin-inline: calc(-1 * var(--bleed));
+	min-height: 42rem;
+	padding: 4rem 1.5rem;
+}
+
+.k-home {
+	--bleed: min(9rem, max(1.5rem, (100vw - var(--wide)) / 2) - 1.5rem);
+}
+
+.k-home .k-banner {
+	margin-block-start: 1rem;
+}
+
+.k-home :is(.k-panel, .k-report) {
+	background: var(--raised);
+	border-radius: var(--radius);
+	box-shadow: var(--lift);
+	padding: 2.25rem 2.5rem;
+}
+
+.k-home .k-paint > * {
+	min-width: 0;
+}
+
+.k-home .k-report {
+	justify-self: center;
+	max-width: 43rem;
+	padding: 2.75rem 3rem;
+}
+
+.k-home :is(.k-report-file, .k-report-end, .k-panel figcaption) {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+.k-home .k-report-rule {
+	font-weight: 600;
+	margin-block-start: 1.5rem;
+}
+
+.k-home .k-report-message {
+	color: var(--ink);
+	font-size: 1.75rem;
+	font-weight: 500;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+	margin-block-start: 0.25rem;
+	text-wrap: balance;
+}
+
+.k-home .k-report-code {
+	display: flex;
+	font-size: 1.125rem;
+	gap: 1.5rem;
+	margin-block: 1.5rem;
+}
+
+.k-report-line {
+	color: var(--muted);
+	line-height: 1.9;
+}
+
+.k-home .k-report-more {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.k-home .k-report-more b {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.k-home .k-report-end {
+	margin-block-start: 1.5rem;
+}
+
+.k-home h2 {
+	font-size: clamp(2.125rem, 3.8vw, 3.25rem);
+	font-weight: 500;
+	letter-spacing: -0.045em;
+	line-height: 1.06;
+}
+
+.k-home .k-try {
+	display: grid;
+	gap: 1.5rem 5rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+	padding-block: 10rem;
+}
+
+.k-home :is(.k-try, .k-gather) p {
+	font-size: 1.25rem;
+	line-height: 1.55;
+}
+
+/* The paint runs off the window on alternate sides. */
+.k-row {
+	align-items: center;
+	display: grid;
+	gap: 6rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+}
+
+.k-row .k-paint {
+	align-content: center;
+	display: grid;
+	margin-inline-end: calc(-1 * max(1.5rem, (100vw - var(--wide)) / 2));
+	min-height: 40rem;
+	padding: 4rem max(4.5rem, (100vw - var(--wide)) / 2) 4rem 4.5rem;
+}
+
+.k-row-back {
+	grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+	margin-block-start: 9rem;
+}
+
+.k-row-back .k-paint {
+	margin-inline: calc(-1 * max(1.5rem, (100vw - var(--wide)) / 2)) 0;
+	order: -1;
+	padding-inline: max(4.5rem, (100vw - var(--wide)) / 2) 4.5rem;
+}
+
+.k-row-back .k-panel {
+	justify-self: end;
+	width: min(100%, 38rem);
+}
+
+.k-row h2 {
+	font-size: clamp(2rem, 3.2vw, 2.75rem);
+}
+
+.k-row .k-words > h2 + p {
+	margin-block-start: 1rem;
+}
+
+.k-row h3 {
+	font-size: 1.375rem;
+	letter-spacing: -0.03em;
+	line-height: 1.2;
+	margin-block: 2.75rem 0.5rem;
+}
+
+.k-panel .k-code {
+	font-size: 1.0625rem;
+	line-height: 1.75;
+	margin-block-start: 1.25rem;
+}
+
+.k-home .k-panel .k-message {
+	color: var(--bad);
+	margin-block-start: 1.25rem;
+}
+
+/* Rules */
+.k-rules {
+	padding-block: 11rem 9rem;
+}
+
+.k-rules .k-words {
+	display: grid;
+	gap: 1.25rem 5rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+}
+
+.k-rules .k-words h2 {
+	grid-row: 1 / span 2;
+}
+
+.k-rules .k-paint {
+	margin-block-start: 4rem;
+	margin-inline: calc(-1 * max(1.5rem, (100vw - var(--wide)) / 2));
+	padding: 5rem max(1.5rem, (100vw - 66rem) / 2);
+}
+
+.k-home .k-rules .k-panel {
+	column-gap: 4rem;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: 2.5rem 3rem;
+}
+
+.k-rules li {
+	padding-block: 1rem;
+}
+
+.k-rules li a {
+	color: var(--ink) !important;
+	font-size: 1.1875rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	text-decoration: none;
+}
+
+.k-rules li a:hover {
+	text-decoration: underline;
+}
+
+.k-home .k-rules li p {
+	font-size: 1rem;
+	line-height: 1.5;
+	margin-block-start: 0.125rem;
+}
+
+.k-gather {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: center;
+	padding-block: 2rem 9rem;
+	text-align: center;
+}
+
+.k-gather h2 {
+	font-size: clamp(2.75rem, 5vw, 4.5rem);
+}
+
+.k-gather p {
+	max-width: 32rem;
+}
+
+.k-home .k-sponsors {
+	align-items: center;
+	border-top: 1px solid var(--line);
+	display: grid;
+	gap: 1.5rem 3rem;
+	grid-template-columns: 1fr auto auto;
+	margin-inline: var(--edge);
+	padding: 2.5rem 0;
+}
+
+.k-home .k-sponsors h2 {
+	font-size: 1.1875rem;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+}
+
+@media (width < 64rem) {
+	.k-hero {
+		padding-block: 6.5rem 0;
+	}
+
+	.k-top,
+	.k-home .k-try,
+	.k-row,
+	.k-row-back,
+	.k-rules .k-words,
+	.k-home .k-rules .k-panel,
+	.k-home .k-sponsors {
+		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.k-home .k-rules .k-panel {
+		gap: 0;
+		padding: 1rem 1.25rem;
+	}
+
+	.k-hero .k-paint {
+		margin-block-start: 2.5rem;
+		margin-inline: -1.25rem;
+	}
+
+	.k-hero .k-paint,
+	.k-row .k-paint,
+	.k-rules .k-paint {
+		min-height: 0;
+		padding: 3rem 1.25rem;
+	}
+
+	.k-row .k-paint {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.k-row .k-paint,
+	.k-rules .k-paint {
+		margin-inline: -1.25rem;
+	}
+
+	.k-row-back .k-paint {
+		order: 0;
+	}
+
+	.k-row .k-paint {
+		margin-block-start: 1rem;
+	}
+
+	.k-row-back {
+		margin-block-start: 4.5rem;
+	}
+
+	.k-home .k-try {
+		padding-block: 4.5rem;
+	}
+
+	.k-rules {
+		padding-block: 4.5rem;
+	}
+
+	.k-rules .k-paint {
+		margin-block-start: 2.5rem;
+	}
+
+	.k-home :is(.k-panel, .k-report) {
+		padding: 1.5rem 1.25rem;
+	}
+
+	.k-home .k-report-message {
+		font-size: 1.375rem;
+	}
+
+	.k-panel .k-code {
+		font-size: 0.8125rem;
+	}
+
+	.k-gather {
+		justify-items: start;
+		padding-block: 0 4rem;
+		text-align: start;
+	}
+}
+
+/* Every other page. A rule's two examples lie side by side on one painted band, in its plugin's color. */
+
+:root:has(link[rel="canonical"][href*="/rules/json/"]) { --hue: 250; --rich: 0.25; }
+:root:has(link[rel="canonical"][href*="/rules/md/"]) { --hue: 240; --rich: 0.3; }
+:root:has(link[rel="canonical"][href*="/rules/package-json/"]) { --hue: 320; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/ts/"]) { --hue: 255; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/yaml/"]) { --hue: 205; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/browser/"]) { --hue: 280; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/flint/"]) { --hue: 60; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/jsx/"]) { --hue: 92; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/node/"]) { --hue: 145; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/spelling/"]) { --hue: 25; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/astro/"]) { --hue: 358; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/changesets/"]) { --hue: 248; --rich: 0.8; }
+:root:has(link[rel="canonical"][href*="/rules/css/"]) { --hue: 305; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/next/"]) { --hue: 80; --rich: 0.15; }
+:root:has(link[rel="canonical"][href*="/rules/nuxt/"]) { --hue: 245; --rich: 0.5; }
+:root:has(link[rel="canonical"][href*="/rules/react/"]) { --hue: 222; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/solid/"]) { --hue: 258; --rich: 0.75; }
+:root:has(link[rel="canonical"][href*="/rules/svelte/"]) { --hue: 38; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/vitest/"]) { --hue: 120; --rich: 1; }
+:root:has(link[rel="canonical"][href*="/rules/vue/"]) { --hue: 162; --rich: 1; }
+
+:root:not([data-has-hero]) header.header {
+	border: 0;
+}
+
+:root .sidebar-pane {
+	background: none;
+}
+
+:root #starlight__sidebar .top-level ul li {
+	border: 0;
+}
+
+:root .main-frame {
+	overflow-x: clip;
+}
+
+/* A plugin's own page shows its flame on a swatch of its paint. */
+:root .plugin-top-main > svg {
+	background:
+		url("../../kits/glow/paint/relief-1.avif") center / 40rem auto,
+		linear-gradient(115deg, var(--under), var(--over));
+	background-blend-mode: hard-light;
+	box-sizing: content-box;
+	padding: 1.5rem 2rem;
+}
+
+:root .content-panel .k-title h1 {
+	font-size: clamp(2.5rem, 4.4vw, 4rem);
+	line-height: 1.04;
+	margin-top: 0;
+}
+
+:root .k-title .lede {
+	font-size: 1.3125rem;
+}
+
+:root .verdict {
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+:root starlight-tabs[data-stacked] {
+	--code-pad-block: 0.25rem;
+	--sl-text-code: 0.8125rem;
+	--code-pad-inline: 0rem;
+	--code-surface: transparent;
+	--relief: url("../../kits/glow/paint/relief-1.avif");
+	--sl-color-bg-inline-code: transparent;
+	--tone: url("../../kits/glow/paint/tone-1.avif");
+
+	/* The first color reaches past the column on both sides without making the page any wider. */
+	background: var(--under);
+	box-shadow: 0 0 0 100vmax var(--under);
+	clip-path: inset(0 -50vw 0 calc(-1 * var(--sl-content-pad-x)));
+	display: grid;
+	gap: 1.25rem;
+	isolation: isolate;
+	margin-block: 2.5rem 3.5rem;
+	padding-block: 2.5rem;
+	position: relative;
+}
+
+:root starlight-tabs[data-stacked]::before,
+:root starlight-tabs[data-stacked]::after {
+	content: "";
+	inset-block: 0;
+	inset-inline: calc(-1 * var(--sl-content-pad-x));
+	pointer-events: none;
+	position: absolute;
+}
+
+:root starlight-tabs[data-stacked]::before {
+	background: var(--over);
+	mask: var(--tone) center / cover;
+	mask-mode: luminance;
+	z-index: -2;
+}
+
+:root starlight-tabs[data-stacked]::after {
+	background: var(--relief) center / cover;
+	mix-blend-mode: hard-light;
+	opacity: 0.78;
+	z-index: -1;
+}
+
+:root starlight-tabs[data-stacked] > [role="group"] {
+	background: var(--raised);
+	border-radius: var(--radius);
+	box-shadow: var(--lift);
+	margin: 0;
+	min-width: 0;
+	padding: 1.5rem;
+}
+
+:root starlight-tabs[data-stacked] > [role="group"] > .expressive-code {
+	border-top: 1px solid var(--line);
+	margin-block: 1rem 0;
+	padding-block-start: 1rem;
+}
+
+:root starlight-tabs[data-stacked] .k-message {
+	margin-block: 0.375rem 0;
+}
+
+/* Tabs of anything else are plain words. */
+:root .tablist-wrapper ul {
+	border: 0;
+	gap: 1.5rem;
+}
+
+:root .tab > [role="tab"] {
+	padding: 0.375rem 0;
+}
+
+@media (width >= 72rem) {
+	:root main > .content-panel:first-of-type:has(.k-title) {
+		padding-block: 3.5rem 2.5rem;
+	}
+
+	:root[data-contents="title"] .k-title {
+		column-gap: 4rem;
+		display: grid;
+		grid-template-columns: minmax(0, 43rem) minmax(0, 13rem);
+		justify-content: space-between;
+	}
+
+	:root[data-contents="title"] .k-title h1 {
+		grid-column: 1 / -1;
+	}
+
+	:root[data-contents="title"] .k-title starlight-toc {
+		grid-column: 2;
+		grid-row: 2;
+		/* It hangs beside the first paragraphs instead of pushing them down. */
+		height: 0;
+		margin-top: 1.5rem;
+		position: relative;
+		z-index: 1;
+	}
+
+	:root .k-title starlight-toc h2 {
+		color: var(--ink);
+		font-family: var(--sans);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		letter-spacing: 0;
+		margin-block-end: 0.375rem;
+	}
+
+	:root .k-title starlight-toc ul {
+		list-style: none;
+		padding: 0;
+	}
+
+	:root .k-title starlight-toc ul ul {
+		display: none;
+	}
+
+	:root .k-title starlight-toc a {
+		color: var(--text);
+		display: block;
+		font-size: 0.9375rem;
+		line-height: 1.35;
+		padding: 0.25rem 0;
+		text-decoration: none;
+	}
+
+	:root .k-title starlight-toc a:hover {
+		color: var(--ink);
+		text-decoration: underline;
+	}
+
+	:root starlight-tabs[data-stacked] {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: calc(min(100vw, 88rem) - 18.75rem - 2 * var(--sl-content-pad-x));
+	}
+
+	:root starlight-tabs[data-stacked]::before,
+	:root starlight-tabs[data-stacked]::after {
+		inset-inline-end: -50vw;
+	}
+
+	:root starlight-tabs[data-stacked] > [role="group"] {
+		align-self: start;
+	}
+}
+
+@media (width < 50rem) {
+	:root starlight-tabs[data-stacked] {
+		padding-block: 1.25rem;
+	}
+
+	:root starlight-tabs[data-stacked]::before,
+	:root starlight-tabs[data-stacked]::after {
+		inset-inline: calc(-1 * var(--sl-content-pad-x));
+	}
+
+	:root starlight-tabs[data-stacked] > [role="group"] {
+		padding: 1.25rem;
+	}
+}

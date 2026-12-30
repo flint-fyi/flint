@@ -1,0 +1,918 @@
+@import "./fonts.css";
+@import "../../kits/museum/base.css";
+/*
+A museum's drawer of stone tools, lined in blue. Every tool is drawn as archaeologists draw them, in ink, from a stone that was knapped in code.
+Type: Libertinus Serif for everything, small and exact, with large headings. Sometype Mono for code only.
+Palette: pale blue lining, white labels and blue-black ink by day. Deep blue lining, lighter blue labels and pale ink by night. Vermilion only for what's wrong.
+Spacing: trays share their walls, so the page is one grid from edge to edge. Each page's label sits at its top left.
+Shape: square trays sunk between thin walls, and labels ruled twice around the edge.
+*/
+:root {
+	color-scheme: dark;
+	--page: #10233c;
+	--card: #0c1c31;
+	--wash: #1b3454;
+	--ink: #f0f6fc;
+	--text: #cfdceb;
+	--muted: #9db3cb;
+	--line: #2c4a6d;
+	--edge: #6d8bab;
+	--brand: #a5cffa;
+	--brand-wash: #234a73;
+	--button: #e8f0f8;
+	--button-text: #10233c;
+	--button-hover: #ffffff;
+	--bad: #ff9a83;
+	--bad-wash: #4a2230;
+	--good: #9bd8c4;
+	--good-wash: #17413f;
+	--warn: #ecd08c;
+	--syn-plain: #dfe9f4;
+	--syn-key: #a5cffa;
+	--syn-name: #f0f6fc;
+	--syn-string: #a3dcc9;
+	--syn-type: #cbc6f7;
+	--syn-number: #edca95;
+	--syn-punct: #98adc5;
+	--syn-comment: #93a9c1;
+	--label: #1c3757;
+	--rule: #6d8bab;
+	--wall: #35577d;
+	--wall-light: #4d7199;
+	--lining: #10233c;
+	--sunk: inset 0 4px 10px rgb(0 8 22 / 60%), inset 0 0 2px rgb(0 8 22 / 80%);
+	--lift: 0 2px 5px rgb(0 8 22 / 45%);
+	--drawn: #e8f0f8;
+	--logo: url("/__gallery/themes/specimen-drawer/logo-dark.svg");
+	--font-text: "Libertinus Serif", "Times New Roman", serif;
+	--font-head: "Libertinus Serif", "Times New Roman", serif;
+	--font-code: "Sometype Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 600;
+	--head-track: -0.012em;
+	--round: 0px;
+	--round-small: 0px;
+	--gap: 6px;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #d3e3f0;
+	--card: #e9f2f9;
+	--wash: #bfd5e7;
+	--ink: #0f1a2a;
+	--text: #26364a;
+	--muted: #465b73;
+	--line: #a9c3d9;
+	--edge: #64819d;
+	--brand: #0b4a80;
+	--brand-wash: #abcdea;
+	--button: #14263d;
+	--button-text: #ffffff;
+	--button-hover: #0b4a80;
+	--bad: #b3230f;
+	--bad-wash: #ffe1da;
+	--good: #0f5c4b;
+	--good-wash: #cfeae3;
+	--warn: #6b4a00;
+	--syn-plain: #1c2b3e;
+	--syn-key: #0b4a80;
+	--syn-name: #0f1a2a;
+	--syn-string: #0f5c4b;
+	--syn-type: #46409a;
+	--syn-number: #7c4000;
+	--syn-punct: #4a5f77;
+	--syn-comment: #4c6179;
+	--label: #fcfeff;
+	--rule: #7f9bb5;
+	--wall: #eaf3fa;
+	--wall-light: #ffffff;
+	--lining: #c8dcec;
+	--sunk: inset 0 4px 9px rgb(22 56 92 / 26%), inset 0 0 2px rgb(22 56 92 / 45%);
+	--lift: 0 1px 4px rgb(22 56 92 / 30%);
+	--drawn: #121c2c;
+	--logo: url("/__gallery/themes/specimen-drawer/logo-light.svg");
+}
+
+:root:root {
+	--sl-content-width: 39rem;
+	--sl-text-code: 0.9375rem;
+}
+:root .sl-markdown-content {
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+:root .site-title {
+	font-size: 1.5rem;
+	letter-spacing: 0;
+}
+:root .site-title img {
+	block-size: 2.375rem;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	font-size: 1rem;
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root site-search button[data-open-modal],
+:root starlight-theme-select label {
+	font-size: 1.0625rem;
+}
+:root a.sl-link-button {
+	font-size: 1.125rem;
+	font-weight: 600;
+	padding: 0.5rem 1rem;
+}
+
+/* A label: white card, ruled twice around the edge */
+.d-label {
+	background: var(--label);
+	border: 1px solid var(--rule);
+	box-shadow: var(--lift);
+	outline: 1px solid var(--rule);
+	outline-offset: -5px;
+}
+
+/* The homepage: one drawer, from edge to edge */
+.k-home .d-drawer {
+	background: var(--wall);
+	border-block-start: 1px solid var(--wall-light);
+	display: grid;
+	gap: var(--gap);
+	padding: var(--gap);
+}
+.d-drawer > * {
+	display: grid;
+	gap: var(--gap);
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.d-tray {
+	background: var(--lining);
+	box-shadow: var(--sunk);
+	min-inline-size: 0;
+	position: relative;
+}
+.d-art i {
+	background: var(--drawn);
+	inset: 0.875rem;
+	mask: var(--night) center / contain no-repeat;
+	pointer-events: none;
+	position: absolute;
+	transition: opacity 1.2s ease 0.1s;
+}
+:root[data-theme="light"] .d-art i {
+	mask-image: var(--day);
+}
+.d-art .d-turned {
+	opacity: 0;
+}
+/* Rest the pointer on a tool and it's drawn from the other side. */
+:root:not([data-motion="reduced"]) .d-art:has(.d-turned):hover i:not(.d-turned) {
+	opacity: 0;
+}
+:root:not([data-motion="reduced"]) .d-art:has(.d-turned):hover i {
+	transition-delay: 0.3s;
+}
+:root:not([data-motion="reduced"]) .d-art:hover .d-turned {
+	opacity: 1;
+}
+
+.d-title {
+	display: grid;
+	padding: clamp(0.75rem, 1.6vw, 1.75rem);
+}
+.d-title .d-label {
+	align-content: center;
+	display: grid;
+	padding: clamp(1.5rem, 2.6vw, 3.25rem);
+}
+.k-home .d-title h1 {
+	font-size: clamp(2.5rem, 4.5vw, 5.75rem);
+	letter-spacing: -0.022em;
+	line-height: 0.98;
+	text-wrap: balance;
+}
+.k-home .d-title .k-tagline {
+	font-size: clamp(1.125rem, 0.85rem + 0.62vw, 1.625rem);
+	line-height: 1.4;
+	margin-block-start: 1.25rem;
+	max-inline-size: 38em;
+}
+.d-rule {
+	display: grid;
+	padding: 0.875rem;
+}
+.d-rule .d-label {
+	align-self: center;
+	padding: 1.125rem 1.25rem 1rem;
+}
+.d-rule h3 {
+	font-size: 1.375rem;
+	letter-spacing: -0.01em;
+	line-height: 1.15;
+}
+.d-rule h3 a,
+.d-plugins a,
+.d-start li a {
+	color: var(--ink);
+	text-decoration: none;
+}
+.d-rule h3 a:hover,
+.d-plugins a:hover strong,
+.d-start li a:hover {
+	color: var(--brand);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+.k-home .d-rule p {
+	font-size: 1.0625rem;
+	line-height: 1.4;
+	margin-block-start: 0.375rem;
+}
+.k-home .d-rule .d-facts {
+	border-block-start: 1px solid var(--rule);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 1rem;
+	justify-content: space-between;
+	margin-block-start: 0.75rem;
+	padding-block-start: 0.5rem;
+}
+.k-home .d-facts a {
+	color: var(--text);
+	font-family: var(--font-text);
+	font-size: 1rem;
+	text-decoration-color: var(--rule);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.k-home .d-facts a:hover {
+	color: var(--brand);
+}
+.d-start {
+	align-content: center;
+	display: grid;
+	gap: 1rem;
+	padding: 1rem 1.5rem;
+}
+.d-start ul {
+	display: grid;
+	gap: 0 1.5rem;
+	grid-template-columns: repeat(2, max-content);
+	justify-content: space-between;
+}
+.d-start li a {
+	font-size: clamp(1.25rem, 0.8rem + 0.75vw, 1.75rem);
+	font-weight: 600;
+	line-height: 1.5;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+	white-space: nowrap;
+}
+.d-words {
+	align-content: center;
+	display: grid;
+	padding: clamp(1.75rem, 3vw, 3.25rem);
+}
+.k-home .d-drawer h2 {
+	font-size: clamp(2rem, 1.1rem + 2.4vw, 3.75rem);
+	letter-spacing: -0.018em;
+	line-height: 1.02;
+}
+.k-home .d-words h3 {
+	font-size: clamp(1.5rem, 1.1rem + 0.8vw, 2rem);
+	line-height: 1.1;
+}
+.k-home .d-words p {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	margin-block-start: 0.5rem;
+	max-inline-size: 36rem;
+}
+.k-home .d-words .k-lede {
+	font-size: clamp(1.25rem, 1.05rem + 0.4vw, 1.5rem);
+	line-height: 1.45;
+	margin-block-start: 1.125rem !important;
+}
+.k-home .d-words .k-actions {
+	margin-block-start: 1.5rem;
+}
+.d-report {
+	align-content: center;
+	display: grid;
+	padding: clamp(0.875rem, 2vw, 2rem);
+}
+.d-report .d-label {
+	padding: 1.75rem;
+}
+.k-home .d-report .k-report {
+	background: none;
+	color: var(--text);
+}
+.k-report figcaption {
+	border-block-end: 1px solid var(--rule);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem;
+	gap: 0 1rem;
+	justify-content: space-between;
+	padding-block-end: 0.625rem;
+}
+.k-report figcaption a {
+	color: var(--ink);
+	font-weight: 600;
+	text-underline-offset: 0.2em;
+}
+.k-home .k-report .k-message {
+	color: var(--ink);
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.2;
+	margin-block-start: 1rem;
+}
+.k-home .k-report .k-code {
+	font-size: 1.125rem;
+	padding-block: 0.875rem 1.125rem;
+}
+.k-home .k-more p {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.k-more p + p {
+	margin-block-start: 0.625rem;
+}
+.d-plugins {
+	display: grid;
+	gap: inherit;
+	grid-column: 1 / -1;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.d-plugins a {
+	block-size: 100%;
+	display: grid;
+	padding: 1rem;
+}
+.d-plugins strong {
+	font-size: 1.3125rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+.d-plugins span {
+	color: var(--muted);
+	font-size: 1.0625rem;
+}
+.d-end .k-sponsors ul {
+	display: grid;
+	gap: 0.625rem 2rem;
+	grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+	margin-block-start: 1.25rem;
+}
+.d-end .k-sponsors li a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-size: 1.125rem;
+	gap: 0.75rem;
+	text-underline-offset: 0.2em;
+}
+.d-end .k-sponsors ul + p {
+	margin-block-start: 1.25rem;
+}
+.d-end .k-sponsors p:last-child {
+	margin-block-start: 1.25rem;
+}
+
+@media (width >= 64rem) {
+	.d-hero {
+		--row: max(6.25rem, (100svh - var(--sl-nav-height) - var(--banner, 2.5rem) - var(--gap) * 7) / 6);
+
+		grid-template-rows: repeat(6, minmax(var(--row), auto));
+	}
+	.d-axe { grid-area: 1 / 1 / span 4 / span 3; }
+	.d-title { grid-area: 1 / 4 / span 4 / span 6; }
+	.d-arrowhead { grid-area: 1 / 10 / span 2 / span 2; }
+	.d-sickle { grid-area: 1 / 12 / span 2 / span 1; }
+	.d-tranchet { grid-area: 3 / 12 / span 2 / span 1; }
+	.d-scraper { grid-area: 3 / 10 / span 2 / span 2; }
+	.d-hero > :is(.d-rule, .d-leaf, .d-start, .d-borer) { grid-row: 5 / span 2; }
+	.d-hero > .d-rule { grid-column: span 3; }
+	.d-start { grid-column: span 4; }
+
+	.d-try > :nth-child(1) { grid-column: span 4; }
+	.d-try > :nth-child(2) { grid-column: span 5; }
+	.d-try > :nth-child(3) { grid-column: span 3; }
+	.d-try { min-block-size: 32rem; }
+
+	.d-features { grid-template-rows: repeat(2, minmax(17rem, auto)); }
+	.d-leaves { grid-row: span 2; grid-column: span 2; }
+	.d-features > .d-heading { grid-column: span 4; }
+	.d-features > .d-words:not(.d-heading) { grid-column: span 3; padding: 1.5rem; }
+	.d-pair,
+	.d-arrowheads { grid-column: span 2; }
+
+	.d-rules { grid-template-rows: repeat(2, minmax(15rem, auto)); }
+	.d-rules > .d-heading { grid-area: span 2 / span 4; }
+	.d-rules > .d-rule { grid-column: span 3; }
+	.d-rules > .d-section { grid-area: 1 / 11 / span 2 / span 2; }
+
+	.d-end > :nth-child(1) { grid-column: span 5; }
+	.d-end > :nth-child(2) { grid-column: span 2; }
+	.d-end > :nth-child(3) { grid-column: span 5; }
+}
+.k-home .d-report .k-report {
+	padding: 0;
+}
+
+/* Narrower windows have four trays across, and phones give each rule and paragraph a row of its own. */
+@media (width < 64rem) {
+	.d-drawer > * {
+		grid-auto-flow: dense;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.d-drawer > * > *,
+	.d-end > .d-words:last-child {
+		grid-column: 1 / -1;
+	}
+	.d-art {
+		min-block-size: 14rem;
+	}
+	.d-title {
+		order: -2;
+	}
+	.d-start {
+		order: -1;
+		padding-block: 1.5rem;
+	}
+	.d-axe {
+		grid-row: span 2;
+	}
+	.d-drawer :is(.d-axe, .d-arrowhead, .d-scraper, .d-pair, .d-rule),
+	.d-features > .d-words {
+		grid-column: span 2;
+	}
+	.d-drawer :is(.d-sickle, .d-tranchet, .d-leaf, .d-borer, .d-leaves, .d-section, .d-last) {
+		grid-column: span 1;
+	}
+	.d-drawer .d-heading,
+	.d-leaves + .d-heading + .d-words,
+	.d-end > .d-words:first-child {
+		grid-column: span 3;
+	}
+	.d-leaves {
+		grid-row: span 2;
+	}
+	.d-ovate {
+		min-block-size: 24rem;
+	}
+	.d-arrowheads {
+		display: none;
+	}
+	.d-plugins {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+@media (width < 40rem) {
+	.d-art {
+		min-block-size: 10rem;
+	}
+	.d-drawer :is(.d-axe, .d-pair, .d-rule, .d-rules .d-heading, .d-features .d-words:not(.d-heading)) {
+		grid-column: 1 / -1;
+		grid-row: auto;
+	}
+	.d-axe {
+		min-block-size: 24rem;
+	}
+	.d-ovate,
+	.d-pair {
+		min-block-size: 18rem;
+	}
+	.d-leaves {
+		grid-row: auto;
+	}
+	.d-section {
+		display: none;
+	}
+	.d-words {
+		padding: 1.5rem 1.25rem;
+	}
+	.d-start {
+		padding-inline: 1rem;
+	}
+	.d-start ul {
+		justify-content: space-between;
+	}
+	.d-start li a {
+		font-size: 1.1875rem;
+	}
+	.d-plugins {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.d-report .d-label {
+		padding: 1.25rem;
+	}
+	.d-title .d-label {
+		padding: 1.5rem 1.25rem;
+	}
+	.k-home .d-title h1 {
+		font-size: min(2.75rem, 11vw);
+	}
+	.k-home .d-drawer h2 {
+		font-size: 1.875rem;
+	}
+}
+
+/* Every other page: its label at the top left, the text beside it, and the site's own menu on the right */
+:root .s-label .details {
+	display: grid;
+	gap: 0.125rem 1rem;
+	grid-template-columns: max-content minmax(0, 1fr);
+	margin: 0;
+}
+:root .s-label .details :is(dt, dd):not(:where(.not-content *)) {
+	font-size: 1.0625rem;
+	line-height: 1.45;
+	margin: 0;
+	padding: 0;
+}
+.s-label .details .presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.75rem;
+}
+:root .s-label .details a {
+	color: var(--ink);
+	font-family: var(--font-text);
+	font-size: inherit;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+:root .s-label .details a:hover {
+	color: var(--brand);
+}
+:root:not([data-ready-specimen-drawer]) .details {
+	visibility: hidden;
+}
+.s-drawing {
+	block-size: clamp(9rem, 32vh - 2.5rem, 19rem);
+	display: block;
+	inline-size: 100%;
+	object-fit: contain;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.5s ease;
+}
+.s-drawing[data-drawn] {
+	opacity: 1;
+}
+[data-motion="reduced"] .s-drawing {
+	transition: none;
+}
+.s-label:has(.details) .s-drawing {
+	margin-block-end: 1rem;
+}
+
+@media (width >= 72rem) {
+	:root[data-has-sidebar] {
+		--side: 19rem;
+	}
+	:root[data-has-sidebar] .sidebar-pane {
+		inset-inline: auto 0;
+		inline-size: var(--side);
+	}
+	:root[data-has-sidebar] .sidebar-pane {
+		border-inline: 1px solid var(--line);
+		border-inline-end: 0;
+	}
+	:root[data-has-sidebar] .main-frame {
+		padding-inline: 0 var(--side);
+	}
+	:root[data-has-toc] .main-frame > div {
+		display: grid;
+		grid-template-columns: 21rem minmax(0, 1fr);
+	}
+	:root[data-has-toc] .right-sidebar-container {
+		inline-size: auto;
+		margin-inline: 0;
+		order: 0;
+		padding: 1.5rem 0 1.5rem 1.5rem;
+	}
+	:root[data-has-toc] .right-sidebar {
+		background: var(--label);
+		block-size: auto;
+		border: 1px solid var(--rule);
+		box-shadow: var(--lift);
+		inline-size: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1.5rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 3rem);
+		outline: 1px solid var(--rule);
+		outline-offset: -5px;
+		overflow: hidden;
+		padding: 0;
+		position: sticky;
+	}
+	:root[data-has-toc] .main-pane {
+		inline-size: auto;
+	}
+	:root[data-has-toc] .right-sidebar-panel {
+		display: block;
+		margin: 6px;
+		max-block-size: calc(100vh - var(--sl-nav-height) - 3rem - 14px);
+		overflow-y: auto;
+		padding: 0.875rem 1rem 1rem;
+		scrollbar-width: thin;
+	}
+	:root[data-has-toc] .right-sidebar-panel .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+	.s-label {
+		border-block-end: 1px solid var(--rule);
+		margin-block-end: 0.875rem;
+		padding-block-end: 0.875rem;
+	}
+	/* Lists of blog posts have no contents, so their label is only the drawing. */
+	:root:has(.sl-blog-posts) .right-sidebar-panel .sl-container {
+		display: none;
+	}
+	:root:has(.sl-blog-posts) .s-label {
+		border: 0;
+		margin: 0;
+		padding: 0;
+	}
+	:root .right-sidebar-panel h2 {
+		font-size: 1.0625rem;
+		margin-block-end: 0.25rem;
+	}
+	:root .right-sidebar-panel a {
+		color: var(--text);
+		font-size: 1.0625rem;
+		line-height: 1.3;
+		padding-block: 0.1875rem;
+	}
+}
+@media (width >= 72rem) {
+	:root .main-pane .sl-container {
+		margin-inline: 0;
+	}
+	:root[data-has-sidebar]:not([data-has-toc]) .main-pane {
+		padding-inline-start: 1.5rem;
+	}
+}
+@media (width >= 96rem) {
+	:root[data-has-toc] .main-frame > div {
+		grid-template-columns: 26rem minmax(0, 1fr);
+	}
+	:root[data-has-toc] .main-pane {
+		padding-inline-start: 1.5rem;
+	}
+}
+@media (width < 72rem) {
+	.s-label {
+		background: var(--label);
+		border: 1px solid var(--rule);
+		box-shadow: var(--lift);
+		display: grid;
+		gap: 0.5rem 1.5rem;
+		grid-template-columns: 12rem minmax(0, 1fr);
+		outline: 1px solid var(--rule);
+		outline-offset: -5px;
+		padding: 1.125rem 1.25rem;
+	}
+	.s-label .s-drawing {
+		block-size: 11rem;
+		margin: 0;
+	}
+	.s-label .details {
+		align-content: center;
+	}
+}
+@media (width < 40rem) {
+	.s-label {
+		grid-template-columns: 7.5rem minmax(0, 1fr);
+	}
+	.s-label .s-drawing {
+		block-size: 9rem;
+	}
+	:root .s-label .details {
+		gap: 0;
+		grid-template-columns: minmax(0, 1fr);
+	}
+	:root .s-label .details dd + dt {
+		margin-block-start: 0.375rem;
+	}
+}
+:root #starlight__sidebar :is(.top-level a, .large),
+:root .starlight-sidebar-topics a {
+	font-size: 1.0625rem;
+}
+
+:root .sl-markdown-content :is(p, li, td, dd) > code:not(:where(.not-content *)),
+:root .sl-markdown-content a > code:not(:where(.not-content *)) {
+	background: var(--card);
+	border-radius: 0;
+}
+
+/* Each plugin is a tray with a tool in it. */
+:root .plugin-top-main {
+	font-style: normal;
+}
+:root .plugin-top-main svg,
+:root [class*="_coloredLogo_"] > * {
+	display: none;
+}
+:root [class*="_coloredLogo_"] {
+	background: var(--drawn);
+	flex: none;
+	mask: var(--art) center / contain no-repeat;
+	transform: none;
+}
+:root [class*="_pluginCards_"] {
+	background: var(--wall);
+	border: var(--gap) solid var(--wall);
+	display: grid;
+	gap: var(--gap);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:root [class*="_pluginCards_"] > li:last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+@media (width < 40rem) {
+	:root [class*="_pluginCards_"] {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+:root [class*="_pluginCards_"] > li {
+	margin: 0;
+}
+:root [class*="_pluginCard_"] {
+	background: var(--lining);
+	border: 0;
+	box-shadow: var(--sunk);
+	max-inline-size: none;
+	min-inline-size: 0;
+	padding: 0.875rem 1rem;
+}
+:root [class*="_pluginCard_"] a {
+	color: var(--ink);
+	font-weight: 600;
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 1) {
+	--art: url("art/arrowhead-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 2) {
+	--art: url("art/borer-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 3) {
+	--art: url("art/sickle-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 4) {
+	--art: url("art/scraper-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 5) {
+	--art: url("art/leaf-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 6) {
+	--art: url("art/tranchet-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 7) {
+	--art: url("art/ovate-dark.webp");
+}
+:root [class*="_pluginCard_"]:nth-child(8n + 8) {
+	--art: url("art/axe-section-dark.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 1) {
+	--art: url("art/arrowhead-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 2) {
+	--art: url("art/borer-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 3) {
+	--art: url("art/sickle-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 4) {
+	--art: url("art/scraper-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 5) {
+	--art: url("art/leaf-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 6) {
+	--art: url("art/tranchet-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 7) {
+	--art: url("art/ovate-light.webp");
+}
+:root[data-theme="light"] [class*="_pluginCard_"]:nth-child(8n + 8) {
+	--art: url("art/axe-section-light.webp");
+}
+
+/* The rules table: a tray for every rule. Rules that aren't built yet have shallow ones. */
+@media (width >= 72rem) {
+	:root[data-has-sidebar] .main-pane {
+		container: pane / inline-size;
+	}
+	:root .sl-markdown-content [class*="_rulesTable_"] {
+		inline-size: calc(100cqi - var(--sl-content-pad-x) * 2);
+	}
+}
+:root .sl-markdown-content [class*="_rulesTable_"] {
+	background: var(--wall);
+	border: var(--gap) solid var(--wall);
+	display: block;
+	font-size: 1.0625rem;
+	max-inline-size: none;
+	overflow: visible;
+}
+:root .sl-markdown-content [class*="_rulesTable_"] :is(tbody, tr, td):not(:where(.not-content *)) {
+	margin: 0;
+}
+:root .sl-markdown-content :is([class*="_rulesTable_"], [class*="_pluginCard_"]) :is(small, small span, [class*="_description_"], [class*="_description_"] span) > code:not(:where(.not-content *)) {
+	background: none;
+	color: inherit;
+	padding: 0;
+}
+:root [class*="_pluginCard_"] [class*="_description_"] {
+	font-size: 1rem;
+	line-height: 1.35;
+}
+:root [class*="_rulesTable_"] thead {
+	block-size: 1px;
+	clip-path: inset(50%);
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+}
+:root [class*="_rulesTable_"] tbody {
+	display: grid;
+	gap: var(--gap);
+	grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr));
+}
+:root [class*="_rulesTable_"] tbody tr {
+	align-content: space-between;
+	background: var(--lining);
+	box-shadow: var(--sunk);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.125rem 1rem;
+	min-inline-size: 0;
+	padding: 0.6875rem 0.875rem 0.625rem;
+}
+:root .sl-markdown-content [class*="_rulesTable_"] tr td:not(:where(.not-content *)) {
+	border: 0;
+	display: block;
+	inline-size: auto;
+	max-inline-size: 100%;
+	min-inline-size: 0;
+	padding: 0;
+}
+:root .sl-markdown-content [class*="_rulesTable_"] tr [class*="_ruleNameCell_"]:not(:where(.not-content *)) {
+	inline-size: 100%;
+}
+:root [class*="_rulesTable_"] [class*="_ruleNameCell_"] > code,
+:root [class*="_rulesTable_"] [class*="_ruleNameCell_"] > code a {
+	font-family: var(--font-text);
+	font-size: 1.1875rem;
+	font-weight: 600;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+:root [class*="_rulesTable_"] [class*="_ruleNameCell_"] > code:not(:has(a)) {
+	font-size: 1.0625rem;
+	font-weight: 400;
+}
+:root [class*="_rulesTable_"] small {
+	font-size: 1rem;
+	line-height: 1.35;
+	margin-block-start: 0.1875rem;
+}
+:root [class*="_rulesTable_"] small:empty,
+:root [class*="_rulesTable_"] [class*="_notesCell_"]:empty {
+	display: none !important;
+}
+:root [class*="_rulesTable_"] :is([class*="_linkCell_"], [class*="_noneCell_"], [class*="_notesCell_"]) {
+	font-size: 1rem;
+	line-height: 1.35;
+}
+:root .sl-markdown-content [class*="_rulesTable_"] [class*="_linkCell_"] a:not(:where(.not-content *)) {
+	color: var(--muted);
+}
+:root .sl-markdown-content [class*="_rulesTable_"] [class*="_linkCell_"] a:not(:where(.not-content *)):hover {
+	color: var(--ink);
+}
+
+:root .starlight-aside__content {
+	font-size: 1.0625rem;
+	max-inline-size: 34rem;
+}
+
+:root .sl-markdown-content :is(h2, h3, h4) > code:not(:where(.not-content *)) {
+	background: none;
+	padding: 0;
+}
+
+:root .sl-blog-posts {
+	padding-block-start: 1.5rem;
+}

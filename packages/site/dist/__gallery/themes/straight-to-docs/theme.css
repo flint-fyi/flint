@@ -1,0 +1,358 @@
+@import "./fonts.css";
+@import "./fallbacks.css";
+@import "../../kits/docs/base.css";
+
+/*
+ * Straight To Docs. There's no front page: the homepage is the first page of the guide, in the same
+ * frame as every rule, so moving around the site only ever changes the middle column.
+ *
+ * Type: Sofia Sans Condensed 800 for titles, set large and tight; Sofia Sans 400 at 18px to read.
+ * Color: near-white and black. Red is only ever a thin line: under links, the current page and the open tab.
+ * Space: three fixed columns, 15 / 44 / 13rem. Sections are 56px apart.
+ * Shape: square. Examples share one ruled sheet instead of a stack of boxes.
+ */
+
+:root:root {
+	--page: light-dark(#fbfbfb, #121212);
+	--panel: light-dark(#ffffff, #1a1a1a);
+	--raised: light-dark(#ffffff, #1f1f1f);
+	--code: light-dark(#eeeeee, #262626);
+	--line: light-dark(#e3e3e3, #2d2d2d);
+	--line-strong: light-dark(#bdbdbd, #4c4c4c);
+	--ink: light-dark(#0c0c0c, #f5f5f5);
+	--text: light-dark(#333333, #cbcbcb);
+	--muted: light-dark(#666666, #999999);
+	--accent: light-dark(#d42a20, #ff5a4c);
+	--link: var(--ink);
+	--fill: var(--ink);
+	--on-fill: var(--page);
+	--tint: light-dark(#eeeeee, #262626);
+	--bad: light-dark(#c4221a, #ff7468);
+	--bad-tint: light-dark(#ffffff, #1a1a1a);
+	--good: light-dark(#1e7145, #72cc98);
+	--good-tint: var(--panel);
+	--s-keyword: light-dark(#b3251c, #ff8b80);
+	--s-string: light-dark(#1e6b43, #8fd3ab);
+	--s-name: var(--ink);
+	--s-type: light-dark(#4a4f8f, #b4b9f2);
+	--s-value: light-dark(#8a5200, #e8b76a);
+	--s-mark: light-dark(#6b6b6b, #9b9b9b);
+	--s-comment: light-dark(#6e6e6e, #969696);
+	--radius: 0px;
+	--logo: url("/__gallery/themes/straight-to-docs/logo-light.svg");
+
+	--sl-font: "Sofia Sans", "Sofia Sans Fallback", "Avenir Next", "Segoe UI", sans-serif;
+	--flint-font-display: "Sofia Sans Condensed", "Sofia Sans Condensed Fallback", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+	--display-weight: 800;
+	--display-tracking: -0.012em;
+	--reading: 1.125rem;
+	--measure: 44rem;
+	--h1: clamp(2.5rem, 1.9rem + 2.4vw, 3.5rem);
+	--h2: 2.125rem;
+	--h3: 1.5rem;
+
+	--sl-line-height: 1.6;
+	--sl-nav-height: 3.75rem;
+	--sl-sidebar-width: 15rem;
+	--sl-content-width: 44rem;
+	--sl-content-pad-x: 1.25rem;
+	--flint-frame-width: 82rem;
+	--toc: 14rem;
+}
+
+:root[data-theme="dark"][data-theme] {
+	--logo: url("/__gallery/themes/straight-to-docs/logo-dark.svg");
+}
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-content-pad-x: 2.5rem;
+	}
+}
+
+@media (width >= 72rem) {
+	:root:root {
+		--sl-content-pad-x: 3.5rem;
+	}
+}
+
+/* The thin red line */
+
+:root .sl-markdown-content a:not(:where(.not-content *)),
+:root .home p a,
+:root a.flint-preset,
+:root .details dd a {
+	color: var(--ink);
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+}
+
+:root .sl-markdown-content a:not(:where(.not-content *)):hover,
+:root .home p a:hover,
+:root a.flint-preset:hover,
+:root .details dd a:hover {
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 2px;
+}
+
+:root .site-title {
+	font-family: var(--flint-font-display);
+	font-size: 1.625rem;
+	font-weight: 800;
+}
+
+/* Sidebar */
+
+:root .sidebar-pane {
+	border-inline-end: 1px solid var(--line);
+}
+
+:root .sidebar-content {
+	padding: 1.75rem 1.25rem 2rem 1.5rem;
+}
+
+:root .starlight-sidebar-topics .starlight-sidebar-topics-icon {
+	display: none;
+}
+
+:root .starlight-sidebar-topics a,
+:root .top-level :is(a, summary) {
+	font-size: 1rem;
+	padding-inline: 0;
+}
+
+:root .top-level :is(.large, summary .large) {
+	font-size: 1rem;
+}
+
+:root .top-level summary .large {
+	font-weight: 700;
+}
+
+:root #starlight__sidebar [aria-current="page"],
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current {
+	background: none;
+	color: var(--ink);
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 0.35em;
+}
+
+@media (width >= 72rem) {
+	:root .right-sidebar-container {
+		border-inline-start: 1px solid var(--line);
+	}
+
+	:root .right-sidebar-panel {
+		padding-inline: 1.5rem;
+	}
+}
+
+:root .right-sidebar-panel :is(a, h2) {
+	font-size: 0.9375rem;
+}
+
+:root .right-sidebar-panel h2 {
+	font-weight: 700;
+}
+
+/* Rules */
+
+:root .details {
+	border-block: 1px solid var(--line);
+	column-gap: 0.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1rem;
+	margin-block-start: 1.5rem;
+	padding-block: 0.7rem;
+	row-gap: 0.25rem;
+}
+
+:root .details dd + dt {
+	margin-inline-start: 1.75rem;
+}
+
+:root .details + * {
+	margin-block-start: 1.5rem;
+}
+
+:root starlight-tabs .tab > [role="tab"] {
+	font-size: 1.0625rem;
+}
+
+:root starlight-tabs .tablist-wrapper ul {
+	border: 0;
+}
+
+/* One sheet per set of examples, ruled between them. */
+:root [role="tabpanel"] > .expressive-code + .expressive-code {
+	margin-block-start: -1px;
+}
+
+:root [role="tabpanel"]:not([hidden]) {
+	margin-block-start: 0.6rem;
+}
+
+:root .starlight-aside {
+	background: none;
+	border-block: 1px solid var(--line);
+	padding: 0.9rem 0;
+}
+
+:root .starlight-aside--danger {
+	border-color: var(--accent);
+}
+
+/* Homepage */
+
+:root .home {
+	font-size: var(--reading);
+}
+
+:root .home .tagline {
+	color: var(--ink);
+	font-size: 1.3125rem;
+	line-height: 1.45;
+	margin-block: 1rem 1.75rem;
+}
+
+:root .home .install-command {
+	inline-size: min(100%, 26rem);
+	margin: 0;
+}
+
+:root .home .hero-actions,
+:root .home .actions {
+	gap: 0.625rem;
+	margin-block: 1rem 0;
+}
+
+:root .home a.sl-link-button {
+	padding: 0.6rem 1rem;
+}
+
+:root .home .note {
+	color: var(--muted);
+	font-size: 1rem;
+	margin-block-start: 1rem;
+}
+
+:root .home section {
+	margin-block-start: 3.5rem;
+}
+
+:root .home h2 {
+	font-size: var(--h2);
+	line-height: 1.1;
+	margin-block-end: 0.75rem;
+}
+
+:root .home section p + p {
+	margin-block-start: 1rem;
+}
+
+:root .home section p > a + a {
+	margin-inline-start: 1.25rem;
+}
+
+:root .home .output {
+	margin-block: 1.5rem;
+}
+
+:root .home .terms {
+	border-block-end: 1px solid var(--line);
+	display: grid;
+	grid-template-columns: 12.5rem 1fr;
+	margin-block-start: 1.5rem;
+}
+
+:root .home .terms > * {
+	border-block-start: 1px solid var(--line);
+	padding-block: 0.8rem;
+}
+
+:root .home .terms dt {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+:root .home .rule-rows {
+	border-block-end: 1px solid var(--line);
+	margin-block: 1.5rem;
+}
+
+:root .home .rule-rows li {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0.1rem 1rem;
+	grid-template-columns: 1fr auto;
+	margin: 0;
+	padding-block: 0.75rem;
+}
+
+:root .home .rule-rows li > a {
+	color: var(--ink);
+	font-weight: 700;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+:root .home .rule-rows li > a:hover {
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+	text-underline-offset: 0.22em;
+}
+
+:root .home .rule-rows li p {
+	font-size: 1rem;
+	grid-column: 1 / -1;
+	line-height: 1.5;
+}
+
+:root .home .rule-rows span {
+	font-size: 1rem;
+}
+
+:root .home .sponsor-list {
+	margin-block: 1.25rem;
+}
+
+:root .home .last {
+	margin-block-start: 3.5rem;
+}
+
+@media (width < 36rem) {
+	:root .home .terms {
+		display: block;
+	}
+
+	:root .home .terms dd {
+		border: 0;
+		padding-block: 0 0.9rem;
+	}
+
+	:root .home .terms dt {
+		padding-block-end: 0.15rem;
+	}
+
+	:root .details dd + dt {
+		margin-inline-start: 0;
+	}
+
+	:root .details {
+		display: grid;
+		grid-template-columns: auto 1fr;
+	}
+}
+
+/* The output's longest line just fits a phone. */
+@media (width < 40rem) {
+	:root .home.home .expressive-code.expressive-code {
+		--ec-codePadInl: 0.7rem;
+	}
+}

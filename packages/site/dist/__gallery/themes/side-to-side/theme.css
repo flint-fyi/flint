@@ -1,0 +1,308 @@
+@import "./fonts.css";
+@import "../../kits/product/base.css";
+/*
+Down the homepage, words are at one side and a real sample is at the other, and they swap every row. Each row has its own full-width tint, so the page reads as steps from installing to fixing.
+Type: Red Hat Display for headings, Atkinson Hyperlegible Next for text, and the site's JetBrains Mono for code. Palette: teal, sand and white, with the strongest teal at the top and near the end: a clear one with deep teal lettering by day, a deep one with cream lettering after dark.
+Spacing and shape: tall even rows, square bands, small corners on samples. The sections of a docs page take turns between white and sand.
+*/
+:root {
+	--font-text: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+	--font-head: "Red Hat Display", var(--font-text);
+	--font-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 750;
+	--head-track: -0.025em;
+	--round: 0.375rem;
+	--round-small: 0.375rem;
+	--logo: url("/__gallery/themes/side-to-side/logo-dark.svg");
+
+	--page: #101b1c;
+	--card: #172526;
+	--sand: #1c2322;
+	--tint: #13292b;
+	--deep: #0b3f42;
+	--on-deep: #f7efe0;
+	--on-deep-button: #0b3335;
+	--on-deep-hover: #fff;
+	--wash: #223436;
+	--ink: #f4f1ea;
+	--text: #c9cfcb;
+	--muted: #98a5a3;
+	--line: #293b3c;
+	--edge: #4b6163;
+	--brand: #7fcfcb;
+	--brand-wash: #1d4346;
+	--button: #7fcfcb;
+	--button-text: #0b2425;
+	--button-hover: #a5e2de;
+	--bad: #ff9382;
+	--bad-wash: #3b201c;
+	--good: #95cf9c;
+	--good-wash: #1a3222;
+	--warn: #eebb6a;
+	--syn-plain: #dfe3de;
+	--syn-key: #7fcfcb;
+	--syn-name: #f4f1ea;
+	--syn-string: #e9c07e;
+	--syn-type: #a9c8f0;
+	--syn-number: #eda6b4;
+	--syn-punct: #98a5a3;
+	--syn-comment: #98a5a3;
+}
+:root[data-theme="light"] {
+	--logo: url("/__gallery/themes/side-to-side/logo-light.svg");
+
+	--page: #fff;
+	--card: #fff;
+	--sand: #f8f2e7;
+	--tint: #e3f0ef;
+	--deep: #a5d9d5;
+	--on-deep: #0a3a3e;
+	--on-deep-button: #fff;
+	--on-deep-hover: #0d5a5f;
+	--wash: #f0ede5;
+	--ink: #102b2d;
+	--text: #394c4d;
+	--muted: #546464;
+	--line: #e3ddd0;
+	--edge: #b9c1bc;
+	--brand: #0d6469;
+	--brand-wash: #cde6e4;
+	--button: #0d6469;
+	--button-text: #fff;
+	--button-hover: #094a4e;
+	--bad: #b63019;
+	--bad-wash: #fbeae5;
+	--good: #27663a;
+	--good-wash: #e6f3e8;
+	--warn: #875500;
+	--syn-plain: #24393a;
+	--syn-key: #0d6469;
+	--syn-name: #102b2d;
+	--syn-string: #875200;
+	--syn-type: #2d569c;
+	--syn-number: #9c2f4b;
+	--syn-punct: #5f7070;
+	--syn-comment: #5b6b6b;
+}
+
+/* Homepage */
+.k-home .k-row {
+	align-items: center;
+	background: var(--page);
+	display: grid;
+	gap: 2.5rem clamp(2.5rem, 7vw, 6.5rem);
+	padding: clamp(3.5rem, 8vw, 6.5rem) var(--gutter);
+}
+.k-home #features {
+	padding: 0;
+}
+.k-home .k-sand {
+	background: var(--sand);
+}
+.k-home .k-teal {
+	background: var(--tint);
+}
+.k-row > * {
+	min-inline-size: 0;
+}
+.k-home h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.5rem);
+}
+.k-home .k-lede {
+	margin-block-start: 1rem !important;
+	max-width: 33rem;
+}
+.k-home :is(.k-hero, .k-deep) {
+	--brand: var(--on-deep);
+
+	background: var(--deep);
+}
+.k-home :is(.k-hero, .k-deep) :is(h1, h2, p, a) {
+	color: var(--on-deep);
+}
+code,
+pre,
+.k-names,
+.k-flags dt,
+.k-sheet figcaption {
+	font-variant-ligatures: none;
+}
+:root .k-home :is(.k-hero, .k-deep) a.sl-link-button:not(.primary) {
+	color: var(--on-deep);
+}
+:root .k-home :is(.k-hero, .k-deep) a.sl-link-button {
+	border-color: color-mix(in srgb, var(--on-deep) 45%, transparent);
+}
+:root .k-home :is(.k-hero, .k-deep) a.sl-link-button:hover {
+	background: color-mix(in srgb, var(--on-deep) 12%, transparent);
+	border-color: var(--on-deep);
+}
+:root .k-home :is(.k-hero, .k-deep) a.primary {
+	background: var(--on-deep);
+	border-color: var(--on-deep);
+	color: var(--on-deep-button);
+}
+:root .k-home :is(.k-hero, .k-deep) a.primary:hover {
+	background: var(--on-deep-hover);
+	border-color: var(--on-deep-hover);
+}
+:root .k-home :is(.k-hero, .k-deep) a.minimal {
+	border-color: transparent;
+}
+.k-home .k-hero {
+	padding-block: clamp(3rem, 7vw, 6rem);
+}
+.k-hero h1 {
+	font-size: clamp(2.375rem, 1.2rem + 3.4vw, 3.875rem);
+	font-weight: 800;
+}
+.k-hero .k-tagline {
+	margin-block-start: 1.5rem;
+	max-width: 35rem;
+}
+.k-hero .install-command {
+	background: var(--page);
+	border-color: transparent;
+	margin: 1.75rem 0 1rem;
+}
+.k-hero .k-logo {
+	content: var(--logo);
+	display: block;
+	inline-size: clamp(9rem, 25vw, 20rem);
+	margin-inline: auto;
+}
+.k-sheet {
+	background: var(--card);
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+}
+.k-sheet figcaption {
+	border-block-end: 1px solid var(--line);
+	color: var(--text);
+	font-family: var(--font-code);
+	font-size: 0.875rem;
+	padding: 0.75rem 1.25rem;
+}
+.k-sheet figcaption a {
+	color: var(--brand);
+	text-underline-offset: 0.2em;
+}
+.k-sheet .k-code {
+	padding: 1.125rem 1.25rem;
+}
+.k-home .k-message {
+	color: var(--bad);
+	font-weight: 500;
+	padding: 0 1.25rem 1.125rem;
+}
+.k-fix {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 1fr);
+}
+.k-flags {
+	margin: 0;
+}
+.k-flags > div {
+	border-block-end: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+	padding-block: 1.25rem;
+}
+.k-flags > div:first-child {
+	border-block-start: 1px solid color-mix(in srgb, var(--edge) 60%, transparent);
+}
+.k-flags dt {
+	font-family: var(--font-code);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+.k-flags dt a {
+	color: var(--brand);
+	text-decoration: none;
+}
+.k-flags dt a:hover {
+	text-decoration: underline;
+}
+.k-flags dd {
+	font-size: 1.0625rem;
+	margin-block-start: 0.25rem;
+}
+.k-names {
+	display: grid;
+	font-family: var(--font-code);
+	font-size: 0.9375rem;
+	gap: 0.5rem 1.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	margin-block-start: 1.5rem !important;
+}
+.k-names + .k-actions {
+	margin-block-start: 1.75rem;
+}
+.k-deep .k-lede {
+	font-size: 1.375rem;
+	margin-block-start: 0 !important;
+}
+.k-home .k-deep h2 {
+	font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem);
+}
+.k-sponsors ul {
+	margin-block-start: 0 !important;
+}
+.k-home .k-sponsors.k-row {
+	align-items: start;
+}
+@media (width >= 60rem) {
+	.k-row {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+	/* The sample comes first in every other row. */
+	:is(#try-it-out, #features .k-teal, #features .k-sand:last-child) .k-sample {
+		order: -1;
+	}
+	.k-hero {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+}
+.k-footer {
+	background: var(--sand);
+}
+.k-footer footer {
+	border: 0;
+}
+
+/* Docs: the sections take turns between the page's color and sand. */
+:root:not([data-ready-side-to-side], [data-has-hero]) .sl-markdown-content {
+	visibility: hidden;
+}
+:root .k-band {
+	margin-block-start: 1rem;
+	padding-block: 2rem;
+	position: relative;
+}
+:root .sl-markdown-content .k-band > .sl-heading-wrapper:first-child {
+	margin-block-start: 0;
+}
+:root .k-band > * + * {
+	margin-block-start: 1rem;
+}
+:root .k-band + .k-band {
+	margin-block-start: 0;
+}
+:root .k-band:nth-of-type(odd)::before {
+	background: var(--sand);
+	content: "";
+	inset: 0 -1rem;
+	position: absolute;
+	z-index: -1;
+}
+@media (width >= 50rem) {
+	:root .k-band:nth-of-type(odd)::before {
+		border-radius: 0.75rem;
+		inset-inline: -1.5rem;
+	}
+}
+:root .k-band .sl-heading-wrapper.level-h3 {
+	margin-block-start: 2rem;
+}
+:root .k-band :not(pre, a) > code:not(:where(.not-content *)) {
+	background: color-mix(in srgb, var(--edge) 28%, transparent);
+}

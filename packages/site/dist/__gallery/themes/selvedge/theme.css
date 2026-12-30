@@ -1,0 +1,511 @@
+@import "./fonts.css";
+/*
+A pair of raw jeans: the cloth's own woven edge, with its one red thread, runs down the left and carries the menu.
+By day the edge is white. At night it's the black selvedge of overdyed denim, darker than the cloth, and the red thread is the brightest line on the page.
+Type: Epunda Slab, 600 to 700, for headings and menus. Epunda Sans to read. Intel One Mono for code.
+Palette: raw indigo in the dark, washed-out indigo in the light, a white or midnight selvedge, one red thread, gold only as topstitching.
+Spacing and shape: today's calm columns. Seams, not boxes: double rows of gold stitches, square corners.
+Links and buttons lose color where they're used, and keep it lost.
+*/
+:root {
+	--denim: #1b2a4b;
+	--denim-deep: #121d37;
+	--denim-lift: #273a63;
+	--worn: #8fb0dc;
+	--selvedge: #0c1329;
+	--weft: rgb(178 202 245 / 0.055);
+	--edge-art: url("./art/edge-dark.webp");
+	--logo: url("./logo-dark.svg");
+	--ink: #eef3fc;
+	--ink-2: #cfdaec;
+	--ink-3: #a3b4d2;
+	--ink-line: #2c3c63;
+	--ink-faded: #7f9ccb;
+	--patch-tag: #273a68;
+	--sponsor-stitch: #5670a3;
+	--cuff: #34496f;
+	--cuff-light: rgb(255 255 255 / 0.1);
+	--thread: #f2434f;
+	--gold: #e2ae48;
+	--stitch-shadow: rgb(5 10 28 / 0.55);
+	--twill: url("./art/twill.webp");
+	--twill-soft: url("./art/twill-soft.webp");
+	--link: #a9c8f2;
+	--link-used: #e4eefb;
+
+	--sl-color-white: #f4f7fc;
+	--sl-color-gray-1: #e4ebf6;
+	--sl-color-gray-2: #d2dcec;
+	--sl-color-gray-3: #a9b9d3;
+	--sl-color-gray-4: #6c80a6;
+	--sl-color-gray-5: #3a4e7b;
+	--sl-color-gray-6: #24355b;
+	--sl-color-black: var(--denim);
+	--sl-color-accent-low: #2b4272;
+	--sl-color-accent: #8fb0dc;
+	--sl-color-accent-high: #c3d8f5;
+	--sl-color-text-accent: var(--link);
+	--sl-color-bg-inline-code: #2c3f69;
+	--sl-color-bg-nav: transparent;
+	--sl-color-bg-sidebar: transparent;
+	--sl-color-hairline: var(--sl-color-gray-5);
+	--sl-color-hairline-light: var(--sl-color-gray-5);
+	--sl-color-hairline-shade: transparent;
+	--sl-color-banner-bg: var(--denim-deep);
+	--sl-color-banner-text: #d2dcec;
+	--flint-accent-fill: #3f69ae;
+	--flint-accent-fill-text: #fff;
+	--flint-paper: var(--denim-deep);
+	--flint-secondary: var(--worn);
+	--flint-secondary-surface: #2c3f69;
+	--flint-secondary-text: #e4ebf6;
+	--flint-button-hover-filter: none;
+	--flint-button-hover-surface: rgb(143 176 220 / 0.14);
+
+	--sl-font: "Epunda Sans", "Avenir Next", "Segoe UI", sans-serif;
+	--sl-font-mono: "Intel One Mono", ui-monospace, monospace;
+	--flint-font-display: "Epunda Slab", Rockwell, "Roboto Slab", serif;
+	--sl-text-base: 1.125rem;
+	--sl-text-lg: 1.25rem;
+	--sl-text-sm: 0.9375rem;
+	--sl-text-xs: 0.875rem;
+	--sl-text-code: 0.9375rem;
+	--sl-text-h1: 2.75rem;
+	--sl-text-h2: 1.9375rem;
+	--sl-text-h3: 1.4375rem;
+	--sl-line-height: 1.65;
+
+	--flint-frame-width: 112rem;
+	--edge: 0.4375rem;
+	--thread-x: 0.1875rem;
+	--topstitch: repeating-linear-gradient(90deg, var(--gold) 0 9px, transparent 9px 13px);
+}
+:root[data-theme="light"] {
+	--denim: #cbd9ea;
+	--denim-deep: #b7cae0;
+	--denim-lift: #dce7f3;
+	--worn: #f2f7fc;
+	--selvedge: #fcfdfd;
+	--weft: rgb(26 39 69 / 0.045);
+	--edge-art: url("./art/edge.webp");
+	--logo: url("./logo.svg");
+	--ink: #1a2745;
+	--ink-2: #2c3c61;
+	--ink-3: #46587f;
+	--ink-line: #c5cfde;
+	--ink-faded: #5877a8;
+	--patch-tag: #dbe5f2;
+	--sponsor-stitch: #8fa3c4;
+	--cuff: #b9cbe2;
+	--cuff-light: rgb(255 255 255 / 0.5);
+	--thread: #cf2130;
+	--gold: #b07a14;
+	--stitch-shadow: rgb(40 66 110 / 0.35);
+	--twill: url("./art/twill-light.webp");
+	--twill-soft: url("./art/twill-light-soft.webp");
+	--link: #0f3b86;
+	--link-used: #47628f;
+
+	--sl-color-white: #14203c;
+	--sl-color-gray-1: #1c2a49;
+	--sl-color-gray-2: #263658;
+	--sl-color-gray-3: #42557d;
+	--sl-color-gray-4: #7d93b5;
+	--sl-color-gray-5: #a3b8d3;
+	--sl-color-gray-6: #dce7f3;
+	--sl-color-gray-7: #e6eef7;
+	--sl-color-black: var(--denim);
+	--sl-color-accent-low: #b3cbe9;
+	--sl-color-accent: #1d4c99;
+	--sl-color-accent-high: #0f3b86;
+	--sl-color-bg-inline-code: #e3ecf6;
+	--sl-color-banner-text: #1c2a49;
+	--flint-accent-fill: #234a8c;
+	--flint-paper: #e6eef7;
+	--flint-secondary-surface: #e3ecf6;
+	--flint-secondary-text: #1c2a49;
+	--flint-button-hover-surface: rgb(252 253 253 / 0.5);
+}
+
+body {
+	background: var(--twill-soft) 0 0 / 160px, var(--denim);
+	font-weight: 450;
+}
+h1, h2, h3, .site-title, .flint-display { font-weight: 700; letter-spacing: -0.006em; }
+
+/* The selvedge. It's one strip from the top of the window to the bottom, behind the menu. */
+body::before,
+body::after,
+header.header::before {
+	content: "";
+	inset: 0 auto 0 0;
+	pointer-events: none;
+	position: fixed;
+}
+/* The header sits above the page, so it needs its own piece. */
+header.header::before { block-size: var(--sl-nav-height); }
+body::before,
+header.header::before {
+	background:
+		linear-gradient(90deg, transparent var(--thread-x), var(--thread) 0 calc(var(--thread-x) + 3px), transparent 0),
+		repeating-linear-gradient(0deg, var(--weft) 0 1px, transparent 1px 4px),
+		var(--selvedge);
+	inline-size: var(--edge);
+	z-index: 3;
+}
+/* The red yarn dips under the white ones, and the last of them reach into the denim. */
+body::after {
+	background:
+		repeating-linear-gradient(0deg, var(--selvedge) 0 1.500px, transparent 1.500px 6px) var(--thread-x) 0 / 3px 100% no-repeat,
+		var(--edge-art) var(--edge) 0 / 12px 240px repeat-y;
+	inline-size: calc(var(--edge) + 12px);
+	z-index: 3;
+}
+@media (width >= 50rem) {
+	:root[data-has-sidebar] { --edge: calc(var(--sl-sidebar-width) + var(--flint-frame-offset)); --thread-x: 1rem; }
+	:root[data-has-hero] { --edge: 5.25rem; --thread-x: 0.875rem; }
+}
+
+/* Header */
+header.header { background: var(--edge-art) var(--edge) 0 / 12px 240px repeat-y, var(--twill) 0 0 / 160px, var(--denim); }
+header.header::after {
+	background: var(--topstitch), var(--topstitch) 0 5px;
+	background-repeat: repeat-x;
+	background-size: 13px 2px;
+	content: "";
+	filter: drop-shadow(0 1px 0 var(--stitch-shadow));
+	inset: auto 0 5px calc(var(--edge) + 20px);
+	block-size: 7px;
+	position: absolute;
+}
+header.header > .header { position: relative; z-index: 4; }
+.site-title { color: var(--sl-color-white); font-size: 1.75rem; gap: 0.7rem; }
+.site-title img { block-size: 2.6rem; content: var(--logo); inline-size: auto; }
+@media (width < 50rem) {
+	header.header > .header { padding-inline-start: 0.5rem; }
+	main > .content-panel { padding-inline: 1.75rem 1rem; }
+	mobile-starlight-toc nav { padding-inline-start: 0.75rem; }
+}
+/* The playground needs its room, so its edge stays narrow. */
+:root:not([data-has-sidebar], [data-has-hero]) { --edge: 0.875rem; --thread-x: 0.375rem; }
+:root:not([data-has-sidebar], [data-has-hero]) .site-title { padding-inline-start: 0.75rem; }
+:root:not([data-has-sidebar], [data-has-hero]) .site-title img { background: var(--selvedge); block-size: 2.5rem; padding: 2px 5px; }
+:root:not([data-has-sidebar], [data-has-hero]) [class^="_playground_"] { inset-inline-start: calc(var(--edge) + 10px); }
+@media (width < 50rem) { .site-title img { background: var(--selvedge); block-size: 2.4rem; padding: 2px 5px; } }
+@media (width >= 50rem) {
+	:root[data-has-sidebar] .site-title { color: var(--ink); padding-inline-start: 0.75rem; }
+	:root[data-has-hero] .site-title { gap: 1.9rem; margin-inline-start: 0.1rem; }
+	:root[data-has-hero] .site-title img { margin-inline-start: 0.35rem; }
+}
+site-search > button { background: var(--denim-deep); border: 0; border-radius: 2px; color: var(--sl-color-gray-2); }
+.right-group a, .right-group select { font-family: var(--flint-font-display); }
+
+/* The menu */
+.sidebar-pane { background: none; z-index: 4; }
+.sidebar-content {
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--ink-2);
+	--sl-color-gray-3: var(--ink-3);
+	--sl-color-gray-4: var(--ink-faded);
+	--sl-color-gray-5: var(--ink-line);
+	--sl-color-gray-6: var(--ink-line);
+	--sl-color-text-accent: var(--ink);
+	--sl-color-accent-high: var(--ink);
+	--sl-color-accent: var(--ink);
+	--sl-color-text-invert: var(--selvedge);
+	color: var(--ink);
+	font-family: var(--flint-font-display);
+}
+.sidebar-content a { --raw: var(--ink); --faded: var(--ink-faded); color: color-mix(in oklab, var(--raw), var(--faded) calc(var(--wear, 0) * 100%)); }
+.sidebar-content :is(a, .large) { font-size: 1.0313rem; }
+.sidebar-content .large { font-weight: 700; }
+.sidebar-content a:hover { color: var(--thread); }
+.starlight-sidebar-topics-icon { border-radius: 2px; }
+.sidebar-content .starlight-sidebar-topics-icon { border-color: currentColor; }
+@media (width < 50rem) { .sidebar-pane { background: var(--selvedge); } }
+@media (width >= 50rem) {
+	.sidebar-content { padding-inline-start: calc(var(--thread-x) + 1.25rem); }
+	/* The red thread comes out of the edge to mark the page you're on. */
+	#starlight__sidebar [aria-current="page"] { position: relative; }
+	#starlight__sidebar [aria-current="page"]::before {
+		background: repeating-linear-gradient(90deg, var(--thread) 0 6px, transparent 6px 8.500px);
+		block-size: 3px;
+		content: "";
+		inline-size: 100vw;
+		inset: auto 0 -1px auto;
+		position: absolute;
+	}
+	#starlight__sidebar { overflow-x: clip; }
+}
+#starlight__sidebar [aria-current="page"] { color: var(--thread); font-weight: 700; }
+
+/* On the homepage there's only the edge, so the menu is woven along it. */
+.edge-nav { display: none; }
+@media (width >= 50rem) {
+	.edge-nav {
+		align-items: center;
+		color: var(--ink);
+		display: flex;
+		gap: 2.25rem;
+		left: calc(var(--thread-x) + 0.375rem);
+		position: fixed;
+		top: calc(var(--sl-nav-height) + 2.75rem);
+		width: calc(var(--edge) - var(--thread-x) - 0.375rem);
+		writing-mode: vertical-rl;
+		z-index: 4;
+	}
+	.edge-nav a { --raw: var(--ink); --faded: var(--ink-faded); color: color-mix(in oklab, var(--raw), var(--faded) calc(var(--wear, 0) * 100%)); font-family: var(--flint-font-display); font-size: 1.1875rem; font-weight: 700; padding-inline: 0.25rem; text-decoration: none; transform: rotate(180deg); transition: color 0.2s; }
+	.edge-nav a:hover { color: var(--thread); }
+	:root[data-has-hero] .main-frame { padding-inline-start: calc(var(--edge) + 0.5rem); }
+	:root[data-has-hero] header.header .site-search, :root[data-has-hero] header.header site-search { margin-inline-start: 0; }
+}
+@media (width >= 50rem) and (height < 34rem) { .edge-nav { display: none; } }
+
+/* Wear: raw color going pale. The script keeps count, and CSS shows it. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+	color: color-mix(in oklab, var(--link), var(--link-used) calc(var(--wear, 0) * 100%));
+	text-decoration-color: color-mix(in oklab, var(--thread), var(--link-used) calc(var(--wear, 0) * 100%));
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.22em;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover { text-decoration-thickness: 3px; }
+a.sl-link-button { border: 0; border-radius: 3px; font-family: var(--flint-font-display); font-weight: 600; isolation: isolate; position: relative; }
+a.sl-link-button.primary { background: var(--twill) 0 0 / 160px, var(--flint-accent-fill); }
+a.sl-link-button.secondary { box-shadow: inset 0 0 0 2px var(--sl-color-gray-4); }
+a.sl-link-button.primary::after {
+	border: 2px dashed var(--gold);
+	border-radius: 2px;
+	content: "";
+	inset: 4px;
+	opacity: 0.85;
+	pointer-events: none;
+	position: absolute;
+}
+/* Edges and stitches fade first, so the label in the middle stays easy to read. */
+a.sl-link-button:not(.minimal)::before {
+	box-shadow: inset 0 0 5px 1.500px #eaf2fd, inset 0 0 16px 2px rgb(200 220 246 / 0.75);
+	content: "";
+	inset: 0;
+	border-radius: inherit;
+	opacity: calc(var(--wear, 0) * 0.9);
+	position: absolute;
+	transition: opacity 1.4s ease 0.2s;
+	z-index: -1;
+}
+a.sl-link-button:not(.minimal):hover::before { opacity: calc(0.35 + var(--wear, 0) * 0.65); }
+
+.together { white-space: nowrap; }
+main h1:not(.flint-display) { font-size: var(--name-size, 2.75rem); overflow-wrap: normal; }
+
+/* Facts, kept in the page on narrow windows and sewn beside the title on wide ones. */
+.lede { color: var(--sl-color-gray-1); font-size: 1.3125rem; line-height: 1.45; max-inline-size: 40rem; }
+.details.patch, .details {
+	--sl-color-white: var(--ink);
+	--stitch: repeating-linear-gradient(90deg, var(--thread) 0 1.500px, transparent 1.500px 9px);
+	--stitch-down: repeating-linear-gradient(0deg, var(--thread) 0 1.500px, transparent 1.500px 9px);
+	background: repeating-linear-gradient(0deg, var(--weft) 0 1px, transparent 1px 4px), var(--selvedge);
+	color: var(--ink);
+	inline-size: fit-content;
+	margin: 1.75rem 0 2.25rem 0.5rem;
+	padding: 1rem 1.25rem;
+	position: relative;
+}
+.details::before {
+	background: var(--stitch) 50% 0 / calc(100% - 24px) 8px no-repeat, var(--stitch) 50% 100% / calc(100% - 24px) 8px no-repeat, var(--stitch-down) 0 50% / 8px calc(100% - 24px) no-repeat, var(--stitch-down) 100% 50% / 8px calc(100% - 24px) no-repeat;
+	content: "";
+	inset: -4px;
+	pointer-events: none;
+	position: absolute;
+}
+.details dt { color: var(--ink-3); font-family: var(--flint-font-display); font-weight: 500; }
+.details dd { font-family: var(--flint-font-display); font-weight: 700; }
+:root .details a:not(.flint-preset) { color: var(--ink) !important; font-weight: 700; text-decoration-color: var(--thread) !important; }
+:root a.flint-preset[data-preset] { background: var(--denim-deep); border-radius: 2px; color: var(--sl-color-white) !important; font-family: var(--flint-font-display); font-size: 0.9375rem; font-weight: 600; padding-inline: 0.5rem; }
+:root a.flint-preset[data-preset]:hover { text-decoration: underline; }
+:root .details a.flint-preset[data-preset] { background: var(--patch-tag); color: var(--ink) !important; }
+@media (width >= 72rem) {
+	:root:not([data-ready-selvedge]) .details { visibility: hidden; }
+	.right-sidebar .details { display: block; inline-size: auto; margin: 1.25rem 0.5rem 2.25rem; }
+	.right-sidebar .details dt { font-size: 0.9375rem; }
+	.right-sidebar .details dd { margin: 0 0 0.75rem; }
+	.right-sidebar .details dd:last-child { margin: 0.2rem 0 0; }
+	.right-sidebar .details dd:not(.presets) a { font-size: 1.375rem; }
+	.right-sidebar .presets { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+	.right-sidebar .details a { display: inline-block; padding-block: 0; }
+}
+
+/* Contents */
+.right-sidebar h2 { font-family: var(--flint-font-display) !important; font-size: 1rem !important; font-weight: 700 !important; }
+.right-sidebar-panel nav a { color: var(--sl-color-gray-2); font-size: 0.9375rem; }
+.right-sidebar-panel nav a[aria-current="true"] { color: var(--sl-color-white); font-weight: 700; text-decoration: underline 2px var(--thread); text-underline-offset: 0.3em; }
+
+/* Reading */
+.sl-markdown-content > :is(p, ul, ol) { max-inline-size: 41rem; }
+.sl-markdown-content .sl-heading-wrapper.level-h2 { margin-block-start: 3.25rem !important; }
+.sl-markdown-content code:not(:where(.not-content *)) { border-radius: 2px; }
+.sl-markdown-content :is(strong, th) { font-weight: 700; }
+
+/* Tabs: two flaps on one waistband. */
+.tablist-wrapper { overflow: visible; }
+:root [role="tablist"] { border: 0; gap: 0.25rem; }
+:root .tab > [role="tab"] { background: transparent; border-radius: 3px 3px 0 0; box-shadow: none; color: var(--sl-color-gray-2); font-family: var(--flint-font-display); font-size: 1.0625rem; font-weight: 600; padding: 0.6rem 1.1rem; }
+:root .tab > [role="tab"]:hover { color: var(--sl-color-white); }
+:root .tab > [role="tab"][aria-selected="true"] { background: var(--panel); color: var(--sl-color-white); }
+:root .tablist-wrapper ~ [role="tabpanel"] { background: var(--panel); margin-block-start: 0; padding: 0.5rem; }
+
+/* Code */
+:root { --panel: var(--denim-deep); }
+:root[data-theme="light"] { --panel: #e6eef7; }
+.expressive-code {
+	--ec-brdRad: 2px;
+	--ec-brdWd: 0px;
+	--ec-codeBg: var(--panel);
+	--ec-codeFontFml: var(--sl-font-mono);
+	--ec-codeFontSize: 0.9375rem;
+	--ec-frm-edActTabBg: var(--panel);
+	--ec-frm-edBg: var(--panel);
+	--ec-frm-edTabBarBg: var(--panel);
+	--ec-frm-shdCol: transparent;
+	--ec-frm-trmBg: var(--panel);
+	--ec-frm-trmTtbBg: var(--panel);
+}
+.expressive-code .frame { box-shadow: none; }
+:root .expressive-code .frame pre { background: var(--panel); }
+.tablist-wrapper ~ [role="tabpanel"] .expressive-code { --ec-codePadBlk: 0.7rem; margin: 0; }
+.tablist-wrapper ~ [role="tabpanel"] .expressive-code + .expressive-code { border-block-start: 1px solid var(--sl-color-gray-5); }
+
+/* Asides are a deeper dip of the same dye. */
+.starlight-aside { --sl-color-asides-text-accent: var(--sl-color-white); --sl-color-asides-border: transparent; border: 0; border-radius: 2px; color: var(--sl-color-gray-1); padding: 1.25rem 1.5rem; }
+.starlight-aside, .starlight-aside--note { background: var(--panel); }
+.starlight-aside--tip { background: #1d3d4f; }
+.starlight-aside--caution { background: #46402f; }
+.starlight-aside--danger { background: #54263c; }
+:root[data-theme="light"] .starlight-aside--tip { background: #b9dbe0; }
+:root[data-theme="light"] .starlight-aside--caution { background: #ecdfb6; }
+:root[data-theme="light"] .starlight-aside--danger { background: #f3cdd3; }
+.starlight-aside__title { color: var(--sl-color-white); font-family: var(--flint-font-display); font-weight: 700; }
+.starlight-aside a:not(#_) { color: inherit !important; }
+
+/* Tables */
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { border-color: var(--sl-color-gray-5); }
+.sl-markdown-content th:not(:where(.not-content *)) { font-family: var(--flint-font-display); }
+[class*="_rulesTable_"] td { padding-block: 0.7rem !important; }
+[class*="_rulesTable_"] code a { font-family: var(--flint-font-display); font-size: 1.125rem !important; }
+:root [class*="_rulesTable_"] a:not(:hover) { text-decoration-line: none; }
+[class*="_rulesTable_"] small { color: var(--sl-color-gray-2); font-size: 1rem !important; font-style: normal !important; }
+[class*="_linkCell_"], [class*="_noneCell_"], [class*="_unknownPlugin_"] { font-size: 0.9375rem !important; }
+
+/* Each plugin's own logo, sewn flat */
+:root [class*="_coloredLogo_"] path { stroke-width: 0; }
+:root [class*="_coloredLogo_"] path:nth-child(2) { stroke-width: 11; }
+
+/* Homepage */
+.hero h1 { font-size: clamp(2.5rem, 1.1rem + 4vw, 5rem); font-weight: 700; letter-spacing: -0.018em; line-height: 1.02; }
+:root .hero .tagline { font-size: 1.25rem; line-height: 1.55; max-inline-size: 36rem; }
+:root .install-command { background: var(--panel); border: 0; border-radius: 3px; }
+:root .install-command .package-manager { border-radius: 0; font-family: var(--flint-font-display); }
+.pocket { aspect-ratio: 460 / 540; background: url("./art/pocket-dark.webp") center / 100% no-repeat; inline-size: min(100%, 21rem); justify-self: center; position: relative; }
+.pocket::before { background: radial-gradient(closest-side, rgb(4 9 26 / 0.62) 60%, transparent); content: ""; inset: 6% -9% -7%; position: absolute; z-index: -1; }
+.pocket canvas { block-size: 100%; display: block; inline-size: 100%; }
+:root[data-theme="light"] .pocket { background-image: url("./art/pocket-light.webp"); }
+:root[data-theme="light"] .pocket::before { background: radial-gradient(closest-side, rgb(44 74 122 / 0.36) 60%, transparent); }
+@media (width >= 50rem) {
+	:root .hero { align-items: center; gap: 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 40%); isolation: isolate; padding-block: 2.5rem 4rem; }
+	.pocket { inline-size: min(100%, 34rem); margin-block-end: -7rem; justify-self: end; }
+}
+/* Felled seams between the sections: a fold of cloth held by two rows of gold. */
+:root .try-it-out, :root .trail-map { border: 0; }
+:root :is(.pack, .trail-map, .gather, .sponsors) { position: relative; }
+:root .pack::before, :root .gather::before {
+	background:
+		var(--topstitch) 0 7px / 13px 2px repeat-x,
+		var(--topstitch) 0 21px / 13px 2px repeat-x,
+		linear-gradient(rgb(255 255 255 / 0.10), transparent 12%, transparent 84%, rgb(5 10 28 / 0.42)),
+		var(--twill) 0 0 / 160px,
+		var(--denim-lift);
+	block-size: 30px;
+	content: "";
+	inline-size: 200vw;
+	inset: 0 auto auto -50vw;
+	position: absolute;
+}
+:root[data-theme="light"] :is(.pack, .gather)::before { --denim-lift: #b1c7e1; }
+main { overflow-x: clip; padding-block-end: 0 !important; }
+@media (width >= 50rem) {
+	:root .try-it-out { margin-block: 0; padding-block: 7.5rem 5rem; }
+	:root .try-it-out .content { grid-template: "terminal ." 1fr "terminal heading" "terminal aside" "terminal button" "terminal ." 1fr / minmax(0, 1.2fr) minmax(0, 0.8fr); }
+}
+:root .flint-display:is(h2) { font-size: clamp(2rem, 1.2rem + 2.2vw, 3rem); letter-spacing: -0.012em; line-height: 1.08; }
+
+/* The care label */
+:root .pack { display: grid; gap: 2.5rem; padding-block: 6.5rem 5.5rem; }
+:root .pack .intro { margin: 0; max-inline-size: 30rem; text-align: start; }
+:root .pack .grid {
+	--sl-color-white: var(--ink);
+	--sl-color-gray-2: var(--ink-2);
+	background: linear-gradient(90deg, rgb(26 39 69 / 0.09), transparent 1.250rem), repeating-linear-gradient(90deg, var(--weft) 0 1px, transparent 1px 3px), var(--selvedge);
+	box-shadow: 0 10px 18px -8px var(--stitch-shadow);
+	gap: 0;
+	grid-template-columns: 100%;
+	margin: 0;
+	padding: 0.5rem 1.75rem;
+}
+:root .pack .feature { align-items: start; border-block-end: 1px solid var(--ink-line); flex-direction: row; gap: 1.5rem; padding-block: 1.5rem; }
+:root .pack .feature:last-child { border: 0; }
+:root .pack .icon { background: none; block-size: 3rem; border-radius: 0; color: var(--ink); inline-size: 3rem; }
+:root .pack .icon svg { block-size: 100%; fill: none; inline-size: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
+@media (width >= 62rem) { :root .pack { align-items: center; gap: 5rem; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+
+/* Six rules, told apart by rows of stitching */
+:root .trail-map { padding: 1rem 0 5.5rem; }
+:root .trail-map .rules { gap: 0 3.5rem; }
+:root .trail-map .rule { border: 0; border-block-end: 1px solid var(--sl-color-gray-5); border-radius: 0; padding: 1.25rem 0; }
+:root .trail-map .rule-heading { flex-wrap: wrap; gap: 0.6rem; }
+:root .trail-map .rule-name { color: var(--sl-color-white); font-family: var(--flint-font-display); font-size: 1.1875rem; font-weight: 700; text-decoration: none; }
+:root .trail-map .rule-name:hover { text-decoration: underline 2px var(--thread); text-underline-offset: 0.25em; }
+:root .trail-map .rule p { font-size: 1.0625rem; }
+@media (width >= 62rem) { :root .trail-map { gap: 5rem; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.6fr); gap: 4rem; } }
+
+:root .gather { padding-block: 7rem 3rem; }
+.gather img { background: var(--selvedge); content: var(--logo); inline-size: 6.5rem !important; outline: 2px dashed var(--thread); outline-offset: -8px; padding: 1.25rem; }
+:root .gather p { font-size: 1.1875rem; max-inline-size: 34rem; }
+
+/* Sponsors are sewn on too. */
+:root .sponsor { --sl-color-white: var(--ink); background: var(--selvedge); border: 0; border-radius: 0; outline: 2px dashed var(--sponsor-stitch); outline-offset: -6px; }
+:root .sponsor:hover { background: color-mix(in srgb, var(--selvedge), #fff 12%); outline-color: var(--thread); }
+:root .sponsor .avatar { border-radius: 2px; block-size: 3.25rem; inline-size: 3.25rem; }
+
+/* The footer is the cuff, turned up to show the pale back of the cloth and the selvedge down its seam. */
+main footer.sl-flex { gap: 0; isolation: isolate; margin-block-start: 5rem; padding-block: 2.25rem 2rem; position: relative; }
+:root main > .content-panel:last-child { padding-block-end: 0; }
+:root .credits { border: 0; color: var(--ink); margin: 0; padding: 0.5rem 0; }
+:root .credits a { color: var(--ink) !important; font-weight: 600; }
+main footer.sl-flex::before {
+	--seam: calc(100% - 100vw - 11rem);
+	background:
+		linear-gradient(var(--cuff-light), transparent 8px),
+		linear-gradient(90deg, rgb(26 39 69 / 0.28) 0 1px, var(--selvedge) 0 9px, var(--thread) 0 12px, var(--selvedge) 0 21px, rgb(26 39 69 / 0.45) 0 23px, var(--selvedge) 0 32px, var(--thread) 0 35px, var(--selvedge) 0 43px, rgb(26 39 69 / 0.28) 0) var(--seam) 0 / 44px 100% no-repeat,
+		var(--twill) 0 0 / 160px,
+		var(--cuff);
+	box-shadow: 0 -12px 18px -8px var(--stitch-shadow);
+	content: "";
+	inset: 0 -100vw;
+	position: absolute;
+	z-index: -1;
+}
+
+:root[data-has-sidebar] main footer.sl-flex::before { --seam: calc(100% - 100vw - 0.25rem); }
+@media (width >= 50rem) { :root[data-has-sidebar] main footer .pagination-links { margin-inline-end: 3.75rem; } }
+@media (width < 50rem) { :root main footer.sl-flex::before, :root[data-has-sidebar] main footer.sl-flex::before { --seam: -99vw; } }
+
+:root [class*="_playground_"] { --playground-color-warning: #f0bd55; }
+:root[data-theme="light"] [class*="_playground_"] { --playground-color-warning: #8f5f00; --sl-color-bg: #f0f5fa; --sl-color-black: #f0f5fa; }
+
+:root [class*="_playground_"] [class*="_report_"] { border-inline-start: 0; }
+
+/* Two equivalent rules in a row. */
+.sl-markdown-content li a:has(> code) + a:has(> code) { margin-inline-start: 0.75em; }
+
+/* Some of the site's light code colors are too pale to read on cloth. */
+:root[data-theme="light"] .expressive-code .ec-line span[style^="--"]:not([class]) { color: oklch(from var(--1, currentColor) min(l, 0.5) c h); }

@@ -1,0 +1,447 @@
+@import "./fonts.css";
+@import "../../kits/render/base.css";
+@import "../../kits/render/popover.css";
+/*
+Twenty-four thousand points hold the shape of a flame around a heart in an empty window, and on the way down the page they come loose and draw the squiggle under a line of code.
+Type: Geologica, light and large, for everything; Red Hat Mono for code.
+Palette: plum points on a pale gray, pearl points on an aubergine that's nearly black, and the heart's rose in both.
+Spacing: mostly empty. Words keep to the corners of the first screen and then to one column.
+Shape: no boxes and few lines; what divides one thing from another is distance. Buttons are pills.
+*/
+:root {
+	color-scheme: dark;
+	--page: #150c16;
+	--card: #211522;
+	--wash: #2b1d2d;
+	--ink: #f6eef3;
+	--text: #d3c4d0;
+	--muted: #a995a7;
+	--line: #392a3b;
+	--edge: #75617a;
+	--brand: #ff93a4;
+	--brand-wash: #4a2338;
+	--button: #f3e4ea;
+	--button-text: #2a1029;
+	--button-hover: #ffffff;
+	--bad: #ff8b9c;
+	--bad-wash: #43202f;
+	--good: #9ed6b4;
+	--good-wash: #20372f;
+	--warn: #eac585;
+	--syn-plain: #ecdfe8;
+	--syn-key: #e3a6e6;
+	--syn-name: #f6eef3;
+	--syn-string: #a9d8c0;
+	--syn-type: #a9c6f5;
+	--syn-number: #f3bd97;
+	--syn-punct: #a995a7;
+	--syn-comment: #a18da0;
+	--logo: url("/__gallery/themes/points/logo-dark.svg");
+	--still: url("still-dark.webp");
+	--font-text: "Geologica", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Geologica", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 300;
+	--head-track: -0.035em;
+	--round: 0.75rem;
+	--round-small: 0.625rem;
+	--round-button: 2rem;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ecebee;
+	--card: #f6f5f8;
+	--wash: #dfdce3;
+	--ink: #35102f;
+	--text: #543c51;
+	--muted: #705b6d;
+	--line: #d3cdd7;
+	--edge: #a896a8;
+	--brand: #a81c4c;
+	--brand-wash: #f0cfdb;
+	--button: #4a1742;
+	--button-text: #ffffff;
+	--button-hover: #2f0b29;
+	--bad: #b8163f;
+	--bad-wash: #f6dbe2;
+	--good: #1f6847;
+	--good-wash: #d9eae1;
+	--warn: #82540a;
+	--syn-plain: #45263f;
+	--syn-key: #8a1c80;
+	--syn-name: #35102f;
+	--syn-string: #1f6650;
+	--syn-type: #2c4f97;
+	--syn-number: #97440f;
+	--syn-punct: #705b6d;
+	--syn-comment: #6f5d6d;
+	--logo: url("/__gallery/themes/points/logo-light.svg");
+	--still: url("still-light.webp");
+}
+
+body {
+	font-weight: 300;
+}
+:root :is(strong, b) {
+	font-weight: 550;
+}
+:root .site-title {
+	font-weight: 450;
+	letter-spacing: -0.02em;
+}
+:root header.header {
+	border-color: transparent;
+}
+:root .right-group :is(.playground-link, .sl-blog-header-link),
+:root a.sl-link-button {
+	font-weight: 400;
+}
+:root site-search button[data-open-modal] {
+	border-radius: 2rem;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+}
+
+/* Points along the header, thickest where you are on the page */
+.c-line {
+	block-size: 24px;
+	inline-size: 100%;
+	inset: calc(var(--sl-nav-height) - 12px) 0 auto;
+	pointer-events: none;
+	position: fixed;
+	z-index: 12;
+}
+:root:has(dialog[open], .sidebar-pane:popover-open) .c-line {
+	z-index: 0;
+}
+
+/* Docs: one centered column, with the contents in a bar above it */
+@media (width >= 72rem) {
+	:root[data-has-toc]:not([data-has-hero]) {
+		--sl-mobile-toc-height: 3.75rem;
+	}
+	:root:not([data-has-hero]) .main-frame > .lg\:sl-flex {
+		display: block;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container {
+		inline-size: 100%;
+	}
+	:root:not([data-has-hero]) .right-sidebar {
+		block-size: auto;
+		inline-size: auto;
+		padding: 0;
+		position: static;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container .lg\:sl-hidden {
+		display: block;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container .right-sidebar-panel {
+		display: none;
+	}
+	:root:not([data-has-hero]) .main-pane.main-pane {
+		inline-size: 100%;
+		padding-block-start: 1.5rem;
+	}
+	:root:not([data-has-hero]) .main-pane.main-pane.main-pane {
+		--sl-content-margin-inline: auto;
+	}
+}
+:root mobile-starlight-toc nav {
+	border: 0;
+}
+@media (width >= 50rem) {
+	:root mobile-starlight-toc nav {
+		inline-size: 100%;
+		inset-inline: 0;
+		padding-inline: max(1.5rem, calc((100% - var(--sl-content-width)) / 2));
+	}
+	:root mobile-starlight-toc nav summary {
+		padding-inline: 0;
+	}
+	:root mobile-starlight-toc nav .dropdown {
+		border-radius: var(--round);
+		inline-size: fit-content;
+		margin-inline: 0;
+		min-inline-size: 18rem;
+		padding: 0.5rem;
+	}
+}
+:root mobile-starlight-toc .toggle {
+	border-radius: 2rem;
+	padding-inline: 1rem;
+}
+:root mobile-starlight-toc summary:focus-visible {
+	outline: 0;
+}
+:root mobile-starlight-toc summary:focus-visible .toggle {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 0.5rem;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.25rem, 1.2rem + 3.6vw, 4.25rem);
+	font-weight: 250;
+	line-height: 1.05;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.875rem;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.375rem;
+	font-weight: 400;
+}
+:root .lede {
+	font-size: 1.375rem;
+	line-height: 1.45;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h2) {
+	margin-block-start: 4rem;
+}
+:root .expressive-code :is(pre, .frame) {
+	border-color: transparent;
+}
+:root :is(.sidebar-content, .right-sidebar-panel) .large,
+:root .starlight-sidebar-topics a,
+:root starlight-tabs [role="tab"],
+:root starlight-tabs [role="tab"][aria-selected="true"] {
+	font-weight: 450;
+}
+
+/* Homepage */
+.c-stage {
+	padding-inline: 0 !important;
+	position: relative;
+}
+.c-stage > section {
+	padding-inline: var(--gutter);
+}
+.c-cloud {
+	block-size: 100%;
+	inline-size: 100%;
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+.c-stage .k-hero {
+	--reach: min(27svh, 17vw, 18rem);
+
+	align-items: end;
+	display: grid;
+	gap: 2rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+	justify-content: space-between;
+	min-block-size: max(37rem, calc(100svh - 6.5rem));
+	padding-block: 2rem 3rem;
+	position: relative;
+}
+.c-still {
+	background: var(--still) center / 100% 100% no-repeat;
+	block-size: calc(var(--reach) * 3.3);
+	cursor: grab;
+	inline-size: calc(var(--reach) * 2.2);
+	inset-block-start: calc(48% - var(--reach) * 1.65);
+	inset-inline-start: calc(50% - var(--reach) * 1.1);
+	position: absolute;
+	touch-action: pan-y;
+}
+.c-still:active {
+	cursor: grabbing;
+}
+[data-cloud] .c-still {
+	background: none;
+}
+.c-left,
+.c-right {
+	position: relative;
+}
+.k-home h1 {
+	font-size: clamp(2.375rem, 1.3rem + 2.3vw, 3.75rem);
+	font-weight: 250;
+	line-height: 1.06;
+	max-inline-size: 7.8em;
+}
+.k-home h2 {
+	font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+	font-weight: 250;
+	line-height: 1.08;
+}
+.c-right .install-command {
+	background: none;
+	border-width: 0 0 1px;
+	border-radius: 0;
+	margin-block: 1.5rem;
+	max-inline-size: none;
+}
+.c-right .install-command .package-manager {
+	border-inline-end: 0;
+}
+.c-right .k-tagline {
+	font-size: 1.125rem;
+}
+
+.c-code {
+	padding-block: 14rem 12rem;
+	position: relative;
+}
+.k-home .c-code .k-code {
+	font-size: clamp(0.875rem, 4.2vw, 4rem);
+	letter-spacing: -0.03em;
+	line-height: 1.5;
+	margin-block: 1rem clamp(2rem, 4vw, 3.5rem);
+	overflow: visible;
+}
+.c-code .k-code .k-squiggle::after {
+	--wave: 0.14em;
+	inset-block-end: -0.12em;
+}
+[data-cloud] .c-code .k-squiggle::after {
+	visibility: hidden;
+}
+.c-where a {
+	color: var(--ink) !important;
+	font-size: 1.0625rem;
+}
+.c-says {
+	display: grid;
+	gap: 0.875rem;
+	margin-inline-start: auto;
+	max-inline-size: 36rem;
+}
+.k-home .c-message {
+	color: var(--ink);
+	font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+	line-height: 1.3;
+}
+.c-says p {
+	line-height: 1.6;
+}
+
+.c-features {
+	padding-block: 6rem;
+}
+.c-features dl {
+	display: grid;
+	gap: 4rem;
+	margin-block-start: 4rem;
+}
+.c-features dl > div {
+	display: grid;
+	gap: 0.75rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+}
+.c-features dt {
+	color: var(--ink);
+	font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+	letter-spacing: -0.02em;
+	line-height: 1.25;
+}
+.c-features dd {
+	font-size: 1.1875rem;
+	line-height: 1.6;
+}
+.c-rules {
+	padding-block: 6rem;
+}
+.c-rules > div:first-child {
+	margin-inline-start: auto;
+	max-inline-size: 36rem;
+}
+.c-rules ul {
+	margin-block: 4rem 3rem;
+}
+.k-home .c-rules li a:not(.sl-link-button) {
+	align-items: baseline;
+	color: var(--ink);
+	display: grid;
+	gap: 0.25rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+	padding-block: 0.625rem;
+	text-decoration: none;
+}
+.c-rule {
+	font-size: clamp(1.625rem, 1rem + 2.1vw, 2.75rem);
+	font-weight: 250;
+	letter-spacing: -0.035em;
+	line-height: 1.15;
+	overflow-wrap: anywhere;
+}
+.c-rules a:hover .c-rule {
+	color: var(--brand);
+}
+.c-about {
+	color: var(--text);
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.c-try {
+	padding-block: 6rem;
+	text-align: center;
+}
+.c-try .k-lede {
+	margin-inline: auto;
+}
+.c-try .k-actions {
+	justify-content: center;
+}
+.c-end {
+	display: grid;
+	gap: 5rem 3rem;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+	padding-block: 6rem;
+}
+.c-end h2 {
+	font-size: clamp(1.75rem, 1.2rem + 1.7vw, 2.375rem);
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 60rem) {
+	.c-stage .k-hero {
+		--reach: min(33vw, 9rem);
+
+		display: block;
+		min-block-size: 0;
+		padding-block: 0 2rem;
+	}
+	.c-still {
+		inset: auto;
+		margin: 0 auto 1.5rem;
+		position: relative;
+	}
+	.c-right {
+		margin-block-start: 1.25rem;
+		max-inline-size: 34rem;
+	}
+	.c-code {
+		padding-block: 5rem;
+	}
+	.c-features,
+	.c-rules,
+	.c-try,
+	.c-end {
+		padding-block: 3.5rem;
+	}
+	.c-features dl {
+		gap: 2.25rem;
+		margin-block-start: 2.25rem;
+	}
+	.c-features dl > div,
+	.k-home .c-rules li a:not(.sl-link-button),
+	.c-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.c-says,
+	.c-rules > div:first-child {
+		margin-inline-start: 0;
+	}
+	.c-rules ul {
+		margin-block: 2rem;
+	}
+}

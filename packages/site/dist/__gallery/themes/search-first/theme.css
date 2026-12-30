@@ -1,0 +1,397 @@
+@import "./fonts.css";
+@import "../../kits/product/base.css";
+/*
+You come here to look up a rule, so the first thing is a very large box to find one, by the name you already know from ESLint if you like. The same box is in the header of every other page.
+Type: Schibsted Grotesk, with Intel One Mono for code. Palette: white and black, and one warm yellow for the button and for what's selected.
+Spacing and shape: one wide column, set from the left. Thick black lines hold the box and start each section.
+*/
+:root {
+	--font-text: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "Intel One Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 700;
+	--head-track: -0.03em;
+	--round: 0.25rem;
+	--round-small: 0.25rem;
+	--logo: url("/__gallery/themes/search-first/logo-dark.svg");
+
+	--page: #141414;
+	--card: #1d1d1d;
+	--wash: #292929;
+	--ink: #fafafa;
+	--text: #cfcfcf;
+	--muted: #a0a0a0;
+	--line: #333;
+	--edge: #5c5c5c;
+	--brand: var(--ink);
+	--brand-wash: #453a14;
+	--yellow: #ffcc33;
+	--button: var(--yellow);
+	--button-text: #0d0d0d;
+	--button-hover: #ffdb70;
+	--bad: #ff8b7d;
+	--bad-wash: #3b1d19;
+	--good: #8ed39f;
+	--good-wash: #18301f;
+	--warn: #ffcc33;
+	--tab: var(--yellow);
+	--syn-plain: #e4e4e4;
+	--syn-key: #ffcc33;
+	--syn-name: #fafafa;
+	--syn-string: #9ad5a8;
+	--syn-type: #93c1f5;
+	--syn-number: #f3a3c6;
+	--syn-punct: #a0a0a0;
+	--syn-comment: #a0a0a0;
+}
+:root[data-theme="light"] {
+	--logo: url("/__gallery/themes/search-first/logo-light.svg");
+
+	--page: #fff;
+	--card: #fff;
+	--wash: #f3f3f1;
+	--ink: #0d0d0d;
+	--text: #3a3a3a;
+	--muted: #666;
+	--line: #dededc;
+	--edge: #a8a8a4;
+	--brand-wash: #fff0bd;
+	--button-hover: #f7b900;
+	--bad: #c02614;
+	--bad-wash: #fdebe8;
+	--good: #1c6b38;
+	--good-wash: #e5f4e9;
+	--warn: #8a5a00;
+	--tab: #0d0d0d;
+	--syn-plain: #2b2b2b;
+	--syn-key: #8a5300;
+	--syn-name: #0d0d0d;
+	--syn-string: #1c6b38;
+	--syn-type: #1f5aa6;
+	--syn-number: #a12a66;
+	--syn-punct: #6b6b6b;
+	--syn-comment: #6b6b6b;
+}
+
+/* The box */
+.k-find {
+	inline-size: 100%;
+	margin: 0;
+	position: relative;
+}
+.k-find label {
+	color: var(--ink);
+	display: block;
+	font-size: 1.125rem;
+	font-weight: 500;
+	margin-block-end: 0.75rem;
+}
+.k-field {
+	background: var(--page);
+	border: 2px solid var(--ink);
+	border-radius: 0.375rem;
+	display: flex;
+}
+.k-field:focus-within {
+	outline: 3px solid var(--yellow);
+	outline-offset: 0;
+}
+.k-field input {
+	background: transparent;
+	border: 0;
+	color: var(--ink);
+	flex: 1;
+	font: 500 1rem var(--font-text);
+	min-inline-size: 0;
+	outline: 0 !important;
+	padding: 0 0.875rem;
+}
+.k-field input::placeholder {
+	color: var(--muted);
+	font-weight: 400;
+	opacity: 1;
+}
+.k-field button {
+	background: var(--button);
+	border: 0;
+	border-inline-start: 2px solid var(--ink);
+	border-radius: 0 0.25rem 0.25rem 0;
+	color: var(--button-text);
+	cursor: pointer;
+	display: grid;
+	flex: none;
+	font: 700 1rem var(--font-text);
+	padding: 0 0.75rem;
+	place-items: center;
+	transition: background-color 0.2s;
+}
+.k-field button:hover {
+	background: var(--button-hover);
+}
+.k-field button:focus-visible {
+	outline: 2px solid var(--button-text);
+	outline-offset: -5px;
+}
+:root header .k-field {
+	block-size: 2.625rem;
+}
+.k-popup {
+	background: var(--card);
+	border: 2px solid var(--ink);
+	border-radius: 0.375rem;
+	box-shadow: 0 1.5rem 2.5rem -1.5rem rgb(0 0 0 / 40%);
+	inset: calc(100% + 0.375rem) 0 auto;
+	max-block-size: min(34rem, 70vh);
+	overflow-y: auto;
+	position: absolute;
+	text-align: start;
+	z-index: 20;
+}
+.k-popup[hidden] {
+	display: none;
+}
+:root .k-popup .k-option {
+	color: var(--text);
+	display: block;
+	line-height: 1.45;
+	padding: 0.625rem 0.875rem;
+	text-decoration: none;
+}
+.k-popup .k-option + .k-option {
+	border-block-start: 1px solid var(--line);
+}
+.k-popup .k-option:hover {
+	background: var(--wash);
+}
+.k-popup .k-option[aria-selected="true"] {
+	background: var(--brand-wash);
+}
+.k-line {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1rem;
+	justify-content: space-between;
+}
+.k-line b {
+	color: var(--ink);
+	font-weight: 700;
+}
+.k-via {
+	color: var(--text);
+	font-size: 0.875rem;
+	overflow-wrap: anywhere;
+}
+.k-about {
+	display: block;
+	font-size: 0.9375rem;
+}
+:root .k-popup .k-docs {
+	color: var(--ink);
+	font-weight: 500;
+}
+.k-none {
+	color: var(--text);
+	margin: 0;
+	padding: 0.75rem 0.875rem;
+}
+
+/* The header. Its own button stays on the homepage, where the big box is for rules and this one is for everything. */
+:root:not([data-has-hero]) site-search > button {
+	display: none !important;
+}
+:root:not([data-has-hero]) header .header > :nth-child(2) {
+	flex: 1;
+	min-inline-size: 0;
+}
+:root header.header {
+	border-block-end: 2px solid var(--ink);
+}
+@media (width < 50rem) {
+	:root:not([data-has-hero]) .header .site-title span {
+		display: none;
+	}
+	.k-popup {
+		max-block-size: 60vh;
+	}
+	:root header .k-popup {
+		inset: calc(var(--sl-nav-height) + 0.25rem) 0.75rem auto;
+		position: fixed;
+	}
+}
+@media (width >= 50rem) {
+	:root:not([data-has-hero]) header .k-find {
+		max-inline-size: 44rem;
+	}
+}
+
+/* Homepage */
+.k-home,
+.k-footer {
+	--gutter: max(1.25rem, calc((100% - 66rem) / 2));
+}
+.k-hero {
+	padding-block: clamp(2.5rem, 6vw, 4.5rem) 2.5rem;
+}
+.k-home h1 {
+	font-size: clamp(2.125rem, 1.3rem + 2.6vw, 3.25rem);
+	line-height: 1.06;
+	max-width: 18em;
+}
+.k-find-large {
+	margin-block-start: 2.5rem;
+}
+.k-find-large .k-field {
+	block-size: clamp(3.75rem, 3rem + 2.5vw, 5.25rem);
+	border-width: 3px;
+	border-radius: 0.5rem;
+}
+.k-find-large input {
+	font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+	padding-inline: clamp(1rem, 2vw, 1.625rem);
+}
+.k-find-large button {
+	border-inline-start-width: 3px;
+	font-size: clamp(1.0625rem, 0.9rem + 0.6vw, 1.375rem);
+	padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+.k-find-large .k-popup {
+	border-width: 3px;
+}
+.k-find-large .k-popup .k-option,
+.k-find-large .k-none {
+	padding: 0.75rem clamp(1rem, 2vw, 1.625rem);
+}
+.k-find-large .k-line b {
+	font-size: 1.125rem;
+}
+.k-known {
+	display: grid;
+	gap: 0 2.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+	margin-block-start: 1.75rem !important;
+}
+:root .k-home .k-known a {
+	align-items: baseline;
+	color: var(--ink);
+	display: flex;
+	flex-direction: column;
+	padding-block: 0.5rem;
+	text-decoration: none;
+}
+.k-known span {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+.k-known b {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--yellow);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+.k-known a:hover b {
+	text-decoration-color: currentColor;
+}
+.k-home > section:not(.k-hero) {
+	padding-block: 2.25rem clamp(3rem, 6vw, 5rem);
+	position: relative;
+}
+.k-home > section:not(.k-hero)::before {
+	background: var(--ink);
+	block-size: 2px;
+	content: "";
+	inset: 0 var(--gutter) auto;
+	position: absolute;
+}
+.k-start {
+	align-items: center;
+	display: grid;
+	gap: 1.75rem 4rem;
+}
+.k-start .k-tagline {
+	margin-block-end: 1.5rem;
+}
+.k-start .install-command {
+	margin: 0;
+	max-inline-size: none;
+}
+.k-home .k-start {
+	padding-block-end: 2.5rem !important;
+}
+.k-home .k-lede {
+	max-width: 42rem;
+}
+.k-home .k-output {
+	margin-block: 2rem;
+}
+.k-four {
+	display: grid;
+	gap: 2rem 4rem;
+	margin-block-start: 2.25rem !important;
+}
+.k-four dt {
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+.k-four dd {
+	font-size: 1.0625rem;
+	line-height: 1.55;
+	margin-block-start: 0.25rem;
+}
+.k-plugins {
+	display: grid;
+	gap: 0 2.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+	margin-block: 2rem !important;
+}
+.k-plugins li {
+	border-block-end: 1px solid var(--line);
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	padding-block: 0.625rem;
+}
+.k-home .k-plugins a {
+	font-weight: 600;
+}
+.k-plugins span {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+:root .k-home :is(p, li, dd, td) a:not(.sl-link-button, .k-squiggle, .k-known a),
+:root .sl-markdown-content a:not(:where(.not-content *)):not(.flint-preset, .sl-anchor-link) {
+	text-decoration-color: color-mix(in srgb, var(--yellow) 85%, var(--ink));
+	text-decoration-thickness: 2px;
+}
+.k-footer footer {
+	border-block-start: 2px solid var(--ink);
+}
+@media (width >= 50rem) {
+	.k-start {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
+	.k-four {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+/* Docs */
+:root .sl-markdown-content .sl-heading-wrapper.level-h2 {
+	border-block-start: 2px solid var(--ink);
+	padding-block-start: 0.875rem;
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	background: var(--brand-wash);
+}
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current,
+:root .right-group a[aria-current="page"],
+:root .right-sidebar-panel a[aria-current="true"] {
+	font-weight: 700;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+}

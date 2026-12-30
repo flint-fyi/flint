@@ -1,0 +1,362 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+/*
+The headline is the interface. Its lines always fill the window, and its letters widen and thicken near the pointer as if heated, while the rest of the line makes room. Left alone, one wave stays frozen through it.
+Type: Science Gothic, from its narrowest to its widest, for everything large; Sofia Sans for reading. Palette: deep red ink on pale pink, and pale rose on oxblood black.
+Spacing: display lines touch both edges of whatever they're in. Shape: full-bleed blocks of close tints, square corners.
+*/
+:root {
+	--font-text: "Sofia Sans", "Avenir Next", system-ui, sans-serif;
+	--font-head: "Science Gothic", "Eurostile Extended", "Arial Black", sans-serif;
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 650;
+	--head-track: -0.01em;
+	--round: 0px;
+	--round-small: 0px;
+
+	--page: #1d0409;
+	--card: #2e080f;
+	--wash: #390b14;
+	--ink: #ffc9cd;
+	--text: #eebfc3;
+	--muted: #cc9298;
+	--line: #551722;
+	--edge: #8f3a47;
+	--brand: #ffa3ab;
+	--brand-wash: #6d1526;
+	--button: #ffc9cd;
+	--button-text: #2a050c;
+	--button-hover: #ffe3e5;
+	--bad: #ff9b7d;
+	--good: #a8d6b0;
+	--warn: #f0c27c;
+	--syn-plain: #ffe0e2;
+	--syn-key: #ff9ca5;
+	--syn-punct: #cc9298;
+	--syn-string: #f3c08d;
+	--syn-name: #ffe0e2;
+	--syn-type: #e5b0dc;
+	--syn-number: #f3c08d;
+	--syn-comment: #cc9298;
+	--tint-1: #2c070e;
+	--tint-2: #3d0b15;
+	--tint-3: #4d0f1b;
+	--tint-4: #5f1422;
+}
+:root[data-theme="light"] {
+	--page: #ffe9ea;
+	--card: #ffd9db;
+	--wash: #ffd3d6;
+	--ink: #8c0c1f;
+	--text: #5c1420;
+	--muted: #8a4650;
+	--line: #f4bfc4;
+	--edge: #d58a93;
+	--brand: #a30f26;
+	--brand-wash: #ffbcc2;
+	--button: #8c0c1f;
+	--button-text: #fff0f1;
+	--button-hover: #6c0615;
+	--bad: #a83400;
+	--good: #1f5f36;
+	--warn: #7a4600;
+	--syn-plain: #4d0a15;
+	--syn-key: #a30f26;
+	--syn-punct: #8a4650;
+	--syn-string: #7d4300;
+	--syn-name: #4d0a15;
+	--syn-type: #7a1c6c;
+	--syn-number: #7d4300;
+	--syn-comment: #8a4650;
+	--tint-1: #ffdcde;
+	--tint-2: #ffcdd1;
+	--tint-3: #ffbfc4;
+	--tint-4: #ffb1b8;
+}
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+:root {
+	--gutter: clamp(1.25rem, 2.5vw, 2.5rem);
+}
+:root[data-has-hero] :is(header.header, .sl-banner) {
+	border: 0;
+}
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding-block: 0.25rem 0;
+	padding-inline: var(--gutter);
+	text-align: start;
+}
+
+/* Lines that fill their width, drawn by theme.js. The words themselves are still there to read and find. */
+.k-poster {
+	display: block;
+	inline-size: 100%;
+	overflow: visible;
+}
+.k-warm {
+	line-height: 0.9 !important;
+	position: relative;
+}
+.k-warm svg {
+	display: block;
+	overflow: visible;
+}
+:is(.k-poster, .k-warm svg) path {
+	fill: var(--ink);
+}
+:root:not([data-ready-warm]) :is(.k-warm, h1#_top:not(.k-home *)) {
+	visibility: hidden;
+}
+@media (width < 40rem) {
+	.k-poster-wide {
+		display: none;
+	}
+}
+@media (width >= 40rem) {
+	.k-poster-narrow {
+		display: none;
+	}
+}
+
+/* Home */
+.k-home h1 {
+	margin-block-start: clamp(1.5rem, 3vw, 2.75rem) !important;
+}
+.k-start {
+	display: grid;
+	gap: 1.5rem 4vw;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	padding-block: clamp(2rem, 3.4vw, 3rem) clamp(3rem, 5vw, 5rem);
+}
+.k-home :is(.k-start, .k-blocks, .k-try, .k-rules) p {
+	font-size: 1.1875rem;
+	line-height: 1.5;
+	max-inline-size: 36rem;
+}
+:root .k-start .install-command {
+	background: none;
+	border: 2px solid var(--ink);
+	inline-size: min(100%, 30rem);
+}
+.k-home .k-links {
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 1.0625rem !important;
+	gap: 0.375rem 1.5rem;
+	margin-block-start: 1rem;
+}
+.k-blocks {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.k-home > .k-blocks {
+	padding-inline: 0;
+}
+.k-blocks > :not(.sr-only) {
+	align-content: space-between;
+	background: var(--tint-1);
+	display: grid;
+	gap: 1.5rem;
+	min-block-size: clamp(15rem, 23vw, 27rem);
+	padding: var(--gutter);
+}
+.k-blocks > :nth-of-type(2) {
+	background: var(--tint-2);
+}
+.k-blocks > :nth-of-type(3) {
+	background: var(--tint-4);
+}
+.k-blocks > :nth-of-type(4) {
+	background: var(--tint-3);
+}
+.k-try > div {
+	align-items: start;
+	display: grid;
+	gap: 2rem 4vw;
+	grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+	margin-block-start: clamp(2rem, 4vw, 3.5rem);
+}
+.k-home > :is(.k-try, .k-rules) {
+	padding-block: clamp(4rem, 8vw, 8rem);
+}
+.k-home .k-actions {
+	margin-block-start: 1.5rem;
+}
+.k-home .k-output {
+	background: var(--tint-1);
+	border: 0;
+}
+.k-home .k-output .expressive-code {
+	--ec-codeBg: var(--tint-1);
+	--ec-frm-trmBg: var(--tint-1);
+}
+.k-home > .k-rules {
+	background: var(--tint-1);
+}
+.k-rules > p:first-of-type {
+	margin-block-start: clamp(1.5rem, 3vw, 2.5rem);
+}
+.k-rules ul {
+	display: grid;
+	gap: 2rem 4vw;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	margin-block-start: clamp(2.5rem, 5vw, 4rem) !important;
+}
+.k-rules li a {
+	font-family: var(--font-head);
+	font-size: 1.1875rem;
+	letter-spacing: -0.01em;
+	overflow-wrap: anywhere;
+	text-decoration: none !important;
+}
+.k-home .k-rules li p {
+	font-size: 1.0625rem;
+	margin-block-start: 0.375rem;
+}
+.k-end h2:not(.k-warm) {
+	font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+}
+.k-home .k-end > * {
+	align-content: start;
+	background: var(--page);
+}
+.k-home .k-end > :first-child {
+	background: var(--tint-4);
+}
+.k-home .k-end p {
+	font-size: 1.0625rem;
+	margin: 0;
+}
+.k-end ul {
+	margin: 0;
+}
+.k-footer {
+	padding-block-start: 1rem;
+}
+@media (width < 56rem) {
+	.k-start,
+	.k-blocks,
+	.k-try > div {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.k-blocks > :not(.sr-only) {
+		min-block-size: 0;
+	}
+}
+
+/* Reading. Every page's title is one line as wide as the text, so long names come out narrow and short ones wide. */
+:root .content-panel h1:is(h1) {
+	line-height: 1;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.4375rem;
+}
+:root .sl-markdown-content h3:not(:where(.not-content *)) {
+	font-size: 1.125rem;
+}
+:root .sl-markdown-content {
+	font-size: 1.125rem;
+}
+:root .sl-markdown-content .expressive-code pre {
+	border: 0;
+}
+
+/* The title's block: one tint from the sidebar to the window's edge, holding the name, what the rule does and its facts. */
+:root:not([data-ready-warm]) main > .content-panel:first-of-type {
+	min-block-size: 16rem;
+}
+:root main > .content-panel:first-of-type:has(> .sl-container > h1) {
+	background: var(--tint-2);
+	padding: clamp(1.75rem, 3.4vw, 3rem) var(--block-pad, var(--gutter)) clamp(1.5rem, 2.6vw, 2.25rem);
+}
+:root main > .content-panel:first-of-type:has(> .sl-container > h1) .sl-container {
+	margin-inline: 0;
+	max-inline-size: none;
+}
+:root .k-under {
+	align-items: end;
+	display: grid;
+	gap: 1rem 3rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	margin-block-start: 1.25rem;
+}
+.k-under > * {
+	margin: 0;
+}
+:root .k-under .lede {
+	font-size: 1.375rem;
+	line-height: 1.35;
+	max-inline-size: 34rem;
+	text-wrap: pretty;
+}
+.k-under .details {
+	font-size: 1rem;
+}
+.k-under .details a {
+	color: var(--ink);
+	font-family: inherit !important;
+	font-size: inherit !important;
+	text-underline-offset: 0.2em;
+}
+:root header.header {
+	border: 0;
+}
+:root .sidebar-pane {
+	border: 0;
+}
+@media (width < 50rem) {
+	:root .k-under {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	:root main > .content-panel:nth-of-type(2) {
+		padding-block-start: 1.75rem;
+	}
+}
+@media (width >= 72rem) {
+	:root[data-has-toc] .main-frame {
+		padding-inline-end: 0;
+	}
+	:root[data-has-toc] .main-frame > div {
+		--block-pad: clamp(2rem, 3vw, 3rem);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 16rem;
+	}
+	:root[data-has-toc] :is(.main-pane, main) {
+		display: contents;
+	}
+	:root[data-has-toc] main > .content-panel {
+		grid-column: 1;
+		padding-inline: var(--block-pad);
+	}
+	:root[data-has-toc] main > .content-panel:first-of-type {
+		grid-area: 1 / 1 / 2 / -1;
+	}
+	:root[data-has-toc] main > .content-panel:nth-of-type(2) {
+		padding-block-start: 2.5rem;
+	}
+	:root[data-has-toc] main > .content-panel .sl-container {
+		margin-inline: 0;
+	}
+	:root[data-has-toc] .right-sidebar-container {
+		grid-area: 2 / 2;
+		inline-size: auto;
+		margin: 0;
+	}
+	:root[data-has-toc] .right-sidebar {
+		block-size: auto;
+		inset-block-start: calc(var(--sl-nav-height) + 1rem);
+		max-block-size: calc(100vh - var(--sl-nav-height) - 1rem);
+		padding-block-start: 1.75rem;
+		position: sticky;
+	}
+	:root[data-has-toc] .right-sidebar .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+}

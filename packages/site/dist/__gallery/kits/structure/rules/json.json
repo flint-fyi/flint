@@ -1,0 +1,1 @@
+[["keyDuplicates","Reports unnecessary duplicate keys that override previous values.",["logical","logicalStrict"]],["keyNormalization","Reports object keys that are not normalized using Unicode normalization forms.",["logical","logicalStrict"]],["valueSafety","Reports JSON values that are unsafe for data interchange.",["logical","logicalStrict"]]]

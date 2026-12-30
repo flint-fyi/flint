@@ -1,0 +1,248 @@
+@import "./fonts.css";
+/*
+Untidy, then tidy: a nap of short strokes lies in a tangle at the edges of the page, and the pointer combs it straight.
+Type: Overpass, heavy and close, for headings and navigation, like lettering painted on a road. Literata to read, Red Hat Mono for code.
+Palette: teal and moss on a pale cool gray, or on deep teal. One red, for the heart and for what's wrong.
+Spacing and shape: words sit in clearings, with no boxes around them. Edges are made of strokes, not lines.
+Rule pages: Incorrect is headed by a tangled strip and Correct by a combed one. The contents lie down straight as you read them.
+*/
+:root {
+	--logo: url("./logo-dark.svg");
+	--red: #f0836c;
+	--sl-color-white: #edf4f1;
+	--sl-color-gray-1: #dbe5e1;
+	--sl-color-gray-2: #c0cecb;
+	--sl-color-gray-3: #9bb0ad;
+	--sl-color-gray-4: #587573;
+	--sl-color-gray-5: #2f4847;
+	--sl-color-gray-6: #213636;
+	--sl-color-black: #162726;
+	--sl-color-accent-low: #1f4a4b;
+	--sl-color-accent: #7cc9be;
+	--sl-color-accent-high: #b4e4db;
+	--sl-color-text-accent: #8ed4c9;
+	--sl-color-bg-inline-code: #274141;
+	--sl-color-banner-bg: transparent;
+	--sl-color-banner-text: #9bb0ad;
+	--flint-accent-fill: #b9cc84;
+	--flint-accent-fill-text: #16240c;
+	--flint-secondary: #8ed4c9;
+	--flint-secondary-surface: #274141;
+	--flint-secondary-text: #dbe5e1;
+	--flint-paper: #10201f;
+	--flint-pine-mark: #becd8b;
+
+	--sl-font: Literata, "Iowan Old Style", Georgia, serif;
+	--sl-font-mono: "Red Hat Mono", ui-monospace, monospace;
+	--flint-font-display: Overpass, "Gill Sans", "Trebuchet MS", sans-serif;
+	--sl-text-base: 1.0625rem;
+	--sl-text-h1: 3.2rem;
+	--sl-text-h2: 2rem;
+	--sl-text-h3: 1.4rem;
+	--sl-line-height: 1.65;
+	--sl-content-width: 46rem;
+	--band: 2.25rem;
+	--sl-nav-height: 6rem;
+}
+:root[data-theme="light"] {
+	--logo: url("./logo-light.svg");
+	--red: #a93431;
+	--sl-color-white: #12292a;
+	--sl-color-gray-1: #22393a;
+	--sl-color-gray-2: #324a4a;
+	--sl-color-gray-3: #4a6161;
+	--sl-color-gray-4: #819594;
+	--sl-color-gray-5: #c0cbc9;
+	--sl-color-gray-6: #d8e0de;
+	--sl-color-gray-7: #dfe6e4;
+	--sl-color-black: #e8edec;
+	--sl-color-accent-low: #bfdcd8;
+	--sl-color-accent: #125d62;
+	--sl-color-accent-high: #0c4a50;
+	--sl-color-text-accent: #125d62;
+	--sl-color-bg-inline-code: #d5dedc;
+	--sl-color-banner-bg: transparent;
+	--sl-color-banner-text: #4a6161;
+	--flint-accent-fill: #125d62;
+	--flint-accent-fill-text: #f3f8f6;
+	--flint-secondary: #125d62;
+	--flint-secondary-surface: #d5dedc;
+	--flint-secondary-text: #22393a;
+	--flint-paper: #f6f9f8;
+	--flint-pine-mark: #4a6521;
+}
+h1, h2, h3, h4, .site-title, .flint-display { font-weight: 800; letter-spacing: -0.03em; }
+:is(.right-group, .sidebar-content, .right-sidebar-panel, .pagination-links, .sl-link-button, .install-command select, .sl-banner, mobile-starlight-toc, [role="tab"], .details, th, .credits, site-search > button) { font-family: var(--flint-font-display); }
+
+.nap { block-size: 100%; display: block; inline-size: 100%; margin: 0 !important; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+:root[data-napped] .nap { opacity: 1; }
+.main-pane { overflow-x: clip; }
+
+/* Header */
+header.header { border: 0; }
+.site-title { color: var(--sl-color-white); font-size: 1.75rem; gap: 0.6rem; }
+.site-title span { transform: translateY(0.06em); }
+.site-title img { block-size: 2.4rem; content: var(--logo); inline-size: auto; }
+.right-group a { color: var(--sl-color-gray-1); font-weight: 700; }
+.right-group a:hover { color: var(--sl-color-text-accent); }
+site-search > button { background: var(--sl-color-gray-6); border: 0; border-radius: 1.25rem; }
+site-search kbd { background: none !important; }
+:root:not([data-has-hero]) header.header { padding-block-end: calc(var(--band) + var(--sl-nav-pad-y)); }
+:root[data-has-hero] { --sl-nav-height: 4rem; }
+.nap-band { block-size: var(--band); inset: auto 0 0; position: absolute; }
+
+/* Sidebar */
+.sidebar-content details ul, .sidebar-content details li { border: 0 !important; }
+.sidebar-content details li { margin-inline-start: 0 !important; }
+.sidebar-content .large { font-weight: 800; }
+.starlight-sidebar-topics-icon { display: none !important; }
+.starlight-sidebar-topics a { font-size: 1.1rem; font-weight: 800; }
+.sidebar-content a { font-size: 0.975rem; }
+#starlight__sidebar [aria-current="page"] { color: var(--sl-color-text-accent); font-weight: 800; }
+
+/* The contents, each with a tuft that straightens once it's read. */
+.right-sidebar h2 { font-family: var(--flint-font-display) !important; font-weight: 800; }
+starlight-toc a { font-size: 0.925rem !important; line-height: 1.3; padding-block: 0.32rem !important; padding-inline-start: calc(1.6rem + 0.9rem * var(--depth)) !important; position: relative; }
+starlight-toc a::before, starlight-toc a::after {
+	background: var(--sl-color-gray-4);
+	block-size: 2.5px;
+	border-radius: 2px;
+	content: "";
+	inline-size: 13px;
+	inset: 0.72rem auto auto calc(0.9rem * var(--depth));
+	position: absolute;
+	transform: translate(var(--shift, 0), var(--drop, 0)) rotate(var(--lean, 38deg));
+	transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1.4s;
+}
+starlight-toc a::after { --drop: 5px; --lean: -28deg; transition-delay: 0.12s; }
+starlight-toc li:nth-child(3n + 1) > a::before { --lean: -52deg; }
+starlight-toc li:nth-child(3n + 1) > a::after { --lean: 22deg; }
+starlight-toc li:nth-child(3n + 2) > a::before { --lean: 71deg; }
+starlight-toc li:nth-child(3n + 2) > a::after { --lean: 8deg; }
+starlight-toc a.read::before, starlight-toc a.read::after { background: var(--sl-color-text-accent); --lean: -8deg !important; }
+starlight-toc a[aria-current="true"] { color: var(--sl-color-white) !important; font-weight: 700; }
+:root[data-motion="reduced"] starlight-toc a::before, :root[data-motion="reduced"] starlight-toc a::after { transition: none; }
+
+/* Reading */
+.content-panel + .content-panel { border: 0 !important; padding-block-start: 0.5rem !important; }
+.main-pane h1 { line-height: 0.98; text-wrap: balance; }
+.sl-markdown-content :is(h2, h3) { line-height: 1.1; }
+.sl-markdown-content a:not(:where(.not-content *)) { text-decoration-thickness: 2px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+.sl-markdown-content a:not(:where(.not-content *)):hover { text-decoration-color: currentColor; }
+:root .sl-markdown-content > .lede { color: var(--sl-color-white); font-size: 1.4rem; line-height: 1.42; }
+.details { font-size: 1rem; }
+.details dt { color: var(--sl-color-gray-3); font-weight: 600; }
+.flint-preset { --tone: var(--sl-color-text-accent); background: none; color: var(--tone); font-family: var(--flint-font-display); font-size: inherit; font-weight: 700; padding: 0; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.flint-preset[data-preset^="stylistic"] { background: none; color: var(--flint-pine-mark); }
+
+.expressive-code { --ec-brdCol: transparent; --ec-brdRad: 0.6rem; --ec-codeBg: var(--flint-paper); --ec-codeFontFml: var(--sl-font-mono); --ec-codeFontSize: 0.94rem; }
+.expressive-code .frame { box-shadow: none !important; }
+.expressive-code .frame pre { background: var(--flint-paper); border: 0; border-radius: 0.6rem; }
+.expressive-code .frame .header { background: var(--flint-paper) !important; border: 0 !important; border-radius: 0.6rem 0.6rem 0 0; }
+.expressive-code .frame:has(.title:not(:empty)) pre, .expressive-code .frame.is-terminal pre { border-start-start-radius: 0; border-start-end-radius: 0; }
+.sl-markdown-content code:not(:where(.not-content *)) { border-radius: 0.3rem; font-size: 0.88em; }
+.starlight-aside { --tone: var(--sl-color-text-accent); background: var(--sl-color-gray-6); border: 0; border-radius: 0.6rem; color: var(--sl-color-gray-1); }
+.starlight-aside--danger, .starlight-aside--caution { --tone: var(--red); }
+.starlight-aside__title { color: var(--tone); font-family: var(--flint-font-display); }
+.starlight-aside a { color: inherit !important; }
+.starlight-aside code { background: var(--sl-color-bg-inline-code) !important; color: inherit !important; }
+
+/* Tabs: a strip of nap over each, tangled for Incorrect and combed for Correct. */
+.sl-markdown-content [role="tablist"] { border: 0 !important; gap: 0.75rem; padding: 0; }
+.sl-markdown-content [role="tab"] { border: 0 !important; box-shadow: none !important; color: var(--sl-color-gray-3); font-size: 1.05rem; font-weight: 700 !important; padding: 0.35rem 1rem 0.35rem 0 !important; }
+.sl-markdown-content [role="tab"][aria-selected="true"] { color: var(--sl-color-white); font-weight: 800 !important; }
+.napped .tablist-wrapper { overflow: visible; }
+.napped [role="tablist"] { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; }
+.napped .tab { margin: 0 !important; min-inline-size: 0; }
+.sl-markdown-content .napped [role="tab"] { align-items: start; display: grid; gap: 0.5rem; inline-size: 100%; padding: 0 !important; }
+/* The first is a proper heading. After that they thin out, so a long page doesn't shout. */
+.nap-strip { block-size: 1.6rem; border-radius: 0.6rem; }
+starlight-tabs.napped ~ starlight-tabs .nap-strip { block-size: 0.8rem; border-radius: 0.4rem; }
+:root[data-napped] .nap-strip { opacity: 0.38; transition: opacity 0.6s; }
+:root[data-napped] [aria-selected="true"] > .nap-strip { opacity: 1; }
+
+table :is(th, td) { border-color: var(--sl-color-gray-5) !important; }
+[class*="_rulesTable_"] code { background: none !important; padding: 0 !important; }
+[class*="_rulesTable_"] code a { font-family: var(--flint-font-display); font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+[class*="_rulesTable_"] small { color: var(--sl-color-gray-2); font-size: 1rem; font-style: normal; line-height: 1.45; }
+[class*="_rulesTable_"] td { padding-block: 0.7rem; }
+
+a.sl-link-button { border-radius: 2rem; font-weight: 700; padding: 0.7rem 1.25rem 0.6rem; }
+a.sl-link-button svg { transform: translateY(-1px); }
+a.sl-link-button.secondary { background: var(--sl-color-black); border: 2px solid var(--sl-color-text-accent); color: var(--sl-color-text-accent); }
+a.sl-link-button.minimal { color: var(--sl-color-gray-1); }
+:root .install-command { background: var(--flint-paper); border: 0; border-radius: 2rem; inline-size: min(100%, 24rem); }
+:root .install-command .package-manager { background: none; border-inline-end: 0; padding-inline-start: 1.1rem; }
+:root .install-command .copy-button { border: 0; padding-inline-end: 0.5rem; }
+
+/* Home: words in a clearing, nap out to every edge of the window. */
+.sl-banner { background: none; border: 0; box-shadow: none; font-size: 1rem; padding: 0.35rem 1rem 0.6rem; }
+main > .content-panel:has(.hero) { padding-block-start: 0; }
+:root .hero { align-content: center; display: grid; gap: 0; grid-template-columns: 100%; justify-items: center; min-block-size: min(52rem, calc(100vh - 6.4rem)); padding-block: 2rem 4.5rem; position: relative; text-align: center; }
+.hero > :not(.nap) { position: relative; }
+.nap-hero, .nap-gather { block-size: 100% !important; inline-size: 100vw !important; inset: 0 auto auto calc(50% - 50vw); max-inline-size: none; position: absolute; }
+:root .hero .copy { align-items: center; display: flex; gap: 1.35rem; }
+:root .hero h1 { font-size: clamp(2.5rem, 1.2rem + 3.7vw, 5rem); font-weight: 900; letter-spacing: -0.045em; line-height: 0.96; max-inline-size: 15.5em; text-wrap: balance; }
+:root .hero .tagline { font-size: 1.2rem; line-height: 1.5; max-inline-size: 38rem; text-wrap: balance; }
+:root .hero .actions { justify-content: center; }
+:root .hero .art { order: -1; }
+:root .hero .mark { block-size: 12rem; margin-block-end: 1.75rem; padding: 0; }
+.hero .mark img { block-size: 100% !important; inline-size: 9.8rem; opacity: 0; }
+
+.nap-parting { block-size: 3rem; grid-column: 1 / -1; inline-size: 100vw; margin-inline: calc(50% - 50vw) !important; max-inline-size: none; }
+:root .try-it-out { border: 0; margin: 0; }
+:root :is(.pack, .trail-map) { border: 0; margin: 0; padding: 0; position: relative; }
+:root :is(.try-it-out, .pack, .trail-map, .sponsors) h2 { font-size: clamp(2rem, 1rem + 2.8vw, 3.1rem); line-height: 1; }
+:root .pack .intro { padding-block-start: 5rem; }
+:root .pack .grid { gap: 3rem 4rem; padding-block-end: 5rem; }
+:root .pack .icon { background: none; block-size: 2rem; color: var(--sl-color-text-accent); inline-size: 2rem; }
+:root .pack .feature:nth-child(2n) .icon { color: var(--flint-pine-mark); }
+:root .pack .feature { padding: 0; }
+:root .pack h3 { font-size: 1.6rem; }
+:root .pack .feature p { font-size: 1.0938rem; }
+:root .trail-map .copy { margin-inline: auto; max-inline-size: 44rem; padding-block-start: 3rem; text-align: center; }
+:root .trail-map { grid-template-columns: 100%; }
+:root .trail-map .actions { justify-content: center; }
+:root .trail-map .rules { gap: 2.25rem 3rem; padding-block: 1rem 5rem; }
+:root .trail-map .rule { border: 0; padding: 0; }
+:root .trail-map .rule-name { font-family: var(--flint-font-display); font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+:root .trail-map .rule-heading { flex-wrap: wrap; gap: 0 0.7rem; white-space: normal; }
+:root .trail-map .rule p { font-size: 1.0625rem; }
+:root .gather { padding-block: 8.5rem; position: relative; }
+.gather > :not(.nap) { position: relative; }
+.gather img { content: var(--logo); inline-size: 5rem !important; }
+:root .gather h2 { font-size: clamp(2.4rem, 1rem + 4.4vw, 4.4rem); font-weight: 900; line-height: 1; }
+:root .sponsors { max-width: 56rem; padding: 1rem 0 0; }
+:root .sponsor { background: none !important; border: 0; inline-size: auto; }
+:root .sponsor .avatar { border-radius: 0.6rem; }
+:root .flanked-link-button-area { justify-content: center; }
+:root .flanked-link-button-area .hr { display: none; }
+@media (width >= 50rem) { :root .trail-map .rules { grid-template-columns: repeat(3, 1fr); } }
+
+.credits { border: 0 !important; margin-block-start: 2rem !important; }
+.nap-footer { block-size: 9.5rem; }
+main:has(> .nap-footer) .netlify { margin-block-end: 1rem; }
+main { padding-block-end: 0 !important; }
+main > .content-panel { padding-block-end: 0; }
+main > .content-panel:last-of-type { padding-block-end: 0.5rem; }
+
+@media (width < 50rem) {
+	site-search > button { block-size: 2.5rem; border-radius: 50%; inline-size: 2.5rem; justify-content: center; padding: 0; }
+	:root { --band: 1.5rem; --sl-nav-height: 5rem; --sl-text-h1: 2.2rem; --sl-text-h2: 1.7rem; }
+	.sl-menu-button { inset-block-start: calc((var(--sl-nav-height) - var(--band) - var(--sl-menu-button-size)) / 2) !important; }
+	:root .hero { min-block-size: 0; padding-block: 3rem 4rem; }
+	:root .hero .mark { block-size: 9rem; }
+	:root .hero .actions { inline-size: 100%; }
+	.nap-footer { block-size: 6rem; }
+}
+
+/* Playground */
+:root:has([class*="_playground_"]) { --band: 1.4rem; --sl-nav-height: 5rem; }
+:root [class*="_playground_"] { --playground-syntax-keyword: #8ed4c9; --playground-syntax-literal: #f0a08c; --playground-syntax-string: #becd8b; --playground-syntax-type: #9fc3e8; }
+:root[data-theme="light"] [class*="_playground_"] { --playground-syntax-comment: #4f6665; --playground-syntax-keyword: #125d62; --playground-syntax-literal: #a93431; --playground-syntax-string: #4a6521; --playground-syntax-type: #28548a; }
+[class*="_coloredLogo_"] path:first-child { display: none; }
+[class*="_coloredLogo_"] path:nth-child(n + 3) { stroke: none; }
+
+/* The site's own code colors are a little pale for these panels. */
+:root[data-theme="light"] .frame.is-terminal code { filter: brightness(0.7); }
+:root[data-theme="light"] .expressive-code span[style*="319331"] { color: #1c661c; }

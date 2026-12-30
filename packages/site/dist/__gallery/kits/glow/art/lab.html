@@ -1,0 +1,14 @@
+<!doctype html><title>Art</title><body style="margin:0"><canvas id="c" style="display:block"></canvas>
+<script type="module">
+import { still } from "./stage.mjs";
+const params = new URLSearchParams(location.search);
+const art = (await import(`./${params.get("art")}.mjs`)).default;
+const canvas = document.querySelector("#c");
+const scale = Number(params.get("scale") ?? 1);
+art.size = art.sizes?.[params.get('part')] ?? art.size;
+canvas.width = art.size[0] * scale; canvas.height = art.size[1] * scale;
+try {
+	still(canvas, art, { mode: params.get("mode") ?? "dark", influence: Number(params.get("influence") ?? 0), x: Number(params.get("x") ?? 0), y: Number(params.get("y") ?? 0), seed: params.has('seed') ? Number(params.get('seed')) : undefined, part: params.get("part") ?? undefined });
+	document.title = "done";
+} catch (error) { document.body.textContent = error.stack; document.title = "failed"; }
+</script>

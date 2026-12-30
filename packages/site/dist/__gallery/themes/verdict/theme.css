@@ -1,0 +1,532 @@
+@import "./fonts.css";
+@import "./fallbacks.css";
+@import "../../kits/docs/base.css";
+
+/*
+ * Verdict. A rule is one sentence and two piles of code, so that's the page: the sentence, large,
+ * then everything Incorrect on a rose band and everything Correct on a green one, with nothing to click.
+ *
+ * Type: Hanken Grotesk throughout. The sentence is the biggest type on a rule's page, bigger than its name.
+ * Color: white and black, with rose and sea green kept for the two bands. Links are green underlines.
+ * Space: wide. Bands run from the sidebar to the window's edge; prose keeps to 42rem inside them.
+ * Shape: square bands, 4px controls. Examples are ruled apart straight on the band, without boxes.
+ */
+
+:root:root {
+	--page: light-dark(#ffffff, #141615);
+	--panel: light-dark(#f3f5f4, #1f2321);
+	--raised: light-dark(#ffffff, #232826);
+	--line: light-dark(#e0e4e2, #2e3431);
+	--line-strong: light-dark(#b4bcb8, #505955);
+	--ink: light-dark(#17201d, #f2f5f3);
+	--text: light-dark(#3a4541, #c8cfcb);
+	--muted: light-dark(#5f6b66, #97a29d);
+	--accent: light-dark(#0c7458, #62d2ab);
+	--link: var(--ink);
+	--fill: light-dark(#17201d, #f2f5f3);
+	--on-fill: light-dark(#ffffff, #141615);
+	--tint: light-dark(#e9edeb, #2a302d);
+	--bad: light-dark(#b0264a, #ff9db0);
+	--bad-tint: light-dark(#fdecee, #371b23);
+	--bad-line: light-dark(#f3c9d0, #5b2c38);
+	--good: light-dark(#0a6a50, #6fdcb5);
+	--good-tint: light-dark(#e2f4ec, #112e26);
+	--good-line: light-dark(#b5dfcf, #21503f);
+	--s-keyword: light-dark(#7a2f8f, #dfaef0);
+	--s-string: light-dark(#0a6a50, #83dcbb);
+	--s-name: var(--ink);
+	--s-type: light-dark(#12599a, #93c7f8);
+	--s-value: light-dark(#94480a, #f3b67d);
+	--s-mark: light-dark(#59655f, #a3aea9);
+	--s-comment: light-dark(#5a6660, #a0aba6);
+	--radius: 4px;
+	--logo: url("/__gallery/themes/verdict/logo-light.svg");
+
+	--sl-font: "Hanken Grotesk", "Hanken Grotesk Fallback", "Helvetica Neue", "Segoe UI", sans-serif;
+	--flint-font-display: var(--sl-font);
+	--display-weight: 700;
+	--display-tracking: -0.025em;
+	--reading: 1.0625rem;
+	--measure: 42rem;
+	--h1: clamp(2rem, 1.5rem + 2vw, 3rem);
+	--h2: 1.75rem;
+	--h3: 1.25rem;
+
+	--sl-nav-height: 4rem;
+	--sl-sidebar-width: 15rem;
+	--sl-content-width: none;
+	--sl-content-pad-x: 1.25rem;
+	--flint-frame-width: 200rem;
+}
+
+:root[data-theme="dark"][data-theme] {
+	--logo: url("/__gallery/themes/verdict/logo-dark.svg");
+}
+
+@media (width >= 50rem) {
+	:root:root {
+		--sl-content-pad-x: 3rem;
+	}
+
+	/* Room to go all the way to the window's edge. */
+	:root:root:not([data-has-hero], [data-home]) .main-frame {
+		padding-inline-end: 0;
+	}
+
+	:root .sidebar-pane {
+		border-inline-end: 1px solid var(--line);
+	}
+
+	:root .sidebar-content {
+		padding-inline: 1.25rem;
+	}
+}
+
+:root .sl-markdown-content a:not(:where(.not-content *)),
+:root a.flint-preset,
+:root .home p a {
+	color: var(--ink);
+	text-decoration-color: var(--accent);
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 0.2em;
+}
+
+/* Contents: the menu that phones get, at every size, so the bands have the width. */
+
+@media (width >= 72rem) {
+	:root:root {
+		--sl-mobile-toc-height: 2.75rem;
+	}
+
+	:root:root[data-home],
+	:root:root:not([data-has-toc]) {
+		--sl-mobile-toc-height: 0rem;
+	}
+
+	:root .right-sidebar-container {
+		display: contents;
+	}
+
+	:root .right-sidebar {
+		display: contents;
+	}
+
+	:root .right-sidebar .lg\:sl-hidden {
+		display: block;
+	}
+
+	:root .right-sidebar-panel {
+		display: none;
+	}
+}
+
+@media (width >= 50rem) {
+	:root mobile-starlight-toc nav {
+		inset-inline-start: var(--sl-content-inline-start);
+	}
+
+	:root mobile-starlight-toc summary {
+		padding-inline: var(--sl-content-pad-x);
+	}
+}
+
+:root mobile-starlight-toc summary {
+	font-size: 0.875rem;
+}
+
+:root mobile-starlight-toc summary .toggle {
+	background: none;
+	border-color: transparent;
+	color: var(--ink);
+	font-weight: 600;
+	padding-inline-start: 0;
+}
+
+/* The verdict */
+
+:root main:has(dl.details) .content-panel:first-of-type {
+	padding-block-start: 2.75rem;
+}
+
+:root main:has(dl.details) h1:where(#_top) {
+	font-size: 1.25rem;
+	letter-spacing: -0.01em;
+	line-height: 1.3;
+}
+
+:root main:has(dl.details) .sl-markdown-content {
+	margin-block-start: 0.6rem;
+}
+
+:root .sl-markdown-content .lede {
+	font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.375rem);
+	font-weight: 600;
+	letter-spacing: -0.022em;
+	line-height: 1.18;
+	max-inline-size: 26em;
+	text-wrap: balance;
+}
+
+:root .sl-markdown-content .lede code:not(:where(.not-content *)) {
+	background: none;
+	font-size: 0.86em;
+	font-weight: 500;
+	padding: 0;
+	letter-spacing: -0.03em;
+}
+
+/* In words, once the script has written them. */
+:root .sl-markdown-content .standing,
+:root:not([data-kit]) .sl-markdown-content .details {
+	border-block-end: 1px solid var(--line);
+	color: var(--text);
+	font-size: 1.0625rem;
+	margin: 1rem calc(-1 * var(--sl-content-pad-x)) 0;
+	max-inline-size: none;
+	padding: 0 var(--sl-content-pad-x) 2rem;
+}
+
+:root:not([data-kit]) .sl-markdown-content .details {
+	block-size: calc(1.0625rem * 1.65 + 2rem + 1px);
+	visibility: hidden;
+}
+
+:root[data-kit] .sl-markdown-content .details {
+	display: none;
+}
+
+/* Two lines, on a phone. */
+@media (width < 40rem) {
+	:root .sl-markdown-content .standing,
+	:root:not([data-kit]) .sl-markdown-content .details {
+		block-size: auto;
+		min-block-size: calc(2 * 1.0625rem * 1.65 + 2rem + 1px);
+	}
+}
+
+:root .standing + * {
+	margin-block-start: 2rem;
+}
+
+:root .standing + .details + * {
+	margin-block-start: 2rem;
+}
+
+/* The bands. Both kinds of example are always there: the tabs only name them, so the bands do it instead. */
+
+:root main:has(dl.details) starlight-tabs .tablist-wrapper {
+	display: none;
+}
+
+:root main:has(dl.details) starlight-tabs {
+	display: block;
+	margin-block-start: 1.25rem;
+}
+
+:root main:has(dl.details) starlight-tabs [role="tabpanel"],
+:root main:has(dl.details) starlight-tabs .band {
+	background: var(--band, var(--panel));
+	display: block;
+	margin: 0 calc(-1 * var(--sl-content-pad-x));
+	padding: 1.75rem var(--sl-content-pad-x);
+}
+
+/* Until the script says which is which, the first of two is always Incorrect. */
+:root main starlight-tabs .band[data-verdict="incorrect"],
+:root:not([data-kit]) main:has(dl.details) starlight-tabs [role="tabpanel"]:not(:last-of-type) {
+	--band: var(--bad-tint);
+	--band-line: var(--bad-line);
+	--name: var(--bad);
+}
+
+:root main starlight-tabs .band[data-verdict="correct"],
+:root:not([data-kit]) main:has(dl.details) starlight-tabs [role="tabpanel"]:last-of-type {
+	--band: var(--good-tint);
+	--band-line: var(--good-line);
+	--name: var(--good);
+}
+
+:root main .band h3 {
+	color: var(--name, var(--ink));
+	font-size: 1.5rem;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	margin: 0 0 1rem;
+}
+
+:root main .band h3 code {
+	font-size: 0.875em;
+	letter-spacing: 0;
+}
+
+:root main:has(dl.details) starlight-tabs :is(.band, [role="tabpanel"]) .expressive-code {
+	--ec-brdCol: transparent;
+	--ec-codeBg: transparent;
+	--ec-codeFontSize: 0.9375rem;
+	--ec-codePadInl: 0px;
+	--ec-codePadBlk: 0.7rem;
+	--ec-frm-edBg: transparent;
+	--ec-frm-edTabBarBg: transparent;
+	--ec-frm-edTabBarBrdBtmCol: transparent;
+	--ec-frm-edTabBarBrdCol: transparent;
+	border-block-start: 1px solid var(--band-line, var(--line));
+	margin: 0;
+}
+
+:root main:has(dl.details) starlight-tabs .expressive-code pre {
+	border: 0;
+}
+
+:root .expressive-code {
+	--ec-brdCol: transparent;
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-edTabBarBrdCol: transparent;
+}
+
+@media (width >= 50rem) {
+	:root main:has(dl.details) starlight-tabs :is(.band, [role="tabpanel"]) .expressive-code {
+		--ec-codeFontSize: 1rem;
+	}
+}
+
+/* With room, a band's name sits beside its examples, in line with the text above. */
+@media (width >= 90rem) {
+	:root main:has(dl.details) starlight-tabs .band {
+		display: grid;
+		grid-template-columns: 11rem minmax(0, 1fr);
+	}
+
+	:root main .band h3 {
+		grid-row: 1 / span 60;
+	}
+
+	:root main .band > :not(h3) {
+		grid-column: 2;
+	}
+}
+
+/* Lists and other pages */
+
+:root [class*="rulesTable"],
+:root .rules-filter,
+:root .pagination-links,
+:root [class*="_pluginCards_"] {
+	max-inline-size: 62rem;
+}
+
+:root .starlight-aside {
+	border-radius: 0;
+	margin-inline: calc(-1 * var(--sl-content-pad-x));
+	max-inline-size: none;
+	padding: 1.1rem var(--sl-content-pad-x);
+}
+
+:root .starlight-aside > * {
+	max-inline-size: var(--measure);
+}
+
+:root .starlight-aside--tip {
+	background: var(--good-tint);
+}
+
+:root .sl-markdown-content > .expressive-code {
+	max-inline-size: 52rem;
+}
+
+/* Homepage */
+
+:root .home .wrap {
+	margin-inline: auto;
+	max-inline-size: 80rem;
+	padding-inline: var(--sl-nav-pad-x);
+}
+
+:root .home .hero {
+	padding-block: 4rem 3.5rem;
+}
+
+:root .home h1 {
+	font-size: clamp(2.625rem, 1.2rem + 5.2vw, 5rem);
+	letter-spacing: -0.04em;
+	line-height: 0.98;
+}
+
+:root .home .hero > div {
+	display: grid;
+	gap: 1.75rem 4rem;
+	margin-block-start: 2rem;
+}
+
+:root .home .tagline {
+	color: var(--ink);
+	font-size: 1.25rem;
+	line-height: 1.45;
+	max-inline-size: 36rem;
+}
+
+:root .home .install-command {
+	inline-size: 100%;
+}
+
+:root .home .hero .actions {
+	gap: 0.5rem;
+	margin-block-start: 0.75rem;
+}
+
+:root .home .hero .actions a {
+	padding-inline: 0.875rem;
+}
+
+:root .home .band {
+	padding-block: 3.5rem;
+}
+
+:root .home .band.incorrect {
+	background: var(--bad-tint);
+}
+
+:root .home .band.correct {
+	background: var(--good-tint);
+}
+
+:root .home .band > .wrap,
+:root .home .rule-list,
+:root .home .ends {
+	display: grid;
+	gap: 2rem 4rem;
+}
+
+:root .home h2 {
+	font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.5rem);
+	line-height: 1.08;
+}
+
+:root .home h2 + p {
+	font-size: 1.0625rem;
+	margin-block-start: 0.875rem;
+	max-inline-size: 34rem;
+}
+
+:root .home section .actions {
+	margin-block-start: 1.5rem;
+}
+
+:root .home .incorrect .expressive-code {
+	--ec-codePadBlk: 1.1rem;
+	--ec-codePadInl: 1.25rem;
+	--ec-frm-trmBg: var(--page);
+}
+
+:root .home .features {
+	display: grid;
+	gap: 1.75rem 2.5rem;
+}
+
+:root .home .features > div {
+	border-block-start: 1px solid var(--good-line);
+	padding-block-start: 0.875rem;
+}
+
+:root .home .features h3 {
+	font-size: 1.1875rem;
+	letter-spacing: -0.015em;
+	line-height: 1.3;
+}
+
+:root .home .features p {
+	margin-block-start: 0.35rem;
+}
+
+:root .home .rule-list {
+	padding-block: 4.5rem;
+}
+
+:root .home .rule-list ul {
+	display: grid;
+	gap: 0 2.5rem;
+}
+
+:root .home .rule-list li {
+	border-block-start: 1px solid var(--line);
+	margin: 0;
+	padding-block: 0.875rem 1.1rem;
+}
+
+:root .home .rule-list li > a:first-child {
+	color: var(--ink);
+	font-weight: 700;
+	margin-inline-end: 0.35rem;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+
+:root .home .rule-list li > a:first-child:hover {
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+:root .home .rule-list .flint-preset {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	text-decoration: none;
+}
+
+:root .home .rule-list .flint-preset:hover {
+	color: var(--ink);
+	text-decoration: underline;
+}
+
+:root .home .rule-list li p {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	margin-block-start: 0.15rem;
+}
+
+:root .home .ends {
+	border-block-start: 1px solid var(--line);
+	padding-block: 3.5rem;
+}
+
+:root .home .ends p + p {
+	margin-block-start: 0.75rem;
+}
+
+:root .home .ends .sponsor-list {
+	margin-block: 1.25rem;
+}
+
+:root .home .note {
+	color: var(--muted);
+	font-size: 0.9375rem;
+	padding-block-end: 1rem;
+}
+
+@media (width >= 40rem) {
+	:root .home :is(.features, .rule-list ul) {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (width >= 60rem) {
+	:root .home .hero > div {
+		align-items: start;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 36rem);
+	}
+
+	:root .home .band > .wrap,
+	:root .home .rule-list,
+	:root .home .ends {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+
+	:root .home .incorrect > .wrap {
+		align-items: center;
+	}
+}
+
+/* The output's longest line just fits a phone. */
+@media (width < 40rem) {
+	:root .home.home .expressive-code.expressive-code {
+		--ec-codePadInl: 0.7rem;
+	}
+}

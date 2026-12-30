@@ -1,0 +1,306 @@
+@import "./fonts.css";
+/*
+The camp at 3am: no flame, only a low bed of coals along the bottom that wakes slowly near your hand.
+One coal is a heart, and it's the one that never goes out. By day it's the only one lit in a bed of cold ash.
+Type: Piazzolla for everything but code, large and fairly light, because its angles already look split. Sometype Mono for code.
+Palette: night is brown charcoal with ash-white text and smoke-blue links. Morning is pale ash with blue-gray smoke.
+Ember orange belongs to the coals, and to a small mark for where you are.
+Spacing and shape: wide and dark, square corners, no frames. The coals were modeled and lit once, then saved as images.
+*/
+:root {
+	--ember: #ee7a3e;
+	--bed-image: url("./night-0.webp");
+	--lumps: url("./night-lumps.webp");
+	--logo: url("./logo-dark.svg");
+	--glow: rgb(206 74 22 / 0.17);
+	--sl-color-white: #f3ebe3;
+	--sl-color-gray-1: #e4dbd3;
+	--sl-color-gray-2: #d3c9c1;
+	--sl-color-gray-3: #ab9f96;
+	--sl-color-gray-4: #6b605a;
+	--sl-color-gray-5: #3a3230;
+	--sl-color-gray-6: #262020;
+	--sl-color-black: #1b1716;
+	--sl-color-accent-low: #2c353c;
+	--sl-color-accent: #9fb9cb;
+	--sl-color-accent-high: #c6d7e2;
+	--sl-color-text-accent: #abc3d3;
+	--sl-color-bg-inline-code: #2c2624;
+	--sl-color-banner-bg: transparent;
+	--sl-color-banner-text: #ab9f96;
+	--flint-accent-fill: #e4dbd3;
+	--flint-accent-fill-text: #1b1716;
+	--flint-secondary: #9fb9cb;
+	--flint-secondary-surface: #2c2624;
+	--flint-secondary-text: #d3c9c1;
+	--flint-paper: #231e1c;
+	--flint-pine-mark: #d3c9c1;
+	--code: #231e1c;
+
+	--sl-font: Piazzolla, "Iowan Old Style", Palatino, Georgia, serif;
+	--sl-font-mono: "Sometype Mono", ui-monospace, monospace;
+	--flint-font-display: Piazzolla, "Iowan Old Style", Palatino, Georgia, serif;
+	--sl-text-xs: 0.9375rem;
+	--sl-text-sm: 1rem;
+	--sl-text-base: 1.125rem;
+	--sl-text-lg: 1.25rem;
+	--sl-text-h1: clamp(2.6rem, 1.4rem + 4vw, 4.5rem);
+	--sl-text-h2: 2.3rem;
+	--sl-text-h3: 1.6rem;
+	--sl-line-height: 1.6;
+}
+:root[data-theme="light"] {
+	--ember: #b9430f;
+	--bed-image: url("./day-0.webp");
+	--lumps: url("./day-lumps.webp");
+	--logo: url("./logo-light.svg");
+	--glow: transparent;
+	--sl-color-white: #1d2226;
+	--sl-color-gray-1: #2b3237;
+	--sl-color-gray-2: #394248;
+	--sl-color-gray-3: #545f67;
+	--sl-color-gray-4: #8b969d;
+	--sl-color-gray-5: #c0c7cb;
+	--sl-color-gray-6: #d9dde0;
+	--sl-color-gray-7: #dfe3e5;
+	--sl-color-black: #e6e8ea;
+	--sl-color-accent-low: #c8d5dd;
+	--sl-color-accent: #2f5670;
+	--sl-color-accent-high: #1e3e54;
+	--sl-color-text-accent: #2b5069;
+	--sl-color-bg-inline-code: #d7dcdf;
+	--sl-color-banner-text: #545f67;
+	--flint-accent-fill: #262c31;
+	--flint-accent-fill-text: #f1f3f4;
+	--flint-secondary: #2f5670;
+	--flint-secondary-surface: #d3dade;
+	--flint-secondary-text: #2b3237;
+	--flint-paper: #f0f2f3;
+	--flint-pine-mark: #2b3237;
+	--code: #f1f3f4;
+}
+
+/* Type */
+h1, h2, h3, .flint-display, .site-title { font-weight: 480; letter-spacing: -0.02em; }
+.sl-markdown-content :is(h2, h3) { line-height: 1.08; }
+.sl-markdown-content :is(h3, h4) { font-weight: 600; letter-spacing: -0.005em; }
+.sl-markdown-content a:not(:where(.not-content *)) { text-decoration-color: var(--sl-color-gray-4); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+.sl-markdown-content a:not(:where(.not-content *)):hover { color: var(--sl-color-white); text-decoration-color: var(--ember); }
+.sl-markdown-content code:not(:where(.not-content *)) { border-radius: 0; font-size: 0.86em; padding-inline: 0.3em; }
+strong { font-weight: 680; }
+:focus-visible { outline: 2px solid var(--ember) !important; outline-offset: 3px; }
+
+/* Header */
+header.header { background: var(--sl-color-black); }
+.site-title { color: var(--sl-color-white); font-size: 1.75rem; }
+.site-title img { block-size: 2.6rem; content: var(--logo); inline-size: auto; }
+.right-group a { color: var(--sl-color-gray-1); font-weight: 480; }
+.right-group a:hover { color: var(--sl-color-white); }
+.social-icons::after { border-color: transparent !important; }
+site-search > button { background: transparent !important; border: 0 !important; border-block-end: 1px solid var(--sl-color-gray-4) !important; border-radius: 0 !important; }
+site-search kbd { background: none !important; }
+.sl-banner { background: transparent !important; box-shadow: none; font-size: 1rem; padding-block: 0.25rem; }
+
+/* Buttons */
+a.sl-link-button { border-radius: 0; font-weight: 520; }
+a.sl-link-button.secondary { border: 1px solid var(--sl-color-gray-4); color: var(--sl-color-white); }
+a.sl-link-button.secondary:hover { background: transparent; border-color: var(--ember); }
+a.sl-link-button.minimal { color: var(--sl-color-white); }
+:root .install-command { background: var(--code); border: 0; border-radius: 0; }
+:root .install-command .package-manager { background: var(--sl-color-gray-5); color: var(--sl-color-white); }
+:root .install-command .copy-button { border: 0; }
+
+/* The page's columns stay in the flow, so the coals can run under all of them at the end. */
+@media (width >= 50rem) {
+	:root[data-has-sidebar]:not(:has([class*="_playground_"])) {
+		.page { display: grid; grid-template-columns: var(--sl-sidebar-width) minmax(0, 1fr); grid-template-rows: 1fr auto; padding-inline-start: var(--flint-frame-offset); }
+		.page > nav.sidebar { grid-area: 1 / 1; }
+		.page > .main-frame { grid-area: 1 / 2; padding-inline-start: 0; }
+		.sidebar-pane { block-size: calc(100vh - var(--sl-nav-height)); inset: var(--sl-nav-height) auto auto 0; position: sticky; }
+		.page > .bed { grid-column: 1 / -1; margin-inline-start: calc(-1 * var(--flint-frame-offset)); }
+	}
+}
+@media (width >= 72rem) {
+	.right-sidebar { block-size: auto; inset-block-start: 0; max-block-size: 100vh; position: sticky; }
+}
+
+/* Sidebar */
+.sidebar-content .large, .starlight-sidebar-topics a { font-weight: 480; }
+.sidebar-content .group-label .large { color: var(--sl-color-gray-3); font-size: 1rem; }
+.sidebar-content details ul li { border: 0 !important; margin: 0 !important; }
+.sidebar-content a { color: var(--sl-color-gray-2); font-size: 1rem; }
+.sidebar-content a:hover { color: var(--sl-color-white); }
+.starlight-sidebar-topics a { font-size: 1.25rem !important; }
+.starlight-sidebar-topics::after { display: none !important; }
+.starlight-sidebar-topics-icon { display: none !important; }
+:is(#starlight__sidebar [aria-current="page"], .starlight-sidebar-topics-current) { color: var(--sl-color-white) !important; }
+:is(#starlight__sidebar [aria-current="page"], .starlight-sidebar-topics-current) :is(span, div:not([class])) { box-shadow: 0 2px 0 var(--ember); }
+
+/* The contents are a line of small coals. The one you're reading is lit, and the ones you've left cool slowly. */
+.right-sidebar-panel { padding-block-start: 2.6rem !important; }
+.right-sidebar h2 { font-weight: 480 !important; font-size: 1rem !important; color: var(--sl-color-gray-3) !important; margin-block-end: 0.75rem !important; }
+@media (width >= 72rem) {
+	starlight-toc a { color: var(--sl-color-gray-2) !important; font-size: 1rem !important; line-height: 1.25; min-block-size: 2.1rem; padding-block: 0.4rem !important; padding-inline-start: calc(2.6rem + var(--pad-inline, 0rem)) !important; position: relative; }
+	starlight-toc a[aria-current="true"] { color: var(--sl-color-white) !important; }
+	starlight-toc a::before, starlight-toc a::after {
+		--column: 0;
+		background: var(--lumps) calc(var(--column) * 100%) 0 / 200% 100%;
+		block-size: 1.5rem;
+		content: "";
+		inline-size: 2rem;
+		inset: 0.3rem auto auto 0;
+		position: absolute;
+	}
+	starlight-toc a::after { --column: 1; opacity: 0; transition: opacity 7s ease-out; }
+	starlight-toc li:nth-child(even) > a::before, starlight-toc li:nth-child(even) > a::after { transform: scaleX(-1) rotate(9deg); }
+	starlight-toc li:nth-child(3n) > a::before, starlight-toc li:nth-child(3n) > a::after { block-size: 1.3rem; inline-size: 1.7rem; inset-inline-start: 0.1rem; transform: rotate(-14deg); }
+	starlight-toc li li > a::before { content: none; }
+	starlight-toc li li > a::after { block-size: 0.95rem; inline-size: 1.25rem; inset-inline-start: 0.4rem; inset-block-start: 0.5rem; }
+	starlight-toc a[aria-current="true"]::after { opacity: 1; transition: opacity 1.4s ease-in-out; }
+}
+
+/* Rule pages */
+h1#_top { font-weight: 440; letter-spacing: -0.03em; line-height: 0.98; margin-block-start: 1.5rem; overflow-wrap: anywhere; }
+.lede { color: var(--sl-color-white); font-size: 1.5rem; line-height: 1.35; max-inline-size: 34ch; }
+.lede code { font-size: 0.85em !important; }
+@media (width >= 50rem) {
+	:root .details { align-items: baseline; display: flex; flex-wrap: wrap; font-size: 1.125rem; gap: 0.25rem 0.6rem; margin-block: 1.5rem 2.25rem; }
+	:root .details dd + dt { margin-inline-start: 1.75rem; }
+	:root .details :is(dt, dd) { margin-block: 0; }
+}
+.details dt { color: var(--sl-color-gray-3) !important; font-weight: 440 !important; }
+.flint-preset, .flint-preset[data-preset^="stylistic"] { background: none; color: var(--sl-color-text-accent); font-family: var(--sl-font); font-size: 1.125rem; padding: 0; text-decoration: underline 1px var(--sl-color-gray-4); text-underline-offset: 0.18em; }
+.presets { column-gap: 0.75rem !important; }
+.sl-markdown-content > :is(p, ul, ol) { max-inline-size: 68ch; }
+.sl-markdown-content .sl-heading-wrapper.level-h2 { margin-block-start: 4rem; }
+
+/* Tabs: the open one is warm, and the other has gone cold. */
+[role="tablist"] { border: 0 !important; gap: 1.75rem !important; }
+[role="tab"] { border: 0 !important; box-shadow: none !important; color: var(--sl-color-gray-3) !important; font-size: 1.5rem; font-weight: 480 !important; padding: 0.25rem 0 0.5rem !important; position: relative; }
+[role="tab"]::after { background: var(--ember); block-size: 3px; content: ""; inset: auto 0 0; opacity: 0; position: absolute; transition: opacity 1.6s ease-out; }
+[role="tab"]:hover { color: var(--sl-color-white) !important; }
+[role="tab"][aria-selected="true"] { color: var(--sl-color-white) !important; }
+[role="tab"][aria-selected="true"]::after { opacity: 1; transition-duration: 0.5s; }
+
+/* Code */
+.expressive-code {
+	--ec-brdCol: transparent;
+	--ec-brdRad: 0px;
+	--ec-codeBg: var(--code);
+	--ec-codeFontFml: var(--sl-font-mono);
+	--ec-codeFontSize: 1rem;
+	--ec-codeLineHt: 1.6;
+	--ec-frm-edBg: var(--code);
+	--ec-frm-edActTabBg: var(--code);
+	--ec-frm-edActTabFg: var(--sl-color-gray-2);
+	--ec-frm-edActTabIndBtmCol: transparent;
+	--ec-frm-edTabBarBg: transparent;
+	--ec-frm-trmBg: var(--code);
+	--ec-frm-trmTtbBg: var(--code);
+}
+.expressive-code .frame { box-shadow: none; }
+.expressive-code .frame pre { background: var(--code); border: 0; }
+.expressive-code .frame.is-terminal .header { background: var(--code); border: 0; }
+.expressive-code .frame.is-terminal .header::before { opacity: 0.4; }
+.expressive-code .frame.is-terminal .header::after { border: 0 !important; }
+
+/* Asides and tables */
+.starlight-aside { --tone: var(--sl-color-text-accent); background: var(--code); border: 0; border-block-start: 1px solid var(--tone) !important; color: var(--sl-color-gray-1); }
+h1 + .starlight-aside, .sl-markdown-content > .starlight-aside:first-child { margin-block-start: 1.5rem; }
+.starlight-aside--danger { --tone: var(--ember); }
+.starlight-aside__title { color: var(--tone); font-family: var(--sl-font); font-weight: 600; }
+.starlight-aside a { color: var(--sl-color-text-accent) !important; }
+.starlight-aside code { background: var(--sl-color-bg-inline-code) !important; color: inherit !important; }
+.sl-markdown-content :is(th, td) { border-color: var(--sl-color-gray-5) !important; }
+th { font-weight: 480 !important; color: var(--sl-color-gray-3); }
+[class*="_rulesTable_"] small { color: var(--sl-color-gray-2); font-size: 1.0625rem; font-style: normal; }
+[class*="_rulesTable_"] code a { font-size: 1rem; font-weight: 600; }
+[class*="_rulesTable_"] td > code { padding: 0; }
+[class*="_rulesTable_"] td { padding-block: 0.8rem; }
+
+/* The bed. --unit is a coal and a bit, and the picture is 24 of them wide and 3.3 tall. */
+.bed { --unit: 72px; --shift: 0; background: var(--bed-image) calc(50% + var(--shift) * var(--unit)) 100% / calc(24 * var(--unit)) auto repeat-x; block-size: calc(3.3 * var(--unit)); overflow: hidden; pointer-events: none; position: relative; }
+.bed canvas { block-size: 100%; inline-size: 100%; inset: 0; position: absolute; }
+.coal {
+	opacity: 0.6;
+	background: url("./night-coal.webp") 0 0 / 100% 100%;
+	block-size: calc(1.0692 * var(--unit));
+	inline-size: calc(1.1615 * var(--unit));
+	inset: calc(1.2538 * var(--unit)) auto auto calc(50% + (2.8308 + var(--shift)) * var(--unit));
+	object-position: -9999px;
+	position: absolute;
+}
+:root[data-theme="light"] .coal { opacity: 1; background-image: url("./day-coal.webp"); }
+.smoke { block-size: 26rem; inline-size: 17rem; pointer-events: none; position: absolute; }
+
+/* Home */
+:root[data-has-hero] main > .content-panel { padding-block: 0; }
+.hero { --side: var(--sl-content-pad-x); }
+:root .hero { align-items: stretch; display: flex; flex-direction: column; gap: 0; justify-content: space-between; margin-inline: calc(50% - 50vw); max-inline-size: none; min-block-size: calc(100svh - var(--sl-nav-height) - 2.1rem); padding: 0; position: relative; }
+:root .hero::before { background: radial-gradient(60% 100% at 70% 100%, var(--glow), transparent); content: ""; inset: 30% 0 0; pointer-events: none; position: absolute; }
+:root .hero .copy { column-gap: 3rem; display: grid; inline-size: 100%; padding: clamp(2rem, 7svh, 6rem) calc(var(--flint-frame-offset) + var(--sl-content-pad-x)) 1rem; position: relative; row-gap: 1.5rem; text-align: start; }
+:root .hero h1 { font-size: clamp(2.9rem, 0.5rem + 5.6vw, 6.4rem); font-weight: 420; letter-spacing: -0.03em; line-height: 0.98; margin: 0; word-spacing: 0.05em; max-inline-size: none; text-wrap: balance; }
+:root .hero .tagline { color: var(--sl-color-gray-1); font-size: 1.375rem; line-height: 1.45; margin: 0; max-inline-size: 32rem; }
+:root .hero .start { display: flex; flex-direction: column; gap: 1.25rem; }
+:root .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+:root .hero .actions a { font-size: 1.0625rem; margin: 0; padding: 0.7rem 1rem; }
+:root .hero .install-command { margin: 0; }
+:root .hero .bed { --shift: 2.9; --unit: clamp(64px, 4.6vw + 2.4svh, 120px); flex-shrink: 0; margin-block-start: 1rem; }
+:root .hero .bed::after { background: linear-gradient(transparent, var(--sl-color-black)); block-size: 28%; content: ""; inset: auto 0 0; position: absolute; }
+:root .hero :is(.art, .mark) { display: contents; }
+@media (width >= 62rem) {
+	:root .hero h1 { grid-column: 1 / -1; }
+	:root .hero .copy { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); row-gap: 2.25rem; }
+}
+
+:root .try-it-out { border: 0; margin-block: 0; padding-block: 7rem 4rem; }
+:root .try-it-out h2, :root .pack h2, :root .trail-map h2, :root .sponsors h2 { font-size: clamp(2.2rem, 1.2rem + 2.6vw, 3.4rem); line-height: 1.02; }
+:root .pack { padding-block: 4rem; }
+:root .pack .intro { margin: 0; max-inline-size: 40rem; text-align: start; }
+:root .pack .icon { display: none; }
+:root .pack .grid { gap: 0 4rem; margin-block-start: 3rem; }
+:root .pack .feature { border-block-start: 1px solid var(--sl-color-gray-5); padding-block: 1.75rem 2.5rem; }
+:root .pack h3 { font-size: 1.875rem; font-weight: 480; }
+:root .pack .feature p { color: var(--sl-color-gray-2); font-size: 1.1875rem; max-inline-size: 30rem; }
+:root .trail-map { border: 0; padding-block: 4rem; padding-inline: 0; }
+:root .trail-map .rules { gap: 0; grid-template-columns: 1fr; }
+:root .trail-map .rule { border: 0; border-block-start: 1px solid var(--sl-color-gray-5); border-radius: 0; padding: 0.9rem 0; }
+:root .trail-map .rule-name { font-size: 1.0625rem; text-decoration-color: var(--sl-color-gray-4); text-underline-offset: 0.2em; }
+:root .trail-map .rule-heading { flex-wrap: wrap; justify-content: space-between; }
+:root .trail-map .rule p { font-size: 1.0625rem; }
+@media (width >= 50rem) {
+	:root .trail-map { gap: 4rem; grid-template-columns: 1fr 1.35fr; }
+}
+:root .sponsors { align-items: start; margin: 0; max-inline-size: none; padding: 4rem 0; }
+:root .sponsors > :is(h2, p) { text-align: start; }
+:root .sponsors > p { max-inline-size: 44rem; }
+:root .sponsors-list { justify-content: start; gap: 3rem; }
+:root .sponsor { border: 0; inline-size: auto; padding: 0; }
+:root .sponsor:hover { background: none; }
+:root .sponsor:hover .name { text-decoration: underline 2px var(--ember); text-underline-offset: 0.2em; }
+:root .avatar { border-radius: 0; }
+:root .flanked-link-button-area { inline-size: auto; }
+:root .flanked-link-button-area .hr { display: none; }
+:root .gather { padding-block: 9rem 3rem; }
+:root .gather img { display: none; }
+:root .gather h2 { font-size: clamp(2.9rem, 1rem + 6vw, 6rem); font-weight: 420; line-height: 1; }
+:root .gather p { font-size: 1.375rem; max-inline-size: 34rem; }
+.credits { border: 0 !important; }
+
+@media (width < 50rem) {
+	.smoke { display: none; }
+	:root .terminal { --ec-codeFontSize: 0.8125rem; }
+	:root:not([data-has-hero]) h1#_top { overflow-wrap: normal; }
+	:root .hero h1 { font-size: 2.6rem; }
+	:root .hero .copy { padding-block-start: 1.75rem; }
+	:root .hero .tagline { font-size: 1.1875rem; }
+	:root .hero .actions a { inline-size: auto; }
+	.bed { --unit: 56px; --shift: -2.6; }
+	:root .hero .bed { --unit: 66px; --shift: -2.6; }
+	:root .try-it-out { padding-block-start: 4rem; }
+	.lede { font-size: 1.3rem; }
+	:root .gather { padding-block-start: 5rem; }
+}
+
+/* The playground */
+[class*="_viewButton_"], [class*="_shareButton_"], [class*="_fileButton_"] { border-radius: 0 !important; }

@@ -1,0 +1,28 @@
+/* Written by kits/docs/fallbacks.py */
+@font-face {
+	ascent-override: 106.8%;
+	descent-override: 42.7%;
+	font-family: "Source Sans 3 Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 93.7%;
+	src: local("Arial");
+}
+@font-face {
+	ascent-override: 111.5%;
+	descent-override: 44.6%;
+	font-family: "Source Sans 3 Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 89.7%;
+	src: local("Arial Bold");
+}
+@font-face {
+	ascent-override: 119.9%;
+	descent-override: 40.0%;
+	font-family: "Source Serif 4 Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 87.6%;
+	src: local("Georgia Bold");
+}

@@ -1,0 +1,19 @@
+/* Written by kits/docs/fallbacks.py */
+@font-face {
+	ascent-override: 99.1%;
+	descent-override: 29.7%;
+	font-family: "Hanken Grotesk Fallback";
+	font-weight: 100 500;
+	line-gap-override: 0%;
+	size-adjust: 100.9%;
+	src: local("Arial");
+}
+@font-face {
+	ascent-override: 105.0%;
+	descent-override: 31.5%;
+	font-family: "Hanken Grotesk Fallback";
+	font-weight: 501 900;
+	line-gap-override: 0%;
+	size-adjust: 95.2%;
+	src: local("Arial Bold");
+}

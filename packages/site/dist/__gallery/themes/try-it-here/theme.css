@@ -1,0 +1,504 @@
+@import "./fonts.css";
+@import "../../kits/product/base.css";
+/*
+The playground is the homepage. A short headline sits at the top left, and a picture of the playground fills the page under it until you press it and it becomes the real one. Everything after it is one plain list.
+Type: Geologica, with Martian Mono for code. Palette: white, a neutral gray and one strong green, which is only for things you can press or follow.
+Spacing and shape: wide, with the playground's panes as three sheets on gray. The same panes are the playground page.
+*/
+:root {
+	--font-text: "Geologica", ui-sans-serif, system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "Martian Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 600;
+	--head-track: -0.035em;
+	--round: 0.625rem;
+	--round-small: 0.5rem;
+	--logo: url("/__gallery/themes/try-it-here/logo-dark.svg");
+
+	--page: #171a18;
+	--card: #1f2321;
+	--stage: #0f1110;
+	--wash: #2a2f2c;
+	--ink: #f3f6f4;
+	--text: #c6ccc8;
+	--muted: #98a19b;
+	--line: #303633;
+	--edge: #4d5651;
+	--brand: #74d49b;
+	--brand-wash: #1d3d2a;
+	--button: #197f43;
+	--button-text: #fff;
+	--button-hover: #14703a;
+	--bad: #ff8a7a;
+	--bad-wash: #3a1d19;
+	--good: #74d49b;
+	--good-wash: #1d3d2a;
+	--warn: #f2b95a;
+	--syn-plain: #dfe5e1;
+	--syn-key: #8fb8ff;
+	--syn-name: #f3f6f4;
+	--syn-string: #f0b981;
+	--syn-type: #74d49b;
+	--syn-number: #e8a0bd;
+	--syn-punct: #98a19b;
+	--syn-comment: #98a19b;
+	--shadow: none;
+	--wave-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3q2-3 4-1t4-1' fill='none' stroke='%23f2b95a' stroke-width='1.4'/%3E%3C/svg%3E");
+	--wave-bad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3q2-3 4-1t4-1' fill='none' stroke='%23ff8a7a' stroke-width='1.4'/%3E%3C/svg%3E");
+	--dot-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23f2b95a'/%3E%3C/svg%3E");
+	--dot-bad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23ff8a7a'/%3E%3C/svg%3E");
+}
+:root[data-theme="light"] {
+	--logo: url("/__gallery/themes/try-it-here/logo-light.svg");
+
+	--page: #fff;
+	--card: #fff;
+	--stage: #eceeed;
+	--wash: #f1f3f2;
+	--ink: #101412;
+	--text: #3d4641;
+	--muted: #626c66;
+	--line: #e1e5e3;
+	--edge: #bcc5c0;
+	--brand: #0b7a3b;
+	--brand-wash: #d3efdd;
+	--button: #0b7a3b;
+	--button-hover: #07602d;
+	--bad: #c22f1e;
+	--bad-wash: #fcebe8;
+	--good: #0b7a3b;
+	--good-wash: #e3f5ea;
+	--warn: #8f5a00;
+	--syn-plain: #26302b;
+	--syn-key: #2557b8;
+	--syn-name: #101412;
+	--syn-string: #9a4c0c;
+	--syn-type: #0b7a3b;
+	--syn-number: #a32a5f;
+	--syn-punct: #6a746e;
+	--syn-comment: #667069;
+	--shadow: 0 1px 2px rgb(16 20 18 / 8%);
+	--wave-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3q2-3 4-1t4-1' fill='none' stroke='%23c77d00' stroke-width='1.4'/%3E%3C/svg%3E");
+	--wave-bad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3q2-3 4-1t4-1' fill='none' stroke='%23c22f1e' stroke-width='1.4'/%3E%3C/svg%3E");
+	--dot-warn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23c77d00'/%3E%3C/svg%3E");
+	--dot-bad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6' fill='%23c22f1e'/%3E%3C/svg%3E");
+}
+
+/* The playground: three sheets on gray, on its own page and on the homepage. */
+:root:root [class*="_playground_"] {
+	--playground-code-size: 0.875rem;
+	--sl-color-black: var(--card);
+	--playground-squiggle-warning: var(--wave-warn);
+	--playground-squiggle-error: var(--wave-bad);
+	--playground-warning-marker: var(--dot-warn);
+	--playground-error-marker: var(--dot-bad);
+	background: var(--stage);
+	grid-template-rows: var(--playground-files-size) 0.75rem minmax(0, var(--playground-editor-size)) 0.75rem minmax(0, var(--playground-output-size));
+	padding: 0.75rem;
+}
+@media (width >= 50rem) {
+	:root:root [class*="_playground_"] {
+		grid-template-columns: var(--playground-files-size) 0.75rem minmax(0, var(--playground-editor-size)) 0.75rem minmax(0, var(--playground-output-size));
+		grid-template-rows: minmax(0, 1fr);
+	}
+}
+:root :is([class*="_filesPane_"], [class*="_pane_"]) {
+	--files-pane-background: var(--card);
+	background: var(--card);
+	border-radius: var(--round);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+}
+:root [class*="_filesPane_"] {
+	background: transparent;
+	--files-pane-background: var(--stage);
+	box-shadow: none;
+}
+:root [class*="_separator_"] {
+	background: transparent;
+}
+:root [class*="_separator_"]::before {
+	background: var(--muted);
+	border-radius: 1rem;
+	content: "";
+	inset: calc(50% - 1.25rem) calc(50% - 0.125rem);
+	opacity: 0;
+	position: absolute;
+	transition: opacity 0.3s 0.1s;
+}
+:root [class*="_separator_"][data-orientation="horizontal"]::before {
+	inset: calc(50% - 0.125rem) calc(50% - 1.25rem);
+}
+:root [class*="_separator_"]:is(:hover, :focus-visible, :active) {
+	background: transparent;
+	box-shadow: none;
+}
+:root [class*="_separator_"]:is(:hover, :focus-visible, :active)::before {
+	opacity: 1;
+}
+:root [class*="_separator_"]:focus-visible::before {
+	background: var(--brand);
+}
+:root [class*="_playground_"] [class*="_toolbar_"] {
+	min-block-size: 3.25rem;
+	padding: 0.5rem 0.75rem 0.5rem 1rem;
+}
+:root [class*="_playground_"] [class*="_header_"] {
+	min-block-size: 3.25rem;
+	padding-inline: 0.75rem 0.5rem;
+}
+:root [class*="_playground_"] [class*="_heading_"] {
+	font-size: 0.9375rem;
+}
+:root [class*="_playground_"] [class*="_files_"] {
+	padding-inline: 0;
+}
+:root [class*="_playground_"] [class*="_file_"] {
+	block-size: 2.375rem;
+	border-radius: var(--round-small);
+}
+:root [class*="_playground_"] [class*="_file_"]:has([aria-current="true"]),
+.k-still [class*="_file_"]:first-child {
+	--file-background: var(--card);
+	box-shadow: var(--shadow);
+}
+:root [class*="_playground_"] [class*="_views_"] {
+	margin-inline-start: -0.5rem;
+}
+:root [class*="_playground_"] [class*="_viewButton_"] {
+	border-radius: var(--round-small);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	padding: 0.3125rem 0.75rem;
+}
+:root [class*="_playground_"] [class*="_shareButton_"] {
+	font-size: 0.875rem;
+}
+:root [class*="_playground_"] [class*="_fileTypeName_"] {
+	font-size: 0.875rem;
+}
+:root [class*="_playground_"] [class*="_fileTitle_"] {
+	color: var(--ink);
+}
+:root [class*="_playground_"] [class*="_report_"] {
+	column-gap: 1rem;
+	padding: 1rem 1.25rem 1rem 1rem;
+}
+:root [class*="_playground_"] [class*="_message_"] {
+	color: var(--ink);
+	font-size: 1rem;
+	line-height: 1.5;
+}
+:root [class*="_playground_"] [class*="_id_"] {
+	margin-block-start: 0.25rem;
+}
+:root [class*="_playground_"] [class*="_location_"] {
+	color: var(--warn);
+	min-inline-size: 2.75rem;
+	text-align: start;
+	text-decoration: none;
+}
+:root [class*="_playground_"] [class*="_report_"][data-source="language"] [class*="_location_"] {
+	color: var(--bad);
+}
+:root [class*="_playground_"] [class*="_location_"]:hover {
+	text-decoration: underline;
+}
+
+:root [class*="_playground_"] .cm-gutters {
+	background: transparent;
+	color: var(--muted);
+}
+
+/* The homepage's picture of it, which has the editor's look without its script. */
+.k-stage {
+	block-size: clamp(27rem, 62vh, 40rem);
+	isolation: isolate;
+	overflow: hidden;
+	position: relative;
+}
+:root:root .k-stage [class*="_playground_"] {
+	border-radius: 1rem;
+	font-size: 1rem;
+	inset: 0;
+	position: absolute;
+}
+:root:has(.k-stage) {
+	overflow: visible;
+}
+:root:has(.k-stage) .k-footer footer {
+	display: flex;
+}
+.k-live {
+	inset: 0;
+	opacity: 0;
+	position: absolute;
+	transition: opacity 0.4s;
+}
+.k-stage[data-live] .k-live {
+	opacity: 1;
+}
+.k-still [class*="_fileButton_"] {
+	cursor: default;
+}
+.k-still :is([class*="_viewButton_"]:first-child) {
+	background: var(--wash);
+	color: var(--ink);
+}
+.k-still .cm-scroller {
+	display: flex;
+	font-family: var(--font-code);
+	font-size: var(--playground-code-size);
+	line-height: 1.4;
+}
+.k-still .cm-gutters {
+	color: var(--muted);
+	display: flex;
+}
+.k-still .cm-gutter {
+	padding-block: 4px;
+}
+.k-still .cm-lineNumbers .cm-gutterElement {
+	min-inline-size: 1.25rem;
+	padding: 0 3px 0 5px;
+	text-align: end;
+}
+.k-still .cm-foldGutter {
+	inline-size: 0.625rem;
+}
+.k-still .cm-gutter-lint {
+	inline-size: 1.4em;
+}
+.k-still .cm-gutter-lint .cm-gutterElement {
+	block-size: 1.4em;
+	padding: 0.2em;
+}
+.k-still .cm-gutterElement[data-gap] {
+	margin-block-start: 1.4em;
+}
+.k-still .cm-lint-marker {
+	background: var(--dot-warn) center / 100%;
+	block-size: 1em;
+	inline-size: 1em;
+}
+.k-still .cm-content {
+	color: var(--ink);
+	flex: 1;
+	padding-block: 4px;
+	white-space: pre;
+}
+.k-still .cm-line {
+	padding: 0 2px 0 6px;
+}
+.k-still .cm-lintRange {
+	background: var(--wave-warn) bottom left / auto repeat-x;
+	padding-block-end: 0.7px;
+}
+.k-still .cm-line .ͼp { color: var(--syn-comment); }
+.k-still .cm-line .ͼq { color: var(--syn-key); }
+.k-still .cm-line .ͼr { color: var(--syn-string); }
+.k-still .cm-line .ͼs { color: var(--syn-number); }
+.k-still .cm-line .ͼt { color: var(--syn-type); }
+.k-still [data-href] {
+	color: var(--brand);
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+	text-underline-offset: 0.2em;
+	text-decoration: underline;
+}
+.k-press {
+	align-items: end;
+	background: transparent;
+	border: 0;
+	border-radius: 1rem;
+	cursor: pointer;
+	display: grid;
+	inset: 0;
+	justify-items: center;
+	padding: 0 0 clamp(2rem, 12%, 5rem);
+	position: absolute;
+	z-index: 2;
+}
+.k-press span {
+	background: var(--button);
+	border-radius: var(--round);
+	box-shadow: 0 0 0 0.5rem color-mix(in srgb, var(--card) 85%, transparent);
+	color: var(--button-text);
+	font-family: var(--font-text);
+	font-size: 1.1875rem;
+	font-weight: 550;
+	padding: 0.875rem 1.75rem;
+	transition: background-color 0.2s;
+}
+.k-press:hover span {
+	background: var(--button-hover);
+}
+.k-press:disabled {
+	cursor: progress;
+}
+:root .k-press:focus-visible {
+	outline-offset: -4px;
+	outline-width: 3px;
+}
+
+/* On phones the panes are stacked, so the files take less room and the button is a bar across the bottom. */
+@media (width < 50rem) {
+	:root:root [class*="_playground_"] {
+		gap: 0;
+		grid-template-rows: var(--playground-files-size) 0.5rem minmax(0, var(--playground-editor-size)) 0.5rem minmax(0, var(--playground-output-size));
+		padding: 0 0.5rem 0.5rem;
+	}
+	:root [class*="_playground_"] [class*="_header_"] {
+		min-block-size: 2.5rem;
+		padding-block: 0.25rem;
+	}
+	:root [class*="_playground_"] [class*="_file_"] {
+		block-size: 1.875rem;
+		flex: none;
+	}
+	.k-stage {
+		block-size: 37rem;
+	}
+	:root .k-still [class*="_playground_"] {
+		--playground-files-size: 7rem !important;
+	}
+	.k-press {
+		padding: 0.5rem;
+	}
+	.k-press span {
+		border-radius: var(--round);
+		box-shadow: 0 0 0 0.5rem var(--stage);
+		inline-size: 100%;
+	}
+}
+
+/* Homepage */
+.k-home,
+.k-footer {
+	--gutter: max(1.25rem, calc((100% - 90rem) / 2));
+}
+.k-top {
+	align-items: end;
+	display: grid;
+	gap: 1.5rem 3rem;
+	padding-block: clamp(2rem, 4vw, 3.25rem) 2rem;
+}
+.k-top h1 {
+	font-size: clamp(2rem, 1.3rem + 2.4vw, 3rem);
+	line-height: 1.08;
+	max-width: 17em;
+}
+.k-start {
+	display: grid;
+	gap: 0.875rem;
+}
+.k-start .install-command {
+	margin: 0;
+	max-inline-size: none;
+}
+.k-home .k-start p,
+.k-home .k-go {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+}
+.k-home :is(.k-start, .k-go, .k-under) a {
+	font-weight: 500;
+}
+.k-under {
+	display: grid;
+	gap: 1rem 3rem;
+	padding-block: 1.75rem clamp(3rem, 6vw, 5rem);
+}
+.k-under .k-tagline {
+	max-width: 44rem;
+}
+.k-home .k-list {
+	padding: 0 var(--gutter) clamp(2rem, 5vw, 4rem);
+}
+.k-list > li {
+	border-block-start: 1px solid var(--line);
+	display: grid;
+	gap: 0.5rem 3rem;
+	padding-block: 1.75rem;
+}
+.k-list h2 {
+	font-size: 1.25rem;
+	letter-spacing: -0.02em;
+	line-height: 1.35;
+}
+.k-list > li > div {
+	max-width: 42rem;
+	min-inline-size: 0;
+}
+.k-list > li > div > p {
+	line-height: 1.6;
+}
+.k-list details {
+	margin-block-start: 1rem;
+}
+.k-list summary {
+	color: var(--brand);
+	cursor: pointer;
+	font-weight: 500;
+	inline-size: fit-content;
+}
+.k-list details .k-output {
+	margin-block-start: 1rem;
+}
+.k-list .k-some {
+	columns: 16rem 2;
+	font-family: var(--font-code);
+	font-size: 0.875rem;
+	line-height: 2;
+	margin-block-start: 0.75rem;
+}
+.k-list .k-people {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	margin-block: 1.25rem;
+}
+.k-home .k-list .k-people a {
+	align-items: center;
+	color: var(--ink);
+	display: flex;
+	font-weight: 500;
+	gap: 0.75rem;
+	text-decoration: none;
+}
+.k-list .k-people a:hover {
+	text-decoration: underline;
+}
+.k-list .k-people img {
+	border-radius: 0.5rem;
+}
+@media (width >= 60rem) {
+	.k-top {
+		grid-template-columns: minmax(0, 1fr) 24rem;
+	}
+	.k-under {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.k-list > li {
+		grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) minmax(0, 3fr);
+	}
+	.k-go {
+		flex-direction: column;
+	}
+}
+
+/* Rule pages: the way to try the rule comes first. */
+:root a.k-open {
+	font-size: 1.0625rem;
+	margin-block: 0.75rem 1rem;
+	padding: 0.8125rem 1.5rem;
+}
+:root .expressive-code .frame pre {
+	background: var(--code-page, var(--card));
+}
+:root {
+	--code-page: #1f2321;
+}
+:root[data-theme="light"] {
+	--code-page: #f6f7f7;
+}

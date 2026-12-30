@@ -1,0 +1,501 @@
+@import "./fonts.css";
+@import "../../kits/poster/base.css";
+/*
+Five sheets as large as the window, each in one clear tint with one enormous line. The next slides up over the last and leaves its top edge showing, so the ones you've read stay stacked above, and each edge is a link back. On rule pages the edges stay at both ends of the window and do the contents' job.
+Type: Rethink Sans, 800 for the lines and 400 for text. Palette: lemon, mint, sky, apricot and pink with black ink, and by night the same five deep, with pale ink. No accent: the tints are the color.
+Spacing: a sheet is a window. Shape: 28px corners at the top of a sheet, 14px inside it.
+*/
+:root {
+	--font-text: "Rethink Sans", "Helvetica Neue", system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "JetBrains Mono", ui-monospace, monospace;
+	--head-weight: 800;
+	--head-track: -0.035em;
+	--round: 14px;
+	--round-small: 10px;
+	--round-button: 10px;
+	--tab: 2.75rem;
+	--corner: 28px;
+
+	--page: #101311;
+	--card: rgb(0 0 0 / 34%);
+	--wash: rgb(255 255 255 / 9%);
+	--solid: #1c211e;
+	--ink: #f7faf6;
+	--text: #dbe1da;
+	--muted: #b4bdb5;
+	--line: rgb(255 255 255 / 15%);
+	--edge: rgb(255 255 255 / 36%);
+	--brand: #f7faf6;
+	--brand-wash: rgb(255 255 255 / 22%);
+	--button: #f7faf6;
+	--button-text: #101311;
+	--button-hover: #d5dcd5;
+	--bad: #ffb09c;
+	--good: #9ee8bb;
+	--warn: #ffdc7a;
+	--syn-plain: #f7faf6;
+	--syn-key: #ffc3da;
+	--syn-punct: #b4bdb5;
+	--syn-string: #a6ecc2;
+	--syn-name: #f7faf6;
+	--syn-type: #b5dcff;
+	--syn-number: #ffd9a3;
+	--syn-comment: #b4bdb5;
+	--tint-1: #574200;
+	--tint-2: #0a4029;
+	--tint-3: #0c3a5e;
+	--tint-4: #58290b;
+	--tint-5: #551a3b;
+}
+:root[data-theme="light"] {
+	--page: #f6f7f3;
+	--card: rgb(255 255 255 / 62%);
+	--wash: rgb(16 21 18 / 7%);
+	--solid: #ffffff;
+	--ink: #101512;
+	--text: #2b332e;
+	--muted: #47524b;
+	--line: rgb(16 21 18 / 15%);
+	--edge: rgb(16 21 18 / 38%);
+	--brand: #101512;
+	--brand-wash: rgb(16 21 18 / 16%);
+	--button: #101512;
+	--button-text: #ffffff;
+	--button-hover: #38423b;
+	--bad: #a3230a;
+	--good: #0b5a34;
+	--warn: #6b4700;
+	--syn-plain: #101512;
+	--syn-key: #97164f;
+	--syn-punct: #47524b;
+	--syn-string: #0b5a34;
+	--syn-name: #101512;
+	--syn-type: #0b4c86;
+	--syn-number: #87400a;
+	--syn-comment: #47524b;
+	--tint-1: #ffe76b;
+	--tint-2: #aeedc8;
+	--tint-3: #b5defd;
+	--tint-4: #ffc99b;
+	--tint-5: #ffbdd7;
+}
+.k-tint-1 { --tint: var(--tint-1); }
+.k-tint-2 { --tint: var(--tint-2); }
+.k-tint-3 { --tint: var(--tint-3); }
+.k-tint-4 { --tint: var(--tint-4); }
+.k-tint-5 { --tint: var(--tint-5); }
+
+:root :is(.site-title img, .k-logo) {
+	content: url("./logo-dark.svg");
+}
+:root[data-theme="light"] :is(.site-title img, .k-logo) {
+	content: url("./logo-light.svg");
+}
+:root {
+	--ec-twoSlash-bg: var(--solid);
+	--flint-paper: var(--solid);
+}
+:root header.header,
+:root .sl-banner,
+:root .sidebar-pane {
+	border: 0;
+}
+:root .site-title {
+	font-size: 1.375rem;
+}
+:root .sl-banner {
+	background: none;
+	color: var(--muted);
+	padding-block: 0 0.75rem;
+	padding-inline: var(--gutter);
+	text-align: start;
+}
+:root site-search button[data-open-modal] {
+	background: var(--wash);
+	border-color: transparent;
+}
+:root :is(.install-command select::picker(select), mobile-starlight-toc .dropdown) {
+	background: var(--solid);
+}
+:root[data-has-hero] {
+	scroll-padding-block: 0;
+}
+:root[data-has-hero][data-motion="on"] {
+	scroll-behavior: smooth;
+}
+
+/* A sheet's edge */
+.k-tab {
+	align-items: center;
+	background: var(--tint);
+	block-size: var(--tab);
+	border-radius: var(--corner) var(--corner) 0 0;
+	box-shadow: 0 -1px 0 var(--page);
+	color: var(--ink);
+	display: flex;
+	font-size: 1rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	padding-inline: var(--gutter);
+	text-decoration: none;
+}
+.k-tab:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
+.k-tab:focus-visible {
+	outline-offset: -4px !important;
+}
+
+/* Home */
+.k-home :is(.k-tab, .k-body a, .k-body button) {
+	scroll-margin-block-start: calc(var(--top) + (var(--at) + 1) * var(--tab));
+}
+.k-home .k-tab {
+	scroll-margin-block-start: calc(var(--top) + var(--at) * var(--tab));
+}
+.k-home {
+	overflow: visible;
+}
+.k-home > .k-stack {
+	--top: var(--sl-nav-height);
+	padding-inline: 0;
+	position: relative;
+}
+.k-place {
+	display: block;
+	scroll-margin-block-start: calc(var(--top) + var(--at) * var(--tab));
+}
+.k-sheet {
+	background: var(--tint);
+	border-radius: var(--corner) var(--corner) 0 0;
+	margin-block-end: calc(var(--corner) * -1);
+	padding-block-end: var(--corner);
+	position: relative;
+}
+.k-body {
+	display: grid;
+	gap: clamp(1.25rem, 2.4vw, 2.5rem);
+	padding: clamp(0.5rem, 1.4vw, 1.5rem) var(--gutter) clamp(2rem, 3vw, 3rem);
+}
+:root .k-home :is(h1, h2) {
+	font-size: clamp(2.75rem, 7.7vw, 9rem);
+	letter-spacing: -0.038em;
+	line-height: 0.92;
+	margin-inline-start: -0.04em;
+}
+:root .k-home h1 {
+	font-size: clamp(2.875rem, 9.4vw, 11rem);
+}
+:root .k-tint-3 h2 {
+	font-size: clamp(2.875rem, 9.8vw, 11.5rem);
+}
+:root .k-tint-4 h2 {
+	font-size: clamp(2.5rem, 6.2vw, 7.25rem);
+}
+:root .k-tint-5 h2 {
+	font-size: clamp(2.75rem, 8.4vw, 10rem);
+}
+.k-row {
+	align-items: start;
+	display: grid;
+	gap: 2rem 4vw;
+	grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+}
+.k-tint-1 .k-row {
+	align-items: end;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.k-words {
+	display: grid;
+	gap: 1rem;
+	line-height: 1.55;
+}
+.k-lede {
+	font-size: 1.25rem;
+	line-height: 1.45;
+}
+.k-home strong {
+	color: var(--ink);
+}
+.k-home .k-sheet p a:not(.sl-link-button) {
+	color: var(--ink);
+	font-weight: 600;
+}
+.k-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem 1.5rem;
+	margin-block-start: 1.125rem !important;
+}
+/* The first sheet's big sample is the command itself. */
+:root .k-tint-1 .install-command {
+	background: var(--card);
+	border: 0;
+	grid-template-columns: auto minmax(0, 1fr) 4.5rem;
+	inline-size: 100%;
+}
+:root .k-tint-1 .install-command code {
+	font-size: clamp(1rem, 0.6rem + 1.1vw, 1.5rem);
+	font-weight: 500;
+	min-block-size: 5rem;
+	padding-inline: 1.5rem;
+}
+:root .k-tint-1 .install-command .package-manager {
+	inline-size: 7.5rem;
+	padding-inline-start: 1rem;
+}
+.k-sample,
+.k-home .k-output {
+	background: var(--card);
+	border: 0;
+	border-radius: var(--round);
+}
+.k-home .k-output .expressive-code {
+	--ec-codeBg: transparent;
+	--ec-frm-trmBg: transparent;
+}
+.k-home .k-output .expressive-code pre {
+	line-height: 1.32;
+}
+.k-home .k-output pre .code {
+	line-height: 1.32 !important;
+}
+.k-sample {
+	padding: clamp(1.25rem, 2vw, 1.875rem) clamp(1.25rem, 2.4vw, 2.25rem);
+}
+.k-home .k-sample .k-code {
+	font-size: clamp(0.8125rem, 0.5rem + 0.85vw, 1.25rem);
+	line-height: 1.55;
+}
+:root .k-home ul.k-sample {
+	display: grid;
+	gap: 1.125rem 2rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding: clamp(1.25rem, 2vw, 1.875rem) clamp(1.25rem, 2.4vw, 2.25rem);
+}
+ul.k-sample a {
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+ul.k-sample a:hover {
+	text-decoration: underline;
+}
+ul.k-sample p {
+	font-size: 1rem;
+	line-height: 1.45;
+}
+.k-sponsors.k-sample {
+	display: grid;
+	gap: 0.75rem;
+	line-height: 1.5;
+}
+.k-home .k-sponsors ul {
+	margin: 0.25rem 0;
+}
+.k-home .k-sponsors h3 {
+	font-size: 1.375rem;
+}
+.k-footer {
+	background: var(--page);
+	position: relative;
+	z-index: 1;
+}
+.k-footer footer {
+	border: 0;
+}
+@media (width >= 64rem) and (height >= 46rem) {
+	.k-stack:not(.k-loose) > .k-sheet {
+		inset-block-start: calc(var(--top) + var(--at) * var(--tab));
+		margin: 0;
+		min-block-size: calc(100svh - var(--top) - var(--at) * var(--tab));
+		padding: 0;
+		position: sticky;
+	}
+	/* A sheet that's arrived stays whole for a moment before the next one comes. */
+	.k-stack:not(.k-loose) > .k-sheet:not(.k-tint-1) + .k-place {
+		display: flow-root;
+		margin-block-start: 18svh;
+	}
+	/* Leaves the next sheet's edge showing at the bottom of the first screen. */
+	.k-stack:not(.k-loose) > .k-sheet.k-tint-1 {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		margin-block-end: calc(var(--corner) * -1);
+		min-block-size: calc(100svh - var(--top) - 2rem - var(--tab) + var(--corner));
+		padding-block-end: var(--corner);
+	}
+	.k-tint-1 .k-body {
+		align-content: space-between;
+	}
+}
+@media (width < 56rem) {
+	.k-row,
+	.k-tint-1 .k-row,
+	:root .k-home ul.k-sample {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	:root .k-tint-1 .install-command {
+		grid-template-columns: auto minmax(0, 1fr) 3rem;
+	}
+	:root .k-tint-1 .install-command .package-manager {
+		inline-size: 6.25rem;
+	}
+	:root .k-tint-1 .install-command code {
+		min-block-size: 3.75rem;
+		padding-inline: 0.875rem;
+	}
+}
+
+/* Reading */
+:root:not([data-ready-sheets]) main:has(.details) {
+	visibility: hidden;
+}
+:root:not([data-has-hero]) .content-panel h1:is(h1) {
+	font-size: clamp(2.25rem, 1.2rem + 3.9vw, 4.25rem);
+	letter-spacing: -0.036em;
+	line-height: 0.96;
+	text-wrap: balance;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.875rem;
+}
+:root .sl-markdown-content .expressive-code pre {
+	border: 0;
+}
+:root .expressive-code {
+	--ec-codeBg: var(--code-back, var(--card));
+}
+:root .sl-markdown-content:not(.k-stack) .expressive-code,
+:root .sl-markdown-content:not(.k-stack) .starlight-aside {
+	--ec-codeBg: color-mix(in srgb, var(--tint-3) 45%, var(--page));
+	--ec-frm-edBg: var(--ec-codeBg);
+	--ec-frm-trmBg: var(--ec-codeBg);
+}
+:root .sl-markdown-content:not(.k-stack) .starlight-aside {
+	background: color-mix(in srgb, var(--tint-1) 50%, var(--page));
+	border: 0;
+}
+.k-stack .starlight-aside {
+	border: 0;
+}
+:root .flint-preset,
+:root .flint-preset[data-preset] {
+	font-family: inherit;
+	font-size: inherit;
+}
+
+/* A rule's page is one stack. Each edge waits at the bottom of the window until its sheet arrives, then stays at the top. */
+@media (width >= 72rem) {
+	:root[data-ready-sheets="rule"] .right-sidebar-container {
+		display: none;
+	}
+	:root[data-ready-sheets="rule"] .main-pane.main-pane {
+		inline-size: 100%;
+	}
+	:root[data-ready-sheets="rule"] main > .content-panel .sl-container {
+		margin-inline: 0;
+		max-inline-size: none;
+	}
+	:root[data-ready-sheets="rule"] .k-body > :not(.expressive-code, starlight-tabs, table, .k-side-by-side) {
+		max-inline-size: 44rem;
+	}
+}
+:root[data-ready-sheets="rule"] .content-panel:first-of-type {
+	padding-block: 1.75rem 1rem;
+}
+.sl-markdown-content.k-stack {
+	--gutter: clamp(1.25rem, 2.4vw, 2rem);
+	--tab: 2.125rem;
+	--top: var(--sl-nav-height);
+}
+.sl-markdown-content.k-stack > * {
+	margin: 0;
+}
+.sl-markdown-content.k-stack > .k-tab {
+	position: relative;
+}
+/* The corners are filled with the sheet before, so what scrolls underneath doesn't show in them. */
+.sl-markdown-content.k-stack > .k-tab {
+	--behind: var(--tint-5);
+	background: var(--behind);
+	border-radius: 0;
+	box-shadow: none;
+	z-index: calc(var(--at) + 1);
+}
+.sl-markdown-content.k-stack > .k-tab::before {
+	background: var(--tint);
+	border-radius: var(--round) var(--round) 0 0;
+	box-shadow: 0 -1px 0 var(--page);
+	content: "";
+	inset: 1px 0 0;
+	position: absolute;
+	z-index: -1;
+}
+.sl-markdown-content.k-stack > .k-tint-2 { --behind: var(--tint-1); }
+.sl-markdown-content.k-stack > .k-tint-3 { --behind: var(--tint-2); }
+.sl-markdown-content.k-stack > .k-tint-4 { --behind: var(--tint-3); }
+.sl-markdown-content.k-stack > .k-tint-5 { --behind: var(--tint-4); }
+.sl-markdown-content.k-stack > .k-tab:first-child { --behind: var(--page); }
+:root .sl-markdown-content.k-stack > a.k-tab:not(.flint-preset, .sl-anchor-link) {
+	color: var(--ink);
+	text-decoration: none;
+}
+:root .sl-markdown-content.k-stack > a.k-tab:hover:not(.flint-preset, .sl-anchor-link) {
+	text-decoration: underline;
+	text-decoration-color: currentColor;
+	text-decoration-thickness: 2px;
+}
+.k-tab .k-mark {
+	margin-inline-end: 0.5rem;
+}
+.sl-markdown-content.k-stack > .k-body {
+	background: var(--tint);
+	display: block;
+	padding: 0.75rem var(--gutter) 2.5rem;
+	scroll-margin-block-start: var(--tab);
+}
+.sl-markdown-content.k-stack > .k-body:last-child {
+	border-radius: 0 0 var(--round) var(--round);
+}
+.sl-markdown-content.k-stack .k-body > .sl-heading-wrapper:not(:first-child) {
+	margin-block-start: 2.25rem;
+}
+.k-stack .k-body > :is(:first-child, .sr-only + *) {
+	margin-block-start: 0;
+}
+:root .k-stack .lede {
+	font-size: 1.625rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.3;
+	text-wrap: pretty;
+}
+.k-stack .details {
+	font-size: 1rem;
+}
+:root .k-stack .k-body a:not(.sl-anchor-link, .sl-link-button, [role="tab"]) {
+	color: var(--ink);
+}
+@media (width >= 72rem) and (height >= 44rem) {
+	/* Links and focus land between the edges, not under them. The site already keeps clear of its header. */
+	:root[data-ready-sheets="rule"] {
+		scroll-padding-block-end: 13rem;
+	}
+	.sl-markdown-content.k-stack > .k-body {
+		scroll-margin-block-start: calc((var(--at) + 1) * var(--tab) - 1.5rem);
+	}
+	.k-stack .k-body :is(a, button, h2, h3, h4, pre, [tabindex]) {
+		scroll-margin-block-start: calc((var(--at) + 1) * var(--tab));
+	}
+	.sl-markdown-content.k-stack > .k-tab {
+		inset-block: calc(var(--top) + var(--at) * var(--tab)) calc((var(--sheets) - 1 - var(--at)) * var(--tab));
+		position: sticky;
+	}
+}

@@ -1,0 +1,329 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+/*
+The flame comes up over a horizon. The band of light is brightest where the logo's squiggle meets the ground, and the words start below it, on the plain page.
+Type: Red Hat Display for headings, Red Hat Text for reading, the site's JetBrains Mono for code.
+Palette: slate blue on near-white, or the blue-black after sunset. Ember is the only warm color outside the band.
+Spacing and shape: everything on one center line at home, narrow and open. Outlined buttons, thin lines, 6px corners.
+*/
+:root {
+	--sans: "Red Hat Text";
+	--display: "Red Hat Display";
+	--mono: "JetBrains Mono";
+	--display-weight: 700;
+	--display-tracking: -0.025em;
+	--radius: 0.375rem;
+	--wide: 66rem;
+
+	--page: #12141d;
+	--panel: #1b1e2a;
+	--ink: #f3f1f0;
+	--text: #c6c8d3;
+	--quiet: #989cad;
+	--line: #2a2e3d;
+	--edge: #4a5067;
+	--accent: #ff9b70;
+	--on-accent: #12141d;
+	--link: #ffa27c;
+	--tint: #2b211f;
+	--good: #7fcf9f;
+	--bad: #ff8b85;
+	--note: #9dbcf2;
+	--tip: #8bd0b0;
+	--caution: #f0bd6c;
+	--code-page: #181b26;
+	--code-inline: #232736;
+	--code-text: #dcdde5;
+	--code-keyword: #ff9f7c;
+	--code-string: #a9cfae;
+	--code-name: #a8c1f0;
+	--code-type: #e6bf8c;
+	--code-number: #f2a3b5;
+	--code-quiet: #9aa0b3;
+	--code-comment: #868b9e;
+	--mark: url("./mark-dark.svg");
+
+	--sky:
+		radial-gradient(46% 26% at 50% 100%, oklch(0.78 0.15 55 / 0.95), oklch(0.68 0.17 42 / 0.62) 38%, oklch(0.6 0.16 30 / 0.24) 70%, oklch(0.6 0.16 30 / 0)),
+		radial-gradient(62% 62% at 50% 100%, oklch(0.56 0.14 22 / 0.72), oklch(0.5 0.12 5 / 0.42) 40%, oklch(0.45 0.09 340 / 0.15) 72%, oklch(0.42 0.08 330 / 0)),
+		radial-gradient(76% 100% at 50% 100%, oklch(0.42 0.07 275 / 0.6), oklch(0.36 0.06 270 / 0.28) 55%, oklch(0.3 0.04 270 / 0));
+	--ground: linear-gradient(90deg, transparent 4%, oklch(0.62 0.15 38 / 0.5) 28%, oklch(0.82 0.14 60) 50%, oklch(0.62 0.15 38 / 0.5) 72%, transparent 96%);
+	--sliver: radial-gradient(58% 90% at 50% 100%, oklch(0.62 0.16 38 / 0.34), oklch(0.5 0.12 10 / 0.14) 55%, transparent);
+}
+:root[data-theme="light"] {
+	--page: #fcfdfe;
+	--panel: #f1f4f8;
+	--ink: #1b2236;
+	--text: #414a60;
+	--quiet: #626b80;
+	--line: #e0e5ed;
+	--edge: #b4bdcc;
+	--accent: #bf3f14;
+	--on-accent: #ffffff;
+	--link: #b83c12;
+	--tint: #fdeee7;
+	--good: #1d7a4b;
+	--bad: #b8272f;
+	--note: #2c5aa8;
+	--tip: #1d7050;
+	--caution: #8d5700;
+	--code-page: #f4f6fa;
+	--code-inline: #ebeff5;
+	--code-text: #2a3145;
+	--code-keyword: #b03a12;
+	--code-string: #2a6b47;
+	--code-name: #2b55a0;
+	--code-type: #82540a;
+	--code-number: #a5295a;
+	--code-quiet: #5f687c;
+	--code-comment: #667085;
+	--mark: url("./mark-light.svg");
+
+	--sky:
+		radial-gradient(44% 30% at 50% 100%, oklch(0.76 0.16 48 / 0.95), oklch(0.8 0.13 42 / 0.62) 40%, oklch(0.86 0.08 30 / 0.24) 72%, oklch(0.88 0.06 25 / 0)),
+		radial-gradient(60% 66% at 50% 100%, oklch(0.83 0.11 22 / 0.9), oklch(0.87 0.08 14 / 0.55) 42%, oklch(0.91 0.045 8 / 0.2) 74%, oklch(0.93 0.03 0 / 0)),
+		radial-gradient(80% 100% at 50% 100%, oklch(0.89 0.055 240 / 0.95), oklch(0.92 0.042 235 / 0.6) 55%, oklch(0.96 0.015 235 / 0));
+	--ground: linear-gradient(90deg, transparent 4%, oklch(0.78 0.12 35 / 0.6) 28%, oklch(0.68 0.18 42) 50%, oklch(0.78 0.12 35 / 0.6) 72%, transparent 96%);
+	--sliver: radial-gradient(58% 90% at 50% 100%, oklch(0.8 0.13 42 / 0.4), oklch(0.88 0.06 15 / 0.24) 50%, oklch(0.93 0.03 250 / 0));
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff8b85, 1 #12141d, 2 #7fcf9f, 3 #12141d, 4 #2a3a35, 5 #7fcf9f;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #b8272f, 1 #ffffff, 2 #1d7a4b, 3 #ffffff, 4 #dcece3, 5 #1d7a4b;
+}
+:root {
+	font-palette: --marks-dark;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+
+/* The same horizon, seen from further away */
+:root:not([data-has-hero]) header.header {
+	background: url("../../kits/color/dither.png"), var(--sliver), var(--page);
+	border-block-end: 0;
+}
+:root:not([data-has-hero]) header.header::after {
+	background: var(--ground);
+	block-size: 1px;
+	content: "";
+	inset: auto 0 0;
+	pointer-events: none;
+	position: absolute;
+}
+:root[data-has-hero] header.header {
+	border-block-end-color: transparent;
+}
+:root .sl-banner {
+	--sl-color-banner-bg: transparent;
+	color: var(--quiet);
+}
+
+/* Home */
+.home .button {
+	border-color: var(--edge);
+	color: var(--ink);
+}
+.home .hero-dawn .button:first-child {
+	border-color: var(--accent);
+	color: var(--link);
+}
+.home .button.text {
+	border-color: transparent;
+}
+.hero-dawn {
+	text-align: center;
+}
+.sky {
+	background: url("../../kits/color/dither.png"), var(--sky);
+	block-size: clamp(12.5rem, 31vh, 19rem);
+	display: grid;
+	justify-items: center;
+	align-items: end;
+	position: relative;
+}
+.sky::after {
+	background: var(--ground);
+	block-size: 1.5px;
+	content: "";
+	inset: auto 0 0;
+	position: absolute;
+}
+.sky .mark {
+	inline-size: 7.5rem;
+	margin-block-end: 0.875rem;
+	position: relative;
+}
+.hero-dawn .in {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: center;
+	padding-block: 2.5rem 5rem;
+}
+.home .hero-dawn h1 {
+	font-size: clamp(2.375rem, 1.4rem + 3.4vw, 3.75rem);
+	max-inline-size: 15em;
+	text-wrap: balance;
+}
+.hero-dawn .tagline {
+	text-wrap: balance;
+}
+.hero-dawn .install-command {
+	text-align: start;
+}
+.home :is(.try, .guide, .book, .gather, .sponsors) {
+	display: grid;
+	justify-items: center;
+	padding-block: 4.5rem;
+}
+.home :is(.try, .guide, .book, .gather) > .lead {
+	margin-block-start: 0.875rem;
+	text-align: center;
+	text-wrap: balance;
+}
+.home h2 {
+	text-align: center;
+}
+.try .button {
+	margin-block-start: 2rem;
+}
+.home .report {
+	border: 1px solid var(--line);
+	border-radius: 0.625rem;
+	display: grid;
+	gap: 1rem;
+	inline-size: min(100%, 46rem);
+	margin-block-start: 2.5rem;
+	padding: 1.75rem 2rem;
+}
+.report .line {
+	background: var(--code-page);
+	border-radius: var(--radius);
+	padding: 0.875rem 1.125rem;
+}
+.report .why p + p {
+	margin-block-start: 0.75rem;
+}
+.report .total {
+	border-block-start: 1px solid var(--line);
+	padding-block-start: 1rem;
+}
+.guide .features {
+	display: grid;
+	gap: 2.5rem 4rem;
+	inline-size: min(100%, 56rem);
+	margin-block-start: 3rem;
+}
+.features p {
+	margin-block-start: 0.375rem;
+}
+.book .rules {
+	border-block-start: 1px solid var(--line);
+	inline-size: min(100%, 56rem);
+	margin-block: 2.5rem 2rem;
+}
+.book .rules li {
+	border-block-end: 1px solid var(--line);
+	display: grid;
+	gap: 0.25rem 1.5rem;
+	padding-block: 1rem;
+}
+.gather .row {
+	justify-content: center;
+	margin-block-start: 1.75rem;
+}
+.home .sponsors {
+	gap: 1.75rem;
+	text-align: center;
+}
+.home .sponsors .lead {
+	margin-block-start: 0.875rem;
+	max-inline-size: none;
+}
+.sponsors > div:last-child {
+	display: grid;
+	gap: 1.75rem;
+	justify-items: center;
+}
+.sponsors .sponsor-list {
+	justify-content: center;
+}
+.sponsors .small {
+	max-inline-size: 42rem;
+	text-wrap: pretty;
+}
+.home .foot {
+	border-block-start: 1px solid var(--line);
+	margin-block-start: 3rem;
+}
+@media (width >= 50rem) {
+	.guide .features {
+		grid-template-columns: 1fr 1fr;
+	}
+	.book .rules li {
+		align-items: baseline;
+		grid-template-columns: 16rem 1fr 5rem;
+	}
+	.book .rules .preset {
+		text-align: end;
+	}
+}
+@media (width < 50rem) {
+	.sky .mark {
+		inline-size: 6rem;
+	}
+	.home .report {
+		padding: 1.25rem;
+	}
+}
+
+/* Rule pages: a line of facts under the summary, and code that's outlined like the buttons */
+.expressive-code {
+	--code-line: var(--line);
+}
+main .details {
+	border-block: 1px solid var(--line);
+	color: var(--quiet);
+	display: flex !important;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem !important;
+	padding-block: 0.875rem;
+}
+main .details :is(dt, dd) {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.sl-markdown-content .details dt {
+	color: var(--quiet);
+	font-weight: 500;
+}
+main .details dd + dt {
+	margin-inline-start: 1.5rem !important;
+}
+@media (width < 50rem) {
+	main .details {
+		display: grid !important;
+		grid-template-columns: max-content 1fr;
+	}
+	main .details dd + dt {
+		margin-inline-start: 0 !important;
+	}
+}
+main .flint-preset {
+	--preset-page: transparent;
+	color: var(--ink);
+	padding: 0;
+	margin-inline-end: 0.75rem;
+	text-decoration: underline;
+	text-decoration-color: var(--edge);
+	text-underline-offset: 0.2em;
+}

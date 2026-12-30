@@ -1,0 +1,1466 @@
+/*
+ * The part of the docs-first themes that none of them wants to think about.
+ * Each theme sets the variables below on :root:root. This maps them to everything on the site,
+ * and leaves layout, type and the shape of things to the theme.
+ *
+ *   page panel raised           surfaces: the page, code and inputs, menus and dialogs
+ *   line line-strong            hairlines, and the edges of controls
+ *   ink text muted              headings, reading text, secondary text
+ *   accent link                 the theme's color as text, and links
+ *   fill on-fill                the main button
+ *   tint                        the current item, hover
+ *   bad bad-tint good good-tint warn
+ *   s-keyword s-string s-name s-type s-value s-mark s-comment     code
+ *   radius                      corners of controls and code
+ *
+ * light-dark() needs color-scheme, which Starlight sets from data-theme.
+ */
+
+:root:root {
+	--radius: 4px;
+	--warn: light-dark(#8a5a00, #e6b655);
+
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--text);
+	--sl-color-gray-3: var(--muted);
+	--sl-color-gray-4: var(--line-strong);
+	--sl-color-gray-5: var(--line);
+	--sl-color-gray-6: var(--panel);
+	--sl-color-gray-7: var(--panel);
+	--sl-color-black: var(--page);
+	--sl-color-bg: var(--page);
+	--sl-color-bg-nav: var(--page);
+	--sl-color-bg-sidebar: var(--page);
+	--sl-color-bg-inline-code: var(--code, var(--panel));
+	--sl-color-bg-accent: var(--fill);
+	--sl-color-text: var(--text);
+	--sl-color-text-accent: var(--link);
+	--sl-color-text-invert: var(--on-fill);
+	--sl-color-accent: var(--accent);
+	--sl-color-accent-high: var(--accent);
+	--sl-color-accent-low: var(--tint);
+	--sl-color-hairline: var(--line);
+	--sl-color-hairline-light: var(--line);
+	--sl-color-hairline-shade: var(--line);
+	--sl-color-red: var(--bad);
+	--sl-color-green: var(--good);
+	--sl-color-backdrop-overlay: light-dark(rgb(20 22 28 / 45%), rgb(0 0 0 / 65%));
+	--sl-color-banner-bg: var(--panel);
+	--sl-color-banner-text: var(--text);
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+	--sl-shadow-lg: 0 8px 32px light-dark(rgb(20 22 28 / 16%), rgb(0 0 0 / 50%));
+
+	--flint-accent-fill: var(--fill);
+	--flint-accent-fill-text: var(--on-fill);
+	--flint-button-hover-filter: none;
+	--flint-button-pressed-filter: none;
+	--flint-button-hover-surface: var(--tint);
+	--flint-cream: var(--page);
+	--flint-moss: var(--good);
+	--flint-paper: var(--panel);
+	--flint-pine-mark: var(--good);
+	--flint-secondary: var(--accent);
+	--flint-secondary-surface: transparent;
+	--flint-secondary-text: var(--ink);
+	--flint-tag-ember-fg: var(--s-keyword);
+	--flint-tag-moss-fg: var(--s-string);
+	--flint-tag-lake-fg: var(--s-type);
+	--flint-tag-berry-fg: var(--s-value);
+
+	--sl-line-height: 1.65;
+	--sl-text-code: 0.875rem;
+	--sl-text-code-sm: 0.875em;
+}
+
+html {
+	scroll-padding-top: calc(var(--sl-nav-height) + var(--sl-mobile-toc-height, 0px) + 1.25rem);
+}
+
+body {
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+
+:root :focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+:root:root :is(a, button, summary, input, select) {
+	transition-duration: 120ms;
+}
+
+/* Header */
+
+:root header.header {
+	border-block-end: 1px solid var(--line);
+}
+
+:root .site-title {
+	color: var(--ink);
+	font-weight: 700;
+	gap: 0.55rem;
+	letter-spacing: -0.01em;
+}
+
+:root .site-title img {
+	block-size: 1.75rem;
+	content: var(--logo);
+	inline-size: auto;
+}
+
+:root .social-icons a,
+:root .playground-link,
+:root .sl-blog-header-link {
+	color: var(--text);
+	font-weight: 500;
+	transition-property: color;
+}
+
+:root .playground-link,
+:root .sl-blog-header-link {
+	font-size: 0.9375rem;
+	text-decoration: none;
+}
+
+:root .social-icons a:hover,
+:root .playground-link:hover,
+:root .sl-blog-header-link:hover,
+:root .playground-link[aria-current] {
+	color: var(--link);
+}
+
+:root .social-icons svg {
+	block-size: 1.125rem;
+	inline-size: 1.125rem;
+}
+
+:root .social-icons::after {
+	block-size: 1.25rem;
+	border-color: var(--line);
+}
+
+:root site-search button[data-open-modal] {
+	background: var(--panel);
+	border-color: transparent;
+	border-radius: var(--radius);
+	color: var(--muted);
+	transition-property: border-color, color;
+}
+
+:root site-search button[data-open-modal]:hover {
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+
+:root site-search button[data-open-modal] kbd {
+	background: none;
+	color: var(--muted);
+	font-family: inherit;
+}
+
+:root site-search dialog {
+	background: var(--page);
+	border-color: var(--line-strong);
+	border-radius: calc(var(--radius) * 2);
+}
+
+:root site-search dialog::backdrop {
+	backdrop-filter: none;
+}
+
+:root #starlight__search {
+	--pagefind-ui-background: var(--panel);
+	--pagefind-ui-border: var(--line-strong);
+	--pagefind-ui-primary: var(--link);
+	--pagefind-ui-tag: var(--panel);
+	--pagefind-ui-text: var(--text);
+}
+
+:root starlight-theme-select label {
+	color: var(--muted);
+}
+
+:root starlight-theme-select label:hover {
+	color: var(--ink);
+}
+
+@media (width < 50rem) {
+	:root site-search button[data-open-modal] {
+		background: none;
+		border: 0;
+		color: var(--ink);
+	}
+
+	:root .sl-menu-button {
+		background: none;
+		box-shadow: none;
+		color: var(--ink);
+	}
+
+	:root .sl-menu-button[aria-expanded="true"],
+	:root:has(#starlight__sidebar:popover-open) .sl-menu-button {
+		background: var(--panel);
+	}
+}
+
+/* Sidebar */
+
+:root .sidebar-pane {
+	background: var(--sl-color-bg-sidebar);
+	border-inline-end: 0;
+	scrollbar-color: var(--line) transparent;
+	scrollbar-gutter: auto;
+	scrollbar-width: thin;
+}
+
+:root .sidebar-content {
+	gap: 1.25rem;
+	padding-block-start: 1.5rem;
+}
+
+:root .starlight-sidebar-topics {
+	border: 0;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+}
+
+:root .starlight-sidebar-topics a {
+	border-radius: var(--radius);
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	gap: 0.625rem;
+	line-height: 1.4;
+	padding: 0.3rem 0.5rem;
+}
+
+:root .starlight-sidebar-topics a:hover {
+	color: var(--ink);
+}
+
+:root .starlight-sidebar-topics a.starlight-sidebar-topics-current {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root .starlight-sidebar-topics .starlight-sidebar-topics-icon {
+	background: none;
+	border: 0;
+	color: var(--muted);
+	padding: 0;
+}
+
+:root .starlight-sidebar-topics .starlight-sidebar-topics-current .starlight-sidebar-topics-icon {
+	background: none;
+	color: var(--accent);
+}
+
+:root .top-level li {
+	margin: 0;
+}
+
+:root .top-level > li + li {
+	margin-block-start: 0;
+}
+
+:root .top-level > li:has(> details) {
+	margin-block-start: 1rem;
+}
+
+:root .top-level > li:first-child {
+	margin-block-start: 0;
+}
+
+:root .top-level ul li {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+:root .top-level a {
+	border-radius: var(--radius);
+	color: var(--text);
+	font-size: 0.9375rem;
+	font-weight: 400;
+	line-height: 1.4;
+	padding: 0.28rem 0.5rem;
+	transition-property: color, background-color;
+}
+
+:root .top-level a:hover {
+	color: var(--ink);
+}
+
+:root .top-level .large {
+	color: inherit;
+	font-size: 0.9375rem;
+	font-weight: 400;
+}
+
+:root .top-level summary {
+	border-radius: var(--radius);
+	color: var(--ink);
+	padding: 0.28rem 0.5rem;
+}
+
+:root .top-level summary .large {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root .top-level summary svg {
+	block-size: 1rem;
+	color: var(--muted);
+	inline-size: 1rem;
+}
+
+:root #starlight__sidebar [aria-current="page"] {
+	background: var(--tint);
+	color: var(--ink);
+	font-weight: 600;
+}
+
+/* Contents */
+
+:root .right-sidebar-panel {
+	padding-block: 2.25rem 2rem;
+}
+
+:root .right-sidebar-panel h2 {
+	color: var(--ink);
+	font-family: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0;
+	margin-block-end: 0.5rem;
+}
+
+:root .right-sidebar-panel a {
+	border-radius: 2px;
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+	padding-block: 0.2rem;
+	transition-property: color;
+}
+
+:root .right-sidebar-panel a:hover {
+	color: var(--ink);
+}
+
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root mobile-starlight-toc nav {
+	background: var(--page);
+	border: 0;
+}
+
+:root mobile-starlight-toc summary {
+	border-block-end: 1px solid var(--line);
+}
+
+:root mobile-starlight-toc summary .toggle {
+	border-color: var(--line-strong);
+	border-radius: var(--radius);
+}
+
+:root mobile-starlight-toc .dropdown {
+	background: var(--raised, var(--page));
+	border-color: var(--line-strong);
+	box-shadow: var(--sl-shadow-lg);
+}
+
+@media (width >= 72rem) {
+	:root .right-sidebar-container {
+		flex: 0 0 var(--toc, 15rem);
+		inline-size: var(--toc, 15rem);
+		margin: 0;
+	}
+
+	:root .right-sidebar {
+		block-size: auto;
+		inline-size: auto;
+		max-block-size: calc(100vh - var(--sl-nav-height));
+		overflow: hidden auto;
+		padding: 0;
+		position: sticky;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+		top: var(--sl-nav-height);
+	}
+
+	:root .right-sidebar-panel .sl-container {
+		inline-size: auto;
+		max-inline-size: none;
+	}
+
+	:root[data-has-toc] .main-pane {
+		flex: 1 1 0;
+		inline-size: auto;
+		min-inline-size: 0;
+	}
+}
+
+/* Reading */
+
+:root .content-panel {
+	border: 0;
+	padding-block: 0;
+}
+
+:root:not([data-has-hero]) .content-panel:first-of-type {
+	padding-block-start: 2.25rem;
+}
+
+:root:not([data-has-hero]) .content-panel:last-of-type {
+	padding-block-end: 2rem;
+}
+
+:root h1:where(#_top) {
+	color: var(--ink);
+	font-size: var(--h1);
+	line-height: 1.1;
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+
+:root :is(h1, h2, h3, .flint-display) {
+	font-family: var(--flint-font-display);
+	font-weight: var(--display-weight, 700);
+	letter-spacing: var(--display-tracking, -0.015em);
+}
+
+:root .sl-markdown-content {
+	font-size: var(--reading, 1.0625rem);
+	margin-block-start: 1rem;
+	--sl-content-gap-y: 1.15em;
+}
+
+:root .sl-markdown-content > :is(p, ul, ol, blockquote, dl) {
+	max-inline-size: var(--measure, 42rem);
+}
+
+:root .sl-markdown-content .lede {
+	color: var(--ink);
+	font-size: 1.2em;
+	line-height: 1.5;
+	margin: 0;
+	text-wrap: pretty;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h2 {
+	--sl-heading: var(--h2);
+	font-size: var(--h2);
+	margin-block-start: 3.25rem;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h3 {
+	font-size: var(--h3);
+	margin-block-start: 2.25rem;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper.level-h4 {
+	font-size: 1.0625em;
+	margin-block-start: 2rem;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper :is(h2, h3, h4) {
+	color: var(--ink);
+	font-size: inherit;
+	line-height: 1.2;
+}
+
+:root .sl-markdown-content .sl-heading-wrapper + * {
+	margin-block-start: 0.85rem;
+}
+
+:root .sl-markdown-content .sl-anchor-link {
+	color: var(--muted);
+}
+
+:root .sl-markdown-content a:not(:where(.not-content *)) {
+	color: var(--link);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.18em;
+}
+
+:root .sl-markdown-content a:not(:where(.not-content *)):hover {
+	text-decoration-thickness: 2px;
+}
+
+:root .sl-markdown-content :is(ul, ol):not(:where(.not-content *)) {
+	padding-inline-start: 1.35rem;
+}
+
+:root .sl-markdown-content li:not(:where(.not-content *))::marker {
+	color: var(--muted);
+}
+
+:root .sl-markdown-content strong {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root .sl-markdown-content code:not(:where(.not-content *)) {
+	background: var(--code, var(--panel));
+	border-radius: 3px;
+	color: var(--ink);
+	padding: 0.1em 0.3em;
+}
+
+:root .sl-markdown-content :is(a, table, [class*="rulesTable"]) code:not(:where(.not-content *)) {
+	background: none;
+	color: inherit;
+	padding: 0;
+}
+
+:root .sl-markdown-content blockquote:not(:where(.not-content *)) {
+	border: 0;
+	color: var(--muted);
+	padding-inline-start: 0;
+}
+
+:root .details {
+	color: var(--muted);
+	font-size: 0.9375rem;
+}
+
+:root .details dd {
+	margin: 0;
+}
+
+:root .details dt {
+	color: var(--muted);
+	font-weight: 400;
+}
+
+:root .details dd a {
+	color: var(--ink);
+	font-weight: 500;
+}
+
+/* Presets are links like any others, in words. */
+:root a.flint-preset {
+	background: none;
+	color: var(--ink);
+	font-family: inherit;
+	font-size: inherit;
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-underline-offset: 0.2em;
+}
+
+:root a.flint-preset:hover {
+	text-decoration-color: currentColor;
+}
+
+:root .presets {
+	column-gap: 0;
+}
+
+:root .presets a + a::before {
+	content: ", ";
+	display: inline-block;
+	inline-size: 0.55em;
+	white-space: pre;
+}
+
+/* Asides: a tinted note with a small colored title. Never lavender. */
+:root .starlight-aside {
+	--aside: var(--accent);
+	background: var(--panel);
+	border: 0;
+	border-radius: var(--radius);
+	max-inline-size: var(--measure, 42rem);
+	padding: 0.875rem 1.125rem;
+}
+
+:root .starlight-aside--danger {
+	--aside: var(--bad);
+	background: var(--bad-tint);
+}
+
+:root .starlight-aside--caution {
+	--aside: var(--warn);
+}
+
+:root .starlight-aside--tip {
+	--aside: var(--good);
+}
+
+:root .starlight-aside :is(.starlight-aside__title, .starlight-aside__icon) {
+	color: var(--aside);
+}
+
+:root .starlight-aside__title {
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+:root .starlight-aside__title svg {
+	block-size: 1.125rem;
+	inline-size: 1.125rem;
+}
+
+:root .starlight-aside__content {
+	color: var(--text);
+	font-size: 0.9375em;
+	margin-block-start: 0.25rem;
+}
+
+:root .sl-markdown-content .starlight-aside a:not(:where(.not-content *)) {
+	color: var(--link);
+}
+
+:root .sl-markdown-content .starlight-aside code:not(:where(.not-content *)) {
+	background: color-mix(in srgb, var(--aside) 10%, transparent);
+}
+
+/* Tabs */
+
+:root starlight-tabs .tablist-wrapper ul {
+	border-block-end: 1px solid var(--line);
+	gap: 1.5rem;
+}
+
+:root starlight-tabs .tab {
+	margin: 0;
+}
+
+:root starlight-tabs .tab > [role="tab"] {
+	border-block-end: 2px solid transparent;
+	color: var(--muted);
+	font-size: 0.9375rem;
+	font-weight: 500;
+	gap: 0.4rem;
+	margin-block-end: -1px;
+	padding: 0.4rem 0;
+	transition-property: color, border-color;
+}
+
+:root starlight-tabs .tab > [role="tab"]:hover {
+	color: var(--ink);
+}
+
+:root starlight-tabs .tab > [role="tab"][aria-selected="true"] {
+	border-color: var(--tab, var(--ink));
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root starlight-tabs [data-verdict="incorrect"] {
+	--tab: var(--bad);
+}
+
+:root starlight-tabs [data-verdict="correct"] {
+	--tab: var(--good);
+}
+
+/* The script takes the emoji off, so they never show. */
+:root:not([data-kit]) starlight-tabs [role="tab"] {
+	visibility: hidden;
+}
+
+/* Code */
+
+:root .expressive-code {
+	--ec-brdCol: var(--line);
+	--ec-brdRad: var(--radius);
+	--ec-codeBg: var(--panel);
+	--ec-codeFg: var(--ink);
+	--ec-codeLineHt: 1.6;
+	--ec-codePadBlk: 0.8rem;
+	--ec-focusBrd: var(--accent);
+	--ec-frm-edActTabBg: var(--panel);
+	--ec-frm-edActTabFg: var(--ink);
+	--ec-frm-edActTabIndTopCol: transparent;
+	--ec-frm-edBg: var(--panel);
+	--ec-frm-edTabBarBg: var(--panel);
+	--ec-frm-edTabBarBrdBtmCol: var(--line);
+	--ec-frm-edTabBarBrdCol: var(--line);
+	--ec-frm-inlBtnBrdOpa: 0;
+	--ec-frm-inlBtnFg: var(--muted);
+	--ec-frm-tooltipSuccessBg: var(--ink);
+	--ec-frm-tooltipSuccessFg: var(--page);
+	--ec-frm-trmBg: var(--panel);
+	--ec-frm-trmTtbBg: var(--panel);
+	--ec-frm-trmTtbBrdBtmCol: var(--line);
+	--ec-gtrFg: var(--muted);
+	--ec-sbThumbCol: var(--line-strong);
+	--ec-sbThumbHoverCol: var(--muted);
+	--ec-twoSlash-bg: var(--raised, var(--page));
+	--ec-twoSlash-brdCol: var(--line-strong);
+	--ec-twoSlash-hoverUnderlineCol: var(--line-strong);
+	--ec-twoSlash-linkCol: var(--link);
+	--ec-twoSlash-linkColHover: var(--link);
+	--ec-twoSlash-linkColVisited: var(--link);
+	--ec-twoSlash-tagCol: var(--muted);
+	--ec-twoSlash-textCol: var(--text);
+}
+
+/* A terminal's output, without dressing it up as a terminal. */
+:root .expressive-code .frame.is-terminal .header {
+	display: none;
+}
+
+:root .expressive-code .frame.is-terminal {
+	--button-spacing: 0.4rem;
+}
+
+:root .expressive-code .frame.is-terminal pre {
+	border-block-start: var(--ec-brdWd) solid var(--ec-brdCol);
+	border-radius: calc(var(--ec-brdRad) + var(--ec-brdWd));
+}
+
+:root .expressive-code .frame.has-title:not(.is-terminal) .title {
+	background: none;
+	color: var(--muted);
+	font-size: 0.8125rem;
+}
+
+:root .expressive-code .copy button {
+	background: none;
+	block-size: 2.1rem;
+	inline-size: 2.1rem;
+	opacity: 0;
+}
+
+:root .expressive-code :is(.frame:hover, .frame:focus-within) .copy button {
+	opacity: 1;
+}
+
+@media (hover: none) {
+	:root .expressive-code .copy button {
+		opacity: 1;
+	}
+}
+
+:root .ec-line span[style^="--0:#C792EA"],
+:root .ec-line span[style^="--0:#7FDBCA;--1:#8844AE"],
+:root .ec-line span[style^="--0:#C789D6"],
+:root .ec-line span[style^="--0:#CAECE6"] {
+	color: var(--s-keyword);
+}
+
+:root .ec-line span[style^="--0:#82AAFF"],
+:root .ec-line span[style^="--0:#D6DEEB"],
+:root .ec-line span[style^="--0:#D7DBE0"],
+:root .ec-line span[style^="--0:#FAF39F"],
+:root .ec-line span[style^="--0:#82B1FF"] {
+	color: var(--s-name);
+}
+
+:root .ec-line span[style^="--0:#ECC48D"],
+:root .ec-line span[style^="--0:#D9F5DD;--1:#111111"]:has(+ [style^="--0:#ECC48D"]),
+:root .ec-line [style^="--0:#ECC48D"] + span[style^="--0:#D9F5DD"],
+:root .ec-line span[style^="--0:#5CA7E4"] {
+	color: var(--s-string);
+}
+
+:root .ec-line span[style^="--0:#C5E478"],
+:root .ec-line span[style^="--0:#FFCB8B"],
+:root .ec-line span[style^="--0:#7FDBCA;--1:#111111"] {
+	color: var(--s-type);
+}
+
+:root .ec-line span[style^="--0:#F78C6C"],
+:root .ec-line span[style^="--0:#FF6A83"],
+:root .ec-line span[style^="--0:#FF869A"],
+:root .ec-line span[style^="--0:#E2817F"] {
+	color: var(--s-value);
+}
+
+:root .ec-line span[style^="--0:#FFD700"],
+:root .ec-line span[style^="--0:#DA70D6"],
+:root .ec-line span[style^="--0:#179FFF"],
+:root .ec-line span[style^="--0:#7FDBCA;--1:#096E72"],
+:root .ec-line span[style^="--0:#889FB2"] {
+	color: var(--s-mark);
+}
+
+:root .ec-line span[style^="--0:#D9F5DD"] {
+	color: var(--s-mark);
+}
+
+:root .ec-line span[style^="--0:#919F9F"] {
+	color: var(--s-comment);
+	font-style: italic;
+}
+
+/* Flint's own output. Its dark and light copies use different colors for the same parts. */
+:root [data-language="ansi"] :is(span[style^="--0:#d6deeb"], span[style^="--0:#d8dee9"], span[style^="--0:#81a1c1"], span[style^="--0:#282828"], span[style^="--0:#005cb8"]) {
+	color: var(--ink);
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#b9c4d6"], span[style^="--0:#505050"], span[style^="--0:#bbbbbb"], span[style^="--0:#787878"]) {
+	color: var(--muted);
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#ff"], span[style^="--0:#ccaaaa"], span[style^="--0:#c82828"], span[style^="--0:#aa0000"], span[style^="--0:#c64f4f"], span[style^="--0:#eb8c8c"], span[style^="--0:#962900"]) {
+	color: var(--bad);
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#eeaa77"], span[style^="--0:#be783c"]) {
+	color: var(--ink);
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#ccbbaa"], span[style^="--0:#96693c"], span[style^="--0:#bbccdd"], span[style^="--0:#3c3c3c"]) {
+	color: var(--text);
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#8bd2ff"], span[style^="--0:#004c78"], span[style^="--0:#bbeeff"]) {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root [data-language="ansi"] :is(span[style^="--0:#aaccaa"], span[style^="--0:#00805a"]) {
+	color: var(--good);
+}
+
+/* Tables */
+
+:root .sl-markdown-content table:not(:where(.not-content *)) {
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+:root .sl-markdown-content :is(th, td):not(:where(.not-content *)) {
+	border-color: var(--line);
+	padding: 0.6rem 1.25rem 0.6rem 0;
+}
+
+:root .sl-markdown-content th:not(:where(.not-content *)) {
+	color: var(--muted);
+	font-weight: 500;
+}
+
+/*
+ * The rules lists, up to 1,588 rows. Each row is its own grid, so hiding one never makes the browser
+ * measure the others again, and rows that are off screen aren't laid out at all.
+ */
+:root .sl-markdown-content [class*="rulesTable"] {
+	display: block;
+	overflow: visible;
+	--columns: minmax(0, 1fr) 9.5rem;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] :is(thead, tbody) {
+	display: block;
+	margin: 0;
+}
+
+:root [class*="rulesTable"] tr {
+	column-gap: 1.25rem;
+	display: grid;
+	grid-template-columns: var(--columns);
+}
+
+:root [class*="rulesTable"]:has(thead th:nth-of-type(3)) {
+	--columns: minmax(0, 1fr) 7.5rem 9.5rem;
+}
+
+:root [class*="rulesTable"] tr {
+	align-items: baseline;
+	border-block-end: 1px solid var(--line);
+	contain-intrinsic-size: auto var(--row, 2.8rem);
+	content-visibility: auto;
+	margin-block: 0;
+	padding-block: var(--row-pad, 0.6rem);
+}
+
+:root [class*="rulesTable"] tr[hidden] {
+	display: none;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] :is(th, td):not(:where(.not-content *)) {
+	border: 0;
+	inline-size: auto;
+	margin: 0;
+	max-inline-size: none;
+	min-inline-size: 0;
+	padding: 0;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] thead tr {
+	border-block-end-color: var(--line-strong);
+	content-visibility: visible;
+	padding-block: 0.5rem;
+}
+
+:root [class*="rulesTable"] code {
+	overflow-wrap: anywhere;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] [class*="ruleNameCell"] code:not(:where(.not-content *)) {
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] [class*="ruleNameCell"] code a:not(:where(.not-content *)) {
+	color: var(--ink);
+	font-size: inherit;
+	font-weight: 600;
+	text-decoration-color: transparent;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] [class*="ruleNameCell"] code a:not(:where(.not-content *)):hover {
+	color: var(--link);
+	text-decoration-color: currentColor;
+}
+
+:root [class*="rulesTable"] small {
+	color: var(--text);
+	font-size: 0.875rem;
+	font-style: normal;
+	line-height: 1.45;
+	margin-block-start: 0.1rem;
+	text-wrap: pretty;
+}
+
+:root [class*="rulesTable"] tr:not(:has(> [class*="notesCell"])) [class*="ruleNameCell"]:not([class*="implementingCell"]) small::after {
+	color: var(--muted);
+	content: "Not implemented yet";
+}
+
+:root [class*="rulesTable"] [class*="linkCell"] {
+	font-size: 0.875rem;
+}
+
+:root .sl-markdown-content [class*="rulesTable"] [class*="linkCell"] a:not(:where(.not-content *)) {
+	color: var(--text);
+	text-decoration-color: var(--line-strong);
+}
+
+:root [class*="rulesTable"] :is([class*="noneCell"], [class*="unknownPlugin"], [class*="notesCell"]) {
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-style: normal;
+	overflow-wrap: anywhere;
+}
+
+@media (width < 40rem) {
+	:root .sl-markdown-content [class*="rulesTable"]:not(:has(thead th:nth-of-type(3))) {
+		--columns: minmax(0, 1fr) 6.5rem;
+	}
+
+	:root .sl-markdown-content [class*="rulesTable"]:has(thead th:nth-of-type(3)) {
+		--columns: minmax(0, 1fr) 6.5rem;
+	}
+
+	:root [class*="rulesTable"]:has(thead th:nth-of-type(3)) :is(td, th):first-child {
+		grid-column: 1 / -1;
+	}
+
+	:root [class*="rulesTable"]:has(thead th:nth-of-type(3)) :is(td, th):nth-of-type(2) {
+		grid-column: 1;
+	}
+}
+
+:root .sl-markdown-content .plugin-top-main ~ table td:nth-child(2) {
+	white-space: nowrap;
+}
+
+/* The filter over them. kit.js puts it where the line with the count was, so it needs as much room as that. */
+:root .rules-filter {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1rem;
+	min-block-size: var(--filter, 3.25rem);
+}
+
+:root:not([data-kit]) div:has(> table[class*="rulesTable"]) > p:first-child {
+	min-block-size: var(--filter, 3.25rem);
+	visibility: hidden;
+}
+
+@media (width < 40rem) {
+	:root .rules-filter,
+	:root:not([data-kit]) div:has(> table[class*="rulesTable"]) > p:first-child {
+		min-block-size: var(--filter, 5.7rem);
+	}
+}
+
+:root .rules-filter input {
+	appearance: none;
+	background: var(--panel);
+	block-size: 2.5rem;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius);
+	color: var(--ink);
+	flex: 1 1 16rem;
+	font: inherit;
+	font-size: 0.9375rem;
+	margin: 0;
+	max-inline-size: 26rem;
+	min-inline-size: 0;
+	padding: 0 0.75rem;
+}
+
+:root .rules-filter input::placeholder {
+	color: var(--muted);
+	opacity: 1;
+}
+
+:root .rules-filter input:focus-visible {
+	outline-offset: -1px;
+}
+
+:root .rules-filter output {
+	color: var(--muted);
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+:root .rules-empty {
+	color: var(--text);
+	padding-block: 1.5rem;
+}
+
+:root .rules-empty button {
+	background: none;
+	border: 0;
+	color: var(--link);
+	cursor: pointer;
+	font: inherit;
+	padding: 0;
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+/* Why a row matched, when it's only for its name in another linter. */
+:root [data-alias] [class*="ruleNameCell"]::after {
+	color: var(--muted);
+	content: attr(data-alias);
+	display: block;
+	font-size: 0.875rem;
+	margin-block-start: 0.1rem;
+}
+
+/* Plugins */
+
+:root .plugin-top-main {
+	align-items: flex-start;
+	font-style: normal;
+	gap: 1.25rem;
+}
+
+:root .plugin-top-main svg {
+	--coloredLogoSize: 3.25rem;
+	flex-shrink: 0;
+}
+
+:root [class*="_pluginCards_"] {
+	--plugin-cards-spacing: 0px;
+	display: grid;
+	gap: 0 2.5rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+	max-inline-size: none;
+	padding: 0;
+}
+
+:root [class*="_pluginCard_"] {
+	align-items: flex-start;
+	border: 0;
+	border-block-end: 1px solid var(--line);
+	gap: 0.875rem;
+	max-inline-size: none;
+	padding: 0.9rem 0;
+}
+
+:root [class*="_pluginCard_"] svg {
+	--coloredLogoSize: 2rem;
+	flex-shrink: 0;
+	margin-block-start: 0.15rem;
+}
+
+:root [class*="_pluginCard_"] [class*="_name_"] {
+	font-size: 1.0625rem;
+}
+
+:root .sl-markdown-content [class*="_pluginCard_"] a:not(:where(.not-content *)) {
+	color: var(--ink);
+	font-weight: 600;
+}
+
+:root [class*="_pluginCard_"] [class*="_description_"] {
+	color: var(--text);
+	font-size: 0.9375rem;
+	line-height: 1.45;
+}
+
+/* Previous and next, and the footer */
+
+:root .pagination-links {
+	border-block-start: 1px solid var(--line);
+	padding-block-start: 1rem;
+}
+
+:root .pagination-links a {
+	border: 0;
+	color: var(--muted);
+	font-size: 0.875rem;
+	line-height: 1.5;
+	padding: 0.5rem 0;
+}
+
+:root .pagination-links .link-title {
+	color: var(--ink);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+
+:root .pagination-links a:hover .link-title {
+	color: var(--link);
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+:root .pagination-links svg {
+	color: var(--muted);
+	flex-shrink: 0;
+}
+
+:root .credits {
+	border: 0;
+	color: var(--muted);
+	font-size: 0.875rem;
+	margin-block-start: 2.5rem;
+	padding-block: 1.25rem;
+	text-align: start;
+}
+
+:root .pagination-links:not(:empty) + .credits {
+	margin-block-start: 1.5rem;
+}
+
+:root .credits a {
+	color: inherit;
+	text-underline-offset: 0.18em;
+}
+
+:root .credits a:hover {
+	color: var(--ink);
+}
+
+:root footer > .meta:empty {
+	display: none;
+}
+
+:root footer {
+	margin-block-start: 3rem;
+}
+
+/* Buttons */
+
+:root a.sl-link-button {
+	border-radius: var(--radius);
+	font-size: 1rem;
+	font-weight: 600;
+	gap: 0.5rem;
+	line-height: 1.25;
+	padding: 0.7rem 1.1rem;
+	transition-property: background-color, border-color, color;
+}
+
+:root a.sl-link-button svg {
+	block-size: 1.125rem;
+	inline-size: 1.125rem;
+}
+
+:root a.sl-link-button.primary {
+	background: var(--fill);
+	border-color: var(--fill);
+	color: var(--on-fill);
+}
+
+:root a.sl-link-button.primary:hover {
+	background: var(--fill-hover, color-mix(in srgb, var(--fill) 86%, var(--ink)));
+	border-color: var(--fill-hover, color-mix(in srgb, var(--fill) 86%, var(--ink)));
+}
+
+:root a.sl-link-button.secondary {
+	background: none;
+	border-color: var(--line-strong);
+	color: var(--ink);
+}
+
+:root a.sl-link-button.secondary:hover {
+	border-color: var(--ink);
+	background: none;
+}
+
+:root a.sl-link-button.minimal {
+	color: var(--text);
+	padding-inline: 0.5rem;
+}
+
+/* Installing */
+
+:root .install-command {
+	background: var(--panel);
+	border-color: var(--line-strong);
+	border-radius: var(--radius);
+}
+
+:root .install-command .package-manager {
+	background: none;
+	border-color: var(--line-strong);
+	border-radius: 0;
+	color: var(--ink);
+}
+
+:root .install-command :is(code, .copy-button) {
+	min-block-size: 2.75rem;
+}
+
+:root .install-command code {
+	font-size: 0.875rem;
+}
+
+:root .install-command .copy-button {
+	border-color: var(--line-strong);
+	color: var(--muted);
+}
+
+:root .install-command .copy-button:hover {
+	background: var(--tint);
+	color: var(--ink);
+}
+
+:root .install-command select::picker(select) {
+	background: var(--raised, var(--page));
+	border-color: var(--line-strong);
+	border-radius: var(--radius);
+}
+
+:root .package-managers-compact {
+	border-radius: var(--radius);
+	max-inline-size: var(--measure, 42rem);
+}
+
+/* The playground is an app. Only its colors change. */
+:root:root [class*="_playground_"] {
+	--playground-color-error: var(--bad);
+	--playground-color-warning: light-dark(#a57c00, #e6b93c);
+	--playground-syntax-comment: var(--s-comment);
+	--playground-syntax-keyword: var(--s-keyword);
+	--playground-syntax-literal: var(--s-value);
+	--playground-syntax-string: var(--s-string);
+	--playground-syntax-type: var(--s-type);
+	background: var(--page);
+}
+
+:root [class*="_playground_"] :is([class*="_filesPane_"], [class*="_pane_"]:last-child) {
+	--files-pane-background: var(--panel);
+	background: var(--panel);
+}
+
+:root [class*="_playground_"] :is(.cm-editor, .cm-scroller) {
+	background: var(--page);
+}
+
+:root [class*="_playground_"] [class*="_heading_"] {
+	color: var(--ink);
+	font-size: 0.875rem;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+:root [class*="_playground_"] [class*="_viewButton_"] {
+	border: 0;
+	border-radius: var(--radius);
+}
+
+:root [class*="_playground_"] [class*="_viewButton_"][aria-pressed="true"] {
+	background: var(--tint);
+	color: var(--ink);
+}
+
+:root [class*="_playground_"] [class*="_report_"] {
+	border-inline-start: 0;
+	padding-inline-start: 1rem;
+}
+
+:root [class*="_playground_"] [class*="_location_"] {
+	color: var(--link);
+}
+
+:root [class*="_playground_"] [class*="_file_"]:has([aria-current="true"]) {
+	--file-background: var(--tint);
+}
+
+:root [class*="_playground_"] [class*="_file_"]:has([aria-current="true"])::before {
+	display: none;
+}
+
+/* Parts of the homepages that more than one of them uses */
+
+:root[data-home] .content-panel {
+	padding-inline: var(--sl-content-pad-x);
+}
+
+:root .home {
+	color: var(--text);
+}
+
+:root .home :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+	margin: 0;
+	padding: 0;
+}
+
+:root .home :where(h1, h2, h3) {
+	color: var(--ink);
+	text-wrap: balance;
+}
+
+:root .home ul {
+	list-style: none;
+}
+
+:root .home p {
+	text-wrap: pretty;
+}
+
+:root .home code {
+	font-family: var(--sl-font-mono);
+	font-size: 0.875em;
+}
+
+:root .home p a {
+	color: var(--link);
+	text-underline-offset: 0.18em;
+}
+
+:root .home .actions {
+	align-items: center;
+	display: flex;
+	flex-flow: row wrap;
+	gap: 0.625rem;
+	margin: 0;
+}
+
+:root .home .output {
+	container-type: inline-size;
+	min-inline-size: 0;
+}
+
+:root .home .output .expressive-code {
+	--ec-codeFontSize: 0.8125rem;
+}
+
+:root .home .output .narrow {
+	display: none;
+}
+
+@container (width < 34rem) {
+	:root .home .output .wide {
+		display: none;
+	}
+
+	:root .home .output .narrow {
+		display: block;
+	}
+}
+
+/* Three more classes than the rule above, to keep the other mode's copy hidden. */
+:root[data-theme="light"] .home .output .only-dark.only-dark,
+:root[data-theme="dark"] .home .output .only-light.only-light {
+	display: none;
+}
+
+:root .home .sponsor-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+}
+
+:root .home .sponsor-list a {
+	align-items: center;
+	color: var(--ink);
+	display: inline-flex;
+	font-weight: 600;
+	gap: 0.625rem;
+	text-decoration: none;
+}
+
+:root .home .sponsor-list a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
+:root .home .sponsor-list img {
+	block-size: 2.25rem;
+	border-radius: var(--radius);
+	inline-size: 2.25rem;
+}
+
+:root .home .credits {
+	margin: 0;
+	padding: 0;
+}
+
+:root .home .last {
+	align-items: center;
+	border-block-start: 1px solid var(--line);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2rem;
+	justify-content: space-between;
+	padding-block: 1.5rem;
+}
+
+:root .home .last .netlify {
+	margin: 0;
+}
+
+@media print {
+	:root [class*="rulesTable"] tr {
+		content-visibility: visible;
+	}
+}
+
+/* The blog's list: it gets its title back, and names are ink like every other title. */
+:root .content-panel:first-of-type:has(+ .content-panel [data-blog-page="posts"]) {
+	display: block;
+}
+
+:root .sl-markdown-content .sl-blog-preview-link.sl-blog-preview-link:not(:where(.not-content *)),
+:root a.sl-blog-author[href] .sl-blog-author-name.sl-blog-author-name {
+	color: var(--ink);
+	text-decoration: none;
+}
+
+:root .sl-markdown-content .sl-blog-preview-link.sl-blog-preview-link:not(:where(.not-content *)):hover,
+:root a.sl-blog-author[href]:hover .sl-blog-author-name.sl-blog-author-name {
+	color: var(--link);
+}
+
+:root a.sl-blog-preview-link[href] .sl-blog-preview-title.sl-blog-preview-title {
+	color: inherit;
+}
+
+:root [data-blog-page="posts"] {
+	margin-block-start: 2.5rem;
+}
+
+:root :is(h1, h2, h3, h4) > code:not(:where(.not-content *)) {
+	background: none;
+	padding: 0;
+}
+
+:root code.whole {
+	white-space: nowrap;
+}

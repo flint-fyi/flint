@@ -1,0 +1,342 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+@import "../../kits/color/plugins.css";
+/*
+Solid blocks of vermilion hold every heading on the homepage, and nothing else on the page has any color.
+Type: Special Gothic, wide for headings and normal for reading. Intel One Mono for code.
+Palette: vermilion, black and white. By day the vermilion glows and its words are nearly black. By night it's deep and they're white. On rule pages the block takes the plugin's color, bright or deep in the same way.
+Spacing and shape: square corners, no lines around things, blocks that run to the left edge of the window.
+*/
+:root {
+	--sans: "Special Gothic";
+	--display: "Special Gothic";
+	--mono: "Intel One Mono";
+	--display-weight: 600;
+	--display-tracking: -0.02em;
+	--radius: 0rem;
+	--radius-small: 0rem;
+	--wide: 80rem;
+	--band: #b62c0c;
+	--band-ink: #ffffff;
+	--band-edge: rgb(255 255 255 / 0.7);
+	--band-line: rgb(255 255 255 / 0.45);
+	--band-hover: rgb(0 0 0 / 0.16);
+	--band-button-ink: #181615;
+	--band-mark: url("./mark-white.svg");
+
+	--page: #151413;
+	--panel: #211f1e;
+	--ink: #f7f4f1;
+	--text: #cfcac5;
+	--quiet: #a39d97;
+	--line: #34312f;
+	--edge: #605b57;
+	--accent: #f7f4f1;
+	--on-accent: #151413;
+	--link: #ff8361;
+	--tint: #2c211e;
+	--good: #83cb8c;
+	--bad: #ff8361;
+	--note: #a9c4e6;
+	--tip: #a4cf9f;
+	--caution: #efc06a;
+	--code-page: #201e1d;
+	--code-inline: #2c2928;
+	--code-text: #ece8e4;
+	--code-keyword: #ff8f70;
+	--code-string: #bcd19a;
+	--code-name: #f7f4f1;
+	--code-type: #a9c4e6;
+	--code-number: #efc06a;
+	--code-quiet: #a39d97;
+	--code-comment: #948e88;
+	--mark: url("./mark-dark.svg");
+	--header-line: transparent;
+	--search-page: var(--panel);
+	--focus: #f7f4f1;
+	--sl-text-code: 0.875rem;
+}
+:root[data-theme="light"] {
+	--band: #ff7048;
+	--band-ink: #210a03;
+	--band-edge: #210a03;
+	--band-line: rgb(33 10 3 / 0.5);
+	--band-hover: rgb(255 255 255 / 0.28);
+	--band-button-ink: #ffffff;
+	--band-mark: url("./mark-ink.svg");
+
+	--page: #ffffff;
+	--panel: #f3f3f2;
+	--ink: #181615;
+	--text: #423f3d;
+	--quiet: #6a6663;
+	--line: #dedcda;
+	--edge: #a5a19e;
+	--accent: #181615;
+	--on-accent: #ffffff;
+	--link: #bf2e0c;
+	--tint: #f3f3f2;
+	--good: #27703a;
+	--bad: #bf2e0c;
+	--note: #2c5a94;
+	--tip: #27703a;
+	--caution: #8a5a00;
+	--code-page: #f3f3f2;
+	--code-inline: #ededec;
+	--code-text: #181615;
+	--code-keyword: #bf2e0c;
+	--code-string: #3f6414;
+	--code-name: #181615;
+	--code-type: #2c5a94;
+	--code-number: #8a5a00;
+	--code-quiet: #64605d;
+	--code-comment: #6a6663;
+	--mark: url("./mark-light.svg");
+	--focus: #181615;
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff836100, 1 #ff8361, 2 #83cb8c00, 3 #83cb8c, 4 #83cb8c00, 5 #a39d97;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #bf2e0c00, 1 #bf2e0c, 2 #27703a00, 3 #27703a, 4 #27703a00, 5 #6a6663;
+}
+:root {
+	font-palette: --marks-dark;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+:is(h1, h2, h3, .site-title, .flint-display) {
+	font-stretch: 112%;
+}
+:root .sl-banner {
+	--sl-color-banner-bg: var(--page);
+}
+
+/* Home */
+.block,
+.opener {
+	--ink: var(--band-ink);
+	--text: var(--band-ink);
+	--quiet: var(--band-ink);
+	--edge: var(--band-edge);
+	--line: var(--band-line);
+	--accent: var(--band-ink);
+	--on-accent: var(--band-button-ink);
+	--hover: var(--band-hover);
+	--focus: var(--band-ink);
+	--sl-color-white: var(--band-ink);
+	background: var(--band);
+	color: var(--band-ink);
+}
+.block .in {
+	display: grid;
+	gap: 2rem;
+	padding-block: clamp(2.5rem, 6vw, 5rem) 0;
+}
+.block .in > div {
+	display: grid;
+	gap: 1.5rem;
+	justify-items: start;
+	padding-block-end: clamp(2.5rem, 6vw, 5rem);
+}
+.home .block h1 {
+	font-size: clamp(2.375rem, 0.9rem + 4.9vw, 4.75rem);
+	letter-spacing: -0.03em;
+	line-height: 1;
+}
+.block .tagline {
+	font-size: 1.25rem;
+}
+.block .mark {
+	--mark: var(--band-mark);
+	align-self: end;
+	inline-size: min(100%, 21rem);
+	margin-block-end: 2.5rem;
+}
+.part {
+	display: grid;
+	margin-block-start: 1.5rem;
+}
+.opener {
+	align-content: start;
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+	padding: 2.25rem var(--gutter) 2.5rem;
+}
+.home .opener h2 {
+	font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
+	line-height: 1.05;
+}
+.opener .row,
+.opener > .button {
+	margin-block-start: 0.5rem;
+}
+.part .body {
+	padding: 2.25rem var(--gutter) 2.5rem;
+}
+@media (width >= 50rem) {
+	.block .in {
+		grid-template-columns: minmax(0, 1fr) minmax(12rem, 21rem);
+		gap: clamp(2rem, 5vw, 5rem);
+	}
+	.part {
+		--inset: max(var(--gutter), (100vw - var(--wide)) / 2);
+		grid-template-columns: calc(var(--inset) + min(24rem, 32vw)) minmax(0, 1fr);
+	}
+	.opener {
+		padding-inline: var(--inset) 2rem;
+	}
+	.part .body {
+		padding-inline: clamp(2rem, 5vw, 4.5rem) var(--inset);
+	}
+}
+@media (width < 50rem) {
+	.block .mark {
+		inline-size: 9rem;
+	}
+}
+.home .report {
+	display: grid;
+	gap: 1.125rem;
+	max-inline-size: 44rem;
+}
+.report .said {
+	font-size: 1.25rem;
+	line-height: 1.35;
+}
+.report .line {
+	background: var(--code-page);
+	font-size: 1.125rem;
+	padding: 1.25rem 1.5rem;
+}
+.report .why p + p {
+	margin-block-start: 0.75rem;
+}
+.part .features {
+	display: grid;
+	gap: 2.25rem 3.5rem;
+}
+.part .features h3 {
+	font-size: 1.5rem;
+}
+.part .features p {
+	margin-block-start: 0.375rem;
+	max-inline-size: 34rem;
+}
+.part .rules {
+	display: grid;
+	gap: 1.5rem 3.5rem;
+}
+.part .rules li {
+	align-content: start;
+	display: grid;
+}
+.part .rules .name {
+	font-size: 1.0625rem;
+}
+.home .rules p {
+	line-height: 1.5;
+}
+.part .preset {
+	justify-self: start;
+	margin-block-start: 0.125rem;
+}
+@media (width >= 64rem) {
+	:is(.part .features, .part .rules) {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+#sponsors {
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+#sponsors h2 {
+	font-size: 1.75rem;
+}
+#sponsors .small {
+	max-inline-size: 42rem;
+}
+.home .sponsor-list a {
+	background: var(--panel);
+	border-color: transparent;
+}
+
+/* Every page: the title is a block. On a plugin's pages it's that plugin's color. */
+:root:not([data-has-hero]) main > .content-panel:first-child {
+	padding-block: 1.25rem 0;
+	--sl-content-pad-x: 1.5rem;
+}
+:root:not([data-has-hero]) main > .content-panel:first-child .sl-container {
+	background: var(--tile, var(--band));
+	padding: 2.25rem 1.5rem 1.5rem;
+}
+@media (width < 50rem) {
+	:root:not([data-has-hero]) main > .content-panel:first-child {
+		padding: 0;
+	}
+	:root:not([data-has-hero]) main > .content-panel:first-child .sl-container {
+		max-inline-size: none;
+		padding-inline: 1rem;
+	}
+}
+:root:not([data-has-hero]) main h1#_top {
+	color: var(--tile-ink, var(--band-ink));
+	font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem);
+	line-height: 1.05;
+	margin: 0;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	padding-block-start: 1.5rem;
+}
+.sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.625rem;
+}
+main .details {
+	display: grid !important;
+	gap: 0.375rem 1.5rem !important;
+	grid-template-columns: max-content 1fr;
+}
+main .details :is(dt, dd) {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.sl-markdown-content .details dt {
+	font-weight: 600;
+}
+main .flint-preset {
+	margin-inline-end: 0.375rem;
+}
+/* Tabs are blocks too */
+.sl-markdown-content [role="tablist"] {
+	border: 0;
+	gap: 0;
+}
+.sl-markdown-content .tab > [role="tab"] {
+	padding: 0.625rem 1.125rem;
+	box-shadow: none;
+}
+.sl-markdown-content .tab [role="tab"][aria-selected="true"] {
+	background: var(--code-page);
+	box-shadow: none;
+}
+.sl-markdown-content .tablist-wrapper ~ [role="tabpanel"] {
+	margin-block-start: 0;
+}
+.sl-markdown-content [role="tabpanel"] > .expressive-code + .expressive-code {
+	margin-block-start: 0.375rem;
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	--side-active: var(--tile-ink, var(--band-ink));
+	--side-active-page: var(--tile, var(--band));
+}

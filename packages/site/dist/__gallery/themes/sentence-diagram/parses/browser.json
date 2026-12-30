@@ -1,0 +1,4 @@
+{
+	"alerts": "Reports | uses(of:APIs(the; global; alert/confirm/prompt; dialog))",
+	"implicitglobals": "Prevents | declarations(implicit; global; variable; in:scripts(browser))"
+}

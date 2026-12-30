@@ -1,0 +1,383 @@
+@import "./fonts.css";
+@import "../../kits/product/base.css";
+/*
+Everything is on one center line: the headline, one big install command, and a wide panel of what Flint prints. Below that is a narrow column with a lot of room around it.
+Type: Bricolage Grotesque for headings and text, with Sometype Mono for code. Palette: off-white and violet-black, with apricot for the one thing to press.
+Spacing and shape: large gaps, one wide panel, soft corners. Docs are one centered column, and the menu and contents open when you ask for them.
+*/
+:root {
+	--font-text: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+	--font-head: var(--font-text);
+	--font-code: "Sometype Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 650;
+	--head-track: -0.03em;
+	--round: 0.75rem;
+	--round-small: 0.625rem;
+	--logo: url("/__gallery/themes/centered-launch/logo-dark.svg");
+
+	--page: #17131f;
+	--card: #201b2b;
+	--wash: #2b2538;
+	--frame: #3b2a20;
+	--ink: #f7f4fc;
+	--text: #cfc8db;
+	--muted: #a298b3;
+	--line: #332c42;
+	--edge: #534966;
+	--brand: #f6b777;
+	--brand-wash: #4a3322;
+	--button: #f4ae67;
+	--button-text: #1b1426;
+	--button-hover: #ffc489;
+	--bad: #ff8e86;
+	--bad-wash: #3d1c22;
+	--good: #8fd0a4;
+	--good-wash: #1b3024;
+	--warn: #f6b777;
+	--syn-plain: #e3ddee;
+	--syn-key: #c5aef5;
+	--syn-name: #f7f4fc;
+	--syn-string: #f6b777;
+	--syn-type: #8ec7e6;
+	--syn-number: #f19ab8;
+	--syn-punct: #a298b3;
+	--syn-comment: #a298b3;
+}
+:root[data-theme="light"] {
+	--logo: url("/__gallery/themes/centered-launch/logo-light.svg");
+
+	--page: #faf9fc;
+	--card: #fff;
+	--wash: #f0edf6;
+	--frame: #fbdcbb;
+	--ink: #17121f;
+	--text: #463e55;
+	--muted: #6d647d;
+	--line: #e6e1ee;
+	--edge: #c4bbd3;
+	--brand: #94470b;
+	--brand-wash: #fde5cb;
+	--button: #f4a75c;
+	--button-text: #17121f;
+	--button-hover: #ec9643;
+	--bad: #bc2430;
+	--bad-wash: #fbe9ea;
+	--good: #20693c;
+	--good-wash: #e5f3e9;
+	--warn: #94470b;
+	--syn-plain: #2c243b;
+	--syn-key: #6a3fb5;
+	--syn-name: #17121f;
+	--syn-string: #94470b;
+	--syn-type: #1d638c;
+	--syn-number: #a72c5c;
+	--syn-punct: #766c88;
+	--syn-comment: #716781;
+}
+
+/* Homepage */
+.k-home {
+	text-align: center;
+}
+.k-hero {
+	display: grid;
+	justify-items: center;
+	padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 4rem);
+}
+.k-hero .k-logo {
+	inline-size: 5.5rem;
+	margin-block-end: 1.75rem;
+}
+.k-home h1 {
+	font-size: clamp(2.5rem, 1rem + 5vw, 4.75rem);
+	line-height: 1;
+	max-width: 14em;
+}
+.k-home .k-tagline {
+	font-size: clamp(1.1875rem, 1rem + 0.6vw, 1.375rem);
+	line-height: 1.5;
+	margin-block-start: 1.5rem;
+	max-width: 39rem;
+}
+.k-home .install-command {
+	border-radius: 0.875rem;
+	grid-template-columns: auto minmax(0, 1fr) 4rem;
+	inline-size: min(100%, 37.5rem);
+	margin: 2.25rem 0 0;
+	max-inline-size: none;
+	text-align: start;
+}
+.k-home .install-command code {
+	font-size: clamp(1.0625rem, 0.9rem + 0.7vw, 1.375rem);
+	min-block-size: clamp(3.5rem, 3rem + 1.5vw, 4.25rem);
+}
+.k-home .install-command .package-manager {
+	inline-size: clamp(6.25rem, 5rem + 4vw, 8rem);
+}
+.k-home .install-command select {
+	font-size: 1rem;
+}
+.k-ways {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: center;
+	margin-block-start: 1.5rem !important;
+}
+.k-hero .k-ways a:not(.primary) {
+	border-color: transparent;
+	color: var(--ink);
+	padding-inline: 0.75rem;
+}
+.k-hero .k-ways a:not(.primary):hover {
+	background: none;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+.k-frame {
+	background: var(--frame);
+	border-radius: 1.25rem;
+	display: block;
+	margin-inline: auto;
+	max-inline-size: 66rem;
+	padding: 0.75rem;
+	text-align: start;
+}
+.k-frame [role="tablist"] {
+	border: 0 !important;
+	display: flex;
+	gap: 0.25rem !important;
+	justify-content: center;
+	padding-block: 0 0.75rem !important;
+}
+:root .k-frame [role="tab"] {
+	border: 0;
+	border-radius: var(--round-small);
+	color: var(--ink);
+	display: block;
+	font-size: 1rem;
+	font-weight: 550;
+	padding: 0.5rem 1.125rem;
+	text-decoration: none;
+}
+:root .k-frame [role="tab"]:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+:root .k-frame [role="tab"][aria-selected="true"] {
+	background: var(--card);
+	font-weight: 550;
+	text-decoration: none;
+}
+.k-frame .k-output {
+	border: 0;
+	margin: 0 !important;
+}
+.k-frame pre {
+	font-size: clamp(0.875rem, 0.6rem + 0.7vw, 1.0625rem);
+	padding-block: 1.25rem !important;
+}
+.k-column > section {
+	margin-inline: auto;
+	max-inline-size: 36rem;
+	padding-block-start: clamp(5rem, 12vw, 9rem);
+}
+.k-column > section:last-child {
+	padding-block-end: clamp(5rem, 12vw, 9rem);
+}
+.k-home h2 {
+	font-size: clamp(2rem, 1.3rem + 2vw, 2.75rem);
+	line-height: 1.08;
+}
+.k-column .k-lede {
+	margin-inline: auto;
+}
+.k-column .k-actions {
+	justify-content: center;
+}
+.k-column dl {
+	margin: 0;
+}
+.k-column dl > div {
+	margin-block-start: 3rem;
+}
+.k-column dt {
+	color: var(--ink);
+	font-size: 1.375rem;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+}
+.k-column dd {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	margin-block-start: 0.375rem;
+}
+.k-names {
+	display: grid;
+	gap: 1.5rem;
+	margin-block: 2.5rem 2.5rem !important;
+}
+.k-names a {
+	font-family: var(--font-code);
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+.k-names p {
+	margin-block-start: 0.125rem;
+}
+.k-sponsors ul {
+	justify-content: center;
+}
+.k-sponsors p:last-child:has(a) {
+	margin-block-start: 1.75rem;
+}
+.k-footer footer {
+	border: 0;
+}
+
+/* Docs: one centered column. The menu and the contents are there when they're asked for. */
+@media (width >= 50rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) {
+		--sl-content-inline-start: 0px;
+	}
+	:root[data-has-sidebar]:not([data-has-hero]) .header > .header {
+		padding-inline-start: 7.75rem;
+	}
+	:root:not([data-has-hero]) .sl-menu-button.sl-menu-button {
+		align-items: center;
+		background: transparent;
+		block-size: 2.5rem;
+		border: 1px solid var(--edge);
+		color: var(--ink);
+		display: flex;
+		font-size: 0.9375rem;
+		font-weight: 550;
+		gap: 0.5rem;
+		inline-size: auto;
+		inset: calc((var(--sl-nav-height) - 2.5rem) / 2) auto auto 1.5rem;
+		padding: 0 0.75rem;
+	}
+	:root:not([data-has-hero]) .sl-menu-button:hover {
+		background: var(--wash);
+	}
+	:root:not([data-has-hero]) .sidebar-pane:not(:popover-open) {
+		display: none;
+	}
+	:root:not([data-has-hero]) .sidebar-pane:popover-open {
+		background: var(--card);
+		border-inline-end: 1px solid var(--line);
+		box-shadow: 1.5rem 0 3rem -2rem rgb(20 10 40 / 40%);
+		inline-size: 20rem;
+		inset-inline-start: 0;
+		padding-inline: 0.5rem;
+	}
+	:root:not([data-has-hero]) .main-frame {
+		padding-inline: 0;
+	}
+}
+@media (width >= 72rem) {
+	:root:not([data-has-hero]) .sl-menu-button .sr-only {
+		block-size: auto;
+		clip: auto;
+		clip-path: none;
+		inline-size: auto;
+		margin: 0;
+		font-size: inherit;
+		order: 2;
+		overflow: visible;
+		position: static;
+	}
+	:root[data-has-toc]:not([data-has-hero]) {
+		--sl-mobile-toc-height: 3rem;
+	}
+	:root:not([data-has-hero]) .main-frame > .lg\:sl-flex {
+		display: block;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container {
+		inline-size: 100%;
+	}
+	:root:not([data-has-hero]) .right-sidebar {
+		block-size: auto;
+		inline-size: auto;
+		padding: 0;
+		position: static;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container .lg\:sl-hidden {
+		display: block;
+	}
+	:root:not([data-has-hero]) .right-sidebar-container .right-sidebar-panel {
+		display: none;
+	}
+	:root:not([data-has-hero]) .main-pane.main-pane {
+		--sl-content-margin-inline: auto;
+		inline-size: 100%;
+		padding-block-start: 2rem;
+	}
+}
+@media (width >= 50rem) {
+	:root mobile-starlight-toc nav {
+		inline-size: 100%;
+		inset-inline: 0;
+		padding-inline: max(1.5rem, calc((100% - var(--sl-content-width)) / 2));
+	}
+	:root mobile-starlight-toc nav summary {
+		justify-content: center;
+		padding-inline: 0;
+	}
+	:root mobile-starlight-toc nav .dropdown {
+		border-radius: 0 0 var(--round) var(--round);
+		inline-size: fit-content;
+		inset-inline-start: calc(min(100vw - 3rem, var(--sl-content-width)) / 2);
+		margin-inline: 0;
+		max-inline-size: 100%;
+		min-inline-size: 18rem;
+		padding: 0.5rem;
+		position: relative;
+		transform: translateX(-50%);
+	}
+}
+:root:not([data-has-hero]) .content-panel:first-of-type h1,
+:root:not([data-has-hero]) .content-panel .lede {
+	text-align: center;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2.25rem, 1.4rem + 3vw, 3.5rem);
+	line-height: 1.05;
+	text-wrap: balance;
+}
+:root .lede {
+	font-size: 1.25rem;
+	margin-inline: auto;
+	max-inline-size: 36rem;
+	text-wrap: balance;
+}
+:root .details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	justify-content: center;
+}
+:root .details dd + dt {
+	margin-inline-start: 1.25rem;
+}
+:root starlight-tabs:not(.k-frame) [role="tablist"] {
+	justify-content: safe center;
+}
+
+:root mobile-starlight-toc summary:focus-visible {
+	outline: 0;
+}
+:root mobile-starlight-toc summary:focus-visible .toggle {
+	outline: 2px solid var(--brand);
+	outline-offset: 2px;
+}
+@media (50rem <= width < 72rem) {
+	:root[data-has-sidebar]:not([data-has-hero]) .header > .header {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		padding-inline-start: 4rem;
+	}
+	:root:not([data-has-hero]) .content-panel .sl-container {
+		margin-inline: auto;
+	}
+}

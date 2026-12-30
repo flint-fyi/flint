@@ -1,0 +1,617 @@
+@import "./fonts.css";
+@import "../../kits/optics/base.css";
+/*
+A strict, bright poster of a site with a dozen things knocked out of line, each reported with a red squiggle. Click one and it snaps back.
+Type: Work Sans, a plain old grotesque with friendly round shapes, bold and tight in headings; Red Hat Mono for code.
+Palette: poster yellow, blue and red as flat fields: bright and pale with dark ink by day, deep with light ink by night. No deep yellow is cheerful, so at night it stays bright and becomes a thick frame or bar. Blue is the one button color, and red squiggles mark what's crooked.
+Spacing: everything hangs on the same few vertical lines, because being out of line only shows when there's a line.
+Shape: square corners and thick straight rules. Crooked things are moved by transforms alone, so nothing around them shifts.
+*/
+:root {
+	color-scheme: dark;
+	--page: #111319;
+	--card: #1b1e27;
+	--wash: #282c38;
+	--code-inset: #111319;
+	--ink: #f7f7f5;
+	--text: #cfd1d8;
+	--muted: #a0a4b0;
+	--line: #323746;
+	--edge: #6c7286;
+	--brand: #9dbcff;
+	--brand-wash: #22386f;
+	--button: #9dbcff;
+	--button-text: #0c1430;
+	--button-hover: #c3d6ff;
+	--bad: #ff7560;
+	--bad-wash: #4a1b14;
+	--good: #7bd99b;
+	--good-wash: #17382a;
+	--warn: #ffd95a;
+	--syn-plain: #dadce3;
+	--syn-key: #ff9c8b;
+	--syn-name: #9dbcff;
+	--syn-string: #7bd99b;
+	--syn-type: #ffd95a;
+	--syn-number: #ffb98a;
+	--syn-punct: #a0a4b0;
+	--syn-comment: #969bab;
+	--yellow: #1b1e27;
+	--bar: 14px;
+	--blue: #1a3578;
+	--red: #762417;
+	--fire: #ff6047;
+	--hole: #a93220;
+	--love: #ffd95a;
+	--wave-color: #9dbcff;
+	--on-color: #ffffff;
+	--logo: url("/__gallery/themes/tidy-up/logo-dark.svg");
+	--font-text: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Work Sans", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Red Hat Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 700;
+	--head-track: -0.035em;
+	--round: 0;
+	--round-small: 0;
+	--snap: 460ms cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #f3f4f7;
+	--wash: #e7e9ef;
+	--code-inset: #ffffff;
+	--ink: #11131c;
+	--text: #383c48;
+	--muted: #5e6372;
+	--line: #d9dce4;
+	--edge: #868c9c;
+	--brand: #1c4fd8;
+	--brand-wash: #cbdcff;
+	--button: #1c4fd8;
+	--button-text: #ffffff;
+	--button-hover: #123aa8;
+	--bad: #d42a14;
+	--bad-wash: #ffe1da;
+	--good: #14713a;
+	--good-wash: #def3e5;
+	--warn: #8a5b00;
+	--syn-plain: #2c303b;
+	--syn-key: #c22612;
+	--syn-name: #1c4fd8;
+	--syn-string: #14713a;
+	--syn-type: #7d5400;
+	--syn-number: #a34400;
+	--syn-punct: #5e6372;
+	--syn-comment: #666b79;
+	--yellow: #ffd42e;
+	--bar: 0px;
+	--blue: #bfd5ff;
+	--red: #ffbcae;
+	--fire: #e2341d;
+	--hole: #a81f0d;
+	--love: #ffffff;
+	--wave-color: #1c4fd8;
+	--on-color: #11131c;
+	--logo: url("/__gallery/themes/tidy-up/logo-light.svg");
+}
+
+/* Crooked */
+.t-askew {
+	--mark: min(100%, 9rem);
+
+	cursor: pointer;
+	position: relative;
+}
+span.t-askew {
+	display: inline-block;
+}
+.t-askew:not(.t-straight) {
+	rotate: var(--turn);
+	scale: var(--zoom, 1);
+	translate: var(--x) var(--y);
+}
+.t-askew.t-straight {
+	cursor: inherit;
+}
+.t-moving.t-askew {
+	transition: rotate var(--snap) var(--after, 0s), scale var(--snap) var(--after, 0s), translate var(--snap) var(--after, 0s);
+}
+/* The squiggle is the button that puts the thing above it straight. */
+.t-fix {
+	background: none;
+	block-size: 24px;
+	border: 0;
+	cursor: pointer;
+	display: block;
+	inline-size: max(24px, var(--mark));
+	inset: calc(100% - 9px) auto auto 0;
+	padding: 0;
+	position: absolute;
+	z-index: 1;
+}
+.t-fix::before {
+	background: var(--bad);
+	block-size: 6px;
+	content: "";
+	inset: 9px 0 auto;
+	mask: url("wave.svg") 0 0 / auto 100% repeat-x;
+	position: absolute;
+	transition: background-color 150ms;
+}
+.t-fix:is(:hover, :focus-visible)::before,
+.t-askew:hover > .t-fix::before {
+	background: var(--ink);
+}
+.t-straight > .t-fix {
+	display: none;
+}
+
+/* On a panel, it sits on the edge instead of over whatever comes next. */
+:is(div, aside).t-askew:not(.t-slot) > .t-fix {
+	inset-block-start: calc(100% - 12px);
+}
+
+/* The count, in the header of every page */
+.t-status {
+	align-items: center;
+	color: var(--text);
+	display: flex;
+	font-size: 0.9375rem;
+	gap: 0.5rem;
+	margin-inline-start: 1rem;
+	white-space: nowrap;
+}
+.t-all {
+	background: var(--button);
+	border: 0;
+	color: var(--button-text);
+	cursor: pointer;
+	font: 600 0.9375rem/1.2 var(--font-text);
+	padding: 0.4375rem 0.75rem;
+}
+.t-status .t-all {
+	min-inline-size: 5.5rem;
+}
+.t-all:hover {
+	background: var(--button-hover);
+}
+:root .title-wrapper {
+	overflow: visible;
+}
+
+:root header.header {
+	border-block-end: 0;
+}
+:root .site-title {
+	flex: none;
+	font-size: 1.375rem;
+}
+:root .sl-banner {
+	background: none;
+	border: 0;
+	color: var(--muted);
+}
+:root site-search button[data-open-modal] {
+	background: var(--card);
+	border-color: transparent;
+}
+:root a.sl-link-button {
+	font-weight: 600;
+}
+:root a.sl-link-button.secondary {
+	border-color: var(--ink);
+	border-width: 1.5px;
+}
+:root .install-command {
+	background: var(--page);
+	border: 0;
+}
+
+/* Docs */
+:root:not([data-has-hero]) .main-pane {
+	overflow-x: clip;
+}
+:root:not([data-has-hero]) main > .content-panel:first-of-type {
+	background: var(--field, var(--blue));
+	padding-block: 2rem 1.75rem;
+}
+:root.t-barred main > .content-panel:first-of-type {
+	box-shadow: inset 0 calc(-1 * var(--bar)) #ffd42e;
+	padding-block-end: calc(1.75rem + var(--bar));
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	color: var(--on-color);
+	font-size: clamp(2.125rem, 1.3rem + 2.6vw, 3.5rem);
+	letter-spacing: -0.045em;
+	line-height: 1.05;
+}
+:root:not([data-has-hero]) .content-panel h1 .t-askew {
+	max-inline-size: 100%;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 1.75rem;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.875rem;
+}
+:root .sl-markdown-content .sl-heading-wrapper:is(.level-h2) {
+	border-block-start: 4px solid var(--ink);
+	margin-block-start: 3.5rem;
+	padding-block-start: 0.875rem;
+}
+:root .lede {
+	font-size: 1.25rem;
+	font-weight: 500;
+}
+:root starlight-tabs [role="tablist"] {
+	align-items: end;
+	border-block-end: 2px solid var(--ink);
+	gap: 0.25rem;
+}
+:root starlight-tabs .tab {
+	margin-block-end: 0;
+}
+:root starlight-tabs [role="tab"] {
+	border: 0;
+	font-size: 1rem;
+	font-weight: 600;
+	padding: 0.5rem 1rem;
+}
+:root starlight-tabs [role="tab"][aria-selected="true"] {
+	background: var(--wash);
+	font-weight: 600;
+}
+:root starlight-tabs.k-verdicts [role="tab"]:has(.k-mark-bad)[aria-selected="true"] {
+	background: var(--red);
+	color: var(--on-color);
+}
+:root starlight-tabs.k-verdicts [role="tab"]:has(.k-mark-good)[aria-selected="true"] {
+	background: var(--good-wash);
+}
+.t-tab.t-askew:not(.t-straight) {
+	--turn: -4deg;
+	--x: -3px;
+	--y: 3px;
+
+	transform-origin: 100% 100%;
+}
+/* Examples lie as they were dropped, each at its own angle. */
+.t-pile {
+	cursor: pointer;
+	position: relative;
+}
+.t-pile.t-straight {
+	cursor: auto;
+}
+.t-pile:not(.t-straight) > .expressive-code {
+	rotate: var(--turn);
+	translate: var(--x) 0;
+}
+.t-pile.t-moving > .expressive-code {
+	transition: rotate var(--snap) var(--after, 0s), translate var(--snap) var(--after, 0s);
+}
+.t-pile:nth-child(n) > .expressive-code:nth-child(5n + 1) { --turn: 0.7deg; --x: 2px; --after: 0ms; }
+.t-pile:nth-child(n) > .expressive-code:nth-child(5n + 2) { --turn: -0.5deg; --x: -3px; --after: 70ms; }
+.t-pile:nth-child(n) > .expressive-code:nth-child(5n + 3) { --turn: 0.35deg; --x: 4px; --after: 140ms; }
+.t-pile:nth-child(n) > .expressive-code:nth-child(5n + 4) { --turn: -0.8deg; --x: 1px; --after: 210ms; }
+.t-pile:nth-child(n) > .expressive-code:nth-child(5n) { --turn: 0.5deg; --x: -2px; --after: 280ms; }
+.t-pile > .t-fix {
+	--mark: 5rem;
+
+	inset: calc(100% + 0.5rem) auto auto 0;
+}
+.t-pile {
+	margin-block-end: 2.5rem;
+}
+
+.t-next {
+	display: grid;
+}
+
+/* Homepage */
+.k-home h1 {
+	font-size: clamp(2.875rem, 1.1rem + 5.6vw, 6.75rem);
+	letter-spacing: -0.055em;
+	line-height: 0.98;
+	text-wrap: balance;
+}
+.k-home h2 {
+	font-size: clamp(2rem, 1.3rem + 2.5vw, 3.5rem);
+	letter-spacing: -0.045em;
+	line-height: 1.02;
+}
+.k-home .k-hero {
+	padding-block: 2.5rem 0;
+}
+.t-shelf {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+	margin-block-start: 3rem;
+}
+.t-block {
+	color: var(--on-color);
+	padding: 1.75rem;
+}
+.t-yellow { background: var(--yellow); box-shadow: inset 0 0 0 var(--bar) #ffd42e; }
+.t-blue { background: var(--blue); }
+.t-red { background: var(--red); }
+.t-gray { background: var(--card); }
+.t-block:not(.t-gray) :is(p, h2) {
+	color: var(--on-color);
+}
+.t-art {
+	display: grid;
+	min-block-size: 22rem;
+	overflow: clip;
+	place-items: center;
+}
+.t-art > * {
+	grid-area: 1 / 1;
+}
+.t-frame {
+	block-size: 17.5rem;
+	inline-size: 13.5rem;
+}
+.t-flame {
+	block-size: 100%;
+	display: block;
+	fill: none;
+	inline-size: 100%;
+}
+.t-fire { fill: var(--fire); }
+.t-hole { fill: var(--hole); }
+.t-wave {
+	stroke: var(--wave-color);
+	stroke-width: 12;
+}
+.t-slot {
+	inline-size: 4.83rem;
+	inset-block-start: 1.44rem;
+	inset-inline-start: 0;
+}
+.t-heart {
+	display: block;
+	fill: var(--love);
+	inline-size: 100%;
+}
+.t-blue {
+	align-content: center;
+	display: grid;
+	gap: 1.25rem;
+}
+.t-blue .k-tagline {
+	font-size: 1.1875rem;
+	font-weight: 500;
+	line-height: 1.45;
+}
+.t-blue .install-command {
+	inline-size: 100%;
+	margin: 0;
+	max-inline-size: none;
+}
+.t-more {
+	column-gap: 1.5rem;
+}
+:root .t-more a.sl-link-button {
+	border: 0;
+	color: var(--on-color);
+	padding: 0;
+	text-decoration: underline;
+	text-decoration-thickness: 1.5px;
+	text-underline-offset: 0.25em;
+}
+:root .t-more a.sl-link-button:hover {
+	background: none;
+	text-decoration-thickness: 3px;
+}
+:root .t-block a.sl-link-button.secondary {
+	color: var(--on-color);
+}
+.t-tally {
+	align-content: space-between;
+	display: grid;
+	gap: 1.5rem;
+}
+.t-tally p {
+	font-size: 1.1875rem;
+	font-weight: 500;
+	line-height: 1.35;
+}
+.t-tally strong {
+	display: block;
+	font-size: clamp(5rem, 9.5vw, 8.5rem);
+	font-variant-numeric: tabular-nums;
+	font-weight: 700;
+	letter-spacing: -0.07em;
+	line-height: 0.85;
+	margin-block-end: 0.75rem;
+	margin-inline-start: -0.04em;
+}
+.t-tally .t-all {
+	font-size: 1.1875rem;
+	padding: 0.875rem 1.25rem;
+	text-align: start;
+}
+
+.t-try {
+	align-items: center;
+	display: grid;
+	gap: 3rem 4rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	padding-block: 8rem;
+}
+.t-try .k-report {
+	border-radius: 0;
+	padding: 2.25rem;
+}
+.k-home .t-try .k-message {
+	font-size: 1.5rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+}
+.t-try .k-code {
+	background: none;
+	font-size: clamp(2rem, 1rem + 3.4vw, 3.25rem);
+	letter-spacing: -0.05em;
+	line-height: 1.3;
+	overflow: visible;
+	padding: 0;
+}
+.t-try .k-squiggle::after {
+	--wave: 0.15em;
+
+	inset-block-end: -0.1em;
+}
+.t-words {
+	max-inline-size: 46rem;
+}
+.t-features dl {
+	display: grid;
+	gap: 3.5rem 4rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-block-start: 3.5rem;
+}
+.t-features dl > div {
+	border-block-start: 6px solid var(--ink);
+	padding-block-start: 1.125rem;
+}
+.t-features dt {
+	color: var(--ink);
+	font-size: 1.75rem;
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1.15;
+}
+.t-features dd {
+	font-size: 1.125rem;
+	line-height: 1.5;
+	margin-block-start: 1rem;
+	max-inline-size: 34rem;
+}
+.t-rules {
+	padding-block: 8rem;
+}
+.t-rules ul {
+	border-block-start: 6px solid var(--ink);
+	margin-block-start: 3.5rem;
+}
+.t-rules li {
+	border-block-end: 1.5px solid var(--edge);
+}
+.t-row {
+	align-items: baseline;
+	display: grid;
+	gap: 0.25rem 2rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) 6rem;
+	padding-block: 1.125rem;
+}
+:root .k-home .t-row > a:not(.flint-preset) {
+	color: var(--ink);
+	font-size: 1.25rem;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+	text-decoration: none;
+}
+:root .k-home .t-row > a:not(.flint-preset):hover {
+	color: var(--brand);
+	text-decoration: underline;
+}
+.t-row p {
+	font-size: 1.0625rem;
+	line-height: 1.45;
+}
+.t-end .k-lede {
+	margin-block-start: 1.25rem !important;
+}
+.t-row .flint-preset {
+	justify-self: end;
+}
+.t-end {
+	display: grid;
+	gap: 1rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	padding-block-end: 4rem;
+}
+.t-end > section {
+	padding: 2.5rem;
+}
+.t-end h2 {
+	font-size: clamp(1.875rem, 1.2rem + 1.8vw, 2.75rem);
+}
+.k-footer footer {
+	border: 0;
+}
+
+@media (width < 72rem) {
+	.t-shelf {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.t-tally {
+		align-items: center;
+		grid-column: 1 / -1;
+		grid-template-columns: 1fr auto;
+	}
+}
+@media (50rem <= width < 80rem) {
+	.t-status > span {
+		display: none;
+	}
+}
+@media (width < 50rem) {
+	:root {
+		--bar: 10px;
+	}
+	.k-home h1 {
+		font-size: clamp(2.625rem, 12vw, 4.5rem);
+	}
+	.t-shelf,
+	.t-try,
+	.t-features dl,
+	.t-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.t-shelf {
+		margin-block-start: 2rem;
+	}
+	.t-tally {
+		grid-row: 1;
+	}
+	.t-tally strong {
+		font-size: 4.5rem;
+	}
+	.t-status {
+		margin-inline-start: 0.875rem;
+	}
+	.t-status > span {
+		display: none;
+	}
+	.t-try,
+	.t-rules {
+		padding-block: 5rem;
+	}
+	.t-features dl {
+		gap: 2.5rem;
+	}
+	.t-try .k-report,
+	.t-end > section {
+		padding: 1.5rem;
+	}
+	.t-end > .t-yellow {
+		padding: 2rem 1.75rem;
+	}
+	.t-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.t-row .flint-preset {
+		justify-self: start;
+	}
+	.t-try .t-askew:not(.t-straight) {
+		--turn: 1deg;
+		--x: 2px;
+	}
+}

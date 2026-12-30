@@ -1,0 +1,325 @@
+@import "./fonts.css";
+@import "../../kits/print/base.css";
+/*
+Flint run through a two-drum printer: one blue ink, one fluorescent coral, and the dark plum you get where both land.
+Type: Besley, heavy, for headings; Libre Franklin for reading; Sometype Mono for code. All words are one ink.
+Palette: cool white, blue #2237ad, coral #ff6652, and their real product #221637. At night the sheet is flooded blue and the art is what the plate leaves out.
+Bands of ink: by day they're thin, coral then a screened blue, with dark words. At night they're heavy, brick red then navy, with pale ones.
+Spacing and shape: today's columns, square corners, full-width floods of one ink with a halftone edge. Pictures and big shapes slip out of register; words never do.
+*/
+:root {
+	--page: #172471;
+	--line: #f2f6fb;
+	--blue: #172471;
+	--coral: #ff7a66;
+	--both: #17112d;
+	--flood: #0f1850;
+	--on-flood: #fff;
+	--flood-screen: none;
+	--coral-band: #a52f1f;
+	--on-coral-band: #fff3f0;
+	--sl-color-white: #fff;
+	--sl-color-gray-1: #eef3fb;
+	--sl-color-gray-2: #dde5f6;
+	--sl-color-gray-3: #b9c5ea;
+	--sl-color-gray-4: #7f8fd0;
+	--sl-color-gray-5: #3d4da0;
+	--sl-color-gray-6: #20307f;
+	--sl-color-gray-7: #131e60;
+	--sl-color-black: var(--page);
+	--sl-color-accent-low: #2a3a94;
+	--sl-color-accent: var(--coral);
+	--sl-color-accent-high: #ffb3a6;
+	--sl-color-text-accent: #ffb3a6;
+	--sl-color-bg-inline-code: #0f1850;
+	--sl-color-banner-bg: var(--coral-band);
+	--sl-color-banner-text: var(--on-coral-band);
+	--flint-accent-fill: var(--coral);
+	--flint-accent-fill-text: var(--both);
+	--flint-secondary: var(--coral);
+	--flint-secondary-surface: var(--coral-band);
+	--flint-secondary-text: var(--on-coral-band);
+	--flint-button-hover-surface: #2a3a94;
+	--flint-paper: #0f1850;
+	--flint-pine-mark: #dde5f6;
+	--flint-tag-ember-fg: #ff9c8c;
+	--flint-tag-berry-fg: #ffb3a6;
+	--flint-tag-moss-fg: #ffc9bf;
+	--flint-tag-lake-fg: #a9baff;
+	--code-page: #0f1850;
+	--code-text: #e6ecfb;
+	--code-keyword: #ff9c8c;
+	--code-string: #ffd0c8;
+	--code-name: #a9baff;
+	--code-literal: #ff9c8c;
+	--code-comment: #a3b1de;
+	--code-bad: #ff9c8c;
+	--aside-page: #0f1850;
+	--aside-title: #fff;
+	--logo: url("./logo-dark.svg");
+	--plate-blue: url("./blue-dark.svg");
+	--plate-coral: url("./coral-dark.svg");
+	--strip: url("./strip-dark.svg");
+
+	--sl-font: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+	--sl-font-mono: "Sometype Mono", ui-monospace, monospace;
+	--flint-font-display: Besley, Georgia, serif;
+	--code-size: 0.97rem;
+	color-scheme: dark;
+}
+:root[data-theme="light"] {
+	--page: #f2f6fb;
+	--line: #2237ad;
+	--blue: #2237ad;
+	--coral: #ff6652;
+	--both: #221637;
+	--flood: #b0beee;
+	--on-flood: #17268a;
+	--flood-screen: url("./flood-light.svg");
+	--coral-band: #ff7d69;
+	--on-coral-band: #221637;
+	--sl-color-white: #2237ad;
+	--sl-color-gray-1: #2237ad;
+	--sl-color-gray-2: #2237ad;
+	--sl-color-gray-3: #4254b8;
+	--sl-color-gray-4: #7e8bd0;
+	--sl-color-gray-5: #bcc6e8;
+	--sl-color-gray-6: #dfe6f5;
+	--sl-color-gray-7: #e9effa;
+	--sl-color-black: var(--page);
+	--sl-color-accent-low: #ffd3cb;
+	--sl-color-accent: #2237ad;
+	--sl-color-accent-high: #221637;
+	--sl-color-text-accent: #2237ad;
+	--sl-color-bg-inline-code: #dfe6f5;
+	--sl-color-banner-bg: var(--coral-band);
+	--sl-color-banner-text: var(--on-coral-band);
+	--flint-accent-fill: var(--coral);
+	--flint-accent-fill-text: var(--both);
+	--flint-secondary: var(--coral);
+	--flint-secondary-surface: var(--coral-band);
+	--flint-secondary-text: var(--on-coral-band);
+	--flint-button-hover-surface: #dfe6f5;
+	--flint-paper: #e9effa;
+	--flint-pine-mark: #2237ad;
+	--flint-tag-ember-fg: #b3291b;
+	--flint-tag-berry-fg: #b3291b;
+	--flint-tag-moss-fg: #221637;
+	--flint-tag-lake-fg: #2237ad;
+	--code-page: #e3eaf7;
+	--code-text: #221637;
+	--code-keyword: #b3291b;
+	--code-string: #6a2a55;
+	--code-name: #2237ad;
+	--code-literal: #b3291b;
+	--code-comment: #55619f;
+	--code-bad: #b3291b;
+	--aside-page: #dfe6f5;
+	--aside-title: #2237ad;
+	--logo: url("./logo-light.svg");
+	--plate-blue: url("./blue-light.svg");
+	--plate-coral: url("./coral-light.svg");
+	--strip: url("./strip-light.svg");
+	color-scheme: light;
+}
+
+h1, h2, h3, h4, .site-title, .flint-display { font-weight: 800; letter-spacing: -0.022em; }
+.sl-markdown-content h2:not(:where(.not-content *)) { font-size: 2rem; line-height: 1.12; }
+.sl-markdown-content h3:not(:where(.not-content *)) { font-size: 1.4rem; }
+.sl-markdown-content :is(h2, h3) code { background: none; font-family: inherit; font-size: 1em; padding: 0; }
+.sl-markdown-content h4 { font-size: 1.1rem; }
+:root:not([data-has-hero]) main h1 { font-size: clamp(2.25rem, 1rem + 4vw, 3.5rem); font-weight: 900; line-height: 1.02; overflow-wrap: break-word; padding-block: 1.25rem 0.5rem; }
+.sl-markdown-content > .lede { font-size: 1.3rem; line-height: 1.45; }
+
+/* Header */
+header.header { background: var(--page); }
+.site-title { color: var(--sl-color-white); font-size: 1.75rem; font-weight: 900; gap: 0.6rem; }
+.site-title img { content: var(--logo); }
+site-search > button { background: transparent; border: 0; border-block-end: 2px solid var(--line); color: var(--sl-color-gray-2); }
+.right-group a, .social-icons a { color: var(--sl-color-white); font-weight: 600; }
+.right-group a:hover, .social-icons a:hover { color: var(--sl-color-gray-3); }
+.sl-banner { box-shadow: none !important; font-weight: 600; position: relative; z-index: 2; }
+
+/* A link is blue printed over a coral line. Point at it and the coral floods up behind the word. */
+.sl-markdown-content a:not(:where(.not-content *)), .credits a {
+	background: linear-gradient(var(--coral), var(--coral)) 0 100% / 100% 0.16em no-repeat;
+	color: var(--sl-color-white);
+	padding-block-end: 0.06em;
+	text-decoration: none;
+	transition: background-size 0.18s ease-out, color 0.12s;
+}
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)):hover, .credits a:hover { background-size: 100% 100%; color: var(--both); }
+.sl-markdown-content a:not(:where(.not-content *)) code { background: none; color: inherit; padding: 0; }
+.sl-markdown-content .sl-anchor-link { background: none; }
+
+a.sl-link-button { font-weight: 700; }
+a.sl-link-button.primary { background: var(--coral); border-color: var(--coral); color: var(--both); }
+a.sl-link-button.primary:hover { background: var(--both); border-color: var(--both); color: #fff; filter: none; }
+a.sl-link-button.secondary { border: 2px solid var(--line); }
+.flint-preset, .flint-preset[data-preset^="stylistic"] { background: var(--coral-band) !important; color: var(--on-coral-band) !important; font-family: var(--sl-font); font-size: 0.9rem; font-weight: 650; padding: 0.05rem 0.5rem; }
+.flint-preset[data-preset^="stylistic"] { background: var(--sl-color-gray-6) !important; color: var(--sl-color-white) !important; }
+.flint-preset:hover { text-decoration: underline 2px; }
+
+.sl-markdown-content :is(th, td):not(:where(.not-content *)) { border-color: var(--sl-color-gray-5); }
+.sl-markdown-content table[class*="_rulesTable_"] {
+	td, th { padding-block: 0.55rem !important; }
+	small { color: var(--sl-color-gray-2); font-size: 0.95rem; font-style: normal; }
+	td > code a { font-family: var(--sl-font); font-size: 1.05rem; font-weight: 700; }
+	td > code a:not(:hover) { background-size: 100% 0; }
+	td + td a { font-size: 0.9rem; }
+	td + td a:not(:hover) { background-size: 100% 1px; }
+	tbody tr:hover { background: var(--sl-color-gray-6); }
+}
+/* Plugins get two-ink prints in place of their colored logos. */
+:root:is(:has([class*="_pluginCard_"]), :has(.plugin-top-main)):not([data-ready-two-ink]) :is([class*="_pluginCard_"], .plugin-top-main) > svg { visibility: hidden; }
+[class*="_pluginCard_"] { border: 0 !important; border-block-start: 2px solid var(--line) !important; border-radius: 0 !important; padding: 1.25rem 0 1.5rem !important; }
+[class*="_pluginCard_"] [class*="_description_"] { font-size: 1rem; line-height: 1.5; }
+[class*="_pluginCard_"] [class*="_name_"] a { font-family: var(--flint-font-display); font-size: 1.15rem; font-weight: 800; overflow-wrap: normal; }
+[class*="_pluginCard_"] [class*="_name_"] a:not(:hover) { background-size: 100% 0; }
+.emblem.emblem-small { block-size: 5rem; flex: none; inline-size: 6.4rem; margin: 0; }
+.plugin-top-main .emblem.emblem-small { block-size: 8rem; inline-size: 10.25rem; }
+.plugin-top-main p { font-size: 1.15rem; font-style: normal; }
+.starlight-aside--danger, .starlight-aside--caution { --aside-title: var(--on-coral-band); background: var(--coral-band); color: var(--on-coral-band); }
+.pagination-links a, .sl-link-card { border: 2px solid var(--line) !important; box-shadow: none !important; }
+
+/* Sidebar: the section you're in is flooded with coral. */
+.starlight-sidebar-topics-icon { border-radius: 0 !important; }
+.starlight-sidebar-topics a { color: var(--sl-color-white); font-weight: 700; }
+.starlight-sidebar-topics-current .starlight-sidebar-topics-icon { background: var(--coral) !important; border-color: var(--coral) !important; color: var(--both) !important; }
+.top-level .large { font-weight: 700; }
+.top-level a { color: var(--sl-color-gray-2); font-size: 0.95rem; }
+#starlight__sidebar .top-level [aria-current="page"] { background: var(--coral); border-radius: 0; color: var(--both); font-weight: 700; }
+
+/* Contents: the registration mark comes to rest on the section being read. */
+.right-sidebar-panel h2 { font-size: 0.95rem !important; font-weight: 700 !important; letter-spacing: 0; }
+.right-sidebar-panel a { color: var(--sl-color-gray-2); font-size: 0.92rem !important; padding-block: 0.28rem; }
+.right-sidebar starlight-toc nav { padding-inline-start: 2.1rem; position: relative; }
+.register { block-size: 22px; color: var(--line); display: block; inline-size: 22px; inset-block-start: 0; inset-inline-start: 0; opacity: 0; pointer-events: none; position: absolute; transition: transform 0.7s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.3s; }
+.register + .register { color: var(--coral); transition-duration: 1.15s, 0.3s; }
+.register[data-shown] { opacity: 1; }
+.right-sidebar-panel a[aria-current="true"] { color: var(--sl-color-white); font-weight: 750; }
+@media (prefers-reduced-motion: reduce) { .register { transition: none !important; } }
+[data-motion="reduced"] .register { transition: none !important; }
+
+/* Rule pages: a print of the rule's own, over the contents. */
+.emblem { block-size: 15rem; inline-size: 19.2rem; isolation: isolate; margin: 0 -1rem 0.5rem -2.5rem; position: relative; }
+.emblem svg { block-size: 100%; inline-size: 100%; inset: 0; margin: 0 !important; overflow: visible; pointer-events: none; position: absolute; will-change: transform; }
+.emblem svg + svg { mix-blend-mode: multiply; }
+.emblem { background: var(--page); }
+:root:has(.details) .right-sidebar { overflow-x: clip; }
+.sl-markdown-content > .details { align-items: baseline; column-gap: 1.5rem; margin-block: 1.25rem 2rem; }
+.sl-markdown-content > .details dt { font-weight: 700; }
+
+/* Incorrect is printed out of register. Correct lines up, and the two inks become one. */
+:root:has(.details):not([data-ready-two-ink]) starlight-tabs { visibility: hidden; }
+[data-verdicts] > .tablist-wrapper { overflow: visible; padding-block: 0.75rem 1.25rem; }
+[data-verdicts] [role="tablist"] { border: 0; display: grid; gap: 1.5rem; grid-template-columns: 1fr 1fr; }
+[data-verdicts] .tab { margin: 0; }
+[data-verdicts] [role="tab"] { background: none; block-size: 4.25rem; box-shadow: none !important; color: var(--sl-color-white); font-family: var(--flint-font-display); font-size: 1.5rem; font-weight: 800; inline-size: 100%; isolation: isolate; justify-content: center; letter-spacing: -0.02em; padding: 0; position: relative; }
+[data-verdicts] [role="tab"]::before, [data-verdicts] [role="tab"]::after { box-sizing: border-box; content: ""; inset: 0; position: absolute; transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1); z-index: -1; }
+[data-verdicts] [role="tab"]::before { background: var(--coral); opacity: 0; }
+[data-verdicts] [role="tab"]::after { border: 2px solid var(--line); }
+[data-verdicts] [role="tab"]:hover::after { background: var(--sl-color-gray-6); }
+[data-verdicts] [role="tab"][aria-selected="true"] { color: #fff; }
+[data-verdicts] [role="tab"][aria-selected="true"]::before { opacity: 1; }
+[data-verdicts] [role="tab"][aria-selected="true"]::after { background: var(--blue); border: 0; mix-blend-mode: multiply; }
+[data-verdicts] [data-verdict="incorrect"][aria-selected="true"]::before { transform: translate(-9px, 7px); }
+[data-verdicts] [data-verdict="incorrect"][aria-selected="true"]::after { transform: translate(6px, -6px); }
+[data-verdicts] [role="tabpanel"] { margin-block-start: 0.5rem; }
+
+/* The foot of every sheet has the printer's control strip. */
+.credits { border: 0 !important; }
+.credits::before { background: var(--strip) center / contain no-repeat; block-size: 30px; content: ""; display: block; margin-block-end: 1.75rem; }
+
+/* Home */
+main > .content-panel:has(.hero) { overflow-x: clip; padding-block-start: 0; }
+:root .hero { isolation: isolate; padding-block: clamp(2.5rem, 4.5vw, 5rem) clamp(3rem, 9vw, 7rem); position: relative; }
+:root .hero h1 { font-size: clamp(2.9rem, 1.2rem + 4.1vw, 5.4rem); font-weight: 900; letter-spacing: -0.035em; line-height: 0.98; }
+:root .hero .tagline { font-size: 1.25rem; line-height: 1.5; max-inline-size: 34rem; }
+:root .install-command { background: transparent; border: 2px solid var(--line); border-radius: 0; }
+:root .install-command .package-manager { border-radius: 0; }
+.plates { isolation: isolate; position: relative; }
+.plate { background: center / contain no-repeat; inset: 0; position: absolute; will-change: transform; }
+.plate-blue { background-image: var(--plate-blue); transform: translate(5px, -3px); }
+.plate-coral { background-image: var(--plate-coral); mix-blend-mode: multiply; transform: translate(-3px, 3px); }
+.plates { background: var(--page); }
+@media (width >= 50rem) {
+	:root .hero { grid-template-columns: minmax(0, 1fr); min-block-size: 47rem; }
+	.hero .copy { inline-size: 57%; position: relative; z-index: 1; }
+	:root .hero .actions { max-inline-size: 38rem; }
+	:root .plates { aspect-ratio: 860 / 900; block-size: 53rem; inset-block-start: 0; inset-inline-end: -8.25rem; position: absolute; z-index: -1; }
+}
+@media (width >= 96rem) { :root .hero h1 { font-size: 5.3rem; } :root .plates { block-size: 58rem; inset-inline-end: -6rem; } :root .hero { min-block-size: 52rem; } }
+@media (width < 50rem) {
+	:root .hero { gap: 0; padding-block-start: 0; }
+	:root .plates { aspect-ratio: 1; margin-block-end: 1.5rem; margin-inline: -1rem; order: -1; }
+	
+}
+
+:root .try-it-out { border: 0; margin: 0; padding-block: 1rem 6rem; }
+[data-has-hero] section h2 { font-size: clamp(2.25rem, 1rem + 3.2vw, 3.4rem) !important; line-height: 1.04 !important; }
+.sl-markdown-content.not-content :is(.aside, .lede, .tagline) { font-size: 1.2rem !important; }
+
+/* Two full-width floods, each with a halftone edge. */
+:root :is(.trail-map, .gather) { border: 0; position: relative; }
+:root :is(.trail-map, .gather)::before { background: var(--ground); content: ""; inset: 0 calc(50% - 50vw); margin-inline: -1rem; position: absolute; z-index: -1; }
+:root :is(.trail-map, .gather)::after { background: var(--ground); block-size: 82px; content: ""; inset: -81px calc(50% - 50vw) auto; margin-inline: -1rem; mask: url("./fade.svg") 0 0 repeat-x; pointer-events: none; position: absolute; z-index: -1; }
+[data-has-hero] main { isolation: isolate; }
+
+:root .pack { padding-block: 2rem 10rem; }
+:root .pack .intro { margin: 0; max-inline-size: 44rem; text-align: start; }
+:root .pack .grid { gap: 2.5rem 3rem; margin-block-start: 3rem; }
+:root .pack .feature { align-items: center; gap: 1.75rem; padding: 0; }
+:root .pack .icon { background: center / contain no-repeat; block-size: 9rem; border-radius: 0; inline-size: 9rem; }
+:root[data-theme] .pack h3 { font-size: 1.6rem; }
+:root .pack .feature p { font-size: 1.0625rem; }
+[data-accent="ember"] .icon { background-image: url("./spot-ember-dark.svg") !important; }
+[data-accent="moss"] .icon { background-image: url("./spot-moss-dark.svg") !important; }
+[data-accent="lake"] .icon { background-image: url("./spot-lake-dark.svg") !important; }
+[data-accent="berry"] .icon { background-image: url("./spot-berry-dark.svg") !important; }
+[data-theme="light"] [data-accent="ember"] .icon { background-image: url("./spot-ember-light.svg") !important; }
+[data-theme="light"] [data-accent="moss"] .icon { background-image: url("./spot-moss-light.svg") !important; }
+[data-theme="light"] [data-accent="lake"] .icon { background-image: url("./spot-lake-light.svg") !important; }
+[data-theme="light"] [data-accent="berry"] .icon { background-image: url("./spot-berry-light.svg") !important; }
+
+/* Coral, with every word in the overprint by day and left as paper at night. */
+:root .trail-map { --ground: var(--coral-band); color: var(--on-coral-band); padding: 3.5rem 0 6rem; }
+:root .trail-map :is(h2, .lede, .rule-name, .rule p, .rule p code) { color: var(--on-coral-band); }
+:root .trail-map .rules { gap: 0 2.5rem; }
+:root .trail-map .rule { border: 0; border-block-start: 2px solid var(--on-coral-band); border-radius: 0; padding: 0.9rem 0 1.6rem; }
+:root .trail-map .rule-name { font-family: var(--sl-font); font-size: 1.1rem; font-weight: 750; text-decoration: none; }
+:root .trail-map .rule-name:hover { text-decoration: underline 2px; }
+:root .trail-map .rule p { font-size: 1.0625rem; }
+:root .trail-map .rule p code { background: none; font-weight: 600; padding: 0; }
+:root .trail-map .rule-heading { flex-wrap: wrap; justify-content: space-between; }
+:root .trail-map .flint-preset { background: none !important; color: var(--on-coral-band) !important; padding: 0; }
+:root .trail-map a.sl-link-button { border-color: var(--on-coral-band); color: var(--on-coral-band); }
+:root .trail-map a.sl-link-button.primary { background: var(--on-coral-band); color: var(--press-text, #fff); }
+:root[data-theme="dark"] .trail-map { --press-text: #221637; }
+:root .trail-map a.sl-link-button.secondary:hover { background: color-mix(in srgb, var(--on-coral-band) 14%, transparent); }
+
+/* Then blue: solid at night, with the words left out of it. By day it's screened, and the dots swell toward the right edge. */
+:root .gather { --ground: var(--flood); align-items: start; margin-block-start: 0; padding: 8rem 0 5rem; text-align: start; }
+:root .gather::after { inset-block-start: 0; transform: translateY(-81px); }
+:root .gather::before { background: var(--flood-screen) 100% 100% / auto 100% no-repeat, var(--ground); }
+:root .gather :is(h2, p) { color: var(--on-flood) !important; }
+:root .gather h2 { font-size: clamp(2.75rem, 1rem + 6vw, 5.5rem) !important; }
+:root .gather p { font-size: 1.25rem; }
+:root .gather img { content: var(--logo); inline-size: 8rem; }
+:root .gather a.sl-link-button.secondary { border-color: var(--on-flood); color: var(--on-flood); }
+:root .gather a.sl-link-button.secondary:hover { background: color-mix(in srgb, var(--on-flood) 14%, transparent); }
+@media (width >= 50rem) {
+	:root .gather { column-gap: 4rem; display: grid; grid-template-columns: auto 1fr; }
+	:root .gather img { grid-row: 1 / span 3; inline-size: 15rem; }
+}
+@media (width < 70rem) { :root .gather::before { background: var(--ground); } }
+:root .gather .actions { justify-content: start; }
+
+:root .sponsors { padding-block: 5rem 3rem; }
+:root .sponsor { border: 2px solid var(--sl-color-gray-5); border-radius: 0; }
+:root .sponsor:hover { background: transparent; border-color: var(--line); }
+:root .sponsor .avatar { border-radius: 0; }
+.get-started-button-text { font-size: 1.1rem !important; }
+
+:root[data-theme] [class*="_playground_"] { --playground-color-error: var(--code-bad); }
+[class*="_playground_"] h2 { font-family: var(--sl-font); letter-spacing: 0; }

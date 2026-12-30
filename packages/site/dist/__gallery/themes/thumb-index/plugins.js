@@ -1,0 +1,2 @@
+// Written by kits/signs/thumb-index.mjs
+export const plugins = [["astro","Astro"],["browser","Browser"],["changesets","Changesets"],["css","CSS"],["flint","Flint"],["json","JSON"],["jsx","JSX"],["md","Markdown"],["next","Next"],["node","Node"],["nuxt","Nuxt"],["package-json","PackageJSON"],["react","React"],["solid","SolidJS"],["spelling","Spelling"],["svelte","Svelte"],["ts","TypeScript"],["vitest","Vitest"],["vue","Vue"],["yaml","YAML"]];

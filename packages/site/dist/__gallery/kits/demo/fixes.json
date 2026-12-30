@@ -1,0 +1,29 @@
+[
+	{
+		"code": "const isActive = status === \"active\" ? true : false;",
+		"message": "This ternary expression can be simplified to a boolean expression.",
+		"fix": {
+			"b": 17,
+			"e": 51,
+			"t": "status === \"active\""
+		}
+	},
+	{
+		"code": "const isInactive = status === \"active\" ? false : true;",
+		"message": "This ternary expression can be simplified to a boolean expression.",
+		"fix": {
+			"b": 19,
+			"e": 53,
+			"t": "!(status === \"active\")"
+		}
+	},
+	{
+		"code": "const result = value ? value : defaultValue;",
+		"message": "This ternary expression can be simplified to a logical operator.",
+		"fix": {
+			"b": 15,
+			"e": 43,
+			"t": "value || defaultValue"
+		}
+	}
+]

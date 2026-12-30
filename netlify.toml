@@ -1,2 +1,7 @@
+# Experiment only: previews publish the theme gallery committed in packages/site/dist instead of building the site.
+[context.deploy-preview]
+  command = "echo 'Publishing the committed theme gallery'"
+  publish = "packages/site/dist"
+
 [context.deploy-preview.environment]
   SKIP_OG = "true"

@@ -1,0 +1,6 @@
+{
+	"invalidcodelines": "Reports | cases(for:code(invalid; ^that | is formatted(n't; across:lines)))",
+	"missingplaceholders": "Reports | calls(`context.report()`; %missing | data(for:placeholders(message)))",
+	"pluginruleordering": "Reports | arrays(Flint; plugin; rules; ^that | are sorted(not; alphabetically))",
+	"testcaseduplicates": "Reports | cases(test; ^that | are \\ identical(to:cases(previous; test)))"
+}

@@ -1,0 +1,401 @@
+@import "./fonts.css";
+@import "../../kits/color/base.css";
+/*
+A plum frame around the page: dusky plum tint with plum lettering by day, plum itself after dark. Apricot only ever marks where you are, or the one thing to press.
+Type: Sofia Sans throughout, tight and compact, with the site's JetBrains Mono.
+Palette: plum #38102b, leaning to red so it isn't a purple, its tint #e3bdce, and apricot #ffb380. After dark the page is plum as well.
+Spacing and shape: dense and level. Hero, sample and command fit in one screen, and the rules are a real table. 5px corners.
+*/
+:root {
+	--sans: "Sofia Sans";
+	--display: "Sofia Sans";
+	--mono: "JetBrains Mono";
+	--display-weight: 700;
+	--display-tracking: -0.02em;
+	--radius: 0.3125rem;
+	--wide: 80rem;
+	--sl-text-body: 1.125rem;
+	--sl-line-height: 1.6;
+
+	--plum: #1f0818;
+	--plum-raised: #3a152f;
+	--apricot: #ffb380;
+	--page: #2a0f22;
+	--panel: #37182d;
+	--ink: #fff3ec;
+	--text: #e2ccd6;
+	--quiet: #bc9cae;
+	--line: #4a2840;
+	--edge: #7d5670;
+	--accent: var(--apricot);
+	--on-accent: #38102b;
+	--link: #ffbb8d;
+	--tint: #43203a;
+	--good: #a4d49a;
+	--bad: #ff9a94;
+	--note: #b7c8f5;
+	--tip: #a4d49a;
+	--caution: #f5cb74;
+	--code-page: #220b1b;
+	--code-inline: #43203a;
+	--code-text: #f6e8ee;
+	--code-keyword: #ffb380;
+	--code-string: #bfd99b;
+	--code-name: #f4a9c8;
+	--code-type: #b7c8f5;
+	--code-number: #f5cb74;
+	--code-quiet: #bc9cae;
+	--code-comment: #a98a9c;
+	--mark: url("./mark-dark.svg");
+
+	--frame-link: var(--apricot);
+	--frame-edge: #96708a;
+	--frame-quiet: #bc9cae;
+	--header-page: var(--plum);
+	--header-ink: #fff3ec;
+	--header-text: #dcc2d0;
+	--header-line: #4f2b45;
+	--search-page: rgb(255 255 255 / 0.06);
+	--side-ink: #fff3ec;
+	--side-text: #dcc2d0;
+	--side-line: #4f2b45;
+	--side-active: #38102b;
+	--side-active-page: var(--apricot);
+	--side-hover: rgb(255 255 255 / 0.08);
+}
+:root[data-theme="light"] {
+	--plum: #e3bdce;
+	--plum-raised: #e3bdce;
+	--page: #ffffff;
+	--panel: #f8f3f6;
+	--ink: #2b0e22;
+	--text: #4e3a47;
+	--quiet: #78616f;
+	--line: #eadfe6;
+	--edge: #bba6b3;
+	--on-accent: #38102b;
+	--focus: #8c1f5e;
+	--link: #8c1f5e;
+	--tint: #f8edf3;
+	--good: #2f7038;
+	--bad: #b3261e;
+	--note: #34519b;
+	--tip: #2f7038;
+	--caution: #875600;
+	--code-page: #f8f3f6;
+	--code-inline: #f3eaf0;
+	--code-text: #2b0e22;
+	--code-keyword: #a3214a;
+	--code-string: #3f6b1e;
+	--code-name: #34519b;
+	--code-type: #86500a;
+	--code-number: #8c1f5e;
+	--code-quiet: #705a68;
+	--code-comment: #7a6472;
+	--mark: url("./mark-light.svg");
+
+	--frame-link: #7a1450;
+	--frame-edge: #8f5b78;
+	--frame-quiet: #5a3446;
+	--header-ink: #38102b;
+	--header-text: #4a2536;
+	--header-line: #bd8aa5;
+	--search-page: rgb(255 255 255 / 0.55);
+	--side-ink: #38102b;
+	--side-text: #4a2536;
+	--side-line: #bd8aa5;
+	--side-hover: rgb(56 16 43 / 0.09);
+}
+@font-palette-values --marks-dark {
+	font-family: "Flint Marks";
+	override-colors: 0 #ff9a94, 1 #2a0f22, 2 #a4d49a, 3 #2a0f22, 4 #46353f, 5 #a4d49a;
+}
+@font-palette-values --marks-light {
+	font-family: "Flint Marks";
+	override-colors: 0 #b3261e, 1 #ffffff, 2 #2f7038, 3 #ffffff, 4 #e0ebe0, 5 #2f7038;
+}
+:root {
+	font-palette: --marks-dark;
+}
+:root[data-theme="light"] {
+	font-palette: --marks-light;
+}
+:root header.header .site-title img {
+	content: var(--mark);
+}
+.home .mark {
+	background: var(--mark) center / contain no-repeat;
+}
+:root header.header :is(a, button, select):focus-visible,
+.sidebar-content :focus-visible,
+.deep :focus-visible {
+	outline-color: var(--frame-link);
+}
+:root .sl-banner {
+	font-size: 0.875rem;
+	padding-block: 0.5rem;
+}
+
+/* The sidebar is part of the frame, to the edge of any window */
+:root .sidebar-pane {
+	background: var(--plum);
+}
+@media (width >= 50rem) {
+	:root .sidebar-pane {
+		border-image: linear-gradient(var(--plum), var(--plum)) fill 0 / 0 / 0 0 0 100vw;
+		scrollbar-color: var(--frame-edge) transparent;
+	}
+}
+:root .sidebar-content .top-level a {
+	font-size: 1rem;
+	padding-block: 0.2em;
+}
+:root .sidebar-content :is(.large, .starlight-sidebar-topics a) {
+	font-size: 1rem;
+}
+:root .sidebar-content .starlight-sidebar-topics-current .starlight-sidebar-topics-icon.starlight-sidebar-topics-icon {
+	color: var(--frame-link);
+}
+:root #starlight__sidebar .top-level a[aria-current="page"]:hover {
+	background: var(--apricot);
+	color: #38102b;
+}
+
+/* Home */
+.home .button:not(.text) {
+	padding-inline: 1rem;
+}
+.home .button.text {
+	margin-inline: 0.25rem;
+}
+.work {
+	align-items: center;
+	display: grid;
+	gap: 2.5rem;
+	padding-block: 3rem;
+}
+.work .say {
+	display: grid;
+	gap: 1.25rem;
+	justify-items: start;
+}
+.home .work h1 {
+	font-size: clamp(2.25rem, 1.3rem + 2.5vw, 3.25rem);
+	line-height: 1.02;
+}
+.work .row {
+	gap: 0.5rem 0.75rem;
+}
+.home .report {
+	background: var(--panel);
+	border-radius: 0.5rem;
+	display: grid;
+	gap: 0.875rem;
+	min-inline-size: 0;
+	padding: 1.5rem 1.75rem;
+}
+:root[data-theme="dark"] .home .report {
+	background: var(--code-page);
+}
+.report .line {
+	border-block: 1px solid var(--line);
+	padding-block: 0.875rem;
+}
+.report .why {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+.report .why p + p {
+	margin-block-start: 0.5rem;
+}
+.strip {
+	border-block: 1px solid var(--line);
+	display: grid;
+	gap: 1rem 3rem;
+	justify-items: start;
+	padding-block: 1.75rem;
+}
+.home .strip h2 {
+	font-size: 1.625rem;
+}
+.home .strip .lead {
+	max-inline-size: 42rem;
+}
+.home :is(.guide, .book) {
+	padding-block-start: 4rem;
+}
+.home :is(.guide, .book) h2 {
+	font-size: 2rem;
+}
+.home :is(.guide, .book) .lead {
+	margin-block-start: 0.375rem;
+	max-inline-size: 44rem;
+}
+.guide .features {
+	display: grid;
+	gap: 2rem 2.5rem;
+	margin-block-start: 1.75rem;
+}
+.features p {
+	line-height: 1.5;
+	margin-block-start: 0.25rem;
+}
+.home .features h3 {
+	font-size: 1.25rem;
+}
+.book {
+	display: grid;
+	gap: 1.5rem 3rem;
+}
+.book .rules {
+	border-block-start: 1px solid var(--edge);
+}
+.book .rules li {
+	border-block-end: 1px solid var(--line);
+	display: grid;
+	gap: 0.125rem 2rem;
+	line-height: 1.5;
+	padding-block: 0.75rem;
+}
+.deep {
+	--ink: var(--header-ink);
+	--text: var(--header-text);
+	--quiet: var(--frame-quiet);
+	--line: var(--header-line);
+	--edge: var(--frame-edge);
+	--hover: var(--side-hover);
+	background: var(--plum);
+	color: var(--text);
+	margin-block-start: 5rem;
+}
+.deep > .in:not(.foot) {
+	display: grid;
+	gap: 3.5rem 6rem;
+	padding-block: 4rem;
+}
+.deep section {
+	align-content: start;
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
+}
+.home .deep h2 {
+	font-size: 2rem;
+}
+.home .deep .sponsors h2 {
+	font-size: 1.5rem;
+}
+.deep .gather .mark {
+	inline-size: 5rem;
+}
+.deep .small {
+	color: var(--quiet);
+	font-size: 1rem;
+	line-height: 1.5;
+	max-inline-size: 38rem;
+}
+.deep .foot {
+	border-block-start: 1px solid var(--line);
+}
+@media (width >= 50rem) {
+	.work {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		gap: clamp(2rem, 4vw, 4rem);
+	}
+	.strip {
+		align-items: center;
+		grid-template-columns: max-content minmax(0, 1fr) max-content;
+	}
+	.home .strip h2 {
+		max-inline-size: 9em;
+	}
+	.guide .features {
+		grid-template-columns: 1fr 1fr;
+	}
+	.book {
+		align-items: end;
+		grid-template-columns: 1fr max-content;
+	}
+	.book .rules {
+		grid-column: 1 / -1;
+	}
+	.book .rules li {
+		align-items: baseline;
+		grid-template-columns: 17rem 1fr 5rem;
+	}
+	.book .preset {
+		text-align: end;
+	}
+	.deep > .in:not(.foot) {
+		grid-template-columns: 2fr 3fr;
+	}
+}
+@media (width >= 68rem) {
+	.guide .features {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}
+@media (width < 50rem) {
+	.home .report {
+		padding: 1.25rem;
+	}
+}
+
+/* Rule pages: the facts are a strip of the frame, laid across the top of the text */
+.sl-markdown-content:has(> .details) {
+	display: flex;
+	flex-direction: column;
+}
+main .details {
+	align-items: center;
+	background: var(--plum-raised);
+	border-radius: var(--radius);
+	color: var(--header-ink);
+	display: flex !important;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem !important;
+	margin: 0 !important;
+	order: -1;
+	padding: 0.625rem 1.125rem;
+}
+main .details + * {
+	margin-block-start: 1.25rem;
+}
+.sl-markdown-content:has(> .details) > .lede {
+	margin-block-start: 1.5rem;
+}
+main .details :is(dt, dd) {
+	line-height: 1.5;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+.sl-markdown-content .details dt {
+	color: var(--header-text);
+	font-weight: 400;
+}
+.sl-markdown-content main .details a,
+main .sl-markdown-content .details a:not(.x) {
+	background: none;
+	color: var(--frame-link);
+	font-size: inherit;
+	font-weight: 600;
+	padding: 0;
+}
+main .details dd + dt {
+	margin-inline-start: 1.5rem !important;
+}
+@media (width < 50rem) {
+	main .details {
+		display: grid !important;
+		grid-template-columns: max-content 1fr;
+	}
+	main .details dd + dt {
+		margin-inline-start: 0 !important;
+	}
+}
+main .details .flint-preset + .flint-preset {
+	margin-inline-start: 0.75rem;
+}
+main .content-panel:first-child h1#_top {
+	margin-block-start: 0.75rem;
+}

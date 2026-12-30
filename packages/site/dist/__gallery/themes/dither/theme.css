@@ -1,0 +1,331 @@
+@import "./fonts.css";
+@import "../../kits/render/base.css";
+/*
+A piece of flint catching light, printed in one color of ordered dots the width of the window; the dots get finer around the pointer until the picture is smooth.
+Type: Archivo, set wide and heavy for headings and at its normal width for reading; Chivo Mono for code.
+Palette: one ink and one paper. Cobalt on white by day, pale blue on deep navy by night. Red and green appear only where a report or an example needs them.
+Spacing: a wide page with the words hung from the left; long gaps between sections, and tight rows inside them.
+Shape: square. Everything drawn sits on a grid of three pixels, and nothing has rounded corners or shadows.
+*/
+:root {
+	color-scheme: dark;
+	--page: #070f2b;
+	--card: #0f1a3f;
+	--wash: #17244f;
+	--code-inset: #17244f;
+	--ink: #f0f4ff;
+	--text: #c5cff0;
+	--muted: #93a2d3;
+	--line: #223266;
+	--edge: #4b5fa3;
+	--brand: #a9c4ff;
+	--brand-wash: #223a7d;
+	--button: #a9c4ff;
+	--button-text: #070f2b;
+	--button-hover: #cfdeff;
+	--bad: #ff9a94;
+	--bad-wash: #3b1a35;
+	--good: #8fdcb0;
+	--good-wash: #12383e;
+	--warn: #f0cb7a;
+	--syn-plain: #dfe6fc;
+	--syn-key: #a9c4ff;
+	--syn-name: #f0f4ff;
+	--syn-string: #9fdcc4;
+	--syn-type: #d3c2ff;
+	--syn-number: #f3c79a;
+	--syn-punct: #93a2d3;
+	--syn-comment: #8796c8;
+	--logo: url("/__gallery/themes/dither/logo-dark.svg");
+	--dots: #a9c4ff;
+	--font-text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+	--font-head: "Archivo", "Helvetica Neue", Arial, sans-serif;
+	--font-code: "Chivo Mono", ui-monospace, Menlo, monospace;
+	--head-weight: 700;
+	--head-track: -0.02em;
+	--round: 0px;
+	--round-small: 0px;
+	--band: 4.5rem;
+}
+:root[data-theme="light"] {
+	color-scheme: light;
+	--page: #ffffff;
+	--card: #f3f5fd;
+	--wash: #e8ecfb;
+	--code-inset: #ffffff;
+	--ink: #0a1440;
+	--text: #2c3663;
+	--muted: #5a6592;
+	--line: #d7ddf3;
+	--edge: #97a4d4;
+	--brand: #1238d6;
+	--brand-wash: #d6dffb;
+	--button: #1238d6;
+	--button-text: #ffffff;
+	--button-hover: #0a279f;
+	--bad: #c01f2e;
+	--bad-wash: #fdebec;
+	--good: #0d7146;
+	--good-wash: #e4f5ec;
+	--warn: #855600;
+	--syn-plain: #1c2756;
+	--syn-key: #1238d6;
+	--syn-name: #0a1440;
+	--syn-string: #0b6e57;
+	--syn-type: #6a30b8;
+	--syn-number: #a04400;
+	--syn-punct: #5a6592;
+	--syn-comment: #5d6894;
+	--logo: url("/__gallery/themes/dither/logo-light.svg");
+	--dots: #1238d6;
+}
+
+:root :is(h1, h2, h3, h4, .site-title, .flint-display) {
+	font-stretch: 112%;
+}
+
+/* The dotted fade under every title */
+:root:not([data-has-hero]) main > .content-panel:first-of-type {
+	padding-block-end: calc(var(--band) + 1.75rem);
+	position: relative;
+}
+.d-band {
+	image-rendering: pixelated;
+	inset: auto auto 0 var(--sl-content-pad-x);
+	max-inline-size: none;
+	pointer-events: none;
+	position: absolute;
+}
+:root:not([data-has-hero]) main > .content-panel + .content-panel {
+	border: 0;
+	padding-block-start: 2rem;
+}
+:root:not([data-has-hero]) .content-panel h1 {
+	font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+	font-stretch: 118%;
+	line-height: 1.04;
+}
+:root .sl-markdown-content h2:not(:where(.not-content *)) {
+	font-size: 1.75rem;
+}
+:root #starlight__sidebar .top-level a[aria-current="page"] {
+	background: var(--brand-wash);
+	color: var(--ink);
+}
+:root .sidebar-pane {
+	border-color: var(--line);
+}
+:root .right-sidebar-panel a[aria-current="true"] {
+	color: var(--brand);
+	font-weight: 600;
+}
+
+/* Homepage */
+:root[data-has-hero] header.header {
+	border-color: transparent;
+}
+.k-home h1 {
+	font-size: clamp(2.75rem, 1.1rem + 4.3vw, 5.75rem);
+	font-stretch: 116%;
+	font-weight: 750;
+	letter-spacing: -0.035em;
+	line-height: 0.96;
+	max-inline-size: 12ch;
+}
+.k-home h2 {
+	font-size: clamp(2rem, 1.2rem + 2.6vw, 3.25rem);
+	letter-spacing: -0.03em;
+	line-height: 1;
+}
+.k-home .k-hero {
+	block-size: clamp(42rem, calc(100svh - 6.25rem), 60rem);
+	padding-block: clamp(1.5rem, 5vh, 4rem) 3rem;
+	position: relative;
+}
+.k-hero .k-copy {
+	inline-size: fit-content;
+	position: relative;
+	z-index: 1;
+}
+.k-hero .k-tagline {
+	font-size: 1.25rem;
+	margin-block: 1.5rem 1.75rem;
+	max-inline-size: 27rem;
+}
+.k-hero .install-command {
+	inline-size: min(100%, 27rem);
+}
+.k-hero .k-actions {
+	margin-block-start: 1rem;
+}
+.k-hero .sl-link-button.secondary,
+.k-hero .install-command {
+	background: var(--page);
+}
+.d-picture {
+	background-image: linear-gradient(var(--page), var(--page)), linear-gradient(var(--dots), var(--dots)), url("tone-dark.webp");
+	background-blend-mode: lighten, multiply, normal;
+	background-position: 0 0, 0 0, 70% 100%;
+	background-size: auto, auto, cover;
+	inset: 0;
+	overflow: hidden;
+	position: absolute;
+}
+:root[data-theme="light"] .d-picture {
+	background-image: linear-gradient(var(--dots), var(--dots)), url("tone-light.webp");
+	background-blend-mode: screen, normal;
+	background-position: 0 0, 70% 100%;
+	background-size: auto, cover;
+}
+.d-picture canvas {
+	background: var(--page);
+	image-rendering: pixelated;
+	inset: 0 auto auto 0;
+	max-inline-size: none;
+	pointer-events: none;
+	position: absolute;
+}
+.d-picture canvas:not([data-drawn]) {
+	display: none;
+}
+.d-picture .d-lens {
+	background: none;
+	will-change: transform;
+}
+
+.d-rules {
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+	padding-block: 7rem 6rem;
+}
+.d-side {
+	align-self: start;
+	inset-block-start: 7rem;
+	position: sticky;
+}
+.d-bars a {
+	align-items: center;
+	color: var(--ink);
+	column-gap: 1rem;
+	display: grid;
+	font-size: 1.0625rem;
+	font-weight: 600;
+	grid-template-columns: 9.5rem minmax(0, 1fr) 2.5rem;
+	min-block-size: 2.25rem;
+	text-decoration: none !important;
+}
+.d-bars a:hover .d-name {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+.k-home .d-bars li a:not(.sl-link-button) {
+	color: var(--ink);
+}
+.d-bar {
+	block-size: 24px;
+	overflow: hidden;
+}
+.d-bar canvas {
+	background: linear-gradient(var(--brand-wash), var(--brand-wash)) 0 0 / calc(var(--n) / 302 * 100%) 100% no-repeat;
+	block-size: 24px;
+	display: block;
+	image-rendering: pixelated;
+	inline-size: 100%;
+	max-inline-size: none;
+}
+.d-bar canvas[data-drawn] {
+	background: none;
+}
+.d-count {
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+	text-align: end;
+}
+
+.d-features {
+	padding-block: 6rem;
+}
+.d-features dl {
+	display: grid;
+	gap: 2.75rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-block-start: 3rem;
+}
+.d-features dt {
+	color: var(--ink);
+	font-size: 1.5rem;
+	font-stretch: 110%;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	line-height: 1.2;
+}
+.d-features dd {
+	font-size: 1.125rem;
+	line-height: 1.6;
+	margin-block-start: 0.5rem;
+	max-inline-size: 34rem;
+}
+.d-try {
+	align-items: center;
+	background: var(--card);
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+	padding-block: 5rem;
+}
+.d-try .k-report {
+	background: var(--page);
+}
+.d-try .k-code {
+	background: var(--card);
+}
+.d-end {
+	display: grid;
+	gap: 3rem clamp(2rem, 6vw, 6rem);
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	padding-block: 6rem;
+}
+
+@media (width < 62rem) {
+	.d-rules,
+	.d-try {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.d-side {
+		position: static;
+	}
+}
+@media (width < 50rem) {
+	:root {
+		--band: 3rem;
+	}
+	.k-home .k-hero {
+		block-size: auto;
+		padding-block: 2rem 21rem;
+	}
+	.k-hero .k-copy {
+		inline-size: auto;
+	}
+	.d-picture {
+		inset-block-start: auto;
+		block-size: 22rem;
+	}
+	.d-features dl,
+	.d-end {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.d-rules {
+		padding-block: 4rem;
+	}
+	.d-bars a {
+		column-gap: 0.75rem;
+		font-size: 1rem;
+		grid-template-columns: 7rem minmax(0, 1fr) 2.25rem;
+	}
+}
+
+:root:root {
+	--sl-text-code: 0.90625rem;
+}
