@@ -30,7 +30,7 @@ describe(collectReferencedFilePaths, () => {
 		);
 	});
 
-	it("includes imports, import types, dynamic imports, and re-exports", async () => {
+	it("includes imports, import types, dynamic imports, import requires, and re-exports", async () => {
 		const root = await mkdtemp(path.join(os.tmpdir(), "flint-ts-deps-"));
 		tempDirectories.push(root);
 
@@ -40,6 +40,9 @@ describe(collectReferencedFilePaths, () => {
 			"dynamic",
 			"awaited",
 			"typed",
+			"required",
+			"required-type",
+			"required-exported",
 			"exported",
 			"export-all",
 		];
@@ -52,6 +55,9 @@ describe(collectReferencedFilePaths, () => {
 					void import("./dynamic");
 					await import("./awaited");
 					type Typed = import("./typed").Typed;
+					import required = require("./required");
+					import type RequiredType = require("./required-type");
+					export import requiredExported = require("./required-exported");
 					export { exported } from "./exported";
 					export * from "./export-all";
 				`,
