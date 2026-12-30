@@ -68,6 +68,23 @@ async function roundTrip(
 }
 
 describe(writeToCache, () => {
+	it("omits disable edits from cached reports", async () => {
+		const report = {
+			about,
+			message: { primary: "Report", secondary: [], suggestions: [] },
+			range,
+		};
+		const cached = await roundTrip([
+			{
+				...report,
+				disableDirectives: {
+					file: { range: { begin: 0, end: 0 }, text: "# disable\n" },
+				},
+			},
+		]);
+		expect(cached?.reports).toStrictEqual([report]);
+	});
+
 	it.each([undefined, false, true])(
 		"stores the global invalidation flag only when true: %s",
 		async (isGlobalDependency) => {

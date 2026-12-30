@@ -1,8 +1,7 @@
 import type { GroupedFileVisitors } from "../languages/groupFileVisitors.ts";
 import type {
 	CommentDirective,
-	DisableDirectiveChanges,
-	DisableDirectiveRequest,
+	DisableDirectiveCreator,
 } from "./directives.ts";
 import type { LinterHost } from "./host.ts";
 import type { CharacterReportRange } from "./ranges.ts";
@@ -69,7 +68,7 @@ export interface LanguageAbout {
  */
 export interface LanguageBase extends Pick<
 	LanguageDefinition<unknown, object>,
-	"about" | "createDisableDirectiveChanges" | "orderFilePaths"
+	"about" | "orderFilePaths"
 > {
 	createFileFactory(host: LinterHost): LanguageFileFactory;
 }
@@ -101,10 +100,6 @@ export interface LanguageDefinition<
 	FileServices extends object,
 > {
 	about: LanguageAbout;
-
-	createDisableDirectiveChanges?: (
-		request: DisableDirectiveRequest,
-	) => DisableDirectiveChanges;
 	createFileFactory(
 		host: LinterHost,
 	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
@@ -136,6 +131,9 @@ export interface LanguageFile
 export interface LanguageFileMembers {
 	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
 	getLanguageReports?: (host: LinterHost) => LanguageReports;
+
+	/** Prepare once per linted file when disable edits are requested. */
+	prepareDisableDirectives?: () => DisableDirectiveCreator | undefined;
 
 	/**
 	 * Runs the visitors that rules have added for this file, then clears them.

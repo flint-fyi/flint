@@ -17,30 +17,18 @@ export interface CommentDirectiveWithinFile extends CommentDirective {
 	type: CommentDirectiveTypeWithinFile;
 }
 
+/** Alternative edits against the original source. Apply only one at a time. */
 export interface DisableDirectiveChanges {
-	/**
-	 * Disables the selection in the whole file, with `flint-disable-file`.
-	 */
 	file?: FileChange;
-
-	/**
-	 * Disables the selection on the requested line, with `flint-disable-next-line`.
-	 */
+	/** Targets the report's start line. Reports anchored to the start of the file may remain. */
 	nextLine?: FileChange;
 }
 
-export interface DisableDirectiveRequest {
-	filePath: string;
-
-	/**
-	 * Zero-based line to disable the selection on.
-	 */
-	line: number;
-
-	/**
-	 * What to disable, such as `"ts/anyReturns"`.
-	 */
-	selection: string;
-
-	sourceText: string;
+export interface DisableDirectiveCreator {
+	createFileChange: (ruleId: string) => FileChange | undefined;
+	/** The report line is zero-based. */
+	createNextLineChange: (
+		line: number,
+		ruleId: string,
+	) => FileChange | undefined;
 }

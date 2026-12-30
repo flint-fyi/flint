@@ -78,6 +78,24 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 			      "type": "disable-next-line",
 			    },
 			  ],
+			  "fileDirective": {
+			    "range": {
+			      "begin": {
+			        "column": 16,
+			        "line": 1,
+			        "raw": 17,
+			      },
+			      "end": {
+			        "column": 39,
+			        "line": 1,
+			        "raw": 40,
+			      },
+			    },
+			    "selections": [
+			      "a",
+			    ],
+			    "type": "disable-file",
+			  },
 			  "reports": [
 			    {
 			      "about": {

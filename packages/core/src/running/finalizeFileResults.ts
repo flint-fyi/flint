@@ -8,6 +8,8 @@ import { directiveReports } from "../directives/reports/directiveReports.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LanguageReport } from "../types/languages.ts";
 import type { FileReport } from "../types/reports.ts";
+import { createDisableDirectiveMapper } from "./createDisableDirectiveMapper.ts";
+import type { LintSessionLintOptions } from "./LintSession.ts";
 import type { LanguageAndFile } from "./types.ts";
 
 const log = debugForFile(import.meta.url);
@@ -41,7 +43,7 @@ export function finalizeFileResults(
 	languageAndFiles: LanguageAndFile[],
 	reports: FileReport[],
 	host: LinterHost,
-	skipLanguageReports?: boolean,
+	options?: LintSessionLintOptions,
 ): FinalizedFileResults {
 	const directivesFilterer = new DirectivesFilterer();
 	const fileDependencies = new Set<string>();
@@ -77,7 +79,7 @@ export function finalizeFileResults(
 			}
 		}
 
-		if (!skipLanguageReports && file.getLanguageReports) {
+		if (!options?.skipLanguageReports && file.getLanguageReports) {
 			log(
 				"Retrieving %s language reports for file %s",
 				language.about.name,
@@ -92,28 +94,31 @@ export function finalizeFileResults(
 		}
 	}
 
-	const directiveReportsFromCollector: FileReport[] = [];
+	const { reports: filteredReports, unusedDirectives } =
+		directivesFilterer.filter(reports);
+	const addDisableDirectives =
+		options?.includeDisableDirectives && filteredReports.length
+			? createDisableDirectiveMapper(languageAndFiles)
+			: undefined;
+	const fileReports = addDisableDirectives
+		? filteredReports.map(addDisableDirectives)
+		: filteredReports;
+
 	for (const { file } of languageAndFiles) {
 		if (file.reports) {
-			directiveReportsFromCollector.push(...file.reports);
+			fileReports.push(...file.reports);
 		}
 	}
 
-	const filterResult = directivesFilterer.filter(reports);
-
-	const unusedDirectiveReports = filterResult.unusedDirectives.map(
-		(directive) => directiveReports.createUnused(directive),
-	);
+	for (const directive of unusedDirectives) {
+		fileReports.push(directiveReports.createUnused(directive));
+	}
 
 	return {
 		dependencies: fileDependencies,
 		isGlobalDependency,
 		languageReports,
-		reports: [
-			...filterResult.reports,
-			...directiveReportsFromCollector,
-			...unusedDirectiveReports,
-		],
+		reports: fileReports,
 		sourceText: languageAndFiles[0]?.file.about.sourceText,
 	};
 }

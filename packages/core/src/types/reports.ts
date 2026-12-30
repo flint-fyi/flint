@@ -1,5 +1,6 @@
 import type { BaseAbout } from "./about.ts";
 import type { Fix, Suggestion } from "./changes.ts";
+import type { DisableDirectiveChanges } from "./directives.ts";
 import type { CharacterReportRange, ColumnAndLine } from "./ranges.ts";
 
 export interface FileReport extends NormalizedReport {
@@ -7,6 +8,9 @@ export interface FileReport extends NormalizedReport {
 	 * Metadata on the rule or other system that created this report.
 	 */
 	about: FileReportAbout;
+
+	/** Disable edits, when requested with includeDisableDirectives. Never restored from the disk cache. */
+	disableDirectives?: DisableDirectiveChanges;
 }
 
 export interface FileReportAbout extends BaseAbout {

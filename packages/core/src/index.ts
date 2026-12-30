@@ -10,10 +10,6 @@ export {
 export { isConfig } from "./configs/isConfig.ts";
 export { validateConfigDefinition } from "./configs/validateConfigDefinition.ts";
 export {
-	type CommentDirectiveSyntax,
-	createCommentDirectiveChanges,
-} from "./directives/createCommentDirectiveChanges.ts";
-export {
 	type DirectiveCollection,
 	DirectivesCollector,
 } from "./directives/DirectivesCollector.ts";
@@ -103,7 +99,7 @@ export type {
 	CommentDirectiveTypeWithinFile,
 	CommentDirectiveWithinFile,
 	DisableDirectiveChanges,
-	DisableDirectiveRequest,
+	DisableDirectiveCreator,
 } from "./types/directives.ts";
 export type { FormattingResults } from "./types/formatting.ts";
 export type {

@@ -3,5 +3,8 @@
 "@flint.fyi/yaml-language": minor
 ---
 
-Adds an optional `createDisableDirectiveChanges` to language definitions and a `LintSession` method that calls it, for tools that insert `flint-disable-file` and `flint-disable-next-line` comments.
-`createCommentDirectiveChanges` implements it for languages whose directives are comments, and the YAML language is the first to use it.
+Adds an optional `includeDisableDirectives` setting to `LintSession.lintFiles` and `LintSession.lintChangedFiles`.
+When enabled, supported languages use the parsed file to provide independent `file` and `nextLine` edits on `FileReport.disableDirectives`.
+`nextLine` targets the line where the report starts.
+Use `file` for problems that stay at the start of the file when a comment is inserted, such as an incorrect file extension.
+YAML supports inserting and extending `flint-disable-file` and `flint-disable-next-line` comments.

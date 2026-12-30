@@ -143,10 +143,6 @@ export function createLanguage<
 
 	const language: Language<AstNodesByName, FileServices> = {
 		about: languageDefinition.about,
-		...(languageDefinition.createDisableDirectiveChanges && {
-			createDisableDirectiveChanges:
-				languageDefinition.createDisableDirectiveChanges,
-		}),
 		...(languageDefinition.orderFilePaths && {
 			orderFilePaths: languageDefinition.orderFilePaths,
 		}),

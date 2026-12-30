@@ -12,11 +12,13 @@ import { directiveReports } from "./reports/directiveReports.ts";
 
 export interface DirectiveCollection {
 	directives: CommentDirective[];
+	fileDirective?: CommentDirective;
 	reports: FileReport[];
 }
 
 export class DirectivesCollector {
 	#directives: CommentDirective[] = [];
+	#fileDirective: CommentDirective | undefined;
 	#reports: FileReport[] = [];
 	#selectionsForFile = new Set<string>();
 	#selectionsForRanges = new Set<string>();
@@ -76,6 +78,7 @@ export class DirectivesCollector {
 		const deferredReports = this.#collectDeferredNextLineReports();
 		return {
 			directives: this.#directives,
+			...(this.#fileDirective && { fileDirective: this.#fileDirective }),
 			reports: [...this.#reports, ...deferredReports],
 		};
 	}
@@ -143,6 +146,8 @@ export class DirectivesCollector {
 			);
 			return;
 		}
+
+		this.#fileDirective ??= directive;
 
 		for (const selection of directive.selections) {
 			if (this.#selectionsForFile.has(selection)) {
