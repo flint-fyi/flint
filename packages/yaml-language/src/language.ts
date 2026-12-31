@@ -10,6 +10,7 @@ import {
 } from "@flint.fyi/core";
 
 import { parseDirectivesFromYamlFile } from "./directives/parseDirectivesFromYamlFile.ts";
+import { prepareYamlDisableDirectives } from "./directives/prepareYamlDisableDirectives.ts";
 import type { YamlNodeVisitors } from "./nodes.ts";
 
 export interface YamlFileServices {
@@ -27,11 +28,21 @@ export const yamlLanguage: Language<YamlNodeVisitors, YamlFileServices> =
 			return {
 				createFile: (data) => {
 					const { languageReports, root } = parseYaml(data);
+					const collected = parseDirectivesFromYamlFile(root, data.sourceText);
 
 					return {
-						...parseDirectivesFromYamlFile(root, data.sourceText),
 						about: data,
+						directives: collected.directives,
 						getLanguageReports: () => languageReports,
+						prepareDisableDirectives: () =>
+							languageReports.length
+								? undefined
+								: prepareYamlDisableDirectives(
+										root,
+										data.sourceText,
+										collected,
+									),
+						reports: collected.reports,
 						runFileVisitors: ({ enter, exit }) => {
 							if (languageReports.length) {
 								return;

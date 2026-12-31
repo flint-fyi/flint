@@ -47,6 +47,8 @@ export interface LintSessionFixResults {
 }
 
 export interface LintSessionLintOptions {
+	/** Include edits to disable reported rules in languages that support them. */
+	includeDisableDirectives?: boolean;
 	skipLanguageReports?: boolean;
 }
 
@@ -263,7 +265,7 @@ export class LintSession implements Disposable {
 				reportsByFilePath.get(filePath),
 				this.#host,
 				timestamp,
-				options?.skipLanguageReports,
+				options,
 			);
 
 			filesResults.set(filePath, fileResults);

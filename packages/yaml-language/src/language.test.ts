@@ -54,6 +54,7 @@ describe("yamlLanguage", () => {
 			},
 		]);
 		expect(visitor).not.toHaveBeenCalled();
+		expect(file.prepareDisableDirectives?.()).toBeUndefined();
 	});
 
 	it("rethrows errors that are not parse errors", () => {

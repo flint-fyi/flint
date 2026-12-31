@@ -15,7 +15,7 @@ import {
 import { RuleCreator } from "../rules/RuleCreator.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
 import type { LinterHost } from "../types/host.ts";
-import type { FileAboutData } from "../types/languages.ts";
+import type { FileAboutData, LanguageFileMembers } from "../types/languages.ts";
 import { LintSession } from "./LintSession.ts";
 
 interface TestNodes {
@@ -365,6 +365,70 @@ describe(LintSession, () => {
 		expect(session.hasFilePath(unknownPath)).toBe(false);
 		expect(await session.lintFiles([unknownPath])).toEqual(new Map());
 	});
+
+	it("includes requested disable edits when re-linting dependents", async () => {
+		const file = { range: { begin: 0, end: 0 }, text: "# disable\n" };
+		const { configDefinition, dependenciesByFilePath, host, root } =
+			await createTestProject({
+				prepareDisableDirectives: () => ({
+					createFileChange: () => file,
+					createNextLineChange: () => undefined,
+				}),
+			});
+		const aPath = path.posix.join(root, "a.txt");
+		const bPath = path.posix.join(root, "b.txt");
+		dependenciesByFilePath.set(aPath, [bPath]);
+		using session = await LintSession.create(configDefinition, host);
+		await session.lintFiles([aPath]);
+
+		const results = await session.lintChangedFiles([bPath], {
+			includeDisableDirectives: true,
+		});
+		expect(results.get(aPath)?.reports[0]?.disableDirectives).toStrictEqual({
+			file,
+		});
+	});
+
+	it("creates disable edits only when requested and before disposing the file", async () => {
+		const fileDispose = vi.fn();
+		const file = { range: { begin: 0, end: 0 }, text: "# disable\n" };
+		const createFileChange = vi.fn(() => file);
+		const createNextLineChange = vi.fn(() => undefined);
+		const prepareDisableDirectives = vi.fn(() => ({
+			createFileChange,
+			createNextLineChange,
+		}));
+		const { configDefinition, host, root } = await createTestProject({
+			fileDispose,
+			prepareDisableDirectives,
+		});
+		using session = await LintSession.create(configDefinition, host);
+		const filePath = path.posix.join(root, "a.txt");
+
+		const results = await session.lintChangedFiles([filePath], {
+			includeDisableDirectives: true,
+		});
+		expect(prepareDisableDirectives).toHaveBeenCalledOnce();
+		expect(createFileChange).toHaveBeenCalledExactlyOnceWith("test/test");
+		expect(createNextLineChange).toHaveBeenCalledExactlyOnceWith(
+			0,
+			"test/test",
+		);
+		expect(createFileChange).toHaveBeenCalledBefore(fileDispose);
+		expect(createNextLineChange).toHaveBeenCalledBefore(fileDispose);
+		expect(results.get(filePath)?.reports[0]?.disableDirectives).toStrictEqual({
+			file,
+		});
+		expect(
+			session.storedResults.get(filePath)?.reports[0]?.disableDirectives,
+		).toStrictEqual({ file });
+
+		await session.lintFiles([filePath]);
+		expect(prepareDisableDirectives).toHaveBeenCalledOnce();
+		expect(
+			session.storedResults.get(filePath)?.reports[0]?.disableDirectives,
+		).toBeUndefined();
+	});
 });
 
 async function createTestProject({
@@ -373,12 +437,14 @@ async function createTestProject({
 	invalidatingFileNames,
 	orderedCreatedFilePaths,
 	orderFilePaths,
+	prepareDisableDirectives,
 }: {
 	factoryDispose?: () => void;
 	fileDispose?: () => void;
 	invalidatingFileNames?: Set<string>;
 	orderedCreatedFilePaths?: string[];
 	orderFilePaths?: (filePaths: readonly string[]) => string[];
+	prepareDisableDirectives?: LanguageFileMembers["prepareDisableDirectives"];
 } = {}) {
 	const root = normalizePath(
 		await mkdtemp(path.join(os.tmpdir(), "flint-lint-session-")),
@@ -398,6 +464,7 @@ async function createTestProject({
 			return {
 				...(fileDispose && { [Symbol.dispose]: fileDispose }),
 				about: data,
+				...(prepareDisableDirectives && { prepareDisableDirectives }),
 				getFileCacheImpacts: () => ({
 					dependencies: dependenciesByFilePath.get(data.filePath) ?? [],
 					isGlobalDependency:

@@ -100,6 +100,8 @@ export type {
 	CommentDirectiveType,
 	CommentDirectiveTypeWithinFile,
 	CommentDirectiveWithinFile,
+	DisableDirectiveChanges,
+	DisableDirectiveCreator,
 } from "./types/directives.ts";
 export type { FormattingResults } from "./types/formatting.ts";
 export type {

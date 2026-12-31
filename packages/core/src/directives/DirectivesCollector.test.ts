@@ -104,6 +104,11 @@ describe(DirectivesCollector, () => {
 						type: "disable-file",
 					},
 				],
+				fileDirective: {
+					range: createRange(0),
+					selections: ["a", "b"],
+					type: "disable-file",
+				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
 						createRange(1),
@@ -130,6 +135,11 @@ describe(DirectivesCollector, () => {
 						type: "disable-file",
 					},
 				],
+				fileDirective: {
+					range,
+					selections: ["a", "b"],
+					type: "disable-file",
+				},
 				reports: [],
 			});
 		});
@@ -152,6 +162,27 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [directiveReports.createFileAfterContent(range)],
 			});
+		});
+
+		it("collects the first directive that is not after the first statement index", () => {
+			const collector = new DirectivesCollector(1);
+
+			collector.add(createRange(2), "a", "disable-file");
+			collector.add(createRange(0), "b", "disable-file");
+			collector.add(createRange(1), "c", "disable-file");
+
+			const { directives, fileDirective } = collector.collect();
+
+			expect(directives).toHaveLength(3);
+			expect(fileDirective).toBe(directives[1]);
+		});
+
+		it("omits the file directive when every directive is after the first statement index", () => {
+			const collector = new DirectivesCollector(1);
+
+			collector.add(createRange(2), "a", "disable-file");
+
+			expect(collector.collect()).not.toHaveProperty("fileDirective");
 		});
 	});
 
@@ -177,6 +208,11 @@ describe(DirectivesCollector, () => {
 						type: "disable-lines-begin",
 					},
 				],
+				fileDirective: {
+					range: createRange(0),
+					selections: ["a", "b"],
+					type: "disable-file",
+				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
 						createRange(1),
@@ -270,6 +306,11 @@ describe(DirectivesCollector, () => {
 						type: "disable-next-line",
 					},
 				],
+				fileDirective: {
+					range: createRange(0),
+					selections: ["a", "b"],
+					type: "disable-file",
+				},
 				reports: [
 					directiveReports.createAlreadyDisabled(
 						createRange(1),
