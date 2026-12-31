@@ -92,7 +92,7 @@ export function createCodeActions(
 
 export function createFixAllAction(
 	filePath: string,
-	reports: FileReport[],
+	reports: readonly FileReport[],
 	options: CodeActionOptions,
 ): CodeAction | undefined {
 	const edit = createWorkspaceEdit(
@@ -135,7 +135,7 @@ function createAction(
 }
 
 function createWorkspaceEdit(
-	fileChangesByFilePath: [string, FileChange[] | undefined][],
+	fileChangesByFilePath: [string, readonly FileChange[] | undefined][],
 	options: CodeActionOptions,
 ): undefined | WorkspaceEdit {
 	const editsByFilePath: [string, TextEdit[]][] = [];
