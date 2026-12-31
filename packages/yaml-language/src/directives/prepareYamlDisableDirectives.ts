@@ -17,8 +17,7 @@ export function prepareYamlDisableDirectives(
 ): DisableDirectiveCreator | undefined {
 	const firstLineOffset = sourceText.startsWith("\uFEFF") ? 1 : 0;
 	const hasShebang = sourceText.startsWith("#!", firstLineOffset);
-	const lineCount = root.position.end.line;
-	if (hasShebang && lineCount === 1) {
+	if (hasShebang && !sourceText.includes("\n")) {
 		return undefined;
 	}
 
@@ -30,6 +29,8 @@ export function prepareYamlDisableDirectives(
 	}
 
 	const source = { text: sourceText };
+	const lineCount =
+		getColumnAndLineOfPosition(source, sourceText.length).line + 1;
 	const blockedDocumentLines = getBlockedDocumentLines(root, source);
 	const lineBreak = sourceText.includes("\r\n") ? "\r\n" : "\n";
 	const fileDirectiveOffset = hasShebang
@@ -66,7 +67,7 @@ export function prepareYamlDisableDirectives(
 			return appendRuleId(sourceText, existing, ruleId);
 		}
 
-		continuationLines ??= getScalarContinuationLines(root);
+		continuationLines ??= getScalarContinuationLines(root, source);
 		if (continuationLines.has(line)) {
 			return undefined;
 		}
@@ -75,6 +76,11 @@ export function prepareYamlDisableDirectives(
 			line === 0
 				? firstLineOffset
 				: getPositionOfColumnAndLine(source, { column: 0, line });
+		// The YAML parser doesn't start a new line after a lone carriage return.
+		if (line > 0 && sourceText[offset - 1] !== "\n") {
+			return undefined;
+		}
+
 		const indentation = /^[\t ]*(?=\S)/.exec(sourceText.slice(offset));
 		if (!indentation) {
 			return undefined;
@@ -102,6 +108,7 @@ function appendRuleId(
 function followsImplicitEnd(
 	previous: Document | undefined,
 	line: number,
+	source: SourceFileWithLineMap,
 ): boolean {
 	if (!previous || previous.documentEndMarker) {
 		return false;
@@ -109,8 +116,8 @@ function followsImplicitEnd(
 
 	const [head, body] = previous.children;
 	const [content = head] = body.children;
-	const { end } = content.position;
-	return line === (end.column === 1 ? end.line : end.line + 1);
+	const end = getColumnAndLineOfPosition(source, content.position.end.offset);
+	return line === (end.column ? end.line + 1 : end.line);
 }
 
 function getBlockedDocumentLines(
@@ -123,11 +130,14 @@ function getBlockedDocumentLines(
 	for (const document of root.children) {
 		const [head, body] = document.children;
 		const [content] = body.children;
-		const { line } = head.position.start;
+		const { line } = getColumnAndLineOfPosition(
+			source,
+			head.position.start.offset,
+		);
 
 		// A leading comment can become the start of a detached empty document.
-		if (!content && !followsImplicitEnd(previous, line)) {
-			lines.add(line - 1);
+		if (!content && !followsImplicitEnd(previous, line, source)) {
+			lines.add(line);
 		}
 
 		// An unindented root scalar absorbs comments before the next document marker.
@@ -154,11 +164,18 @@ function getBlockedDocumentLines(
 	return lines;
 }
 
-function getScalarContinuationLines(root: Root): Set<number> {
+function getScalarContinuationLines(
+	root: Root,
+	source: SourceFileWithLineMap,
+): Set<number> {
 	const lines = new Set<number>();
 
 	function visit(node: YamlUnistNode): void {
-		const { end, start } = node.position;
+		const start = getColumnAndLineOfPosition(
+			source,
+			node.position.start.offset,
+		);
+		const end = getColumnAndLineOfPosition(source, node.position.end.offset);
 		if (start.line === end.line) {
 			return;
 		}
@@ -174,9 +191,9 @@ function getScalarContinuationLines(root: Root): Set<number> {
 			return;
 		}
 
-		// YAML positions are one-based and a block scalar can end at the start of the following line.
-		const lastLine = end.column === 1 ? end.line - 1 : end.line;
-		for (let line = start.line; line < lastLine; line++) {
+		// A block scalar can end at the start of the following line.
+		const lastLine = end.column ? end.line : end.line - 1;
+		for (let line = start.line + 1; line <= lastLine; line++) {
 			lines.add(line);
 		}
 	}

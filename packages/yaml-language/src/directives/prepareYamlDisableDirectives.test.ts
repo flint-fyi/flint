@@ -80,6 +80,12 @@ describe(prepareYamlDisableDirectives, () => {
 		],
 		["a multiline plain scalar", "key: first\n  second\n", 1],
 		["a multiline quoted scalar", 'key: "first\n  second"\n', 1],
+		[
+			"a block scalar after a lone carriage return",
+			"# note\rmore\nkey: |\n  functon\nnext: 1\n",
+			3,
+		],
+		["a comment split by a lone carriage return", "# note\rmore\nkey: 1\n", 1],
 	])(
 		"creates only the file directive for a line inside %s",
 		(_name, sourceText, line) => {
@@ -124,6 +130,11 @@ describe(prepareYamlDisableDirectives, () => {
 			"a document after an existing next-line directive",
 			"a: 1\n# flint-disable-next-line other/rule\n---\n",
 			2,
+		],
+		[
+			"a document after a blank line and a lone carriage return",
+			"# note\rmore\na: 1\n\n---\n",
+			4,
 		],
 	])(
 		"creates only the file directive when %s is empty",

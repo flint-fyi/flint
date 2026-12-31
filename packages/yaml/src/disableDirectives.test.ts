@@ -72,6 +72,12 @@ describe("YAML disable directives", () => {
 			false,
 		],
 		["# flint-disable-next-line yaml/*\nfirst:\nsecond:\n", 2, true],
+		[
+			"# note\rmore\n# flint-disable-next-line yaml/stringMappingKeys\ntrue:\n",
+			3,
+			true,
+		],
+		["# note\rmore\nfirst:", 2, true],
 	])(
 		"keeps existing suppressions effective in %j",
 		async (sourceText, line, canDisableFile) => {

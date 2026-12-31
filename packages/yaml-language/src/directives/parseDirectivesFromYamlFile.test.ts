@@ -18,6 +18,16 @@ describe(parseDirectivesFromYamlFile, () => {
 		]);
 	});
 
+	it("counts a lone carriage return as a line break like reports do", () => {
+		const sourceText = "# note\rmore\n# flint-disable-next-line a/b\na: 1\n";
+
+		const actual = parseDirectivesFromYamlFile(parse(sourceText), sourceText);
+
+		expect(actual.directives).toMatchObject([
+			{ range: { begin: { column: 0, line: 2 }, end: { line: 2 } } },
+		]);
+	});
+
 	it.each([
 		["a comment", "# note\n# flint-disable-file a/b\na: 1\n"],
 		["a shebang", "#!/usr/bin/env tool\n# flint-disable-file a/b\na: 1\n"],
