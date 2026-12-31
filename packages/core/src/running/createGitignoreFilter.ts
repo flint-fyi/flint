@@ -10,6 +10,7 @@ import {
 
 import type { LinterHost } from "../types/host.ts";
 import { relativeWithinDirectory } from "../utils/relativeWithinDirectory.ts";
+import { resolveGitExcludePath } from "./resolveGitExcludePath.ts";
 
 export type GitignoreFilter = (filePathAbsolute: string) => boolean;
 
@@ -34,21 +35,30 @@ export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 	const directories = new Map<PathKey, DirectoryState>();
 	directories.set(
 		pathKey(cwd, caseSensitiveFs),
-		includeDirectory(cwd, { included: true, matcher: undefined }),
+		includeDirectory(
+			cwd,
+			{ included: true, matcher: undefined },
+			resolveGitExcludePath(host, cwd),
+		),
 	);
 
 	function includeDirectory(
 		directory: string,
 		inherited: IncludedDirectory,
+		excludePath?: string,
 	): IncludedDirectory {
-		const gitignorePath = join(directory, ".gitignore");
-		if (host.fileTypeSync(gitignorePath) !== "file") {
+		const exclude = excludePath && host.readFileSync(excludePath);
+		const gitignore = host.readFileSync(join(directory, ".gitignore"));
+		if (!exclude && !gitignore) {
 			return inherited;
 		}
 
-		const content = host.readFileSync(gitignorePath);
-		if (!content) {
-			return inherited;
+		const rules = ignore({ ignoreCase: !caseSensitiveFs });
+		if (exclude) {
+			rules.add(exclude);
+		}
+		if (gitignore) {
+			rules.add(gitignore);
 		}
 
 		return {
@@ -56,7 +66,7 @@ export function createGitignoreFilter(host: LinterHost): GitignoreFilter {
 			matcher: {
 				directory,
 				parent: inherited.matcher,
-				rules: ignore({ ignoreCase: !caseSensitiveFs }).add(content),
+				rules,
 			},
 		};
 	}

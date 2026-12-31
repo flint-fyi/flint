@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { repositoryExecSync } from "@altano/repository-tools/repositoryCommand.js";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { normalizePath } from "@flint.fyi/utils";
@@ -113,6 +114,68 @@ describe("computeUseDefinitions", () => {
 		expect(result.allFilePaths).not.toContain(ignored);
 		expect([...result.allFilePaths].some((p) => p.includes("/dist/"))).toBe(
 			false,
+		);
+	});
+
+	it("applies info/exclude at ordinary, linked, and symlinked worktree roots", async () => {
+		const repository = path.join(integrationRoot, "repo");
+		const worktree = path.join(integrationRoot, "linked");
+		const symlink = path.join(integrationRoot, "symlink");
+		repositoryExecSync(integrationRoot, "git", ["init", "--quiet", repository]);
+		repositoryExecSync(repository, "git", [
+			"worktree",
+			"add",
+			"--orphan",
+			worktree,
+		]);
+		fs.symlinkSync(repository, symlink, "junction");
+		fs.mkdirSync(path.join(repository, ".git/info"), { recursive: true });
+		fs.writeFileSync(path.join(repository, ".git/info/exclude"), "/local.ts");
+
+		for (const cwd of [repository, worktree, symlink]) {
+			const host = createDiskBackedLinterHost(cwd);
+			host.writeFileSync(path.join(cwd, "local.ts"), "");
+			host.writeFileSync(path.join(cwd, "src/local.ts"), "");
+
+			const result = await computeUseDefinitions(
+				host,
+				buildConfig([{ files: ["**/*.ts"], rules: [] }]),
+			);
+
+			expect(result.allFilePaths).toEqual(
+				new Set([normalizePath(path.join(cwd, "src/local.ts"))]),
+			);
+		}
+	});
+
+	it("does not inherit info/exclude or .gitignore from above the working directory", async () => {
+		repositoryExecSync(integrationRoot, "git", ["init", "--quiet"]);
+		const baseHost = createDiskBackedLinterHost(integrationRoot);
+		baseHost.writeFileSync(
+			path.join(integrationRoot, ".git/info/exclude"),
+			"local.ts",
+		);
+		baseHost.writeFileSync(
+			path.join(integrationRoot, ".gitignore"),
+			"parent.ts",
+		);
+		const cwd = path.join(integrationRoot, "src");
+		baseHost.writeFileSync(path.join(cwd, ".gitignore"), "ignored.ts");
+		const host = createVFSLinterHost({ baseHost, cwd });
+		for (const file of ["local.ts", "parent.ts", "ignored.ts"]) {
+			host.vfsUpsertFile(path.join(cwd, file), "");
+		}
+
+		const result = await computeUseDefinitions(
+			host,
+			buildConfig([{ files: ["**/*.ts"], rules: [] }]),
+		);
+
+		expect(result.allFilePaths).toEqual(
+			new Set([
+				normalizePath(path.join(cwd, "local.ts")),
+				normalizePath(path.join(cwd, "parent.ts")),
+			]),
 		);
 	});
 

@@ -232,6 +232,20 @@ describe(createVFSLinterHost, () => {
 			expect(host.readFileSync("/root/file.txt")).toEqual("vfs");
 		});
 
+		it("returns undefined when the base host cannot access a file", () => {
+			const baseHost = createVFSLinterHost({
+				caseSensitive: true,
+				cwd: "/root",
+			});
+			vi.spyOn(baseHost, "fileTypeSync").mockImplementation(() => {
+				throw new Error("EACCES: permission denied");
+			});
+
+			const host = createVFSLinterHost({ baseHost });
+
+			expect(host.readFileSync("/root/file.txt")).toBeUndefined();
+		});
+
 		it("returns undefined when reading directory", () => {
 			const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
 			host.vfsUpsertFile("/root/nested/file.txt", "vfs");
