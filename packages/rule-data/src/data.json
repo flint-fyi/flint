@@ -36833,7 +36833,9 @@
 	{
 		"flint": {
 			"name": "contentLocation",
-			"plugin": "vue"
+			"plugin": "vue",
+			"preset": "logical",
+			"status": "implemented"
 		},
 		"eslint": [
 			{

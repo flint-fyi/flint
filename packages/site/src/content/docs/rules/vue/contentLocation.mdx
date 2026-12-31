@@ -1,0 +1,75 @@
+---
+description: "Reports content outside top-level blocks in Vue files."
+title: "contentLocation"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+<RuleSummary plugin="vue" rule="contentLocation" />
+
+The Vue compiler only processes top-level blocks in a single-file component (`<template>`, `<script>`, `<style>`, and custom blocks) and silently drops everything else.
+Text or code placed outside those blocks never renders or executes, so it is usually an accidental leftover or typo.
+
+This rule reports non-whitespace text and interpolation content outside top-level blocks while allowing HTML comments and custom blocks such as `<docs>` or `<i18n>`.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```vue
+Stray text outside blocks
+<template>
+	<div>Hello</div>
+</template>
+```
+
+```vue
+<template>
+	<div>Hello</div>
+</template>
+
+console.log("this never runs");
+
+<script>
+	console.log("this runs");
+</script>
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```vue
+<!-- A comment outside the blocks -->
+<template>
+	<div>Hello</div>
+</template>
+
+<script>
+	console.log("this runs");
+</script>
+
+<docs>Component documentation</docs>
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+This rule is not configurable.
+
+## When Not To Use It
+
+If your build pipeline uses a custom preprocessor that extracts or transforms raw text outside top-level blocks before passing `.vue` files to the Vue compiler, you can disable this rule.
+
+## Further Reading
+
+- [Vue Single-File Component Syntax Specification](https://vuejs.org/api/sfc-spec.html)
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="vue" ruleId="contentLocation" />

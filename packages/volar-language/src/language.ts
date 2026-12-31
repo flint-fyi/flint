@@ -512,7 +512,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 		adjustReportRange(range, kind) {
 			if (range.begin < 0) {
 				return {
-					begin: -range.begin,
+					begin: -range.begin - 1,
 					end: range.end,
 				};
 			}
@@ -606,7 +606,7 @@ export function reportSourceCode<T extends string>(
 }
 function sourceCodeRange(range: CharacterReportRange): CharacterReportRange {
 	return {
-		begin: -range.begin,
+		begin: -range.begin - 1,
 		end: range.end,
 	};
 }
