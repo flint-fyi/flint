@@ -11,6 +11,7 @@ import { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -23,6 +24,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -44,6 +46,7 @@ import {  } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -56,6 +59,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -77,6 +81,7 @@ import {} from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -89,6 +94,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -110,6 +116,7 @@ import Default, { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -122,6 +129,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -143,6 +151,7 @@ import Default, {} from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -155,6 +164,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -176,6 +186,7 @@ import Default, {  } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -188,6 +199,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -209,6 +221,7 @@ import type { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -221,6 +234,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -242,6 +256,7 @@ import type {} from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -254,6 +269,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -275,6 +291,7 @@ import { } from "@scope/package";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -287,6 +304,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -302,12 +320,13 @@ import { } from "@scope/package";
 		},
 		{
 			code: `
-import { } from "./relative-path";
+import { } from "./relative-path.js";
 `,
 			files: {
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -320,15 +339,16 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
 			},
 			output: `
-import "./relative-path";
+import "./relative-path.js";
 `,
 			snapshot: `
-import { } from "./relative-path";
+import { } from "./relative-path.js";
        ~~~
        Empty named import blocks are unnecessary.
 `,
@@ -342,6 +362,7 @@ import {
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -354,6 +375,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -378,6 +400,7 @@ import Default, {
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -390,6 +413,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -413,6 +437,7 @@ import Default /* hello, world */ , { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -425,6 +450,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -446,6 +472,7 @@ import Default /* a, b, c */ , {} from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -458,6 +485,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -479,6 +507,7 @@ import Default /* , */ , { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -491,6 +520,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -512,6 +542,7 @@ import Default /* , */ , { } from "mod";
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -524,6 +555,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -535,6 +567,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -547,6 +580,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -558,6 +592,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -570,6 +605,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -581,6 +617,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -593,6 +630,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -604,6 +642,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -616,6 +655,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -627,6 +667,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -639,6 +680,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -650,6 +692,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -662,6 +705,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -673,6 +717,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -685,6 +730,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -696,6 +742,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -708,6 +755,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -719,6 +767,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -731,6 +780,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,
@@ -742,6 +792,7 @@ export {};
 				"node_modules/@scope/package/index.d.ts": `
 export {};
 `,
+				"node_modules/@scope/package/package.json": "{}",
 				"node_modules/mod/index.d.ts": `
 declare const Default: unknown;
 
@@ -754,6 +805,7 @@ export type Type = unknown;
 export type TypeA = unknown;
 export type TypeB = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 				"relative-path.ts": `
 export {};
 `,

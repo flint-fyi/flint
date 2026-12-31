@@ -1,6 +1,6 @@
 import path from "node:path/posix";
 
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import type { VFSLinterHost } from "../types/host.ts";
@@ -25,6 +25,60 @@ describe("createGitignoreFilter", () => {
 		const isNotIgnored = createGitignoreFilter(host);
 
 		expect(isNotIgnored(filePath)).toBe(true);
+	});
+
+	it.each([true, false])(
+		"matches file and directory names with caseSensitive=%s",
+		(caseSensitive) => {
+			const workspace = createVFSLinterHost({ caseSensitive, cwd: "/root" });
+			workspace.vfsUpsertFile("/root/.gitignore", "Local.ts\nBuild/");
+			workspace.vfsUpsertFile("/root/src/.gitignore", "/Generated.ts");
+
+			const isNotIgnored = createGitignoreFilter(workspace);
+
+			expect(isNotIgnored("/root/Local.ts")).toBe(false);
+			expect(isNotIgnored("/root/local.ts")).toBe(caseSensitive);
+			expect(isNotIgnored("/root/build/index.ts")).toBe(caseSensitive);
+			expect(isNotIgnored("/root/src/generated.ts")).toBe(caseSensitive);
+		},
+	);
+
+	it("keeps ignore rules within the working directory", () => {
+		host.vfsUpsertFile("/.gitignore", "*.ts");
+		host.vfsUpsertFile("/root/.gitignore", "*.log");
+		host.vfsUpsertFile("/root-other/.gitignore", "*.ts");
+
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root")).toBe(true);
+		expect(isNotIgnored("/root/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/debug.log")).toBe(false);
+		expect(isNotIgnored("/root-other/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/../root-other/debug.log")).toBe(true);
+	});
+
+	it("normalizes Windows paths before checking the working directory", () => {
+		const workspace = createVFSLinterHost({
+			caseSensitive: false,
+			cwd: "C:/Root",
+		});
+		workspace.vfsUpsertFile("C:/Root/.gitignore", "/src/local.ts");
+
+		const isNotIgnored = createGitignoreFilter(workspace);
+
+		expect(isNotIgnored("C:/root/src/local.ts")).toBe(false);
+		expect(isNotIgnored("C:\\ROOT\\src\\local.ts")).toBe(false);
+		expect(isNotIgnored("C:/other/../Root/src/local.ts")).toBe(false);
+		expect(isNotIgnored("C:/Root/src/index.ts")).toBe(true);
+	});
+
+	it.each(["/", "C:/"])("applies rules at the file system root %s", (cwd) => {
+		const workspace = createVFSLinterHost({ caseSensitive: false, cwd });
+		workspace.vfsUpsertFile(`${cwd}.gitignore`, "/src/local.ts");
+		const isNotIgnored = createGitignoreFilter(workspace);
+
+		expect(isNotIgnored(`${cwd}src/local.ts`)).toBe(false);
+		expect(isNotIgnored(`${cwd}src/index.ts`)).toBe(true);
 	});
 
 	it("ignores comments and empty lines", () => {
@@ -160,6 +214,26 @@ describe("createGitignoreFilter", () => {
 		expect(isNotIgnored(childFile)).toBe(false);
 		expect(isNotIgnored(nestedFile)).toBe(false);
 		expect(isNotIgnored(otherFile)).toBe(true);
+	});
+
+	it("skips .gitignore lookups inside excluded directories", () => {
+		host.vfsUpsertFile("/root/.gitignore", "dist/");
+		host.vfsUpsertFile("/root/dist/.gitignore", "!index.ts");
+		const fileTypeSync = vi.spyOn(host, "fileTypeSync");
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/dist/src/index.ts")).toBe(false);
+		expect(isNotIgnored("/root/dist/index.ts")).toBe(false);
+		expect(fileTypeSync).toHaveBeenCalledExactlyOnceWith("/root/.gitignore");
+	});
+
+	it("allows nested rules when only the directory contents are excluded", () => {
+		host.vfsUpsertFile("/root/.gitignore", "dist/*");
+		host.vfsUpsertFile("/root/dist/.gitignore", "!index.ts");
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/dist/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/dist/other.ts")).toBe(false);
 	});
 
 	it("handles absolute path patterns with leading slash", () => {
@@ -344,6 +418,46 @@ describe("createGitignoreFilter", () => {
 		expect(isNotIgnored(srcLog)).toBe(false);
 		expect(isNotIgnored(srcTemp)).toBe(false);
 		expect(isNotIgnored(srcFile)).toBe(true);
+	});
+
+	it("checks file rules even when the parent directory is cached", () => {
+		host.vfsUpsertFile("/root/src/.gitignore", "*.log");
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/src/index.ts")).toBe(true);
+		expect(isNotIgnored("/root/src/debug.log")).toBe(false);
+		expect(isNotIgnored("/root/src/index.ts")).toBe(true);
+	});
+
+	it("keeps nested overrides local when directories inherit rules", () => {
+		host.vfsUpsertFile("/root/.gitignore", "*.log");
+		host.vfsUpsertFile("/root/src/.gitignore", "");
+		host.vfsUpsertFile("/root/src/utils/.gitignore", "!keep.log");
+		const isNotIgnored = createGitignoreFilter(host);
+
+		expect(isNotIgnored("/root/src/utils/helpers/keep.log")).toBe(true);
+		expect(isNotIgnored("/root/src/utils/helpers/debug.log")).toBe(false);
+		expect(isNotIgnored("/root/src/other/keep.log")).toBe(false);
+	});
+
+	it("reuses ancestor rules across differently cased paths on a case-insensitive host", () => {
+		const workspace = createVFSLinterHost({
+			caseSensitive: false,
+			cwd: "/root",
+		});
+		workspace.vfsUpsertFile("/root/.gitignore", "*.log");
+		workspace.vfsUpsertFile("/root/src/.gitignore", "!/nested/keep.log");
+		const fileTypeSync = vi.spyOn(workspace, "fileTypeSync");
+		const isNotIgnored = createGitignoreFilter(workspace);
+
+		expect(isNotIgnored("/root/src/nested/debug.log")).toBe(false);
+		expect(fileTypeSync).toHaveBeenCalledTimes(3);
+
+		fileTypeSync.mockClear();
+
+		expect(isNotIgnored("/root/SRC/NESTED/keep.log")).toBe(true);
+		expect(isNotIgnored("/root/src/nested/keep.log")).toBe(true);
+		expect(fileTypeSync).not.toHaveBeenCalled();
 	});
 
 	it("handles negation with leading slash in subdirectory", () => {

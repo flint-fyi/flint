@@ -48,6 +48,20 @@ describe(DirectivesCollector, () => {
 		});
 	});
 
+	it("generates a report when a rules selection with only whitespace is added", () => {
+		const collector = new DirectivesCollector(0);
+		const range = createRange(0);
+
+		collector.add(range, "  ", "disable-file");
+
+		const actual = collector.collect();
+
+		expect(actual).toEqual({
+			directives: [],
+			reports: [directiveReports.createNoSelection("disable-file", range)],
+		});
+	});
+
 	describe("disable-file", () => {
 		it("generates a report when the directive is after the first statement index", () => {
 			const collector = new DirectivesCollector(1);
@@ -92,12 +106,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-file",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -149,7 +160,7 @@ describe(DirectivesCollector, () => {
 			const collector = new DirectivesCollector(2);
 
 			collector.add(createRange(0), "a b", "disable-file");
-			collector.add(createRange(1), "b c", "disable-next-line");
+			collector.add(createRange(1), "b c", "disable-lines-begin");
 
 			const actual = collector.collect();
 
@@ -163,17 +174,14 @@ describe(DirectivesCollector, () => {
 					{
 						range: createRange(1),
 						selections: ["b", "c"],
-						type: "disable-next-line",
+						type: "disable-lines-begin",
 					},
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["b", "c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -202,12 +210,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-lines-begin",
-						},
+						createRange(1),
 						"b",
+						"disable-lines-begin",
 					),
 				],
 			});
@@ -267,12 +272,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-file",
 					),
 				],
 			});
@@ -301,12 +303,9 @@ describe(DirectivesCollector, () => {
 				],
 				reports: [
 					directiveReports.createAlreadyDisabled(
-						{
-							range: createRange(1),
-							selections: ["b", "c"],
-							type: "disable-next-line",
-						},
+						createRange(1),
 						"b",
+						"disable-lines-begin",
 					),
 				],
 			});

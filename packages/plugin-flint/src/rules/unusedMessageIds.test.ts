@@ -6,7 +6,7 @@ ruleTester.describe(rule, {
 		{
 			code: `
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -36,7 +36,7 @@ ruleCreator.createRule(typescriptLanguage, {
 `,
 			snapshot: `
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -71,7 +71,7 @@ ruleCreator.createRule(typescriptLanguage, {
 			code: `
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import { reportSourceCode } from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -102,7 +102,7 @@ ruleCreator.createRule(typescriptLanguage, {
 			snapshot: `
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import { reportSourceCode } from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -137,7 +137,7 @@ ruleCreator.createRule(typescriptLanguage, {
 	valid: [
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -163,7 +163,7 @@ ruleCreator.createRule(typescriptLanguage, {
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import { reportSourceCode } from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -189,7 +189,7 @@ ruleCreator.createRule(typescriptLanguage, {
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import { reportSourceCode as reportFromSourceCode } from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -215,7 +215,7 @@ ruleCreator.createRule(typescriptLanguage, {
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import * as volarLanguage from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {
@@ -241,7 +241,7 @@ ruleCreator.createRule(typescriptLanguage, {
 		`
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 import { reportSourceCode } from "@flint.fyi/volar-language";
-import { ruleCreator } from "../ruleCreator";
+import { ruleCreator } from "../ruleCreator.js";
 
 ruleCreator.createRule(typescriptLanguage, {
 	about: {

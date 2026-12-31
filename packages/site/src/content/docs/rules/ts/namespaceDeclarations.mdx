@@ -83,20 +83,21 @@ declare namespace Values {
 
 ### `allowDefinitionFiles`
 
+Whether to allow namespaces in `.d.ts` and other definition files.
+Defaults to `true`, because definition files often need namespaces to augment ambient types, such as SvelteKit's `declare namespace App` in `app.d.ts`.
+
 ```ts
 ts.rules({
 	namespaceDeclarations: {
-		allowDefinitionFiles: true,
+		allowDefinitionFiles: false,
 	},
 });
 ```
 
-Whether to allow namespaces in `.d.ts` and other definition files.
-
 <Tabs>
 <TabItem label="❌ Incorrect">
 
-```ts title="index.ts"
+```ts title="index.d.ts"
 declare namespace Values {
 	const value: number;
 }
@@ -106,9 +107,7 @@ declare namespace Values {
 <TabItem label="✅ Correct">
 
 ```ts title="index.d.ts"
-declare namespace Values {
-	const value: number;
-}
+export declare const value: number;
 ```
 
 </TabItem>

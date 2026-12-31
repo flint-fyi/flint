@@ -10,10 +10,14 @@
 	"include": [".astro/types.d.ts", "*.config.*", "src"],
 	"references": [
 		{ "path": "../browser" },
+		{ "path": "../core" },
 		{ "path": "../expressive-code-ansi-links" },
+		{ "path": "../json" },
+		{ "path": "../jsx" },
 		{ "path": "../node" },
 		{ "path": "../plugin-flint" },
 		{ "path": "../rule-data" },
-		{ "path": "../spelling" }
+		{ "path": "../spelling" },
+		{ "path": "../ts" }
 	]
 }

@@ -7,6 +7,22 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
+/** @type {any} */ (JSON.parse("1"))();
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+			snapshot: `
+/** @type {any} */ (JSON.parse("1"))();
+                   ~~~~~~~~~~~~~~~~~
+                   Unsafe call of \`any\` typed value.
+`,
+		},
+		{
+			code: `
 declare const value: any;
 value();
 `,
@@ -304,26 +320,24 @@ obj.a?.();
 		`Function('return 1');`,
 		{
 			code: `
-const value = import("./module");
+const value = import("./module.js");
 void value;
 `,
 			files: {
 				"module.ts": `export {};`,
 				...createRuleTesterTSConfig({
-					module: "esnext",
 					moduleDetection: "force",
 				}),
 			},
 		},
 		{
 			code: `
-const module = await import("./module");
+const module = await import("./module.js");
 void module;
 `,
 			files: {
 				"module.ts": `export {};`,
 				...createRuleTesterTSConfig({
-					module: "esnext",
 					moduleDetection: "force",
 				}),
 			},
@@ -331,13 +345,12 @@ void module;
 		{
 			code: `
 declare const path: string;
-const value = import("./dynamic-" + path);
+const value = import("./dynamic-.js" + path);
 void value;
 `,
 			files: {
 				"module.ts": `export {};`,
 				...createRuleTesterTSConfig({
-					module: "esnext",
 					moduleDetection: "force",
 				}),
 			},
@@ -351,7 +364,6 @@ void value;
 			files: {
 				"module.ts": `export {};`,
 				...createRuleTesterTSConfig({
-					module: "esnext",
 					moduleDetection: "force",
 				}),
 			},
@@ -393,5 +405,16 @@ interface SafeTemplateTag extends Function {
 declare const tag: SafeTemplateTag;
 tag\`template\`;
 `,
+		{
+			code: `
+/** @type {() => void} */ (JSON.parse("1"))();
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+			}),
+		},
 	],
 });

@@ -179,6 +179,25 @@ if (!!(value ? left : right)) {}
 			code: `
 declare let value: unknown;
 declare let other: unknown;
+if ((!!value || other) && other) {}
+`,
+			output: `
+declare let value: unknown;
+declare let other: unknown;
+if ((value || other) && other) {}
+`,
+			snapshot: `
+declare let value: unknown;
+declare let other: unknown;
+if ((!!value || other) && other) {}
+     ~~~~~~~
+     Casting this value to a boolean is unnecessary in this context.
+`,
+		},
+		{
+			code: `
+declare let value: unknown;
+declare let other: unknown;
 if (Boolean(value && other)) {}
 `,
 			output: `
@@ -236,6 +255,12 @@ if (Boolean(value = other)) {}
 	valid: [
 		`declare let value: unknown;
 if (value) {}`,
+		`declare let value: unknown;
+declare let other: string;
+export const result = !!value || other;`,
+		`declare let value: unknown;
+declare let other: string;
+export const result = other && Boolean(value);`,
 		`declare let condition: unknown;
 while (condition) {}`,
 		`declare let flag: unknown;

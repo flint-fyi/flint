@@ -9,8 +9,9 @@ export function createRuleTesterTSConfig(
 			{
 				compilerOptions: {
 					lib: ["esnext"],
+					module: "nodenext",
 					moduleDetection: "force",
-					moduleResolution: "bundler",
+					moduleResolution: "nodenext",
 					strict: true,
 					target: "esnext",
 					types: [],

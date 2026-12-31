@@ -7,7 +7,6 @@ import {
 } from "@flint.fyi/core";
 
 export function astroCompilerDiagnosticToLanguageReport(
-	fileName: string,
 	source: SourceFileWithLineMap,
 	diagnostic: DiagnosticMessage,
 ): LanguageReport {
@@ -21,6 +20,6 @@ export function astroCompilerDiagnosticToLanguageReport(
 		kind: "syntax",
 		range: { begin, end: begin + diagnostic.location.length },
 		source: "astro",
-		text: `${fileName}:${diagnostic.location.line}:${diagnostic.location.column} - ${diagnostic.text}${diagnostic.hint ? ` (${diagnostic.hint})` : ""}`,
+		text: `${diagnostic.text}${diagnostic.hint ? ` (${diagnostic.hint})` : ""}`,
 	};
 }

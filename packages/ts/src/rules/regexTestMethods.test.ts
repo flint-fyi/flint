@@ -211,6 +211,12 @@ const result = pattern.exec(text);
 declare const pattern: RegExp;
 declare const text: string;
 
+export const match = pattern.exec(text) || undefined;
+`,
+		`
+declare const pattern: RegExp;
+declare const text: string;
+
 pattern.test(text);
 `,
 		`

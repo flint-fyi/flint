@@ -19,6 +19,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 			snapshot: `
 import { type A } from "mod";
@@ -42,6 +43,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 			snapshot: `
 import { type A, type B } from "mod";
@@ -65,6 +67,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 			snapshot: `
 import { type A, type B, type C } from "mod";
@@ -89,6 +92,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		// Mixed type and value imports are allowed
@@ -106,6 +110,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		{
@@ -122,6 +127,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		// Value-only imports
@@ -139,6 +145,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		{
@@ -155,6 +162,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		// Default import with inline types is allowed
@@ -172,6 +180,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		// Side-effect imports
@@ -189,6 +198,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 		// Namespace imports
@@ -206,6 +216,7 @@ export type A = unknown;
 export type B = unknown;
 export type C = unknown;
 `,
+				"node_modules/mod/package.json": "{}",
 			},
 		},
 	],

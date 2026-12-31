@@ -1,6 +1,7 @@
 import { SyntaxKind } from "typescript";
 
 import {
+	addLeadingSemicolonIfNeeded,
 	getTSNodeRange,
 	isGlobalDeclarationOfName,
 	typescriptLanguage,
@@ -54,7 +55,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 			context.report({
 				fix: {
 					range,
-					text: `[${argumentsText}]`,
+					text: addLeadingSemicolonIfNeeded(
+						node,
+						`[${argumentsText}]`,
+						sourceFile,
+					),
 				},
 				message: "preferLiteral",
 				range,

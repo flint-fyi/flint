@@ -98,11 +98,18 @@ const config: KnipConfig = {
 				"@flint.fyi/typescript-language",
 				"zod",
 
+				// The playground loads TypeScript's lib files from it with import.meta.glob
+				"@typescript/old",
+
 				// Knip --strict incorrectly reports it as unused; under investigation.
 				"canvaskit-wasm!",
 
 				// https://github.com/JoshuaKGoldberg/emoji-blast/issues/969
 				"konami-emoji-blast!",
+			],
+			project: [
+				"src/**/*.{astro,mdx,ts,tsx}!",
+				"!src/components/playground/test-utils/*.ts!",
 			],
 		},
 		"packages/spelling": {

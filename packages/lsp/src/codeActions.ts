@@ -34,7 +34,7 @@ export interface CodeActionOptions {
 export function createCodeActions(
 	filePath: string,
 	context: CodeActionContext,
-	reports: FileReport[],
+	reports: readonly FileReport[],
 	options: CodeActionOptions,
 ): CodeAction[] {
 	const reportsByKey = new Map(
@@ -117,7 +117,7 @@ export function createFixAllAction(
 function createAction(
 	diagnostic: Diagnostic,
 	title: string,
-	fileChangesByFilePath: [string, FileChange[] | undefined][],
+	fileChangesByFilePath: [string, readonly FileChange[] | undefined][],
 	options: CodeActionOptions,
 	isPreferred?: true,
 ): CodeAction | undefined {

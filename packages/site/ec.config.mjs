@@ -15,6 +15,9 @@ export default defineEcConfig({
 		pluginAnsiLinks(),
 		ecTwoSlash({
 			twoslashOptions: {
+				// expressive-code-twoslash creates a new twoslasher for every code block.
+				// Sharing this cache lets them reuse one TypeScript environment.
+				cache: new Map(),
 				compilerOptions: {
 					jsx: ts.JsxEmit.ReactJSX,
 					jsxImportSource: "react",

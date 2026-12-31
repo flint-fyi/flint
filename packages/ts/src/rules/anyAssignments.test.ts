@@ -1,8 +1,27 @@
+import { createRuleTesterTSConfig } from "@flint.fyi/typescript-language";
+
 import rule from "./anyAssignments.ts";
 import { ruleTester } from "./ruleTester.ts";
 
 ruleTester.describe(rule, {
 	invalid: [
+		{
+			code: `
+const value = /** @type {any} */ (1);
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+				noUnusedLocals: false,
+			}),
+			snapshot: `
+const value = /** @type {any} */ (1);
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      Unsafe assignment of a value of type \`any\`.
+`,
+		},
 		{
 			code: `
 const value = 1 as any;
@@ -299,5 +318,17 @@ const bar: any = 1;
 const foo: Foo = { bar };
 `,
 		`const [{ [\`x\${1}\`]: x }] = [{ x1: 1 }] as [{ x1: any }];`,
+		{
+			code: `
+const value = /** @type {number} */ (JSON.parse("1"));
+`,
+			fileName: "file.js",
+			files: createRuleTesterTSConfig({
+				allowJs: true,
+				checkJs: true,
+				noEmit: true,
+				noUnusedLocals: false,
+			}),
+		},
 	],
 });

@@ -19,6 +19,9 @@ This rule reports:
 - `.filter()[0]` or `.filter().shift()` or `.filter().at(0)` → prefer `.find()`
 - `.filter().pop()` or `.filter().at(-1)` → prefer `.findLast()`
 
+`.findLast()` was added in ES2023.
+This rule only suggests it when the project's TypeScript [`lib`](https://www.typescriptlang.org/tsconfig/#lib) or [`target`](https://www.typescriptlang.org/tsconfig/#target) settings include its types.
+
 ## Examples
 
 <Tabs>
@@ -81,8 +84,8 @@ This rule is not configurable.
 
 ## When Not To Use It
 
-If you need the full filtered array for other purposes beyond accessing the first element, you can disable this rule.
-However, in most cases where only the first match is needed, `.find()` is the better choice.
+If you intentionally rely on side effects in the `.filter()` callback running for every array element, you may want to disable this rule.
+`.find()` and `.findLast()` stop calling the callback once they find a match, and `.findLast()` visits elements in reverse order.
 
 ## Further Reading
 
