@@ -14,6 +14,7 @@ import peerDependenciesInstallation from "./rules/peerDependenciesInstallation.t
 import peerDependenciesMetaRelationship from "./rules/peerDependenciesMetaRelationship.ts";
 import privatePackageProperties from "./rules/privatePackageProperties.ts";
 import privatePresence from "./rules/privatePresence.ts";
+import propertyAliasStyles from "./rules/propertyAliasStyles.ts";
 import propertyOrder from "./rules/propertyOrder.ts";
 import publishConfigRedundancy from "./rules/publishConfigRedundancy.ts";
 import repositoryDirectoryValidity from "./rules/repositoryDirectoryValidity.ts";
@@ -39,6 +40,7 @@ export const packageJson = createPlugin({
 		peerDependenciesMetaRelationship,
 		privatePackageProperties,
 		privatePresence,
+		propertyAliasStyles,
 		propertyOrder,
 		publishConfigRedundancy,
 		repositoryDirectoryValidity,

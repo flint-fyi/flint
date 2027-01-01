@@ -1,0 +1,116 @@
+---
+description: "Enforces consistent spellings for package.json properties that have aliases."
+title: "propertyAliasStyles"
+topic: "rules"
+---
+
+import { TabItem, Tabs } from "@astrojs/starlight/components";
+import { RuleEquivalents } from "~/components/RuleEquivalents";
+import RuleSummary from "~/components/RuleSummary.astro";
+
+{/* cspell:ignore licence */}
+
+<RuleSummary plugin="package-json" rule="propertyAliasStyles" />
+
+The following `package.json` properties are recognized under two spellings:
+
+| Default spelling     | Alternative spelling  |
+| -------------------- | --------------------- |
+| `bundleDependencies` | `bundledDependencies` |
+| `license`            | `licence`             |
+
+npm's [`normalize-package-data`](https://github.com/npm/normalize-package-data) accepts either spelling, but tools that read `package.json` without that normalization might only look for one.
+
+This rule enforces a single spelling for each property.
+It also reports files that declare both spellings of a property, even if their values match.
+`normalize-package-data` ignores the alternative spelling when both have a value.
+
+If only the non-preferred spelling is present, this rule's fix renames it.
+If both are present, their values might differ, so this rule instead suggests removing the non-preferred one.
+
+## Examples
+
+<Tabs>
+<TabItem label="❌ Incorrect">
+
+```json
+{
+	"licence": "MIT"
+}
+```
+
+```json
+{
+	"bundledDependencies": ["example"]
+}
+```
+
+```json
+{
+	"license": "MIT",
+	"licence": "MIT"
+}
+```
+
+</TabItem>
+<TabItem label="✅ Correct">
+
+```json
+{
+	"license": "MIT"
+}
+```
+
+```json
+{
+	"bundleDependencies": ["example"]
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `prefer`
+
+- Type: `{ bundleDependencies?: "bundleDependencies" | "bundledDependencies"; license?: "license" | "licence" }`
+- Default: `{ bundleDependencies: "bundleDependencies", license: "license" }`
+
+Which spelling to enforce for each aliased property.
+Properties you leave out keep their default spelling.
+
+```ts
+packageJson.rules({
+	propertyAliasStyles: {
+		prefer: {
+			license: "licence",
+		},
+	},
+});
+```
+
+[licensePresence](/rules/package-json/licensepresence/) and [bundleDependenciesPresence](/rules/package-json/bundledependenciespresence/) only recognize the default spellings.
+If you enforce an alternative spelling, disable the corresponding presence rule, because it reports the property as missing.
+
+## When Not to Use It
+
+If your project relies on tools that each read a different spelling of the same property, you might need to declare both and disable this rule.
+
+## Further Reading
+
+- [npm: `package.json` > `bundleDependencies`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#bundledependencies)
+- [npm: `package.json` > `license`](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#license)
+- [`normalize-package-data`](https://github.com/npm/normalize-package-data)
+
+## Related Rules
+
+- [bundleDependenciesPresence](/rules/package-json/bundledependenciespresence/) - Enforces that the `bundleDependencies` property is present.
+- [bundleDependenciesValidity](/rules/package-json/bundledependenciesvalidity/) - Enforces that the `bundleDependencies` property is valid.
+- [licensePresence](/rules/package-json/licensepresence/) - Enforces that the `license` property is present.
+- [licenseValidity](/rules/package-json/licensevalidity/) - Enforces that the `license` property is valid.
+- [propertyOrder](/rules/package-json/propertyorder/) - Enforces that package properties are declared in a consistent order.
+
+## Equivalents in Other Linters
+
+<RuleEquivalents pluginId="package-json" ruleId="propertyAliasStyles" />
