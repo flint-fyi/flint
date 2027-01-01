@@ -50,8 +50,14 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 		const normalizedWatchBasename = normalizedWatchPath.slice(
 			normalizedWatchPath.lastIndexOf("/") + 1,
 		);
+		let disposed = false;
 		let exists = fs.existsSync(normalizedWatchPath);
 		let unwatch: () => void = exists ? watchPresent() : watchMissing();
+
+		function getIdentity(): string | undefined {
+			const stat = fs.statSync(normalizedWatchPath, { throwIfNoEntry: false });
+			return stat && `${stat.dev}:${stat.ino}`;
+		}
 
 		function statAndEmitIfChanged(
 			changedFileName: null | string,
@@ -73,6 +79,7 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 		// fs.watch is more performant than fs.watchFile,
 		// we use it when file exists on disk
 		function watchPresent() {
+			const identity = getIdentity();
 			const watcher = fs
 				.watch(
 					normalizedWatchPath,
@@ -92,43 +99,53 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 						if (unwatched) {
 							return;
 						}
-						// C:/foo is a directory
-						// fs.watch('C:/foo')
-						// C:/foo deleted
-						// fs.watch emits \\?\C:\foo
-						// See https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats
-						if (filename?.startsWith("\\\\?\\")) {
-							filename = filename.slice("\\\\?\\".length);
-						}
-						if (filename === normalizedWatchBasename) {
-							// /foo/bar is a directory
-							// /foo/bar/bar is a file
-							// fs.watch('/foo/bar')
-							// /foo/bar/bar deleted -> filename === bar
-							// /foo/bar deleted -> filename === bar
-							const changedPath = fs
-								.statSync(normalizedWatchPath, { throwIfNoEntry: false })
-								?.isDirectory()
-								? normalizePath(resolve(normalizedWatchPath, filename))
-								: normalizedWatchPath;
+						try {
+							// C:/foo is a directory
+							// fs.watch('C:/foo')
+							// C:/foo deleted
+							// fs.watch emits \\?\C:\foo
+							// See https://learn.microsoft.com/en-us/dotnet/standard/io/file-path-formats
+							if (filename?.startsWith("\\\\?\\")) {
+								filename = filename.slice("\\\\?\\".length);
+							}
+							if (filename === normalizedWatchBasename) {
+								// /foo/bar is a directory
+								// /foo/bar/bar is a file
+								// fs.watch('/foo/bar')
+								// /foo/bar/bar deleted -> filename === bar
+								// /foo/bar deleted -> filename === bar
+								const changedPath = fs
+									.statSync(normalizedWatchPath, { throwIfNoEntry: false })
+									?.isDirectory()
+									? normalizePath(resolve(normalizedWatchPath, filename))
+									: normalizedWatchPath;
 
-							if (statAndEmitIfChanged(changedPath)) {
+								if (statAndEmitIfChanged(changedPath)) {
+									return;
+								}
+							} else if (!fs.existsSync(normalizedWatchPath)) {
+								statAndEmitIfChanged(normalizedWatchPath, false);
+							} else if (
+								statAndEmitIfChanged(
+									filename == null
+										? null
+										: normalizePath(resolve(normalizedWatchPath, filename)),
+								)
+							) {
 								return;
 							}
+							unwatchSelf();
+							if (!disposed) {
+								unwatch = watchMissing();
+							}
+						} finally {
+							// fs.watch stays attached to the original inode on macOS and Linux,
+							// so a file replaced in place needs a new watcher.
+							if (exists && getIdentity() !== identity) {
+								unwatchSelf();
+								resumeWatchPresent();
+							}
 						}
-						if (!fs.existsSync(normalizedWatchPath)) {
-							statAndEmitIfChanged(normalizedWatchPath, false);
-						} else if (
-							statAndEmitIfChanged(
-								filename == null
-									? null
-									: normalizePath(resolve(normalizedWatchPath, filename)),
-							)
-						) {
-							return;
-						}
-						unwatchSelf();
-						unwatch = watchMissing();
 					},
 				)
 				.on("error", () => {
@@ -147,37 +164,41 @@ export function createDiskBackedLinterHost(cwd: string): LinterHost {
 			return unwatchSelf;
 		}
 
-		// fs.watchFile uses polling and therefore is less performant,
-		// we fallback to it when the file doesn't exist on disk
+		// Polling fs.existsSync has no baseline to race with, unlike fs.watchFile,
+		// whose asynchronous initial stat can swallow a creation.
 		function watchMissing() {
-			const listener: fs.StatsListener = (curr, prev) => {
-				if (unwatched) {
+			const timer = setInterval(() => {
+				if (!fs.existsSync(normalizedWatchPath)) {
 					return;
 				}
-				if (curr.mtimeMs === prev.mtimeMs || curr.mtimeMs === 0) {
-					return;
+				clearInterval(timer);
+				if (!exists) {
+					statAndEmitIfChanged(normalizedWatchPath, true);
 				}
-				if (!statAndEmitIfChanged(normalizedWatchPath)) {
-					return;
-				}
-				fs.unwatchFile(normalizedWatchPath, listener);
-				unwatchSelf();
-				unwatch = watchPresent();
+				resumeWatchPresent();
+			}, pollingInterval);
+			return () => {
+				clearInterval(timer);
 			};
-			fs.watchFile(
-				normalizedWatchPath,
-				{ interval: pollingInterval, persistent: true },
-				listener,
-			);
-			let unwatched = false;
-			const unwatchSelf = () => {
-				unwatched = true;
-				fs.unwatchFile(normalizedWatchPath, listener);
-			};
-			return unwatchSelf;
 		}
+
+		function resumeWatchPresent() {
+			if (disposed) {
+				return;
+			}
+			try {
+				unwatch = watchPresent();
+			} catch {
+				if (!fs.existsSync(normalizedWatchPath)) {
+					statAndEmitIfChanged(normalizedWatchPath, false);
+				}
+				unwatch = watchMissing();
+			}
+		}
+
 		return {
 			[Symbol.dispose]() {
+				disposed = true;
 				unwatch();
 			},
 		};
