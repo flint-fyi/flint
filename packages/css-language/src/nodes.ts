@@ -1,4 +1,4 @@
-import type { CssNode } from "css-tree";
+import type { CssNode } from "@eslint/css-tree";
 
 import type { WithExitKeys } from "@flint.fyi/core";
 

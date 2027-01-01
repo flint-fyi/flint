@@ -26,9 +26,8 @@
 		"test": "vitest --config ../../vitest.config.ts --project css-language --passWithNoTests"
 	},
 	"dependencies": {
+		"@eslint/css-tree": "catalog:prod",
 		"@flint.fyi/core": "workspace:^",
-		"@types/css-tree": "catalog:prod",
-		"css-tree": "catalog:prod",
 		"typescript": "catalog:prod"
 	},
 	"devDependencies": {

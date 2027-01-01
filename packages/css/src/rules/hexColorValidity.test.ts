@@ -5,6 +5,24 @@ ruleTester.describe(rule, {
 	invalid: [
 		{
 			code: `
+.card {
+  .title {
+    color: #1;
+  }
+}
+`,
+			snapshot: `
+.card {
+  .title {
+    color: #1;
+           ~~
+           The hex value \`1\` is invalid.
+  }
+}
+`,
+		},
+		{
+			code: `
 div {
   color: #1;
 }
