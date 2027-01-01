@@ -69,7 +69,7 @@ describe(createCodeActions, () => {
 			},
 		);
 
-		expect(actions.map(({ edit }) => edit)).toEqual([
+		expect(actions.slice(0, 2).map(({ edit }) => edit)).toEqual([
 			{
 				documentChanges: [
 					{
@@ -227,9 +227,14 @@ describe(createCodeActions, () => {
 			},
 		};
 
-		expect(actions).toHaveLength(3);
+		expect(actions.map(({ title }) => title)).toEqual([
+			"Fix: Forbidden or unknown word.",
+			"Suggestion: addWordToWords",
+			"Suggestion: replaceWord",
+			"Disable spelling/cspell for this line",
+			"Disable spelling/cspell for the entire file",
+		]);
 		expect(actions[0]?.edit).toEqual(replaceWordEdit);
-		expect(actions[0]?.title).toBe("Fix: Forbidden or unknown word.");
 		expect(actions[1]?.edit).toEqual({
 			changes: {
 				[targetUri]: [
@@ -243,9 +248,7 @@ describe(createCodeActions, () => {
 				],
 			},
 		});
-		expect(actions[1]?.title).toBe("Suggestion: addWordToWords");
 		expect(actions[2]?.edit).toEqual(replaceWordEdit);
-		expect(actions[2]?.title).toBe("Suggestion: replaceWord");
 
 		documents.delete(targetFilePath);
 
@@ -254,7 +257,66 @@ describe(createCodeActions, () => {
 				getDocument: (filePath) => documents.get(filePath),
 				workspaceRoot,
 			}),
-		).toHaveLength(2);
+		).toHaveLength(4);
+	});
+});
+
+describe("disable actions", () => {
+	function createRuleReport(id: string, begin: number): FileReport {
+		return {
+			about: { id },
+			message: { primary: "Example.", secondary: [], suggestions: [] },
+			range: {
+				begin: { column: begin, line: 0, raw: begin },
+				end: { column: begin + 1, line: 0, raw: begin + 1 },
+			},
+		};
+	}
+
+	function createDiagnostic(code: string, begin: number) {
+		return {
+			code,
+			message: "Example.",
+			range: {
+				end: { character: begin + 1, line: 0 },
+				start: { character: begin, line: 0 },
+			},
+			source: "flint",
+		};
+	}
+
+	function createDisableActionTitles(filePath: string) {
+		return createCodeActions(
+			filePath,
+			{
+				diagnostics: [
+					createDiagnostic("plugin/rule", 0),
+					createDiagnostic("plugin/rule", 2),
+					createDiagnostic("commentDirectiveUnused", 4),
+				],
+			},
+			[
+				createRuleReport("plugin/rule", 0),
+				createRuleReport("plugin/rule", 2),
+				createRuleReport("commentDirectiveUnused", 4),
+			],
+			{
+				getDocument: () =>
+					TextDocument.create("file:///file", "plaintext", 0, "a b c;\n"),
+				workspaceRoot: path.resolve("workspace"),
+			},
+		).map(({ title }) => title);
+	}
+
+	it("offers each rule's disable actions once per line and skips directive reports", () => {
+		expect(createDisableActionTitles("file.ts")).toEqual([
+			"Disable plugin/rule for this line",
+			"Disable plugin/rule for the entire file",
+		]);
+	});
+
+	it("offers no disable actions for files without directive comments", () => {
+		expect(createDisableActionTitles("file.json")).toEqual([]);
 	});
 });
 
