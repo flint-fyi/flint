@@ -270,6 +270,40 @@ second();`,
 
 		expect(result).toEqual(expected);
 	});
+
+	it("places reports that are out of source order", () => {
+		const sourceText = "first();\nsecond();";
+
+		expect(
+			createReportSnapshot(sourceText, [
+				createReport(sourceText, 9, 15, "Second issue."),
+				createReport(sourceText, 0, 5, "First issue."),
+			]),
+		).toBe(`first();
+~~~~~
+First issue.
+second();
+~~~~~~
+Second issue.`);
+	});
+
+	it("renders language reports with their code, listing those without a range first", () => {
+		expect(
+			createReportSnapshot("a: 1\nb: ]", [
+				{
+					code: "UNEXPECTED_TOKEN",
+					kind: "syntax",
+					range: { begin: 8, end: 9 },
+					text: "Unexpected token.",
+				},
+				{ kind: "syntax", text: "Could not parse." },
+			]),
+		).toBe(`(no range) Could not parse.
+a: 1
+b: ]
+   ~
+   UNEXPECTED_TOKEN: Unexpected token.`);
+	});
 });
 
 function createReport(

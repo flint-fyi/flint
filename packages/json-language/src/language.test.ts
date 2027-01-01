@@ -2,6 +2,7 @@ import { parse } from "@humanwhocodes/momoa";
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost, RuleCreator } from "@flint.fyi/core";
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
 
 import { jsonLanguage } from "./language.ts";
 
@@ -45,28 +46,31 @@ describe("jsonLanguage", () => {
 		runtime?.addFileVisitors?.(file, {});
 		file.runFileVisitors();
 
-		expect(file.getLanguageReports?.(host)).toEqual([
-			{
-				kind: "syntax",
-				range: { begin: 5, end: 6 },
-				source: "json",
-				text: "Unexpected token Comma found.",
-			},
-		]);
+		const reports = file.getLanguageReports?.(host) ?? [];
+
+		expect(reports).toMatchObject([{ kind: "syntax", source: "json" }]);
+		expect(createReportSnapshot(file.about.sourceText, reports))
+			.toMatchInlineSnapshot(`
+			{"a":,}
+			     ~
+			     Unexpected token Comma found.
+		`);
 		expect(visitor).not.toHaveBeenCalled();
 	});
 
 	it("keeps an end-of-input parse error's range off the next line", () => {
 		const { file, host } = createFile(`{"a":1\n`);
 
-		expect(file.getLanguageReports?.(host)).toEqual([
-			{
-				kind: "syntax",
-				range: { begin: 6, end: 6 },
-				source: "json",
-				text: "Unexpected end of input found.",
-			},
-		]);
+		expect(
+			createReportSnapshot(
+				file.about.sourceText,
+				file.getLanguageReports?.(host) ?? [],
+			),
+		).toMatchInlineSnapshot(`
+			{"a":1
+			      
+			      Unexpected end of input found.
+		`);
 	});
 
 	it("rethrows errors that are not parse errors", () => {
