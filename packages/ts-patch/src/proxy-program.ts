@@ -25,6 +25,10 @@ type ScriptKindProvider = (
 	host: ts.LanguageServiceHost,
 ) => ts.ScriptKind | undefined;
 
+export function getTSExtraSupportedExtensions(): ReadonlySet<string> {
+	return globalTyped._flintExtraSupportedExtensions;
+}
+
 export function setTSExtraSupportedExtensions(
 	extensions: string[],
 ): () => void {

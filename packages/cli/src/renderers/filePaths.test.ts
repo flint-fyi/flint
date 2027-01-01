@@ -99,9 +99,10 @@ describe.each([
 								filePath,
 								{
 									dependencies: new Set(),
+									hash: "",
 									languageReports: [],
+									missingDependencies: new Set(),
 									reports,
-									timestamp: 0,
 								},
 							],
 						]),

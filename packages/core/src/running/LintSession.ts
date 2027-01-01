@@ -2,10 +2,14 @@ import { CachedFactory } from "cached-factory";
 import { debugForFile } from "debug-for-file";
 import { resolve } from "pathe";
 
-import { pathKey, type PromiseOrSync } from "@flint.fyi/utils";
+import { nullThrows, pathKey, type PromiseOrSync } from "@flint.fyi/utils";
 
 import { collectTransitiveDependents } from "../cache/collectTransitiveDependents.ts";
-import type { ValidatedCacheCheckpoint } from "../cache/readFromCache.ts";
+import {
+	getCacheConfigFilePaths,
+	getInstallMarkerPaths,
+	type ValidatedCacheCheckpoint,
+} from "../cache/readFromCache.ts";
 import { applyChangesToFiles } from "../changing/applyChangesToFiles.ts";
 import type { FileCacheStorage } from "../types/cache.ts";
 import type { ProcessedConfigDefinition } from "../types/configs.ts";
@@ -13,6 +17,7 @@ import type { LinterHost } from "../types/host.ts";
 import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
 import type { LintResults } from "../types/linting.ts";
 import type { AnyRule } from "../types/rules.ts";
+import { hashText } from "../utils/hashText.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 import { collectRulesOptionsByFile } from "./collectRulesOptionsByFile.ts";
 import { computeUseDefinitions } from "./computeUseDefinitions.ts";
@@ -97,15 +102,26 @@ export class HostLintSession implements LintSession {
 
 	#cached: Map<string, FileCacheStorage> | undefined;
 	readonly #caseSensitiveFS: boolean;
+	readonly #configFilePath: string;
 	readonly #cwd: string;
 	readonly #dependents = new Map<string, Set<string>>();
 	readonly #filePathsByKey = new Map<string, string>();
 	readonly #globalDependencies = new Set<string>();
 
 	/**
-	 * Keys of the config file and package.json, which every file depends on.
+	 * Keys of the config file, which every file depends on.
 	 */
 	readonly #globalDependencyKeys: Set<string>;
+
+	/**
+	 * Content hashes the last {@link LintSession.lint} call took before linting, by path.
+	 */
+	#hashesBeforeLint = new Map<string, string>();
+
+	/**
+	 * Content hashes of the text the session first read from each dependency that isn't a linted file, by path.
+	 */
+	readonly #hashesRead = new Map<string, string>();
 	readonly #host: LinterHost;
 	readonly #keys = new CachedFactory((filePath: string) =>
 		pathKey(resolve(this.#cwd, filePath), this.#caseSensitiveFS),
@@ -116,6 +132,11 @@ export class HostLintSession implements LintSession {
 	>;
 	readonly #rulesOptionsByFile: Map<AnyRule, Map<string, object>>;
 
+	/**
+	 * Text the session first read from each path that isn't a linted file, by path key.
+	 */
+	readonly #textsRead = new Map<string, string>();
+
 	private constructor(
 		allFilePaths: Set<string>,
 		configFilePath: string,
@@ -124,15 +145,39 @@ export class HostLintSession implements LintSession {
 	) {
 		this.allFilePaths = allFilePaths;
 		this.#caseSensitiveFS = host.isCaseSensitiveFS();
+		this.#configFilePath = configFilePath;
 		this.#cwd = host.getCurrentDirectory();
-		this.#host = host;
+		const recordTextRead = (filePath: string, text: string | undefined) => {
+			const key = this.#key(filePath);
+			if (
+				text !== undefined &&
+				!this.#filePathsByKey.has(key) &&
+				!this.#textsRead.has(key)
+			) {
+				this.#textsRead.set(key, text);
+			}
+			return text;
+		};
+		this.#host = {
+			...host,
+			async readFile(filePathAbsolute) {
+				return recordTextRead(
+					filePathAbsolute,
+					await host.readFile(filePathAbsolute),
+				);
+			},
+			readFileSync(filePathAbsolute) {
+				return recordTextRead(
+					filePathAbsolute,
+					host.readFileSync(filePathAbsolute),
+				);
+			},
+		};
 		this.#rulesOptionsByFile = rulesOptionsByFile;
 		this.#languageFileFactories = new CachedFactory((language: LanguageBase) =>
-			language.createFileFactory(host),
+			language.createFileFactory(this.#host),
 		);
-		this.#globalDependencyKeys = new Set(
-			[configFilePath, "package.json"].map((filePath) => this.#key(filePath)),
-		);
+		this.#globalDependencyKeys = new Set([this.#key(configFilePath)]);
 		for (const filePath of allFilePaths) {
 			this.#filePathsByKey.set(this.#key(filePath), filePath);
 		}
@@ -206,6 +251,8 @@ export class HostLintSession implements LintSession {
 			allFilePaths: new Set(this.allFilePaths),
 			allFileResults: new Map(this.storedResults),
 			cached: this.#cached && new Map(this.#cached),
+			// Hashes from before linting take precedence, so a file changed during linting differs from its stored hash.
+			hashes: new Map([...this.#hashesRead, ...this.#hashesBeforeLint]),
 			ruleCount: this.ruleCount,
 		};
 	}
@@ -226,6 +273,12 @@ export class HostLintSession implements LintSession {
 		checkpoint,
 		...options
 	}: LintSessionLintAllOptions = {}): Promise<LintResults> {
+		this.#hashesBeforeLint =
+			checkpoint?.hashes ??
+			(await this.#host.hashFiles([
+				...getCacheConfigFilePaths(this.#configFilePath),
+				...getInstallMarkerPaths(this.#host),
+			]));
 		if (checkpoint) {
 			this.#restoreCachedResults(checkpoint.files);
 			await this.lintChangedFiles(checkpoint.changedFilePaths, options);
@@ -278,12 +331,10 @@ export class HostLintSession implements LintSession {
 		filePaths: Iterable<string>,
 		options?: LintSessionLintOptions,
 	): Promise<Map<string, FinalizedFileResults>> {
-		const timestamp = Date.now();
 		const filePathsToLint = this.#resolveFilePaths(filePaths);
 		if (!filePathsToLint.size) {
 			return new Map();
 		}
-
 		const languageFilesByFilePath = collectLanguageFilesByFilePath(
 			this.#rulesOptionsByFile,
 			this.#host,
@@ -304,21 +355,40 @@ export class HostLintSession implements LintSession {
 			this.#rulesOptionsByFile,
 			this.#host,
 		);
+		const hashes = new Map(
+			await Promise.all(
+				Array.from(
+					languageFilesByFilePath,
+					async ([filePath, languageAndFiles]) =>
+						[
+							filePath,
+							await hashText(
+								nullThrows(languageAndFiles[0], "Language file exists").file
+									.about.sourceText,
+							),
+						] as const,
+				),
+			),
+		);
 		const filesResults = new Map<string, FinalizedFileResults>();
 
 		for (const [filePath, languageAndFiles] of languageFilesByFilePath) {
-			const fileResults = finalizeFileResults(
-				filePath,
-				languageAndFiles,
-				reportsByFilePath.get(filePath),
-				this.#host,
-				timestamp,
-				options?.skipLanguageReports,
-			);
+			const fileResults = {
+				...finalizeFileResults(
+					filePath,
+					languageAndFiles,
+					reportsByFilePath.get(filePath),
+					this.#host,
+					options?.skipLanguageReports,
+				),
+				hash: nullThrows(hashes.get(filePath), "File hash exists"),
+			};
 
 			filesResults.set(filePath, fileResults);
 			this.#storeResults(filePath, fileResults);
 		}
+
+		await this.#hashTextsRead(filesResults.values());
 
 		return filesResults;
 	}
@@ -359,6 +429,29 @@ export class HostLintSession implements LintSession {
 		return affected;
 	}
 
+	/**
+	 * Hashes the text the session first read from the results' dependencies,
+	 * for dependencies it read that aren't linted files.
+	 */
+	async #hashTextsRead(
+		filesResults: Iterable<FinalizedFileResults>,
+	): Promise<void> {
+		const dependencies = new Set<string>();
+		for (const fileResults of filesResults) {
+			for (const dependency of fileResults.dependencies) {
+				dependencies.add(dependency);
+			}
+		}
+		await Promise.all(
+			Array.from(dependencies, async (dependency) => {
+				const text = this.#textsRead.get(this.#key(dependency));
+				if (text !== undefined && !this.#hashesRead.has(dependency)) {
+					this.#hashesRead.set(dependency, await hashText(text));
+				}
+			}),
+		);
+	}
+
 	#key(filePath: string): string {
 		return this.#keys.get(filePath);
 	}
@@ -388,10 +481,15 @@ export class HostLintSession implements LintSession {
 				dependencies: new Set(
 					result.dependencies?.map((dependency) => this.#key(dependency)),
 				),
+				hash: result.hash,
 				isGlobalDependency: result.isGlobalDependency ?? false,
 				languageReports: result.languageReports ?? [],
+				missingDependencies: new Set(
+					result.missingDependencies?.map((dependency) =>
+						this.#key(dependency),
+					),
+				),
 				reports: result.reports ?? [],
-				timestamp: result.timestamp,
 			});
 			this.#cached.set(filePath, result);
 		}
@@ -399,7 +497,10 @@ export class HostLintSession implements LintSession {
 
 	#storeResults(filePath: string, result: FinalizedFileResults): void {
 		const previous = this.storedResults.get(filePath);
-		for (const dependency of previous?.dependencies ?? []) {
+		for (const dependency of [
+			...(previous?.dependencies ?? []),
+			...(previous?.missingDependencies ?? []),
+		]) {
 			const dependents = this.#dependents.get(dependency);
 			if (dependents?.delete(filePath) && !dependents.size) {
 				this.#dependents.delete(dependency);
@@ -412,7 +513,10 @@ export class HostLintSession implements LintSession {
 		} else {
 			this.#globalDependencies.delete(this.#key(filePath));
 		}
-		for (const dependency of result.dependencies) {
+		for (const dependency of [
+			...result.dependencies,
+			...result.missingDependencies,
+		]) {
 			let dependents = this.#dependents.get(dependency);
 			if (!dependents) {
 				dependents = new Set();
