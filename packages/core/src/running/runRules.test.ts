@@ -186,7 +186,7 @@ describe(runRules, () => {
 		]);
 
 		const reportsByFilePath = await runRules(
-			languageFilesByFilePath,
+			[languageFilesByFilePath],
 			rulesOptionsByFile,
 			host,
 		);
@@ -233,7 +233,7 @@ describe(runRules, () => {
 		] as const) {
 			currentFile.about.sourceText = sourceText;
 			const reports = await runRules(
-				new Map([["/file.ts", [{ file: currentFile, language }]]]),
+				[new Map([["/file.ts", [{ file: currentFile, language }]]])],
 				new Map([[rule, new Map([["/file.ts", {}]])]]),
 				host,
 			);
@@ -241,6 +241,78 @@ describe(runRules, () => {
 			expect(reports.get("/file.ts").map((report) => report.range)).toEqual([
 				{ begin: { ...begin, raw: 3 }, end: { ...end, raw: 6 } },
 			]);
+		}
+	});
+
+	it("sets up and tears down each rule once across file groups", async () => {
+		const events: string[] = [];
+		const language = createLanguage<{ Node: string }, { marker: string }>({
+			about: { name: "test" },
+			createFileFactory: createMarkerFileFactory(),
+		});
+		const filePaths = ["/first.ts", "/second.ts"];
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "crossFile" },
+			messages,
+			setup(context) {
+				events.push("setup");
+				const markers: string[] = [];
+				const reportOnEveryFile = (begin: number) => {
+					for (const filePath of filePaths) {
+						context.report({
+							filePath,
+							message: "message",
+							range: { begin, end: begin },
+						});
+					}
+				};
+				reportOnEveryFile(1);
+
+				return {
+					teardown() {
+						events.push(`teardown ${markers.join(",")}`);
+						reportOnEveryFile(3);
+						return;
+					},
+					visitors: {
+						Node(_node, { marker }) {
+							events.push(`visit ${marker}`);
+							markers.push(marker);
+							reportOnEveryFile(marker === "/first.ts" ? 2 : 0);
+						},
+					},
+				};
+			},
+		});
+		function* createGroups() {
+			for (const filePath of filePaths) {
+				events.push(`create ${filePath}`);
+				const file = createFile(language, filePath, filePath);
+				yield new Map([[filePath, [{ file, language }]]]);
+				events.push(`release ${filePath}`);
+			}
+		}
+
+		const reportsByFilePath = await runRules(
+			createGroups(),
+			new Map([[rule, new Map(filePaths.map((filePath) => [filePath, {}]))]]),
+			host,
+		);
+
+		expect(events).toEqual([
+			"setup",
+			"create /first.ts",
+			"visit /first.ts",
+			"release /first.ts",
+			"create /second.ts",
+			"visit /second.ts",
+			"release /second.ts",
+			"teardown /first.ts,/second.ts",
+		]);
+		for (const filePath of filePaths) {
+			expect(
+				reportsByFilePath.get(filePath).map((report) => report.range.begin.raw),
+			).toEqual([1, 2, 0, 3]);
 		}
 	});
 
@@ -258,8 +330,27 @@ describe(runRules, () => {
 		});
 
 		await expect(
-			runRules(new Map(), new Map([[rule, new Map()]]), host),
+			runRules([], new Map([[rule, new Map()]]), host),
 		).rejects.toThrow('Rule "missingFile" reported on file "undefined"');
+	});
+
+	it("throws when setup reports on a file outside the lint run", async () => {
+		const language = createStubLanguage();
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "unknownFile" },
+			messages,
+			setup(context) {
+				context.report({
+					filePath: "/unknown.ts",
+					message: "message",
+					range: { begin: 0, end: 0 },
+				});
+			},
+		});
+
+		await expect(
+			runRules([], new Map([[rule, new Map()]]), host),
+		).rejects.toThrow('Rule "unknownFile" reported on file "/unknown.ts"');
 	});
 
 	it("throws when teardown reports on a file outside the lint run", async () => {
@@ -282,7 +373,7 @@ describe(runRules, () => {
 		});
 
 		await expect(
-			runRules(new Map(), new Map([[rule, new Map()]]), host),
+			runRules([], new Map([[rule, new Map()]]), host),
 		).rejects.toThrow('Rule "unknownFile" reported on file "/unknown.ts"');
 	});
 });

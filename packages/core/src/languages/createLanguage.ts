@@ -143,6 +143,9 @@ export function createLanguage<
 
 	const language: Language<AstNodesByName, FileServices> = {
 		about: languageDefinition.about,
+		...(languageDefinition.groupFilePaths && {
+			groupFilePaths: languageDefinition.groupFilePaths,
+		}),
 		...(languageDefinition.orderFilePaths && {
 			orderFilePaths: languageDefinition.orderFilePaths,
 		}),

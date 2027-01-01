@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { createVFSLinterHost, type VFSLinterHost } from "@flint.fyi/core";
 
-import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
+import { groupTypeScriptFilePaths } from "./groupTypeScriptFilePaths.ts";
 
-describe(orderTypeScriptFilePaths, () => {
-	it("orders files by referenced alternate configs", () => {
+describe(groupTypeScriptFilePaths, () => {
+	it("groups files by config with referenced configs first", () => {
 		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/repo" });
 		upsertJson(host, "/repo/packages/example/tsconfig.json", {
 			files: [],
@@ -18,23 +18,31 @@ describe(orderTypeScriptFilePaths, () => {
 			files: ["src/index.ts"],
 		});
 		upsertJson(host, "/repo/packages/example/tsconfig.test.json", {
-			files: ["src/index.test.ts"],
+			files: ["src/index.test.ts", "src/other.test.ts"],
 			references: [{ path: "./tsconfig.src.json" }],
 		});
 		host.vfsUpsertFile("/repo/packages/example/src/index.ts", "");
 		host.vfsUpsertFile("/repo/packages/example/src/index.test.ts", "");
+		host.vfsUpsertFile("/repo/packages/example/src/other.test.ts", "");
+		host.vfsUpsertFile("/repo/script.ts", "");
 
-		const ordered = orderTypeScriptFilePaths(
+		const groups = groupTypeScriptFilePaths(
 			[
+				"/repo/script.ts",
+				"/repo/packages/example/src/other.test.ts",
 				"/repo/packages/example/src/index.test.ts",
 				"/repo/packages/example/src/index.ts",
 			],
 			host,
 		);
 
-		expect(ordered).toEqual([
-			"/repo/packages/example/src/index.ts",
-			"/repo/packages/example/src/index.test.ts",
+		expect(groups).toEqual([
+			["/repo/packages/example/src/index.ts"],
+			[
+				"/repo/packages/example/src/index.test.ts",
+				"/repo/packages/example/src/other.test.ts",
+			],
+			["/repo/script.ts"],
 		]);
 	});
 });

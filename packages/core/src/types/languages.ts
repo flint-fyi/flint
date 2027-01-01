@@ -65,7 +65,7 @@ export interface LanguageAbout {
  */
 export interface LanguageBase extends Pick<
 	LanguageDefinition<unknown, object>,
-	"about" | "orderFilePaths"
+	"about" | "groupFilePaths" | "orderFilePaths"
 > {
 	createFileFactory(host: LinterHost): LanguageFileFactory;
 }
@@ -100,6 +100,16 @@ export interface LanguageDefinition<
 	createFileFactory(
 		host: LinterHost,
 	): LanguageFileFactoryDefinition<AstNodesByName, FileServices>;
+
+	/**
+	 * Splits file paths into ordered groups, such as one per TypeScript project.
+	 * Each group's files are created, linted, and disposed before the next group's are created,
+	 * so a language can release what a group's files shared.
+	 */
+	groupFilePaths?: (
+		filePaths: readonly string[],
+		host: LinterHost,
+	) => string[][];
 	orderFilePaths?: (filePaths: readonly string[], host: LinterHost) => string[];
 }
 

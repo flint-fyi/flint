@@ -119,24 +119,48 @@ describe(HostLintSession, () => {
 		]);
 	});
 
-	it("orders file creation through the language", async () => {
-		const orderedCreatedFilePaths: string[] = [];
-		const orderFilePaths = vi.fn((filePaths: readonly string[]) =>
-			filePaths.toReversed(),
-		);
+	it("disposes each group's files before creating the next group's", async () => {
+		const events: string[] = [];
+		const groupFilePaths = vi.fn((filePaths: readonly string[]) => [
+			filePaths.slice(1).toReversed(),
+			filePaths.slice(0, 1),
+		]);
 		const { configDefinition, host, root } = await createTestProject({
-			orderedCreatedFilePaths,
-			orderFilePaths,
+			fileDispose: (filePath) => {
+				events.push(`dispose ${path.basename(filePath)}`);
+			},
+			groupFilePaths,
+			onCreateFile: (filePath) => {
+				events.push(`create ${path.basename(filePath)}`);
+			},
 		});
 		using session = await HostLintSession.create(configDefinition, host);
 		const aPath = path.posix.join(root, "a.txt");
 		const bPath = path.posix.join(root, "b.txt");
 		const cPath = path.posix.join(root, "c.txt");
 
-		await session.lintFiles([aPath, bPath, cPath]);
+		const results = await session.lintFiles([aPath, bPath, cPath]);
 
-		expect(orderFilePaths).toHaveBeenCalledWith([aPath, bPath, cPath], host);
-		expect(orderedCreatedFilePaths).toEqual([cPath, bPath, aPath]);
+		expect(groupFilePaths).toHaveBeenCalledWith([aPath, bPath, cPath], host);
+		expect(events).toEqual([
+			"create c.txt",
+			"create b.txt",
+			"dispose b.txt",
+			"dispose c.txt",
+			"create a.txt",
+			"dispose a.txt",
+		]);
+		for (const [filePath, text] of [
+			[aPath, "a1"],
+			[bPath, "b1"],
+			[cPath, "c1"],
+		] as const) {
+			expect(results.get(filePath)).toMatchObject({
+				languageReports: [{ text }],
+				reports: [{ about: { id: "test/test" } }],
+				sourceText: text,
+			});
+		}
 	});
 
 	it("lints transitive dependents through multi-hop dependency chains", async () => {
@@ -409,15 +433,15 @@ describe(HostLintSession, () => {
 async function createTestProject({
 	factoryDispose,
 	fileDispose,
+	groupFilePaths,
 	invalidatingFileNames,
-	orderedCreatedFilePaths,
-	orderFilePaths,
+	onCreateFile,
 }: {
 	factoryDispose?: () => void;
-	fileDispose?: () => void;
+	fileDispose?: (filePath: string) => void;
+	groupFilePaths?: (filePaths: readonly string[]) => string[][];
 	invalidatingFileNames?: Set<string>;
-	orderedCreatedFilePaths?: string[];
-	orderFilePaths?: (filePaths: readonly string[]) => string[];
+	onCreateFile?: (filePath: string) => void;
 } = {}) {
 	const root = normalizePath(
 		await mkdtemp(path.join(os.tmpdir(), "flint-lint-session-")),
@@ -433,9 +457,13 @@ async function createTestProject({
 	const createFileFactory = vi.fn(() => ({
 		...(factoryDispose && { [Symbol.dispose]: factoryDispose }),
 		createFile(data: FileAboutData) {
-			orderedCreatedFilePaths?.push(data.filePath);
+			onCreateFile?.(data.filePath);
 			return {
-				...(fileDispose && { [Symbol.dispose]: fileDispose }),
+				...(fileDispose && {
+					[Symbol.dispose]: () => {
+						fileDispose(data.filePath);
+					},
+				}),
 				about: data,
 				getFileCacheImpacts: () => ({
 					dependencies: dependenciesByFilePath.get(data.filePath) ?? [],
@@ -463,7 +491,7 @@ async function createTestProject({
 	const language = createLanguage<TestNodes, TestServices>({
 		about: { name: "Test" },
 		createFileFactory,
-		...(orderFilePaths && { orderFilePaths }),
+		...(groupFilePaths && { groupFilePaths }),
 	});
 
 	const ruleCreator = new RuleCreator({

@@ -23,6 +23,7 @@ import {
 	type FileAboutData,
 	type FileReport,
 	type Language,
+	type LanguageFileBase,
 	type LanguageFileCacheImpacts,
 	type LanguageReports,
 	type NormalizedReportRangeObject,
@@ -89,11 +90,7 @@ export interface VolarBasedLanguageCreateFileContext {
 }
 
 type ProxiedTSProgram = Program & {
-	[stateSymbol]?:
-		| undefined
-		| {
-				volarLanguage: VolarCoreLanguage<string>;
-		  };
+	[stateSymbol]?: undefined | VolarProgramState;
 };
 
 type VolarBasedLanguageCreateFile<FileServices extends object> = (
@@ -118,9 +115,15 @@ type VolarLanguagePluginWithCreateFile = VolarLanguagePlugin & {
 		  };
 };
 
+interface VolarProgramState {
+	createProgram: typeof ts.createProgram;
+	initializers: number;
+	volarLanguage: VolarCoreLanguage<string>;
+}
+
 /**
  * The Volar.js language of the program being created.
- * Each program creation sets it to the language an earlier creation set up for the same project,
+ * Each program creation sets it to the language of the project's previous program,
  * and `proxyCreateProgram`'s `setup` sets it when that project gets a new language.
  * It's cleared once that program creation returns or throws.
  */
@@ -216,43 +219,35 @@ function reuseVirtualCodesOfUnchangedText(
 }
 
 /**
- * Volar.js's proxied `createProgram` for each original `createProgram`.
- * `proxyCreateProgram` keeps each project's language and parsed source files between program creations,
- * so creating it once lets rebuilds reuse virtual code for files that didn't change.
+ * Gives each project its own Volar.js proxied `createProgram`, kept on the project's latest program.
+ * `proxyCreateProgram` keeps a project's language and parsed source files between program creations,
+ * so reusing it lets rebuilds reuse virtual code for files that didn't change.
+ * Only the program refers to it, so that it's released along with the project.
  * It's created again when another language registers, so its languages include every plugin.
  */
-const volarCreatePrograms = new WeakMap<
-	typeof ts.createProgram,
-	{ createProgram: typeof ts.createProgram; initializers: number }
->();
+setTSProgramCreationProxy(
+	(ts, createProgram) =>
+		new Proxy(createProgram, {
+			apply(_target, thisArg, [options]: [CreateProgramOptions]) {
+				const previous = (options.oldProgram as ProxiedTSProgram | undefined)?.[
+					stateSymbol
+				];
+				const volarCreateProgram =
+					previous?.initializers === pluginInitializers.size
+						? previous.createProgram
+						: createVolarCreateProgram(ts, createProgram);
 
-setTSProgramCreationProxy((ts, createProgram) => {
-	const existing = volarCreatePrograms.get(createProgram);
-	if (existing?.initializers === pluginInitializers.size) {
-		return existing.createProgram;
-	}
-
-	const volarCreateProgram = createVolarCreateProgram(ts, createProgram);
-	volarCreatePrograms.set(createProgram, {
-		createProgram: volarCreateProgram,
-		initializers: pluginInitializers.size,
-	});
-	return volarCreateProgram;
-});
+				return Reflect.apply(volarCreateProgram, thisArg, [options]) as Program;
+			},
+		}),
+);
 
 function createVolarCreateProgram(
 	typescript: typeof ts,
 	createProgram: typeof ts.createProgram,
 ): typeof ts.createProgram {
-	// Keyed the same way as proxyCreateProgram's states, which each own one language.
-	const volarLanguages = new Map<
-		string | undefined,
-		VolarCoreLanguage<string>
-	>();
-	const getStateKey = (options: CreateProgramOptions): string | undefined =>
-		typeof options.options.configFilePath === "string"
-			? options.host?.getCanonicalFileName(options.options.configFilePath)
-			: undefined;
+	const initializers = pluginInitializers.size;
+	let volarLanguage: undefined | VolarCoreLanguage<string>;
 
 	const createProgramProxy = new Proxy(createProgram, {
 		apply(target, thisArg, [options]: [CreateProgramOptions]) {
@@ -318,18 +313,17 @@ function createVolarCreateProgram(
 			return {
 				languagePlugins,
 				setup: (language) => {
-					volarLanguages.set(getStateKey(options), language);
+					volarLanguage = language;
 					activeVolarLanguage = language;
 				},
 			};
 		},
 	);
 
-	return new Proxy(proxied, {
+	const volarCreateProgram = new Proxy(proxied, {
 		apply(target, thisArg, [options]: [CreateProgramOptions]) {
-			const stateKey = getStateKey(options);
 			// proxyCreateProgram calls setup before reading any file when it creates a new language.
-			activeVolarLanguage = volarLanguages.get(stateKey);
+			activeVolarLanguage = volarLanguage;
 
 			let program: ProxiedTSProgram;
 			try {
@@ -339,8 +333,10 @@ function createVolarCreateProgram(
 			}
 
 			program[stateSymbol] ??= {
+				createProgram: volarCreateProgram,
+				initializers,
 				volarLanguage: nullThrows(
-					volarLanguages.get(stateKey),
+					volarLanguage,
 					"Expected proxyCreateProgram to set up a Volar.js language",
 				),
 			};
@@ -348,6 +344,8 @@ function createVolarCreateProgram(
 			return program;
 		},
 	});
+
+	return volarCreateProgram;
 }
 
 setVolarCreateFile((data, program, sourceFile) => {
@@ -509,22 +507,7 @@ setVolarCreateFile((data, program, sourceFile) => {
 			...data,
 			sourceText,
 		},
-		adjustReportRange(range, kind) {
-			if (range.begin < 0) {
-				return {
-					begin: -range.begin,
-					end: range.end,
-				};
-			}
-			const translated = translateRange(map, range.begin, range.end);
-			if (translated || kind !== "report") {
-				return translated;
-			}
-			const reportRange = getReportRange?.(range);
-			return reportRange
-				? translateRange(map, reportRange.begin, reportRange.end)
-				: null;
-		},
+		adjustReportRange: createReportRangeAdjuster(map, getReportRange),
 		directives: collected.directives,
 		getLanguageReports(host) {
 			const currentDirectory = host.getCurrentDirectory();
@@ -604,6 +587,33 @@ export function reportSourceCode<T extends string>(
 			})
 			.filter((s) => s != null),
 	});
+}
+
+/**
+ * Keep the mapper outside the file's closure so late reports don't retain the program.
+ */
+function createReportRangeAdjuster(
+	map: VolarMapper,
+	getReportRange:
+		| ((range: CharacterReportRange) => CharacterReportRange | undefined)
+		| undefined,
+): NonNullable<LanguageFileBase["adjustReportRange"]> {
+	return (range, kind) => {
+		if (range.begin < 0) {
+			return {
+				begin: -range.begin,
+				end: range.end,
+			};
+		}
+		const translated = translateRange(map, range.begin, range.end);
+		if (translated || kind !== "report") {
+			return translated;
+		}
+		const reportRange = getReportRange?.(range);
+		return reportRange
+			? translateRange(map, reportRange.begin, reportRange.end)
+			: null;
+	};
 }
 function sourceCodeRange(range: CharacterReportRange): CharacterReportRange {
 	return {

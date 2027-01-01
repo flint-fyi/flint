@@ -13,14 +13,18 @@ import type { LinterHost } from "../types/host.ts";
 import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
 import type { LintResults } from "../types/linting.ts";
 import type { AnyRule } from "../types/rules.ts";
+import { collectFilePathGroups } from "./collectFilePathGroups.ts";
 import { collectLanguageFilesByFilePath } from "./collectLanguageFilesByFilePath.ts";
 import { collectRulesOptionsByFile } from "./collectRulesOptionsByFile.ts";
 import { computeUseDefinitions } from "./computeUseDefinitions.ts";
 import {
+	collectLanguageFileResults,
 	finalizeFileResults,
 	type FinalizedFileResults,
+	type LanguageFileResults,
 } from "./finalizeFileResults.ts";
 import { runRules } from "./runRules.ts";
+import type { LanguageAndFile } from "./types.ts";
 
 const log = debugForFile(import.meta.url);
 
@@ -284,36 +288,23 @@ export class HostLintSession implements LintSession {
 			return new Map();
 		}
 
-		const languageFilesByFilePath = collectLanguageFilesByFilePath(
-			this.#rulesOptionsByFile,
-			this.#host,
-			filePathsToLint,
-			this.#languageFileFactories,
-		);
-
-		using files = new DisposableStack();
-
-		for (const languageAndFiles of languageFilesByFilePath.values()) {
-			for (const { file } of languageAndFiles) {
-				files.use(file);
-			}
-		}
-
+		const languageResultsByFilePath = new Map<string, LanguageFileResults>();
 		const reportsByFilePath = await runRules(
-			languageFilesByFilePath,
+			this.#createLanguageFileGroups(
+				filePathsToLint,
+				languageResultsByFilePath,
+				options,
+			),
 			this.#rulesOptionsByFile,
 			this.#host,
 		);
 		const filesResults = new Map<string, FinalizedFileResults>();
 
-		for (const [filePath, languageAndFiles] of languageFilesByFilePath) {
+		for (const [filePath, languageResults] of languageResultsByFilePath) {
 			const fileResults = finalizeFileResults(
-				filePath,
-				languageAndFiles,
+				languageResults,
 				reportsByFilePath.get(filePath),
-				this.#host,
 				timestamp,
-				options?.skipLanguageReports,
 			);
 
 			filesResults.set(filePath, fileResults);
@@ -326,6 +317,45 @@ export class HostLintSession implements LintSession {
 	[Symbol.dispose](): void {
 		for (const [, fileFactory] of this.#languageFileFactories.entries()) {
 			fileFactory[Symbol.dispose]?.();
+		}
+	}
+
+	/**
+	 * Creates one group of files at a time, such as a TypeScript project's.
+	 * Once a group has been linted, collects its language results and disposes its files,
+	 * so that only one group's files are in memory.
+	 */
+	*#createLanguageFileGroups(
+		filePaths: ReadonlySet<string>,
+		languageResultsByFilePath: Map<string, LanguageFileResults>,
+		options: LintSessionLintOptions | undefined,
+	): Generator<ReadonlyMap<string, LanguageAndFile[]>, void> {
+		for (const filePathGroup of collectFilePathGroups(
+			this.#rulesOptionsByFile,
+			this.#host,
+			filePaths,
+		)) {
+			using files = new DisposableStack();
+			const languageFilesByFilePath = collectLanguageFilesByFilePath(
+				filePathGroup,
+				this.#host,
+				this.#languageFileFactories,
+				files,
+			);
+
+			yield languageFilesByFilePath;
+
+			for (const [filePath, languageAndFiles] of languageFilesByFilePath) {
+				languageResultsByFilePath.set(
+					filePath,
+					collectLanguageFileResults(
+						filePath,
+						languageAndFiles,
+						this.#host,
+						options?.skipLanguageReports,
+					),
+				);
+			}
 		}
 	}
 
