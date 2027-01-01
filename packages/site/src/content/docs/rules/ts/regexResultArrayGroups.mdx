@@ -14,6 +14,7 @@ When a regular expression has named capturing groups, accessing the matched valu
 Numeric indices are fragile because they can break if the regex pattern is modified (e.g., adding a new capturing group before the one you're accessing).
 
 This rule reports indexed access on regex result arrays when the index corresponds to a named capturing group.
+When a variable holding the result is assigned more than once, the rule reports an index only if every assigned result has the same group name at that index.
 Its fix replaces the indexed access with `.groups!.name`.
 TypeScript types `groups` as possibly `undefined`, but a match from a regular expression with named capturing groups always has a `groups` object, so the non-null assertion keeps the value's type and runtime behavior the same as the indexed access.
 JavaScript has no non-null assertion, and TypeScript reports `.groups.name` as possibly `undefined` when it checks JavaScript files.
