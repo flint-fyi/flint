@@ -8,6 +8,34 @@ import { typescriptLanguage } from "@flint.fyi/typescript-language";
 const filePathAbsolute = "/root/a.vue";
 
 describe("vueLanguage", () => {
+	it("keeps same-named files in one project when Vue files are included first", () => {
+		const sourceText = `<script setup lang="ts">
+const count: number = label;
+</script>`;
+		const vfs = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		vfs.vfsUpsertFile(
+			"/root/tsconfig.json",
+			JSON.stringify({ include: ["**/*.vue", "**/*.ts"] }),
+		);
+		vfs.vfsUpsertFile("/root/a.ts", "declare const label: string;");
+		vfs.vfsUpsertFile(filePathAbsolute, sourceText);
+		using file = typescriptLanguage
+			.createFileFactory({
+				...vfs,
+				watchDirectorySync: () => ({ [Symbol.dispose]: vi.fn() }),
+				watchFileSync: () => ({ [Symbol.dispose]: vi.fn() }),
+			})
+			.createFile({
+				filePath: filePathAbsolute,
+				filePathAbsolute,
+				sourceText,
+			});
+
+		expect(file.getLanguageReports?.(vfs)).toContainEqual(
+			expect.objectContaining({ code: "TS2322", kind: "semantic" }),
+		);
+	});
+
 	it("marks parse diagnostics as syntax reports and others as semantic reports", () => {
 		const sourceText = `<script setup lang="ts">
 const a: string = 1;

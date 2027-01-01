@@ -96,11 +96,13 @@ function _createProgram(`,
 
 	return source;
 
+	// TypeScript drops all but one of the same-named files in an extension group,
+	// so each extra extension gets its own group.
 	function injectExtraSupportedExtensions(variable: string) {
 		injectDynamicProxy(
 			variable,
 			(initializer) =>
-				`${initializer}.map((group, i) => (i === 0 && group.push(..._flintGetExtraSupportedExtensions()), group))`,
+				`[...${initializer}, ..._flintGetExtraSupportedExtensions().map((extension) => [extension])]`,
 		);
 	}
 
