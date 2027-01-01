@@ -1,4 +1,4 @@
-import { parse, walk, type CssNode } from "css-tree";
+import { parse, walk, type CssNode } from "@eslint/css-tree";
 
 import {
 	createLanguage,

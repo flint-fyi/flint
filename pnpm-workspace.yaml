@@ -102,11 +102,11 @@ catalogs:
     "@astrojs/ts-plugin": ^1.10.7
     "@cspell/url": ^10.0.0
     "@eslint-community/regexpp": ^4.12.2
+    "@eslint/css-tree": ^4.1.5
     "@humanwhocodes/momoa": ^3.3.10
     "@jridgewell/sourcemap-codec": ^1.5.5
     "@shikijs/cli": ^4.0.0
     "@standard-schema/spec": ^1.1.0
-    "@types/css-tree": 3.2.0
     "@types/mdast": ^4.0.4
     "@types/unist": ^3.0.3
     "@typescript-eslint/project-service": ^8.53.0
@@ -118,7 +118,6 @@ catalogs:
     change-case: ^5.4.4
     cli-cursor: ^5.0.0
     cspell-lib: ^10.0.0
-    css-tree: ^3.2.1
     debounce: ^4.0.0
     debug-for-file: ^0.5.0
     detect-indent: ^8.0.0

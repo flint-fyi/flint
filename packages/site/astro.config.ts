@@ -259,7 +259,7 @@ export default defineConfig({
 		resolve: {
 			alias: {
 				// https://github.com/csstree/csstree/issues/314#issuecomment-3794237969
-				"css-tree": "css-tree/dist/csstree.esm",
+				"@eslint/css-tree": "@eslint/css-tree/dist/csstree.esm",
 			},
 			conditions: ["node", "import", "default", "browser"],
 		},

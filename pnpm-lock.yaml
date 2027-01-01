@@ -482,6 +482,9 @@ catalogs:
     '@eslint-community/regexpp':
       specifier: ^4.12.2
       version: 4.12.4
+    '@eslint/css-tree':
+      specifier: ^4.1.5
+      version: 4.1.5
     '@humanwhocodes/momoa':
       specifier: ^3.3.10
       version: 3.3.16
@@ -494,9 +497,6 @@ catalogs:
     '@standard-schema/spec':
       specifier: ^1.1.0
       version: 1.1.0
-    '@types/css-tree':
-      specifier: 3.2.0
-      version: 3.2.0
     '@types/mdast':
       specifier: ^4.0.4
       version: 4.0.4
@@ -530,9 +530,6 @@ catalogs:
     cspell-lib:
       specifier: ^10.0.0
       version: 10.7.0
-    css-tree:
-      specifier: ^3.2.1
-      version: 3.2.1
     debounce:
       specifier: ^4.0.0
       version: 4.0.0
@@ -1171,15 +1168,12 @@ importers:
 
   packages/css-language:
     dependencies:
+      '@eslint/css-tree':
+        specifier: catalog:prod
+        version: 4.1.5
       '@flint.fyi/core':
         specifier: workspace:^
         version: link:../core
-      '@types/css-tree':
-        specifier: catalog:prod
-        version: 3.2.0
-      css-tree:
-        specifier: catalog:prod
-        version: 3.2.1
       typescript:
         specifier: catalog:prod
         version: '@typescript/typescript6@6.0.2'
@@ -4759,9 +4753,6 @@ packages:
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
-
-  '@types/css-tree@3.2.0':
-    resolution: {integrity: sha512-J5KXmk6BFIepOT7280FdFyNs4c5fh0Uee0otjKEvzchrRs38Ii9qminqc4ds0L19X8Zd/rT+brR9jkBthygjWw==}
 
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
@@ -11090,8 +11081,6 @@ snapshots:
     dependencies:
       '@types/deep-eql': 4.0.2
       assertion-error: 2.0.1
-
-  '@types/css-tree@3.2.0': {}
 
   '@types/debug@4.1.13':
     dependencies:
