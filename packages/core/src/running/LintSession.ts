@@ -47,7 +47,7 @@ export interface LintSessionFixResults {
 }
 
 export interface LintSessionLintOptions {
-	skipLanguageReports?: boolean;
+	skipLanguageReports?: boolean | undefined;
 }
 
 export class LintSession implements Disposable {

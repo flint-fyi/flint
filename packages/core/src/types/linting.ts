@@ -14,6 +14,7 @@ export interface LintResults {
 	allFileResults: Map<string, FinalizedFileResults>;
 	cached: Map<string, FileCacheStorage> | undefined;
 	ruleCount: number;
+	skipLanguageReports?: boolean | undefined;
 }
 
 export interface LintResultsMaybeWithChanges extends LintResults {

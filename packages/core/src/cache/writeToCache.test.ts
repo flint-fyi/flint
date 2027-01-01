@@ -52,6 +52,7 @@ async function roundTrip(
 			]),
 			cached: undefined,
 			ruleCount: 1,
+			skipLanguageReports: false,
 		},
 		cacheLocation,
 	);
@@ -69,6 +70,25 @@ async function roundTrip(
 }
 
 describe(writeToCache, () => {
+	it("preserves the existing cache when the language report setting is omitted", async () => {
+		const host = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		host.vfsUpsertFile(cacheLocation, "previous cache");
+
+		await writeToCache(
+			host,
+			configFilePath,
+			{
+				allFilePaths: new Set(),
+				allFileResults: new Map(),
+				cached: undefined,
+				ruleCount: 0,
+			},
+			cacheLocation,
+		);
+
+		expect(host.readFileSync(cacheLocation)).toBe("previous cache");
+	});
+
 	it.each([undefined, false, true])(
 		"stores the global invalidation flag only when true: %s",
 		async (isGlobalDependency) => {

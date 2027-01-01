@@ -19,6 +19,7 @@ interface StoredCache {
 	flintCoreVersion: string;
 	pathLists: StoredPathList[];
 	paths: StoredPath[];
+	skipLanguageReports: boolean;
 }
 
 type StoredConfig = [path: number, timestamp: number];
@@ -127,6 +128,7 @@ const storedCacheSchema: z.ZodType<StoredCache> = z
 		flintCoreVersion: z.literal(packageJson.version),
 		pathLists: z.array(z.tuple([referenceSchema, z.array(referenceSchema)])),
 		paths: z.array(z.tuple([referenceSchema, z.string()])),
+		skipLanguageReports: z.boolean(),
 	})
 	.refine(hasValidReferences, "Invalid cached table reference or prefix.");
 
@@ -172,6 +174,7 @@ function decodeCacheStorage(stored: StoredCache): CacheStorage {
 				},
 			]),
 		),
+		skipLanguageReports: stored.skipLanguageReports,
 	};
 }
 
@@ -246,6 +249,7 @@ function encodeCacheStorage(storage: CacheStorage): StoredCache {
 			);
 			return [sharedLength, path.slice(sharedLength)];
 		}),
+		skipLanguageReports: storage.skipLanguageReports ?? false,
 	};
 }
 

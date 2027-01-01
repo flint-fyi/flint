@@ -14,6 +14,7 @@ export async function readFromCache(
 	allFilePaths: Set<string>,
 	configFilePath: string,
 	cacheLocation: string | undefined,
+	skipLanguageReports = false,
 ): Promise<Map<string, FileCacheStorage> | undefined> {
 	const cacheFilePath = getCacheFilePath(cacheLocation);
 	const rawCacheString = await host.readFile(cacheFilePath);
@@ -34,6 +35,14 @@ export async function readFromCache(
 	}
 
 	const cache = decodeResult.data;
+	if (cache.skipLanguageReports !== skipLanguageReports) {
+		log(
+			"Linting all %d file path(s) because skipLanguageReports changed.",
+			allFilePaths.size,
+		);
+		return undefined;
+	}
+
 	const caseSensitiveFS = host.isCaseSensitiveFS();
 	const allFilePathKeys = new Set(
 		Array.from(allFilePaths, (filePath) => pathKey(filePath, caseSensitiveFS)),

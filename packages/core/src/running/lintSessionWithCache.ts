@@ -26,6 +26,7 @@ export async function lintSessionWithCache(
 				session.allFilePaths,
 				configFilePath,
 				cacheLocation,
+				skipLanguageReports,
 			);
 
 	if (cached) {
@@ -53,5 +54,6 @@ export async function lintSessionWithCache(
 		allFileResults: new Map(session.storedResults),
 		cached,
 		ruleCount: session.ruleCount,
+		skipLanguageReports,
 	};
 }

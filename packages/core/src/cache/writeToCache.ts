@@ -14,6 +14,12 @@ export async function writeToCache(
 	lintResults: LintResults,
 	cacheLocation: string | undefined,
 ): Promise<void> {
+	const { skipLanguageReports } = lintResults;
+	if (skipLanguageReports === undefined) {
+		log("Skipping cache write because skipLanguageReports is unknown.");
+		return;
+	}
+
 	if (
 		lintResults.cached?.size === lintResults.allFilePaths.size &&
 		lintResults.allFilePaths.isSubsetOf(lintResults.cached)
@@ -58,6 +64,7 @@ export async function writeToCache(
 					),
 				)),
 		},
+		skipLanguageReports,
 	};
 
 	const encoded = cacheStorageSchema.safeEncode(storage);
