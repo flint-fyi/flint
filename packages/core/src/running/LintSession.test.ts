@@ -256,7 +256,7 @@ describe(HostLintSession, () => {
 			const cPath = path.posix.join(root, "c.txt");
 			dependenciesByFilePath.set(aPath, [cPath]);
 			dependenciesByFilePath.set(bPath, [cPath]);
-			using session = await LintSession.create(configDefinition, host);
+			using session = await HostLintSession.create(configDefinition, host);
 
 			await session.lintFiles(session.allFilePaths);
 			throwingFileNames.add(throwingFileName);

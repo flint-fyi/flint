@@ -358,7 +358,7 @@ export class HostLintSession implements LintSession {
 			}
 		}
 
-		const reportsByFilePath = await runRules(
+		const { dependenciesByFilePath, reportsByFilePath } = await runRules(
 			languageFilesByFilePath,
 			this.#rulesOptionsByFile,
 			this.#host,
@@ -386,6 +386,7 @@ export class HostLintSession implements LintSession {
 					filePath,
 					languageAndFiles,
 					reportsByFilePath.get(filePath),
+					dependenciesByFilePath.get(filePath),
 					this.#host,
 					options?.skipLanguageReports,
 				),
