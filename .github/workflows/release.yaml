@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: $/.github/actions/setup
         with:
@@ -43,12 +44,11 @@ jobs:
 
       - name: Create Token
         id: create_token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
           permission-contents: write
           permission-pull-requests: write
-          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
 
       - name: Version Packages
         uses: changesets/action/version@v2.1.2
@@ -95,11 +95,10 @@ jobs:
 
       - name: Create Token
         id: create_token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
           permission-contents: write
-          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
 
       - name: Publish Packages
         id: publish

@@ -10,17 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
       issues: read
       pull-requests: write
     steps:
       - # The "ai slop" label comes from the app token so that it triggers OctoGuide, which comments and closes the PR.
         if: ${{ !github.event.pull_request.draft }}
         id: create_token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.FLINT_TOKENS_BOT_CLIENT_ID }}
           permission-pull-requests: write
-          private-key: ${{ secrets.FLINT_TOKENS_BOT_PRIVATE_KEY }}
 
       - # Only automated agents follow the template's hidden honeypot instruction, so its word in the description marks the PR as AI slop.
         # The template's own HTML comment contains the word, so comments are stripped before matching.
