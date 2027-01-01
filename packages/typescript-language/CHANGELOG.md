@@ -1,5 +1,21 @@
 # @flint.fyi/typescript-language
 
+## 0.23.1
+
+### Patch Changes
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add an `isBlockScopedDeclaration` helper for checking whether a statement declares a name scoped to its enclosing block.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add `getPrecedence`, `Precedence`, and `wrapInParenthesesIfNeeded` helpers for parenthesizing expressions moved into a new position.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add `addLeadingSemicolonIfNeeded` and `replaceStatement` helpers for changes that replace or remove code at the start of a statement without relying on automatic semicolon insertion.
+
+- [#4342](https://github.com/flint-fyi/flint/pull/4342) [`261af81`](https://github.com/flint-fyi/flint/commit/261af8189a517beedcd7f949b394b217c559050a) - Add a `getStatementList` helper for finding the list of statements that directly contains a node.
+
+- [#4340](https://github.com/flint-fyi/flint/pull/4340) [`5d6ec45`](https://github.com/flint-fyi/flint/commit/5d6ec457dcff19b02a930b18fbf61812c0094527) - Language file factories can create unparsed files for source text that failed to parse: such a file has language reports but no services or `runFileVisitors`, and rules don't visit it.
+- Updated dependencies [[`dd52989`](https://github.com/flint-fyi/flint/commit/dd52989c388d978a94cb1e715fee5881546801db), [`383c1d7`](https://github.com/flint-fyi/flint/commit/383c1d73f237196b28763743a6e44397c2ad3f66), [`a906a59`](https://github.com/flint-fyi/flint/commit/a906a59f8830674d4f7816d603355d155e28b934), [`9d82cf3`](https://github.com/flint-fyi/flint/commit/9d82cf37d0df7410455a24e4f9eb7350616446e7), [`5d6ec45`](https://github.com/flint-fyi/flint/commit/5d6ec457dcff19b02a930b18fbf61812c0094527)]:
+  - @flint.fyi/core@0.33.0
+
 ## 0.23.0
 
 ### Minor Changes
