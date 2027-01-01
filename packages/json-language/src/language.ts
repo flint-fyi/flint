@@ -68,20 +68,29 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 		},
 	});
 
+const jsoncFilePattern =
+	/[/\\](?:[jt]sconfig[^/\\]*|\.vscode[/\\][^/\\]+)\.json$/;
+
 function isMomoaError(
 	error: unknown,
 ): error is Error & { column: number; line: number; offset: number } {
 	return error instanceof Error && "offset" in error && "line" in error;
 }
 
-function parseJson({ sourceText }: FileAboutData): {
+function parseJson({ filePathAbsolute, sourceText }: FileAboutData): {
 	languageReports: LanguageReports;
 	root?: DocumentNode;
 } {
+	const isJsonc = jsoncFilePattern.test(filePathAbsolute);
+
 	try {
 		return {
 			languageReports: [],
-			root: parse(sourceText, { mode: "json", ranges: true }),
+			root: parse(sourceText, {
+				allowTrailingCommas: isJsonc,
+				mode: isJsonc ? "jsonc" : "json",
+				ranges: true,
+			}),
 		};
 	} catch (error) {
 		if (!isMomoaError(error)) {

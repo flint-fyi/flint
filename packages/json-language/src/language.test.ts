@@ -10,11 +10,11 @@ vi.mock("@humanwhocodes/momoa", async (importOriginal) => {
 	return { ...original, parse: vi.fn(original.parse) };
 });
 
-function createFile(sourceText: string) {
+function createFile(sourceText: string, filePathAbsolute = "/file.json") {
 	const host = createVFSLinterHost({ caseSensitive: true, cwd: "/" });
 	const file = jsonLanguage.createFileFactory(host).createFile({
-		filePath: "file.json",
-		filePathAbsolute: "/file.json",
+		filePath: filePathAbsolute.slice(1),
+		filePathAbsolute,
 		sourceText,
 	});
 	return { file, host };
@@ -67,6 +67,48 @@ describe("jsonLanguage", () => {
 				text: "Unexpected end of input found.",
 			},
 		]);
+	});
+
+	it.each([
+		"/.vscode/settings.json",
+		"/jsconfig.json",
+		"/packages/example/.vscode/launch.json",
+		"/packages/example/tsconfig.json",
+		"/tsconfig.build.json",
+		"C:\\example\\.vscode\\settings.json",
+		"C:\\example\\tsconfig.json",
+	])("allows comments and trailing commas in %s", (filePathAbsolute) => {
+		const { file, host } = createFile(
+			`// line\n{"a": [1, /* block */ ],}`,
+			filePathAbsolute,
+		);
+
+		expect(file.getLanguageReports?.(host)).toEqual([]);
+	});
+
+	it.each([
+		"/.vscode/nested/data.json",
+		"/my-tsconfig.json",
+		"/package.json",
+		"/settings.json",
+		"/tsconfig/package.json",
+	])("reports comments in %s", (filePathAbsolute) => {
+		const { file, host } = createFile(`{"a":1} // line`, filePathAbsolute);
+
+		expect(file.getLanguageReports?.(host)).toEqual([
+			{
+				kind: "syntax",
+				range: { begin: 8, end: 9 },
+				source: "json",
+				text: "Unexpected character '/' found.",
+			},
+		]);
+	});
+
+	it("reports trailing commas in ordinary JSON files", () => {
+		const { file, host } = createFile(`{"a":1,}`, "/package.json");
+
+		expect(file.getLanguageReports?.(host)).toMatchObject([{ kind: "syntax" }]);
 	});
 
 	it("rethrows errors that are not parse errors", () => {
