@@ -1,4 +1,5 @@
 import type {
+	PlaygroundConfig,
 	PlaygroundFile,
 	PlaygroundRequest,
 	PlaygroundResponse,
@@ -21,6 +22,7 @@ export interface PlaygroundResponseState {
  */
 export function usePlaygroundResponse(
 	files: PlaygroundFile[],
+	config: PlaygroundConfig,
 ): PlaygroundResponseState {
 	const [requestId, setRequestId] = useState(0);
 	const [response, setResponse] = useState<PlaygroundResponse>();
@@ -91,13 +93,17 @@ export function usePlaygroundResponse(
 		setRequestId(id);
 
 		const delay = setTimeout(() => {
-			getWorker().postMessage({ files, id } satisfies PlaygroundRequest);
+			getWorker().postMessage({
+				config,
+				files,
+				id,
+			} satisfies PlaygroundRequest);
 		}, lintDelay);
 
 		return (): void => {
 			clearTimeout(delay);
 		};
-	}, [files]);
+	}, [config, files]);
 
 	return { isPending: response?.id !== requestId, response };
 }

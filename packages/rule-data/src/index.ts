@@ -2,6 +2,8 @@ export {
 	getPluginName,
 	getRuleAbout,
 	getRuleAboutSafe,
+	getRuleOptions,
+	type RuleOptionSchemas,
 } from "./getRuleAbout.ts";
 export { getFlintRuleId, ruleData } from "./ruleData.ts";
 export {

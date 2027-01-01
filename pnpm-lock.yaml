@@ -630,12 +630,21 @@ catalogs:
     '@astrojs/starlight':
       specifier: 0.43.3
       version: 0.43.3
+    '@codemirror/commands':
+      specifier: 6.11.2
+      version: 6.11.2
+    '@codemirror/lang-css':
+      specifier: 6.3.1
+      version: 6.3.1
     '@codemirror/lang-javascript':
       specifier: 6.2.5
       version: 6.2.5
     '@codemirror/lang-json':
       specifier: 6.0.2
       version: 6.0.2
+    '@codemirror/lang-yaml':
+      specifier: 6.1.4
+      version: 6.1.4
     '@codemirror/language':
       specifier: 6.13.1
       version: 6.13.1
@@ -1874,12 +1883,21 @@ importers:
       '@astrojs/starlight':
         specifier: catalog:site
         version: 0.43.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@typescript/typescript6@6.0.2)(astro@7.5.2(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@types/node@26.6.12)(@typescript-eslint/types@8.76.0)(jiti@2.7.0)(yaml@2.9.1))(supports-color@10.2.2)
+      '@codemirror/commands':
+        specifier: catalog:site
+        version: 6.11.2
+      '@codemirror/lang-css':
+        specifier: catalog:site
+        version: 6.3.1
       '@codemirror/lang-javascript':
         specifier: catalog:site
         version: 6.2.5
       '@codemirror/lang-json':
         specifier: catalog:site
         version: 6.0.2
+      '@codemirror/lang-yaml':
+        specifier: catalog:site
+        version: 6.1.4
       '@codemirror/language':
         specifier: catalog:site
         version: 6.13.1
@@ -1889,21 +1907,36 @@ importers:
       '@codemirror/view':
         specifier: catalog:site
         version: 6.43.14
+      '@flint.fyi/browser':
+        specifier: workspace:^
+        version: link:../browser
       '@flint.fyi/core':
         specifier: workspace:^
         version: link:../core
+      '@flint.fyi/css':
+        specifier: workspace:^
+        version: link:../css
       '@flint.fyi/json':
         specifier: workspace:^
         version: link:../json
       '@flint.fyi/jsx':
         specifier: workspace:^
         version: link:../jsx
+      '@flint.fyi/node':
+        specifier: workspace:^
+        version: link:../node
+      '@flint.fyi/package-json':
+        specifier: workspace:^
+        version: link:../package-json
       '@flint.fyi/rule-data':
         specifier: workspace:^
         version: link:../rule-data
       '@flint.fyi/ts':
         specifier: workspace:^
         version: link:../ts
+      '@flint.fyi/yaml':
+        specifier: workspace:^
+        version: link:../yaml
       '@humanwhocodes/momoa':
         specifier: catalog:prod
         version: 3.3.16
@@ -1928,6 +1961,9 @@ importers:
       codemirror:
         specifier: catalog:site
         version: 6.0.2
+      css-tree:
+        specifier: catalog:prod
+        version: 3.2.1
       konami-emoji-blast:
         specifier: catalog:site
         version: 0.7.0
@@ -1949,6 +1985,9 @@ importers:
       typescript:
         specifier: catalog:dev
         version: '@typescript/typescript6@6.0.2'
+      yaml-unist-parser:
+        specifier: catalog:prod
+        version: 3.2.2
     devDependencies:
       '@astrojs/check':
         specifier: catalog:site
@@ -1980,6 +2019,9 @@ importers:
       '@testing-library/react':
         specifier: catalog:site
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/css-tree':
+        specifier: catalog:prod
+        version: 3.2.0
       '@types/node':
         specifier: catalog:dev
         version: 26.6.12
@@ -2004,6 +2046,9 @@ importers:
       oxc-transform-react:
         specifier: catalog:site
         version: 0.156.0
+      pathe:
+        specifier: catalog:prod
+        version: 2.0.3
       remark-add-twoslash:
         specifier: catalog:site
         version: 0.0.1
@@ -3047,11 +3092,17 @@ packages:
   '@codemirror/commands@6.11.2':
     resolution: {integrity: sha512-NbH6Q9lmcXvf9s5/mMJIwL2Hjl2NEdsN/dDlezGnaFOQgNZ59dT7ndKUf21/PIjJacD/Ti2Ifi4TsBkO6WHvsg==}
 
+  '@codemirror/lang-css@6.3.1':
+    resolution: {integrity: sha512-kr5fwBGiGtmz6l0LSJIbno9QrifNMUusivHbnA1H6Dmqy4HZFte3UAICix1VuKo0lMPKQr2rqB+0BkKi/S3Ejg==}
+
   '@codemirror/lang-javascript@6.2.5':
     resolution: {integrity: sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==}
 
   '@codemirror/lang-json@6.0.2':
     resolution: {integrity: sha512-x2OtO+AvwEHrEwR0FyyPtfDUiloG3rnVTSZV1W8UteaLL8/MajQd8DpvUb2YVzC+/T18aSDv0H9mu+xw0EStoQ==}
+
+  '@codemirror/lang-yaml@6.1.4':
+    resolution: {integrity: sha512-JbApYqMivIa6ZwP8kCqqAU70QVehZqypbf8wpsdFh1GpPjEdJD54plnduHpd4SgsTdrWoTo2xJdCS1BpE6yBxw==}
 
   '@codemirror/language@6.13.1':
     resolution: {integrity: sha512-zfvU2r3TyylQLMj/te+5CnQ0rSqZi8B1oTCBbQkagcLW4Xc6imab6qN+pEJhsuNOLaJqiRyBXp9UhWA1DhVvDw==}
@@ -3700,6 +3751,9 @@ packages:
   '@lezer/common@1.5.7':
     resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
 
+  '@lezer/css@1.3.9':
+    resolution: {integrity: sha512-ZmzgvTOBdJWGIsY/ItAfN7UW8DV802oZG+jeG6E508SwEzz5YhuAajptpWPICvIyqYAD2+VjMdOS40GgGkyEOQ==}
+
   '@lezer/highlight@1.2.5':
     resolution: {integrity: sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w==}
 
@@ -3711,6 +3765,9 @@ packages:
 
   '@lezer/lr@1.4.14':
     resolution: {integrity: sha512-f1RBJ41YrcpBXZZyQ29T47mF0QiMlkyPzmAfjejqBIl4pbtsF2lXMVcxI6KR4JjDvT4Jn3Jl2KlQECP74L8r3Q==}
+
+  '@lezer/yaml@1.1.0':
+    resolution: {integrity: sha512-BQYEPmT/2aOJM5mJ0dwDmGp33CyQb9XBAEh389zSnsvO/4WgPx1HGNqz5ZwP8hYkZaDNf757XyHIjAf2gUu49w==}
 
   '@loaderkit/resolve@1.0.7':
     resolution: {integrity: sha512-+aKYfir2rtx8dJgKEDJvaMKFcLvPhV5Ph0LdRg0GntUvHpa28syhpEKQ4b3ds9JnuuhsiICDnpFfz7uLMrhaiw==}
@@ -9756,6 +9813,14 @@ snapshots:
       '@codemirror/view': 6.43.14
       '@lezer/common': 1.5.7
 
+  '@codemirror/lang-css@6.3.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@lezer/common': 1.5.7
+      '@lezer/css': 1.3.9
+
   '@codemirror/lang-javascript@6.2.5':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
@@ -9770,6 +9835,16 @@ snapshots:
     dependencies:
       '@codemirror/language': 6.13.1
       '@lezer/json': 1.0.3
+
+  '@codemirror/lang-yaml@6.1.4':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.14
+      '@lezer/yaml': 1.1.0
 
   '@codemirror/language@6.13.1':
     dependencies:
@@ -10405,6 +10480,12 @@ snapshots:
 
   '@lezer/common@1.5.7': {}
 
+  '@lezer/css@1.3.9':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.14
+
   '@lezer/highlight@1.2.5':
     dependencies:
       '@lezer/common': 1.5.7
@@ -10424,6 +10505,12 @@ snapshots:
   '@lezer/lr@1.4.14':
     dependencies:
       '@lezer/common': 1.5.7
+
+  '@lezer/yaml@1.1.0':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.14
 
   '@loaderkit/resolve@1.0.7': {}
 

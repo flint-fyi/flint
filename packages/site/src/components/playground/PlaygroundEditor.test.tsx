@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { undo } from "@codemirror/commands";
 import { json } from "@codemirror/lang-json";
 import { forEachDiagnostic } from "@codemirror/lint";
 import { EditorView } from "@codemirror/view";
@@ -13,6 +14,8 @@ import {
 
 const defaultProps: PlaygroundEditorProps = {
 	autoFocus: false,
+	canChange: true,
+	edit: undefined,
 	editorSupport: json,
 	fileName: "data.json",
 	initialCode: '{ "a": 1 }',
@@ -103,5 +106,130 @@ describe(PlaygroundEditor, () => {
 
 		expect(view.state.selection.main.toJSON()).toEqual({ anchor: 2, head: 10 });
 		expect(document.activeElement).toBe(view.contentDOM);
+	});
+
+	it("makes requested changes and puts the cursor at the first one", () => {
+		const onChange = vi.fn();
+		const { rerender } = render(
+			<PlaygroundEditor {...defaultProps} onChange={onChange} />,
+		);
+		rerender(
+			<PlaygroundEditor
+				{...defaultProps}
+				edit={{
+					changes: [
+						{ begin: 7, end: 8, text: "2" },
+						{ begin: 2, end: 5, text: '"b"' },
+					],
+				}}
+				onChange={onChange}
+			/>,
+		);
+
+		const view = getView();
+
+		expect(onChange.mock.calls).toEqual([['{ "b": 2 }']]);
+		expect(view.state.selection.main.toJSON()).toEqual({ anchor: 2, head: 2 });
+		expect(document.activeElement).toBe(view.contentDOM);
+	});
+
+	it("ignores changes past the end of the code", () => {
+		const onChange = vi.fn();
+		const { rerender } = render(
+			<PlaygroundEditor {...defaultProps} onChange={onChange} />,
+		);
+		rerender(
+			<PlaygroundEditor
+				{...defaultProps}
+				edit={{ changes: [{ begin: 2, end: 100, text: "" }] }}
+				onChange={onChange}
+			/>,
+		);
+
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it("offers a report's fix and suggestions as diagnostic actions while it can change", () => {
+		const fixable: PlaygroundReport = {
+			...report,
+			fix: [{ begin: 2, end: 5, text: '"b"' }],
+			suggestions: [
+				{ changes: [{ begin: 0, end: 10, text: "{}" }], id: "removeKey" },
+			],
+		};
+		const { rerender } = render(<PlaygroundEditor {...defaultProps} />);
+		rerender(<PlaygroundEditor {...defaultProps} reports={[fixable]} />);
+
+		const names: string[][] = [];
+		forEachDiagnostic(getView().state, ({ actions = [] }) => {
+			names.push(actions.map((action) => action.name));
+		});
+
+		rerender(
+			<PlaygroundEditor
+				{...defaultProps}
+				canChange={false}
+				reports={[fixable]}
+			/>,
+		);
+		forEachDiagnostic(getView().state, ({ actions = [] }) => {
+			names.push(actions.map((action) => action.name));
+		});
+
+		expect(names).toEqual([["Fix", "Remove key"], []]);
+	});
+
+	it("applies a suggestion from its diagnostic action, which undo then reverts", () => {
+		const { rerender } = render(<PlaygroundEditor {...defaultProps} />);
+		rerender(
+			<PlaygroundEditor
+				{...defaultProps}
+				reports={[
+					{
+						...report,
+						suggestions: [
+							{ changes: [{ begin: 0, end: 10, text: "{}" }], id: "removeKey" },
+						],
+					},
+				]}
+			/>,
+		);
+
+		const view = getView();
+
+		forEachDiagnostic(view.state, ({ actions = [] }, from, to) => {
+			act(() => {
+				actions[0]?.apply(view, from, to);
+			});
+		});
+
+		expect(view.state.doc.toString()).toBe("{}");
+
+		act(() => {
+			undo(view);
+		});
+
+		expect(view.state.doc.toString()).toBe(defaultProps.initialCode);
+	});
+
+	it("leaves the cursor where it is for an edit that keeps the selection", () => {
+		const { rerender } = render(<PlaygroundEditor {...defaultProps} />);
+		const view = getView();
+
+		act(() => {
+			view.dispatch({ selection: { anchor: 9 } });
+		});
+		rerender(
+			<PlaygroundEditor
+				{...defaultProps}
+				edit={{
+					changes: [{ begin: 2, end: 5, text: '"key"' }],
+					keepsSelection: true,
+				}}
+			/>,
+		);
+
+		expect(view.state.doc.toString()).toBe('{ "key": 1 }');
+		expect(view.state.selection.main.head).toBe(11);
 	});
 });

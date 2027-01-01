@@ -1,3 +1,4 @@
+import { isolateHistory } from "@codemirror/commands";
 import {
 	HighlightStyle,
 	syntaxHighlighting,
@@ -6,15 +7,38 @@ import {
 import { lintGutter, setDiagnostics } from "@codemirror/lint";
 import { EditorView, tooltips } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
-import type { PlaygroundRange, PlaygroundReport } from "~/playground/types.ts";
+import type {
+	PlaygroundChange,
+	PlaygroundRange,
+	PlaygroundReport,
+} from "~/playground/types.ts";
 import { basicSetup } from "codemirror";
 import { useEffect, useEffectEvent, useRef, useState, type JSX } from "react";
 
+import { getPlaygroundChangeLabel } from "./getPlaygroundChangeLabel.ts";
 import styles from "./PlaygroundEditor.module.css";
 import { renderDiagnosticMessage } from "./renderDiagnosticMessage.ts";
 
+/**
+ * Changes for the editor to make, which its undo history then includes.
+ */
+export interface PlaygroundEdit {
+	changes: PlaygroundChange[];
+
+	/**
+	 * Whether the cursor stays where it is, rather than moving to the first change.
+	 */
+	keepsSelection?: boolean;
+}
+
 export interface PlaygroundEditorProps {
 	autoFocus: boolean;
+
+	/**
+	 * Whether reports' fixes and suggestions can be applied, which is while the reports are up to date.
+	 */
+	canChange: boolean;
+	edit: PlaygroundEdit | undefined;
 	editorSupport: () => LanguageSupport;
 	fileName: string;
 	initialCode: string;
@@ -58,6 +82,22 @@ const editorTheme = EditorView.theme({
 	".cm-diagnostic-warning": {
 		borderInlineStartColor: "var(--playground-color-warning)",
 	},
+	".cm-diagnostic .cm-diagnosticAction": {
+		backgroundColor: "transparent",
+		border: "1px solid var(--sl-color-gray-4)",
+		borderRadius: "0.25rem",
+		color: "var(--sl-color-white)",
+		cursor: "pointer",
+		fontFamily: "var(--__sl-font)",
+		fontSize: "var(--sl-text-xs)",
+		marginBlockStart: "0.375rem",
+		marginInline: "0 0.375rem",
+		padding: "0.125rem 0.5rem",
+	},
+	".cm-diagnostic .cm-diagnosticAction:hover": {
+		backgroundColor: "var(--sl-color-gray-5)",
+		borderColor: "var(--sl-color-gray-3)",
+	},
 	".cm-foldGutter .cm-gutterElement > span": {
 		display: "inline-block",
 		fontSize: 0,
@@ -89,6 +129,20 @@ const editorTheme = EditorView.theme({
 	},
 	".cm-lintRange-warning": {
 		backgroundImage: "var(--playground-squiggle-warning)",
+	},
+	".cm-panel.cm-panel-lint ul:focus [aria-selected]": {
+		backgroundColor: "var(--sl-color-accent-low)",
+		color: "var(--sl-color-white)",
+	},
+	".cm-panel.cm-panel-lint ul [aria-selected]": {
+		backgroundColor: "var(--sl-color-gray-5)",
+	},
+	".cm-panels": {
+		backgroundColor: "var(--sl-color-gray-6)",
+		color: "var(--sl-color-white)",
+	},
+	".cm-panels.cm-panels-bottom": {
+		borderBlockStart: "1px solid var(--sl-color-hairline)",
 	},
 	".cm-playground-diagnostic-details": {
 		color: "var(--sl-color-gray-2)",
@@ -157,6 +211,8 @@ const highlightStyle = HighlightStyle.define([
 
 export function PlaygroundEditor({
 	autoFocus,
+	canChange,
+	edit,
 	editorSupport,
 	fileName,
 	initialCode,
@@ -229,6 +285,17 @@ export function PlaygroundEditor({
 			setDiagnostics(
 				view.state,
 				reports.map((report) => ({
+					actions: canChange
+						? [
+								...(report.fix ? [{ changes: report.fix, id: "Fix" }] : []),
+								...(report.suggestions ?? []),
+							].map(({ changes, id }) => ({
+								apply: (view: EditorView): void => {
+									applyChanges(view, changes);
+								},
+								name: getPlaygroundChangeLabel(id),
+							}))
+						: [],
 					from: Math.min(report.begin, documentLength),
 					message: report.message,
 					renderMessage: () => renderDiagnosticMessage(report, parserName),
@@ -237,7 +304,13 @@ export function PlaygroundEditor({
 				})),
 			),
 		);
-	}, [parserName, reports]);
+	}, [canChange, parserName, reports]);
+
+	useEffect(() => {
+		if (viewRef.current && edit) {
+			applyChanges(viewRef.current, edit.changes, edit.keepsSelection);
+		}
+	}, [edit]);
 
 	useEffect(() => {
 		const view = viewRef.current;
@@ -262,4 +335,33 @@ export function PlaygroundEditor({
 			{!isReady && <pre className={styles.fallback}>{initialCode}</pre>}
 		</div>
 	);
+}
+
+function applyChanges(
+	view: EditorView,
+	changes: PlaygroundChange[],
+	keepsSelection = false,
+): void {
+	const documentLength = view.state.doc.length;
+	if (changes.some((change) => change.end > documentLength)) {
+		return;
+	}
+
+	view.dispatch({
+		// Keeps typing straight after a change from being undone along with it.
+		annotations: isolateHistory.of("full"),
+		changes: changes.map((change) => ({
+			from: change.begin,
+			insert: change.text,
+			to: change.end,
+		})),
+		...(!keepsSelection && {
+			scrollIntoView: true,
+			selection: {
+				anchor: Math.min(...changes.map((change) => change.begin)),
+			},
+		}),
+		userEvent: "input.fix",
+	});
+	view.focus();
 }

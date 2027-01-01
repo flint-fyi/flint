@@ -1,7 +1,9 @@
 import type { LanguageReport } from "@flint.fyi/core";
 
+import { parseCssFile } from "./parseCssFile.ts";
 import { parseJsonFile } from "./parseJsonFile.ts";
 import { parseTypeScriptFile } from "./parseTypeScriptFile.ts";
+import { parseYamlFile } from "./parseYamlFile.ts";
 import type {
 	PlaygroundAstNode,
 	PlaygroundParser,
@@ -15,12 +17,20 @@ export type PlaygroundParsedFile =
 	  }
 	| { syntaxReport: PlaygroundReport };
 
+const parsers: Record<
+	PlaygroundParser,
+	(code: string, filePath: string) => PlaygroundParsedFile
+> = {
+	css: parseCssFile,
+	json: parseJsonFile,
+	typescript: parseTypeScriptFile,
+	yaml: parseYamlFile,
+};
+
 export function parsePlaygroundFile(
 	code: string,
 	filePath: string,
 	parser: PlaygroundParser,
 ): PlaygroundParsedFile {
-	return parser === "json"
-		? parseJsonFile(code)
-		: parseTypeScriptFile(code, filePath);
+	return parsers[parser](code, filePath);
 }

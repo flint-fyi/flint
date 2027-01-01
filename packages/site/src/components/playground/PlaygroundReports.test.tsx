@@ -31,6 +31,11 @@ describe(PlaygroundReports, () => {
 	it("renders a message when there are no reports", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={vi.fn()}
+				onFixAll={undefined}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[]}
@@ -40,9 +45,64 @@ describe(PlaygroundReports, () => {
 		expect(screen.getByText("No reports. Nice! 🎉")).toBeDefined();
 	});
 
+	it("offers the config when no rules are enabled for the file", () => {
+		const onConfigure = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules={false}
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={onConfigure}
+				onFixAll={undefined}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[]}
+			/>,
+		);
+
+		expect(
+			screen.getByText("No rules are enabled for this file."),
+		).toBeDefined();
+		expect(screen.queryByText("No reports. Nice! 🎉")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Open Config" }));
+
+		expect(onConfigure.mock.calls).toEqual([[]]);
+	});
+
+	it("configures a Flint report's rule, but not a language report", () => {
+		const onConfigure = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={onConfigure}
+				onFixAll={undefined}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[flintReport, languageReport]}
+			/>,
+		);
+
+		fireEvent.click(
+			screen.getByRole("button", { name: "Configure ts/debuggerStatements" }),
+		);
+
+		expect(onConfigure.mock.calls).toEqual([["ts/debuggerStatements"]]);
+		expect(screen.getAllByRole("button", { name: /^Configure/ })).toHaveLength(
+			1,
+		);
+	});
+
 	it("renders code and a docs link for a Flint report", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={vi.fn()}
+				onFixAll={undefined}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[flintReport]}
@@ -57,6 +117,11 @@ describe(PlaygroundReports, () => {
 	it("renders a language report's message as is, with the parser's name", () => {
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={vi.fn()}
+				onFixAll={undefined}
 				onSelect={vi.fn()}
 				parserName="TypeScript"
 				reports={[languageReport]}
@@ -72,6 +137,11 @@ describe(PlaygroundReports, () => {
 		const onSelect = vi.fn();
 		render(
 			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={vi.fn()}
+				onFixAll={undefined}
 				onSelect={onSelect}
 				parserName="TypeScript"
 				reports={[flintReport]}
@@ -81,5 +151,82 @@ describe(PlaygroundReports, () => {
 		fireEvent.click(screen.getByRole("button", { name: /^2:5/ }));
 
 		expect(onSelect.mock.calls).toEqual([[{ begin: 10, end: 15 }]]);
+	});
+
+	it("applies a report's fix and suggestions", () => {
+		const onChange = vi.fn();
+		const fix = [{ begin: 10, end: 15, text: "" }];
+		const changes = [{ begin: 10, end: 16, text: "" }];
+		render(
+			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={onChange}
+				onConfigure={vi.fn()}
+				onFixAll={undefined}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[
+					{
+						...flintReport,
+						fix,
+						suggestions: [{ changes, id: "removeDebugger" }],
+					},
+				]}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: /^Fix for/ }));
+		fireEvent.click(screen.getByRole("button", { name: /^Remove debugger/ }));
+
+		expect(onChange.mock.calls).toEqual([[fix], [changes]]);
+	});
+
+	it("applies every fix at once", () => {
+		const onFixAll = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules
+				isOutdated={false}
+				onChange={vi.fn()}
+				onConfigure={vi.fn()}
+				onFixAll={onFixAll}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[
+					{ ...flintReport, fix: [{ begin: 10, end: 15, text: "" }] },
+					languageReport,
+				]}
+			/>,
+		);
+
+		expect(screen.getByText("1 of 2 reports has a fix.")).toBeDefined();
+
+		fireEvent.click(screen.getByRole("button", { name: "Apply fixes" }));
+
+		expect(onFixAll).toHaveBeenCalledOnce();
+	});
+
+	it("doesn't apply changes from outdated reports", () => {
+		const onChange = vi.fn();
+		const onFixAll = vi.fn();
+		render(
+			<PlaygroundReports
+				hasEnabledRules
+				isOutdated
+				onChange={onChange}
+				onConfigure={vi.fn()}
+				onFixAll={onFixAll}
+				onSelect={vi.fn()}
+				parserName="TypeScript"
+				reports={[{ ...flintReport, fix: [{ begin: 10, end: 15, text: "" }] }]}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole("button", { name: /^Fix for/ }));
+		fireEvent.click(screen.getByRole("button", { name: "Apply fixes" }));
+
+		expect(onChange).not.toHaveBeenCalled();
+		expect(onFixAll).not.toHaveBeenCalled();
 	});
 });

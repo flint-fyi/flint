@@ -4,6 +4,75 @@
 	padding: 1rem;
 }
 
+.empty p {
+	margin: 0 0 0.5rem;
+}
+
+.configure {
+	background: none;
+	border: none;
+	color: var(--sl-color-accent-high);
+	cursor: pointer;
+	font-family: var(--__sl-font);
+	font-size: var(--sl-text-xs);
+	padding: 0;
+	text-decoration: underline;
+	transition: color 120ms ease-out;
+}
+
+.configure:hover {
+	color: var(--sl-color-white);
+}
+
+.change {
+	background: none;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.25rem;
+	color: var(--sl-color-white);
+	cursor: pointer;
+	font-family: var(--__sl-font);
+	font-size: var(--sl-text-xs);
+	padding: 0.125rem 0.5rem;
+	transition:
+		background-color 120ms ease-out,
+		border-color 120ms ease-out;
+}
+
+.change:hover {
+	background: var(--sl-color-gray-6);
+	border-color: var(--sl-color-gray-3);
+}
+
+.change[aria-disabled="true"] {
+	color: var(--sl-color-gray-3);
+	cursor: default;
+}
+
+.change[aria-disabled="true"]:hover {
+	background: none;
+	border-color: var(--sl-color-gray-4);
+}
+
+.changes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	grid-area: changes;
+	margin-block-start: 0.375rem;
+}
+
+.fixAll {
+	align-items: center;
+	border-block-end: 1px solid var(--sl-color-hairline);
+	color: var(--sl-color-gray-2);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: var(--sl-text-xs);
+	gap: 0.5rem 0.75rem;
+	justify-content: space-between;
+	padding: 0.5rem 1rem;
+}
+
 .reports {
 	list-style: none;
 	margin: 0;
@@ -18,7 +87,8 @@
 	display: grid;
 	grid-template-areas:
 		"location message"
-		"location id";
+		"location id"
+		"location changes";
 	grid-template-columns: auto 1fr;
 	margin: 0;
 	padding: 0.625rem 1rem 0.625rem 0.75rem;
@@ -76,7 +146,19 @@
 	font-weight: 600;
 }
 
+@media (pointer: coarse) {
+	.change {
+		padding: 0.5rem 0.75rem;
+	}
+
+	.configure {
+		padding-block: 0.625rem;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
+	.change,
+	.configure,
 	.id a,
 	.location {
 		transition: none;
