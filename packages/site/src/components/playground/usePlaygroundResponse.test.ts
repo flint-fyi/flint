@@ -12,6 +12,16 @@ vi.mock("~/playground/SandboxedWorker.ts", async () => {
 	return { SandboxedWorker: FakeWorker };
 });
 
+const mockRequestPackageTypes = vi.hoisted(() =>
+	vi.fn<
+		(files: PlaygroundFile[]) => Promise<Map<string, string>> | undefined
+	>(),
+);
+
+vi.mock("~/playground/requestPackageTypes.ts", () => ({
+	requestPackageTypes: mockRequestPackageTypes,
+}));
+
 const firstFiles: PlaygroundFile[] = [{ code: "first", name: "index.ts" }];
 const secondFiles: PlaygroundFile[] = [{ code: "second", name: "index.ts" }];
 
@@ -68,6 +78,35 @@ describe(usePlaygroundResponse, () => {
 
 		expect(FakeWorker.latest.postMessage).toHaveBeenCalledOnce();
 		expect(FakeWorker.latest.latestRequest.files).toBe(secondFiles);
+	});
+
+	it("sends files with their packages' types once those load", async () => {
+		const packageTypes = new Map([["/index.d.ts", "export {};"]]);
+		const loading = Promise.withResolvers<Map<string, string>>();
+		mockRequestPackageTypes.mockReturnValueOnce(loading.promise);
+		renderResponse();
+		advance(250);
+
+		expect(FakeWorker.latest.postMessage).not.toHaveBeenCalled();
+
+		loading.resolve(packageTypes);
+		await loading.promise;
+
+		expect(FakeWorker.latest.latestRequest).toEqual(
+			expect.objectContaining({ files: firstFiles, packageTypes }),
+		);
+	});
+
+	it("doesn't send files that change while their packages' types load", async () => {
+		const loading = Promise.withResolvers<Map<string, string>>();
+		mockRequestPackageTypes.mockReturnValueOnce(loading.promise);
+		const { rerender } = renderResponse();
+		advance(250);
+		rerender({ files: secondFiles });
+		loading.resolve(new Map());
+		await loading.promise;
+
+		expect(FakeWorker.latest.postMessage).not.toHaveBeenCalled();
 	});
 
 	it("ignores responses for outdated files", () => {

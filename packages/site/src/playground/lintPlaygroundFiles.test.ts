@@ -70,6 +70,30 @@ describe(lintPlaygroundFiles, () => {
 		);
 	});
 
+	it("uses types from npm packages", async () => {
+		const results = await lintPlaygroundFiles(
+			[
+				{
+					code: 'import { value } from "package";\n\nexport const text: string = value;\n',
+					name: "index.ts",
+				},
+			],
+			undefined,
+			new Map([
+				[
+					"/playground/node_modules/package/index.d.ts",
+					"export declare const value: number;",
+				],
+			]),
+		);
+
+		expect(results["index.ts"].reports).toContainEqual(
+			expect.objectContaining({
+				message: "Type 'number' is not assignable to type 'string'.",
+			}),
+		);
+	});
+
 	it("lints JSX in .tsx files with the JSX plugin", async () => {
 		const results = await lintPlaygroundFiles([
 			{

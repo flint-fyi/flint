@@ -1,4 +1,5 @@
 import { parsePlaygroundMessage } from "~/playground/parsePlaygroundMessage.ts";
+import { requestPackageTypes } from "~/playground/requestPackageTypes.ts";
 import { SandboxedWorker } from "~/playground/SandboxedWorker.ts";
 import type {
 	PlaygroundFile,
@@ -119,16 +120,38 @@ export function usePlaygroundResponse(
 		const id = (latestRequestId.current += 1);
 		setRequestId(id);
 
-		const delay = setTimeout(() => {
-			getWorker().postMessage({ files, id } satisfies PlaygroundRequest);
+		let isCancelled = false;
+
+		function lint(packageTypes?: Map<string, string>): void {
+			if (isCancelled) {
+				return;
+			}
+
+			getWorker().postMessage({
+				files,
+				id,
+				...(packageTypes && { packageTypes }),
+			} satisfies PlaygroundRequest);
 			sentRequestId.current = id;
 
 			if (isWorkerLoaded.current && !cancelTimeout.current) {
 				startTimeout();
 			}
+		}
+
+		const delay = setTimeout(() => {
+			const packageTypes = requestPackageTypes(files);
+			if (packageTypes) {
+				packageTypes.then(lint, () => {
+					lint();
+				});
+			} else {
+				lint();
+			}
 		}, lintDelay);
 
 		return (): void => {
+			isCancelled = true;
 			clearTimeout(delay);
 		};
 	}, [files]);

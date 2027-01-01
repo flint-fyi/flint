@@ -46,6 +46,11 @@ export type PlaygroundReportSource = "flint" | "language";
 export interface PlaygroundRequest {
 	files: PlaygroundFile[];
 	id: number;
+
+	/**
+	 * Declaration files of imported npm packages, by path.
+	 */
+	packageTypes?: Map<string, string>;
 }
 
 export type PlaygroundResponse =

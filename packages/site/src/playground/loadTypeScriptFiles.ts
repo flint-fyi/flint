@@ -11,10 +11,12 @@ import { loadLibFiles } from "./loadLibFiles.ts";
 let libFilesPromise: Promise<Map<string, string>> | undefined;
 
 /**
- * Loads the TypeScript lib files and tsconfig.json that type-aware linting needs.
+ * Loads the TypeScript lib files and tsconfig.json that type-aware linting needs,
+ * together with the given npm packages' types.
  */
 export async function loadTypeScriptFiles(
 	directory: string,
+	packageTypes: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
 	libFilesPromise ??= loadLibFiles(
 		getDefaultLibFileName({
@@ -33,12 +35,11 @@ export async function loadTypeScriptFiles(
 			? `${directory}/node_modules/typescript/lib`
 			: getDefaultLibFilePath({}).replace(/[/\\][^/\\]+$/, "");
 
-	const files = new Map(
-		[...(await libFilesPromise)].map(([fileName, text]) => [
-			`${libDirectory}/${fileName}`,
-			text,
-		]),
-	);
+	const files = new Map(packageTypes);
+
+	for (const [fileName, text] of await libFilesPromise) {
+		files.set(`${libDirectory}/${fileName}`, text);
+	}
 
 	// Lets JSX type check without a framework's types, such as React's.
 	files.set(
@@ -57,6 +58,11 @@ export async function loadTypeScriptFiles(
 				noEmit: true,
 				strict: true,
 				target: "esnext",
+				types: packageTypes.has(
+					`${directory}/node_modules/@types/node/package.json`,
+				)
+					? ["node"]
+					: [],
 			},
 		}),
 	);
