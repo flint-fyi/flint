@@ -6,7 +6,8 @@ import type {
 import ts, { SyntaxKind } from "typescript";
 
 import {
-	forEachChild,
+	getModifyingReferences,
+	getStaticStringValue,
 	getTSNodeRange,
 	typescriptLanguage,
 	type AST,
@@ -42,30 +43,45 @@ function extractCallExpression(expression: AST.Expression) {
 	return;
 }
 
-function findAssignmentsToSymbol(
+function getAssignedExpressions(
 	symbol: ts.Symbol,
-	sourceFile: AST.SourceFile,
-	typeChecker: Checker,
+	{ typeChecker }: TypeScriptFileServices,
 ) {
-	const assignments: AST.BinaryExpression[] = [];
-
-	function visit(node: AST.AnyNode) {
-		if (
-			node.kind === SyntaxKind.BinaryExpression &&
-			node.operatorToken.kind === SyntaxKind.EqualsToken &&
-			node.left.kind === SyntaxKind.Identifier
-		) {
-			const leftSymbol = typeChecker.getSymbolAtLocation(node.left);
-			if (leftSymbol === symbol) {
-				assignments.push(node);
-			}
-		}
-		forEachChild(node, visit);
+	const declarations = symbol.getDeclarations() as AST.AnyNode[] | undefined;
+	const declaration = declarations?.[0];
+	if (
+		declarations?.length !== 1 ||
+		declaration?.kind !== SyntaxKind.VariableDeclaration ||
+		declaration.name.kind !== SyntaxKind.Identifier ||
+		declaration.parent.parent.kind === SyntaxKind.ForOfStatement
+	) {
+		return;
 	}
 
-	visit(sourceFile);
+	const expressions = declaration.initializer ? [declaration.initializer] : [];
 
-	return assignments;
+	for (const reference of getModifyingReferences(
+		declaration.name,
+		declaration.getSourceFile() as AST.SourceFile,
+	)) {
+		const { parent } = reference;
+		if (
+			parent.kind !== SyntaxKind.BinaryExpression ||
+			parent.operatorToken.kind !== SyntaxKind.EqualsToken
+		) {
+			return;
+		}
+
+		expressions.push(parent.right);
+	}
+
+	return expressions.filter(
+		(expression) =>
+			!(
+				typeChecker.getTypeAtLocation(expression).flags &
+				(ts.TypeFlags.Null | ts.TypeFlags.Undefined)
+			),
+	);
 }
 
 function getNamedCapturingGroups(pattern: string, flags: string) {
@@ -92,68 +108,84 @@ function getNamedCapturingGroups(pattern: string, flags: string) {
 	return groups;
 }
 
-function getNamedGroupsFromExpression(
-	node: AST.Expression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+function getNamedGroupFromCall(
+	node: AST.CallExpression,
+	index: number,
+	services: TypeScriptFileServices,
 ) {
+	const regexInfo = getRegexFromCall(node, services);
+	if (!regexInfo) {
+		return;
+	}
+
+	return getNamedCapturingGroups(regexInfo.pattern, regexInfo.flags).find(
+		(group) => group.index === index,
+	)?.name;
+}
+
+function getNamedGroupFromExpression(
+	node: AST.Expression,
+	index: number,
+	services: TypeScriptFileServices,
+): string | undefined {
 	const unwrapped = skipParentheses(node);
 
-	if (unwrapped.kind === SyntaxKind.Identifier) {
-		const symbol = typeChecker.getSymbolAtLocation(unwrapped);
-		if (symbol) {
-			const resolvedSymbol =
-				symbol.flags & ts.SymbolFlags.Alias
-					? typeChecker.getAliasedSymbol(symbol)
-					: symbol;
-			return getRegexInfoFromSymbol(resolvedSymbol, typeChecker, sourceFile);
-		}
-	}
+	switch (unwrapped.kind) {
+		case SyntaxKind.AsExpression:
+		case SyntaxKind.NonNullExpression:
+		case SyntaxKind.TypeAssertionExpression:
+			return getNamedGroupFromExpression(unwrapped.expression, index, services);
 
-	if (unwrapped.kind === SyntaxKind.CallExpression) {
-		const regexInfo = getRegexFromCall(unwrapped, typeChecker, sourceFile);
-		if (regexInfo) {
-			const namedGroups = getNamedCapturingGroups(
-				regexInfo.pattern,
-				regexInfo.flags,
+		case SyntaxKind.CallExpression:
+			return getNamedGroupFromCall(unwrapped, index, services);
+
+		case SyntaxKind.Identifier: {
+			const symbol = services.typeChecker.getSymbolAtLocation(unwrapped);
+			return (
+				symbol &&
+				getNamedGroupFromSymbol(
+					symbol.flags & ts.SymbolFlags.Alias
+						? services.typeChecker.getAliasedSymbol(symbol)
+						: symbol,
+					index,
+					services,
+				)
 			);
-			if (namedGroups.length) {
-				return namedGroups;
-			}
 		}
 	}
 
-	if (
-		unwrapped.kind === SyntaxKind.NonNullExpression ||
-		unwrapped.kind === SyntaxKind.AsExpression ||
-		unwrapped.kind === SyntaxKind.TypeAssertionExpression
-	) {
-		return getNamedGroupsFromExpression(
-			unwrapped.expression,
-			typeChecker,
-			sourceFile,
-		);
-	}
+	return undefined;
+}
 
-	return;
+function getNamedGroupFromSymbol(
+	symbol: ts.Symbol,
+	index: number,
+	services: TypeScriptFileServices,
+) {
+	const names = getAssignedExpressions(symbol, services)?.map((expression) => {
+		const callExpression = extractCallExpression(expression);
+		return (
+			callExpression && getNamedGroupFromCall(callExpression, index, services)
+		);
+	});
+
+	return names?.every((name) => name === names[0]) ? names[0] : undefined;
 }
 
 function getRegexFromCall(
 	node: AST.CallExpression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+	services: TypeScriptFileServices,
 ) {
 	return (
-		getRegexFromExecCall(node, typeChecker, sourceFile) ??
-		getRegexFromMatchCall(node, typeChecker, sourceFile) ??
-		getRegexFromMatchAllCall(node, typeChecker, sourceFile)
+		getRegexFromExecCall(node, services) ??
+		getRegexFromMatchCall(node, services) ??
+		getRegexFromMatchAllCall(node, services)
 	);
 }
 
 function getRegexFromExecCall(
 	node: AST.CallExpression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+	services: TypeScriptFileServices,
 ) {
 	if (node.expression.kind !== SyntaxKind.PropertyAccessExpression) {
 		return;
@@ -164,13 +196,12 @@ function getRegexFromExecCall(
 	}
 
 	const regexObject = node.expression.expression;
-	return getRegexInfoFromExpression(regexObject, typeChecker, sourceFile);
+	return getRegexInfoFromExpression(regexObject, services);
 }
 
 function getRegexFromMatchAllCall(
 	node: AST.CallExpression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+	services: TypeScriptFileServices,
 ) {
 	if (node.expression.kind !== SyntaxKind.PropertyAccessExpression) {
 		return;
@@ -180,7 +211,9 @@ function getRegexFromMatchAllCall(
 		return;
 	}
 
-	const objectType = typeChecker.getTypeAtLocation(node.expression.expression);
+	const objectType = services.typeChecker.getTypeAtLocation(
+		node.expression.expression,
+	);
 	if (!(objectType.flags & ts.TypeFlags.StringLike)) {
 		return;
 	}
@@ -188,13 +221,12 @@ function getRegexFromMatchAllCall(
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const regexArg = node.arguments[0]!;
 
-	return getRegexInfoFromExpression(regexArg, typeChecker, sourceFile);
+	return getRegexInfoFromExpression(regexArg, services);
 }
 
 function getRegexFromMatchCall(
 	node: AST.CallExpression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+	services: TypeScriptFileServices,
 ) {
 	if (
 		node.expression.kind !== SyntaxKind.PropertyAccessExpression ||
@@ -204,7 +236,9 @@ function getRegexFromMatchCall(
 		return;
 	}
 
-	const objectType = typeChecker.getTypeAtLocation(node.expression.expression);
+	const objectType = services.typeChecker.getTypeAtLocation(
+		node.expression.expression,
+	);
 	if (!(objectType.flags & ts.TypeFlags.StringLike)) {
 		return;
 	}
@@ -212,7 +246,7 @@ function getRegexFromMatchCall(
 	// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 	const regexArg = node.arguments[0]!;
 
-	const info = getRegexInfoFromExpression(regexArg, typeChecker, sourceFile);
+	const info = getRegexInfoFromExpression(regexArg, services);
 	if (info?.flags.includes("g")) {
 		return;
 	}
@@ -222,108 +256,40 @@ function getRegexFromMatchCall(
 
 function getRegexInfoFromExpression(
 	node: AST.Expression,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
+	services: TypeScriptFileServices,
 ) {
 	const unwrapped = skipParentheses(node);
 
 	if (unwrapped.kind === SyntaxKind.RegularExpressionLiteral) {
-		return getRegExpLiteralDetails(unwrapped, { sourceFile });
+		return getRegExpLiteralDetails(unwrapped, services);
 	}
 
 	if (
 		unwrapped.kind === SyntaxKind.CallExpression ||
 		unwrapped.kind === SyntaxKind.NewExpression
 	) {
-		const construction = getRegExpConstruction(unwrapped, {
-			sourceFile,
-			typeChecker,
-		} as TypeScriptFileServices);
-		if (construction) {
-			return {
-				flags: construction.flags,
-				pattern: construction.pattern.replaceAll("\\\\", "\\"),
-			};
+		const construction = getRegExpConstruction(unwrapped, services);
+		if (!construction) {
+			return;
 		}
+
+		const flagsArgument = construction.args[1];
+		if (flagsArgument && getStaticStringValue(flagsArgument) === undefined) {
+			return;
+		}
+
+		return { flags: construction.flags, pattern: construction.raw };
 	}
 
 	if (unwrapped.kind === SyntaxKind.Identifier) {
-		const symbol = typeChecker.getSymbolAtLocation(unwrapped);
-		if (symbol) {
-			const declarations = symbol.getDeclarations() as
-				AST.AnyNode[] | undefined;
-			if (declarations) {
-				for (const declaration of declarations) {
-					if (
-						declaration.kind === SyntaxKind.VariableDeclaration &&
-						declaration.initializer
-					) {
-						return getRegexInfoFromExpression(
-							declaration.initializer,
-							typeChecker,
-							sourceFile,
-						);
-					}
-				}
-			}
-		}
-	}
-
-	return;
-}
-
-function getRegexInfoFromSymbol(
-	symbol: ts.Symbol,
-	typeChecker: Checker,
-	sourceFile: AST.SourceFile,
-) {
-	const declarations = symbol.getDeclarations() as AST.AnyNode[] | undefined;
-
-	if (declarations) {
-		for (const declaration of declarations) {
-			if (
-				declaration.kind === SyntaxKind.VariableDeclaration &&
-				declaration.initializer
-			) {
-				const callExpression = extractCallExpression(declaration.initializer);
-				if (callExpression) {
-					const regexInfo = getRegexFromCall(
-						callExpression,
-						typeChecker,
-						sourceFile,
-					);
-					if (regexInfo) {
-						const namedGroups = getNamedCapturingGroups(
-							regexInfo.pattern,
-							regexInfo.flags,
-						);
-						if (namedGroups.length) {
-							return namedGroups;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	const assignments = findAssignmentsToSymbol(symbol, sourceFile, typeChecker);
-	for (const assignment of assignments) {
-		const callExpression = extractCallExpression(assignment.right);
-		if (callExpression) {
-			const regexInfo = getRegexFromCall(
-				callExpression,
-				typeChecker,
-				sourceFile,
-			);
-			if (regexInfo) {
-				const namedGroups = getNamedCapturingGroups(
-					regexInfo.pattern,
-					regexInfo.flags,
-				);
-				if (namedGroups.length) {
-					return namedGroups;
-				}
-			}
+		const symbol = services.typeChecker.getSymbolAtLocation(unwrapped);
+		const expressions = symbol && getAssignedExpressions(symbol, services);
+		const expression = expressions?.[0];
+		if (
+			expressions?.length === 1 &&
+			expression?.parent.kind === SyntaxKind.VariableDeclaration
+		) {
+			return getRegexInfoFromExpression(expression, services);
 		}
 	}
 
@@ -382,7 +348,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		return {
 			visitors: {
-				ElementAccessExpression: (node, { sourceFile, typeChecker }) => {
+				ElementAccessExpression: (node, services) => {
+					const { sourceFile, typeChecker } = services;
 					const argument = skipParentheses(node.argumentExpression);
 					if (argument.kind !== SyntaxKind.NumericLiteral) {
 						return;
@@ -404,23 +371,14 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					}
 
 					const object = skipParentheses(node.expression);
-					const namedGroups = getNamedGroupsFromExpression(
-						object,
-						typeChecker,
-						sourceFile,
-					);
-					if (!namedGroups) {
-						return;
-					}
-
-					const namedGroup = namedGroups.find((group) => group.index === index);
-					if (!namedGroup) {
+					const name = getNamedGroupFromExpression(object, index, services);
+					if (!name) {
 						return;
 					}
 
 					const isJavaScriptFile =
 						(sourceFile.flags & ts.NodeFlags.JavaScriptFile) !== 0;
-					const access = `${isJavaScriptFile ? "groups" : "groups!"}.${namedGroup.name}`;
+					const access = `${isJavaScriptFile ? "groups" : "groups!"}.${name}`;
 					const change = {
 						range: getTSNodeRange(node, sourceFile),
 						text: `${object.getText(sourceFile)}${node.questionDotToken ? "?" : ""}.${access}`,
@@ -429,7 +387,7 @@ export default ruleCreator.createRule(typescriptLanguage, {
 					context.report({
 						data: {
 							access,
-							name: namedGroup.name,
+							name,
 						},
 						// JavaScript has no non-null assertion, so type-checked JS would report `groups` as possibly undefined:
 						// https://github.com/microsoft/TypeScript/issues/23405

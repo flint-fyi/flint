@@ -303,8 +303,132 @@ if (match) {
 				},
 			],
 		},
+		{
+			code: `
+"text".match(new RegExp("(?<foo>t)"))?.[1];
+`,
+			output: `
+"text".match(new RegExp("(?<foo>t)"))?.groups!.foo;
+`,
+			snapshot: `
+"text".match(new RegExp("(?<foo>t)"))?.[1];
+                                        ~~
+                                        Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
+`,
+		},
+		{
+			code: `
+new RegExp("\\\\((?<foo>\\\\d)", "u").exec("text")?.[1];
+`,
+			output: `
+new RegExp("\\\\((?<foo>\\\\d)", "u").exec("text")?.groups!.foo;
+`,
+			snapshot: `
+new RegExp("\\\\((?<foo>\\\\d)", "u").exec("text")?.[1];
+                                                 ~~
+                                                 Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
+`,
+		},
+		{
+			code: `
+const regex = /(?<foo>t)/g;
+let match: RegExpExecArray | null = null;
+match = regex.exec("text");
+while (match) {
+    const value = match[1];
+    match = regex.exec("text");
+}
+`,
+			output: `
+const regex = /(?<foo>t)/g;
+let match: RegExpExecArray | null = null;
+match = regex.exec("text");
+while (match) {
+    const value = match.groups!.foo;
+    match = regex.exec("text");
+}
+`,
+			snapshot: `
+const regex = /(?<foo>t)/g;
+let match: RegExpExecArray | null = null;
+match = regex.exec("text");
+while (match) {
+    const value = match[1];
+                        ~~
+                        Use \`.groups!.foo\` instead of numeric index for the named capturing group 'foo'.
+    match = regex.exec("text");
+}
+`,
+		},
 	],
 	valid: [
+		`
+"text".match(new RegExp("(t)"))?.[1];
+`,
+		`
+new RegExp("(t)").exec("text")?.[1];
+`,
+		`
+"text".match(new RegExp("(?<foo>t)", "g"))?.[1];
+`,
+		`
+declare const flags: string;
+"text".match(new RegExp("(?<foo>t)", flags))?.[1];
+`,
+		`
+let match = /(?<year>\\d{4})/u.exec("text");
+match = /(\\d{2}):(\\d{2})/u.exec("text");
+match?.[1];
+`,
+		`
+let match: RegExpExecArray | null;
+match = /(?<year>\\d{4})/u.exec("text");
+match = /(\\d{2}):(\\d{2})/u.exec("text");
+match?.[1];
+`,
+		`
+let match = /(?<year>\\d{4})/u.exec("text");
+match = /(?<hour>\\d{2}):(\\d{2})/u.exec("text");
+match?.[1];
+`,
+		`
+declare function getMatch(): RegExpExecArray | null;
+let match = /(?<foo>t)/u.exec("text");
+function update() {
+    match = getMatch();
+}
+match?.[1];
+`,
+		`
+declare const matches: RegExpExecArray[];
+let match = /(?<foo>t)/u.exec("text");
+[match] = matches;
+match?.[1];
+`,
+		`
+declare const matches: RegExpExecArray[];
+for (let match of matches) {
+    match[1];
+    match = /(?<foo>t)/u.exec("text")!;
+}
+`,
+		`
+function getFirst(match: RegExpExecArray | null) {
+    match ??= /(?<foo>t)/u.exec("text");
+    return match?.[1];
+}
+`,
+		`
+let regex = /(?<foo>t)/u;
+regex = /(t)/u;
+regex.exec("text")?.[1];
+`,
+		`
+let regex: RegExp;
+const previous = regex!;
+regex = previous;
+regex.exec("text")?.[1];
+`,
 		`
 const regex = /regexp/;
 let match;
