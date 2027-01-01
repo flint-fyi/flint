@@ -174,7 +174,18 @@ export interface LanguageFileBase {
 /**
  * Internal definition of prepared information about a file to be linted.
  */
-export interface LanguageFileDefinition<
+export type LanguageFileDefinition<
+	AstNodesByName,
+	FileServices extends object,
+> =
+	| LanguageFileParsedDefinition<AstNodesByName, FileServices>
+	| LanguageFileUnparsedDefinition;
+
+/**
+ * Internal definition of prepared information about a file that parsed.
+ * Its services are given to rule visitors, merged with each rule's options.
+ */
+export interface LanguageFileParsedDefinition<
 	AstNodesByName,
 	FileServices extends object,
 >
@@ -183,6 +194,18 @@ export interface LanguageFileDefinition<
 		LanguageFileMembersDefinition<AstNodesByName>,
 		Partial<Disposable> {
 	services: FileServices;
+}
+
+/**
+ * Internal definition of prepared information about a file that failed to parse.
+ * Its language reports explain why, and rules don't visit it.
+ */
+export interface LanguageFileUnparsedDefinition
+	extends LanguageFileBase, Partial<Disposable> {
+	getFileCacheImpacts?: (host: LinterHost) => LanguageFileCacheImpacts;
+	getLanguageReports: (host: LinterHost) => LanguageReports;
+	runFileVisitors?: never;
+	services?: never;
 }
 
 /**

@@ -11,7 +11,7 @@ import {
 	createLanguage,
 	type FileAboutData,
 	type Language,
-	type LanguageFileDefinition,
+	type LanguageFileParsedDefinition,
 } from "@flint.fyi/core";
 import { assert, nullThrows } from "@flint.fyi/utils";
 
@@ -38,7 +38,10 @@ type VolarCreateFile = (
 	data: FileAboutData,
 	program: Program,
 	sourceFile: AST.SourceFile,
-) => LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices>;
+) => LanguageFileParsedDefinition<
+	TypeScriptNodeVisitors,
+	TypeScriptFileServices
+>;
 
 const stateSymbol = Symbol.for("@flint.fyi/typescript-language/state");
 
@@ -79,7 +82,10 @@ export const typescriptLanguage: Language<
 
 		function createFile(
 			data: FileAboutData,
-		): LanguageFileDefinition<TypeScriptNodeVisitors, TypeScriptFileServices> {
+		): LanguageFileParsedDefinition<
+			TypeScriptNodeVisitors,
+			TypeScriptFileServices
+		> {
 			log("Opening client file:", data.filePathAbsolute);
 			service.openClientFile(data.filePathAbsolute, data.sourceText);
 			openClientFilePaths.add(data.filePathAbsolute);

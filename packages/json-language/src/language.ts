@@ -31,15 +31,17 @@ export const jsonLanguage: Language<JsonNodeVisitors, JsonFileServices> =
 			return {
 				createFile: (data) => {
 					const { languageReports, root } = parseJson(data);
+					if (!root) {
+						return {
+							about: data,
+							getLanguageReports: () => languageReports,
+						};
+					}
 
 					return {
 						about: data,
 						getLanguageReports: () => languageReports,
 						runFileVisitors: ({ enter, exit }) => {
-							if (languageReports.length) {
-								return;
-							}
-
 							traverse(root, {
 								...(enter && {
 									enter: (node: Node) => {
@@ -74,7 +76,7 @@ function isMomoaError(
 
 function parseJson({ sourceText }: FileAboutData): {
 	languageReports: LanguageReports;
-	root: DocumentNode;
+	root?: DocumentNode;
 } {
 	try {
 		return {
@@ -104,8 +106,6 @@ function parseJson({ sourceText }: FileAboutData): {
 					),
 				},
 			],
-			// momoa can't recover from parse errors, so rules don't visit this placeholder.
-			root: parse("null", { mode: "json", ranges: true }),
 		};
 	}
 }

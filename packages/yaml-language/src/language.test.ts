@@ -47,6 +47,7 @@ describe("yamlLanguage", () => {
 
 		expect(file.getLanguageReports?.(host)).toEqual([
 			{
+				code: "BLOCK_AS_IMPLICIT_KEY",
 				kind: "syntax",
 				range: { begin: 3, end: 4 },
 				source: "yaml",

@@ -203,6 +203,90 @@ describe(runRules, () => {
 		expect(reportsByFilePath.get("/filtered.ts")).toEqual([]);
 	});
 
+	it("doesn't visit files that failed to parse", async () => {
+		const language = createLanguage<{ Node: string }, { marker: string }>({
+			about: { name: "unparsed" },
+			createFileFactory: () => ({
+				createFile: (about: FileAboutData) => ({
+					about,
+					getLanguageReports: () => [
+						{ kind: "syntax" as const, text: "Parse error." },
+					],
+				}),
+			}),
+		});
+		const visitor = vi.fn();
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "unparsed" },
+			messages,
+			setup() {
+				return { visitors: { Node: visitor } };
+			},
+		});
+		const file = language.createFileFactory(host).createFile({
+			filePath: "/file.json",
+			filePathAbsolute: "/file.json",
+			sourceText: "{",
+		});
+
+		const reportsByFilePath = await runRules(
+			new Map([["/file.json", [{ file, language }]]]),
+			new Map([[rule, new Map([["/file.json", {}]])]]),
+			host,
+		);
+
+		expect(visitor).not.toHaveBeenCalled();
+		expect(reportsByFilePath.get("/file.json")).toEqual([]);
+	});
+
+	it("visits files that parsed with language reports", async () => {
+		const languageReports = [
+			{ kind: "syntax" as const, text: "Recovered from a parse error." },
+		];
+		const language = createLanguage<{ Node: string }, { marker: string }>({
+			about: { name: "recovered" },
+			createFileFactory: () => ({
+				createFile: (about: FileAboutData) => ({
+					about,
+					getLanguageReports: () => languageReports,
+					runFileVisitors: ({
+						enter,
+					}: GroupedFileVisitors<{ Node: string }>) => {
+						for (const subscription of getFileVisitorSubscriptions(
+							enter,
+							"Node",
+						) ?? []) {
+							subscription(about.sourceText);
+						}
+					},
+					services: { marker: about.sourceText },
+				}),
+			}),
+		});
+		const visitor = vi.fn();
+		const rule = ruleCreator.createRule(language, {
+			about: { description: "", id: "recovered" },
+			messages,
+			setup() {
+				return { visitors: { Node: visitor } };
+			},
+		});
+		const file = language.createFileFactory(host).createFile({
+			filePath: "/file.yaml",
+			filePathAbsolute: "/file.yaml",
+			sourceText: "recovered",
+		});
+
+		await runRules(
+			new Map([["/file.yaml", [{ file, language }]]]),
+			new Map([[rule, new Map([["/file.yaml", {}]])]]),
+			host,
+		);
+
+		expect(file.getLanguageReports?.(host)).toBe(languageReports);
+		expect(visitor).toHaveBeenCalledWith("recovered", expect.anything());
+	});
+
 	it("uses each file's current source text for report coordinates across runs", async () => {
 		const language = createLanguage<{ Node: string }, { marker: string }>({
 			about: { name: "test" },
