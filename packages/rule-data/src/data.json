@@ -25395,7 +25395,7 @@
 		"flint": {
 			"name": "moduleBoundaryTypes",
 			"plugin": "ts",
-			"status": "skipped"
+			"status": "implemented"
 		},
 		"biome": [
 			{
@@ -25420,8 +25420,7 @@
 				"name": "typescript/explicit-module-boundary-types",
 				"url": "https://oxc.rs/docs/guide/usage/linter/rules/typescript/explicit-module-boundary-types.html"
 			}
-		],
-		"notes": "Conflicts with Flint's preference for inferred return types."
+		]
 	},
 	{
 		"flint": {
