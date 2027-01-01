@@ -35,7 +35,7 @@ export function volarLanguagePlugin(
 			? dirname(options.options.configFilePath)
 			: (options.host ?? typescript.sys).getCurrentDirectory();
 	return {
-		createVirtualCode(_fileName, languageId, snapshot) {
+		createVirtualCode(fileName, languageId, snapshot) {
 			if (languageId !== "svelte") {
 				return;
 			}
@@ -45,6 +45,7 @@ export function volarLanguagePlugin(
 					getEmbeddedTsCode(
 						typescript,
 						cwd,
+						fileName,
 						snapshot.getText(0, snapshot.getLength()),
 					),
 				],
@@ -71,22 +72,29 @@ export function volarLanguagePlugin(
 			getServiceScript(root) {
 				for (const code of forEachEmbeddedCode(root)) {
 					if (code.id === "tsx") {
-						return {
-							code,
-							extension: ".ts",
-							scriptKind: typescript.ScriptKind.TS,
-						};
+						return code.languageId === "javascript"
+							? {
+									code,
+									extension: ".js",
+									scriptKind: typescript.ScriptKind.JS,
+								}
+							: {
+									code,
+									extension: ".ts",
+									scriptKind: typescript.ScriptKind.TS,
+								};
 					}
 				}
 				return;
 			},
 		},
-		updateVirtualCode(_fileName, virtualCode, snapshot) {
+		updateVirtualCode(fileName, virtualCode, snapshot) {
 			virtualCode.snapshot = snapshot;
 			virtualCode.embeddedCodes = [
 				getEmbeddedTsCode(
 					typescript,
 					cwd,
+					fileName,
 					snapshot.getText(0, snapshot.getLength()),
 				),
 			];
@@ -143,6 +151,7 @@ function isSvelteCompileError(error: object): error is CompileError {
 function getEmbeddedTsCode(
 	typescript: typeof ts,
 	cwd: string,
+	fileName: string,
 	text: string,
 ): VirtualCode {
 	const svelteTsxFiles = internalHelpers.get_global_types(
@@ -154,7 +163,8 @@ function getEmbeddedTsCode(
 	);
 	try {
 		const tsx = svelte2tsx(text, {
-			isTsFile: true,
+			filename: fileName,
+			isTsFile: "infer",
 			mode: "ts",
 		});
 		const v3Mappings = decode(tsx.map.mappings);
@@ -253,7 +263,7 @@ function getEmbeddedTsCode(
 		return {
 			embeddedCodes: [],
 			id: "tsx",
-			languageId: "typescript",
+			languageId: tsx.isTsFile ? "typescript" : "javascript",
 			mappings,
 			snapshot: {
 				getChangeRange() {
