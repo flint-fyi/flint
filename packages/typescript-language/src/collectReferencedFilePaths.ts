@@ -44,6 +44,9 @@ export function collectReferencedFilePaths(
 		} else if (isImportTypeNode(node)) {
 			// type T = import("./foo") or type T = typeof import("./foo");
 			path = node.argument.literal.text;
+		} else if (isImportEqualsRequire(node)) {
+			// import x = require("./foo");
+			path = node.moduleReference.expression.text;
 		}
 
 		const resolvedPath = path && resolveModulePath(path);
@@ -92,6 +95,20 @@ function isImportDeclaration(
 	return (
 		node.kind === SyntaxKind.ImportDeclaration &&
 		node.moduleSpecifier.kind === SyntaxKind.StringLiteral
+	);
+}
+
+function isImportEqualsRequire(
+	node: AST.AnyNode,
+): node is AST.ImportEqualsDeclaration & {
+	moduleReference: AST.ExternalModuleReference & {
+		expression: AST.StringLiteral;
+	};
+} {
+	return (
+		node.kind === SyntaxKind.ImportEqualsDeclaration &&
+		node.moduleReference.kind === SyntaxKind.ExternalModuleReference &&
+		node.moduleReference.expression.kind === SyntaxKind.StringLiteral
 	);
 }
 
