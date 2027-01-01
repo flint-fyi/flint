@@ -79,4 +79,40 @@ describe("svelteLanguage", () => {
 			reports: [{ about: { id: "commentDirectiveNoSelection" } }],
 		});
 	});
+
+	it("keeps a file in its project when a TypeScript file has the same name", () => {
+		const layoutPath = "/root/src/+layout.svelte";
+		const sourceText = `<script lang="ts">
+	import { page } from "$app/state";
+	const value: number = page;
+</script>
+`;
+		const vfs = createVFSLinterHost({ caseSensitive: true, cwd: "/root" });
+		vfs.vfsUpsertFile(
+			"/root/tsconfig.json",
+			JSON.stringify({ include: ["src"] }),
+		);
+		vfs.vfsUpsertFile(
+			"/root/src/ambient.d.ts",
+			`declare module "$app/state" { export const page: string; }`,
+		);
+		vfs.vfsUpsertFile("/root/src/+layout.ts", "export const ssr = false;");
+		vfs.vfsUpsertFile(layoutPath, sourceText);
+		const host: LinterHost = {
+			...vfs,
+			watchDirectorySync: () => ({ [Symbol.dispose]: vi.fn() }),
+			watchFileSync: () => ({ [Symbol.dispose]: vi.fn() }),
+		};
+		using file = typescriptLanguage.createFileFactory(host).createFile({
+			filePath: layoutPath,
+			filePathAbsolute: layoutPath,
+			sourceText,
+		});
+
+		expect(file.getLanguageReports?.(host)).toContainEqual(
+			expect.objectContaining({
+				text: "Type 'string' is not assignable to type 'number'.",
+			}),
+		);
+	});
 });
