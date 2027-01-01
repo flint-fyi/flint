@@ -1401,6 +1401,9 @@ importers:
       '@flint.fyi/build':
         specifier: workspace:^
         version: link:../build
+      '@flint.fyi/rule-tester':
+        specifier: workspace:^
+        version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.3)
@@ -2486,6 +2489,9 @@ importers:
       '@flint.fyi/build':
         specifier: workspace:^
         version: link:../build
+      '@flint.fyi/rule-tester':
+        specifier: workspace:^
+        version: link:../rule-tester
       tsdown:
         specifier: catalog:dev
         version: 0.23.10(@arethetypeswrong/core@0.18.5)(@typescript/typescript6@6.0.2)(@volar/typescript@2.4.33(@typescript/typescript6@6.0.2))(@vue/language-core@3.4.3)

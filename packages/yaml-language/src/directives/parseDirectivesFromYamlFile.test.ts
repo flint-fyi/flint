@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml-unist-parser";
 
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
+
 import { parseDirectivesFromYamlFile } from "./parseDirectivesFromYamlFile.ts";
 
 describe(parseDirectivesFromYamlFile, () => {
@@ -39,7 +41,6 @@ describe(parseDirectivesFromYamlFile, () => {
 
 	it.each([
 		["a mapping", "# note\na: 1\n# flint-disable-file a/b\n"],
-		["a sequence indicator", "- # flint-disable-file a/b\n  a\n"],
 		["an anchor", "&anchor\n# flint-disable-file a/b\na: 1\n"],
 		["a tag", "!!map\n# flint-disable-file a/b\na: 1\n"],
 		["a previous document", "a: 1\n---\n# flint-disable-file a/b\nb: 1\n"],
@@ -52,14 +53,35 @@ describe(parseDirectivesFromYamlFile, () => {
 		});
 	});
 
+	it("reports a file directive that follows a sequence indicator", () => {
+		const sourceText = "- # flint-disable-file a/b\n  a\n";
+
+		const actual = parseDirectivesFromYamlFile(parse(sourceText), sourceText);
+
+		expect(actual.directives).toMatchObject([
+			{ selections: ["a/b"], type: "disable-file" },
+		]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			- # flint-disable-file a/b
+			  ~~~~~~~~~~~~~~~~~~~~~~~~
+			  A "flint-disable-file" comment directive must come before any non-comment contents.
+			  a
+		`);
+	});
+
 	it("reports a directive without a selection", () => {
 		const sourceText = "# flint-disable-file\na: 1\n";
 
 		const actual = parseDirectivesFromYamlFile(parse(sourceText), sourceText);
 
-		expect(actual).toMatchObject({
-			directives: [],
-			reports: [{ about: { id: "commentDirectiveNoSelection" } }],
-		});
+		expect(actual.directives).toEqual([]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			# flint-disable-file
+			~~~~~~~~~~~~~~~~~~~~
+			Comment directive "disable-file" needs to select rule(s).
+			a: 1
+		`);
 	});
 });
