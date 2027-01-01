@@ -21,8 +21,8 @@ import { createNodeVisitorsForFile } from "./createNodeVisitorsForFile.ts";
 import { createTypeScriptServerHost } from "./createTypeScriptServerHost.ts";
 import { parseDirectivesFromTypeScriptFile } from "./directives/parseDirectivesFromTypeScriptFile.ts";
 import { getTypeScriptFileCacheImpacts } from "./getTypeScriptFileCacheImpacts.ts";
+import { groupTypeScriptFilePaths } from "./groupTypeScriptFilePaths.ts";
 import type { TypeScriptNodeVisitors } from "./nodes.ts";
-import { orderTypeScriptFilePaths } from "./orderTypeScriptFilePaths.ts";
 import type * as AST from "./types/ast.ts";
 import type { Checker } from "./types/checker.ts";
 import type { TypeScriptFileServices } from "./types/services.ts";
@@ -178,7 +178,7 @@ export const typescriptLanguage: Language<
 		};
 	},
 
-	orderFilePaths: orderTypeScriptFilePaths,
+	groupFilePaths: groupTypeScriptFilePaths,
 });
 
 const typeScriptCoreSupportedExtensions: ReadonlySet<string> = new Set([

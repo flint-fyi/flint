@@ -20,12 +20,16 @@ interface ParsedConfigInfo {
 
 const tsConfigFileName = "tsconfig.json";
 
-export function orderTypeScriptFilePaths(
+/**
+ * Groups file paths by the TypeScript config expected to include them, with referenced configs first.
+ * Files without a config share the last group.
+ */
+export function groupTypeScriptFilePaths(
 	filePaths: readonly string[],
 	host: LinterHost,
-): string[] {
+): string[][] {
 	if (filePaths.length < 2) {
-		return [...filePaths];
+		return filePaths.length ? [[...filePaths]] : [];
 	}
 
 	const caseSensitiveFS = host.isCaseSensitiveFS();
@@ -168,24 +172,20 @@ export function orderTypeScriptFilePaths(
 		}
 	}
 
-	return fileInfos
-		.toSorted((a, b) => {
-			const configA =
-				configByFile.get(pathKey(a.absolute, caseSensitiveFS)) ?? a.rootConfig;
-			const configB =
-				configByFile.get(pathKey(b.absolute, caseSensitiveFS)) ?? b.rootConfig;
-			const rankA =
-				configA == null
-					? Number.MAX_SAFE_INTEGER
-					: (configRanks.get(pathKey(configA, caseSensitiveFS)) ??
-						Number.MAX_SAFE_INTEGER);
-			const rankB =
-				configB == null
-					? Number.MAX_SAFE_INTEGER
-					: (configRanks.get(pathKey(configB, caseSensitiveFS)) ??
-						Number.MAX_SAFE_INTEGER);
+	const fileInfosByRank = Map.groupBy(fileInfos, ({ absolute, rootConfig }) => {
+		const config =
+			configByFile.get(pathKey(absolute, caseSensitiveFS)) ?? rootConfig;
+		return config == null
+			? Number.MAX_SAFE_INTEGER
+			: (configRanks.get(pathKey(config, caseSensitiveFS)) ??
+					Number.MAX_SAFE_INTEGER);
+	});
 
-			return rankA - rankB || comparePaths(a.absolute, b.absolute);
-		})
-		.map(({ original }) => original);
+	return Array.from(fileInfosByRank)
+		.toSorted(([rankA], [rankB]) => rankA - rankB)
+		.map(([, rankFileInfos]) =>
+			rankFileInfos
+				.toSorted((a, b) => comparePaths(a.absolute, b.absolute))
+				.map(({ original }) => original),
+		);
 }

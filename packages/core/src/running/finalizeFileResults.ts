@@ -5,6 +5,7 @@ import { pathKey } from "@flint.fyi/utils";
 
 import { DirectivesFilterer } from "../directives/DirectivesFilterer.ts";
 import { directiveReports } from "../directives/reports/directiveReports.ts";
+import type { CommentDirective } from "../types/directives.ts";
 import type { LinterHost } from "../types/host.ts";
 import type { LanguageReport } from "../types/languages.ts";
 import type { FileReport } from "../types/reports.ts";
@@ -31,20 +32,34 @@ export interface FinalizedFileResults {
 }
 
 /**
+ * Results read from a file's language files, which can be disposed afterwards.
+ */
+export interface LanguageFileResults {
+	dependencies: Set<string>;
+	directives: CommentDirective[];
+	isGlobalDependency: boolean;
+	languageReports: LanguageReport[];
+
+	/**
+	 * Reports the languages created themselves, such as for invalid directives.
+	 */
+	reports: FileReport[];
+	sourceText: string | undefined;
+}
+
+/**
  * For a single file path, collects its:
  *   - Cache dependencies: from each language file
- *   - LanguageReport: from each language file (if not skipped)
- *   - Reports: from rules reports by file path.
+ *   - Directives: from each language file
+ *   - LanguageReport: from each language file (if not skipped).
  */
-export function finalizeFileResults(
+export function collectLanguageFileResults(
 	filePath: string,
 	languageAndFiles: LanguageAndFile[],
-	reports: FileReport[],
 	host: LinterHost,
-	timestamp: number,
 	skipLanguageReports?: boolean,
-): FinalizedFileResults {
-	const directivesFilterer = new DirectivesFilterer();
+): LanguageFileResults {
+	const directives: CommentDirective[] = [];
 	const fileDependencies = new Set<string>();
 	const languageReports: LanguageReport[] = [];
 	let isGlobalDependency = false;
@@ -52,7 +67,7 @@ export function finalizeFileResults(
 	for (const { file, language } of languageAndFiles) {
 		if (file.directives) {
 			log("Adding %d directives for file %s", file.directives.length, filePath);
-			directivesFilterer.add(file.directives);
+			directives.push(...file.directives);
 		}
 
 		const cacheImpacts = file.getFileCacheImpacts?.(host);
@@ -93,29 +108,37 @@ export function finalizeFileResults(
 		}
 	}
 
-	const directiveReportsFromCollector: FileReport[] = [];
-	for (const { file } of languageAndFiles) {
-		if (file.reports) {
-			directiveReportsFromCollector.push(...file.reports);
-		}
-	}
-
-	const filterResult = directivesFilterer.filter(reports);
-
-	const unusedDirectiveReports = filterResult.unusedDirectives.map(
-		(directive) => directiveReports.createUnused(directive),
-	);
-
 	return {
 		dependencies: fileDependencies,
+		directives,
 		isGlobalDependency,
 		languageReports,
+		reports: languageAndFiles.flatMap(({ file }) => file.reports ?? []),
+		sourceText: languageAndFiles[0]?.file.about.sourceText,
+	};
+}
+
+/**
+ * Joins a file's language results with its rule reports, filtered by its directives.
+ */
+export function finalizeFileResults(
+	{ directives, reports, ...languageFileResults }: LanguageFileResults,
+	ruleReports: FileReport[],
+	timestamp: number,
+): FinalizedFileResults {
+	const directivesFilterer = new DirectivesFilterer();
+	directivesFilterer.add(directives);
+	const filterResult = directivesFilterer.filter(ruleReports);
+
+	return {
+		...languageFileResults,
 		reports: [
 			...filterResult.reports,
-			...directiveReportsFromCollector,
-			...unusedDirectiveReports,
+			...reports,
+			...filterResult.unusedDirectives.map((directive) =>
+				directiveReports.createUnused(directive),
+			),
 		],
-		sourceText: languageAndFiles[0]?.file.about.sourceText,
 		timestamp,
 	};
 }

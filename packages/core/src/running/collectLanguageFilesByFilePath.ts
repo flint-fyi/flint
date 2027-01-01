@@ -1,55 +1,26 @@
-import { CachedFactory } from "cached-factory";
+import type { CachedFactory } from "cached-factory";
 import { resolve } from "pathe";
 
 import { nullThrows } from "@flint.fyi/utils";
 
 import type { LinterHost } from "../types/host.ts";
-import type {
-	LanguageBase,
-	LanguageFile,
-	LanguageFileFactory,
-} from "../types/languages.ts";
-import type { AnyRule } from "../types/rules.ts";
+import type { LanguageBase, LanguageFileFactory } from "../types/languages.ts";
+import type { FilePathGroup } from "./collectFilePathGroups.ts";
+import type { LanguageAndFile } from "./types.ts";
 
 export function collectLanguageFilesByFilePath(
-	rulesOptionsByFile: Map<AnyRule, Map<string, unknown>>,
+	filePathGroup: FilePathGroup,
 	host: LinterHost,
-	filePaths: ReadonlySet<string>,
 	languageFileFactories: CachedFactory<LanguageBase, LanguageFileFactory>,
-): Map<
-	string,
-	{
-		file: LanguageFile;
-		language: LanguageBase;
-	}[]
-> {
-	const filePathsByLanguage = new CachedFactory<LanguageBase, Set<string>>(
-		() => new Set(),
-	);
-	const languageFilesByFilePath = new CachedFactory<
-		string,
-		Map<LanguageBase, LanguageFile>
-	>(() => new Map());
+	files: DisposableStack,
+): Map<string, LanguageAndFile[]> {
+	const languageFilesByFilePath = new Map<string, LanguageAndFile[]>();
 
-	for (const [rule, optionsByFile] of rulesOptionsByFile) {
-		for (const [filePath] of optionsByFile) {
-			if (!filePaths.has(filePath)) {
-				continue;
-			}
-
-			filePathsByLanguage.get(rule.language).add(filePath);
-		}
-	}
-
-	for (const [language, filePaths] of filePathsByLanguage.entries()) {
+	for (const [language, filePaths] of filePathGroup) {
 		const languageFileFactory = languageFileFactories.get(language);
-		const orderedFilePaths = language.orderFilePaths
-			? language.orderFilePaths([...filePaths], host)
-			: filePaths;
 
-		for (const filePath of orderedFilePaths) {
-			languageFilesByFilePath.get(filePath).set(
-				language,
+		for (const filePath of filePaths) {
+			const file = files.use(
 				languageFileFactory.createFile({
 					filePath,
 					filePathAbsolute: resolve(host.getCurrentDirectory(), filePath),
@@ -60,19 +31,14 @@ export function collectLanguageFilesByFilePath(
 					),
 				}),
 			);
+			const languageAndFiles = languageFilesByFilePath.get(filePath);
+			if (languageAndFiles) {
+				languageAndFiles.push({ file, language });
+			} else {
+				languageFilesByFilePath.set(filePath, [{ file, language }]);
+			}
 		}
 	}
 
-	return new Map(
-		Array.from(
-			languageFilesByFilePath.entries(),
-			([filePath, filesByLanguage]) => [
-				filePath,
-				Array.from(filesByLanguage, ([language, file]) => ({
-					file,
-					language,
-				})),
-			],
-		),
-	);
+	return languageFilesByFilePath;
 }

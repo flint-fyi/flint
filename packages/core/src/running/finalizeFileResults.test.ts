@@ -5,9 +5,9 @@ import { pathKey } from "@flint.fyi/utils";
 
 import { createVFSLinterHost } from "../host/createVFSLinterHost.ts";
 import { createLanguage } from "../languages/createLanguage.ts";
-import { finalizeFileResults } from "./finalizeFileResults.ts";
+import { collectLanguageFileResults } from "./finalizeFileResults.ts";
 
-describe(finalizeFileResults, () => {
+describe(collectLanguageFileResults, () => {
 	it.each([true, false])(
 		"roots dependencies at host cwd with caseSensitive=%s",
 		(caseSensitive) => {
@@ -41,12 +41,10 @@ describe(finalizeFileResults, () => {
 
 			expect(cwd).not.toBe(process.cwd());
 			expect(
-				finalizeFileResults(
+				collectLanguageFileResults(
 					file.about.filePath,
 					[{ file, language }],
-					[],
 					host,
-					0,
 				).dependencies,
 			).toEqual(
 				new Set(
