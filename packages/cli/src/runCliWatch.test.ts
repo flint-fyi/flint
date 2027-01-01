@@ -8,6 +8,7 @@ import {
 	getFileVisitorSubscriptions,
 	maximumFixIterations,
 	RuleCreator,
+	runConfig,
 	type FileAboutData,
 	type GroupedFileVisitors,
 	type LinterHost,
@@ -116,8 +117,10 @@ describe(runCliWatch, () => {
 		expect(finalFileCount).toBe(3);
 	});
 
-	it("only lints uncached files after rebuilding the lint session", async () => {
+	it("reuses only cache entries with the same language report setting after rebuilding", async () => {
 		const project = createTestProject();
+		await runConfig(project.configDefinition, project.host, {});
+		project.visitedFilePaths.length = 0;
 		vi.mocked(loadConfigDefinition).mockResolvedValue(project.configDefinition);
 		const cPath = path.posix.join(project.root, "c.txt");
 		let quit: (() => void) | undefined;
@@ -142,7 +145,7 @@ describe(runCliWatch, () => {
 						}
 					},
 				}) satisfies Renderer,
-			values,
+			{ ...values, "skip-language-reports": true },
 			[],
 		);
 

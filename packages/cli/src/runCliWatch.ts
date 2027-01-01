@@ -34,8 +34,9 @@ export async function runCliWatch(
 ): Promise<void> {
 	const cwd = host.getCurrentDirectory();
 	const isCaseSensitiveFS = host.isCaseSensitiveFS();
+	const skipLanguageReports = values["skip-language-reports"] ?? false;
 	const lintOptions = {
-		skipLanguageReports: values["skip-language-reports"] ?? false,
+		skipLanguageReports,
 	};
 
 	const ignoredPaths = [nodeModulesCache, ...vcsDirectories];
@@ -117,6 +118,7 @@ export async function runCliWatch(
 				cached: undefined,
 				changed,
 				ruleCount: session.ruleCount,
+				skipLanguageReports,
 			};
 		}
 

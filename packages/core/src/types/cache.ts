@@ -4,6 +4,7 @@ import type { FileReport } from "./reports.ts";
 export interface CacheStorage {
 	configs: Record<string, number>;
 	files: Record<string, FileCacheStorage>;
+	skipLanguageReports?: boolean | undefined;
 }
 
 export interface FileCacheImpacts {

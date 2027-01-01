@@ -354,6 +354,7 @@ describe("cacheStorageSchema", () => {
 				},
 				"empty.ts": { dependencies: [], timestamp: 5 },
 			},
+			skipLanguageReports: false,
 		};
 		const encoded = cacheStorageSchema.encode(cache);
 		const decoded = cacheStorageSchema.decode(encoded);
@@ -364,6 +365,8 @@ describe("cacheStorageSchema", () => {
 	it.each([
 		{ flintCoreVersion: undefined },
 		{ flintCoreVersion: "0.0.0" },
+		{ skipLanguageReports: undefined },
+		{ skipLanguageReports: "false" },
 		{ paths: [[1, "a.ts"]] },
 		{ pathLists: [[1, []]] },
 		{ pathLists: [[0, [1]]] },
@@ -371,7 +374,7 @@ describe("cacheStorageSchema", () => {
 		{ files: [[1, 123, -1]] },
 		{ files: [[0, 123, 1]] },
 	])(
-		"rejects invalid versions, table references and prefixes: %j",
+		"rejects invalid cache metadata, table references and prefixes: %j",
 		(invalid) => {
 			const stored = {
 				configs: [],
@@ -379,10 +382,12 @@ describe("cacheStorageSchema", () => {
 				flintCoreVersion: packageJson.version,
 				pathLists: [[0, []]],
 				paths: [[0, "a.ts"]],
+				skipLanguageReports: false,
 			};
 			expect(cacheStorageSchema.decode(JSON.stringify(stored))).toEqual({
 				configs: {},
 				files: { "a.ts": { timestamp: 123 } },
+				skipLanguageReports: false,
 			});
 			expect(
 				cacheStorageSchema.safeDecode(JSON.stringify({ ...stored, ...invalid }))
@@ -411,6 +416,7 @@ describe("cacheStorageSchema", () => {
 					timestamp: 1_234_567_890,
 				},
 			},
+			skipLanguageReports: true,
 		};
 
 		const encoded = z.encode(cacheStorageSchema, validCache);
@@ -427,6 +433,7 @@ describe("cacheStorageSchema", () => {
 					timestamp: 123,
 				},
 			},
+			skipLanguageReports: false,
 		};
 		const json = cacheStorageSchema.encode(validCache);
 
@@ -509,6 +516,7 @@ describe("cacheStorageSchema", () => {
 					timestamp: 1_234_567_890,
 				},
 			},
+			skipLanguageReports: false,
 		};
 
 		const encoded = z.encode(cacheStorageSchema, original);

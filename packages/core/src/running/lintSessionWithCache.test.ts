@@ -21,6 +21,45 @@ describe(lintSessionWithCache, () => {
 		vi.restoreAllMocks();
 	});
 
+	it.each([false, true])(
+		"invalidates the cache when skipLanguageReports changes to %s",
+		async (skipLanguageReports) => {
+			const { lint, visited } = createTestProject();
+			await lint(!skipLanguageReports);
+
+			const changed = await lint(skipLanguageReports);
+
+			expect(changed.allFileResults.get(aPath)?.languageReports).toHaveLength(
+				skipLanguageReports ? 0 : 1,
+			);
+			expect(changed.cached).toBeUndefined();
+
+			visited.length = 0;
+			const unchanged = await lint(skipLanguageReports);
+			expect(visited).toEqual([]);
+			expect(unchanged.cached?.size).toBe(unchanged.allFilePaths.size);
+			expect(unchanged.allFileResults.get(aPath)?.languageReports).toEqual(
+				changed.allFileResults.get(aPath)?.languageReports,
+			);
+		},
+	);
+
+	it("does not reuse skipped results as checked when the caller drops the language report setting", async () => {
+		const { host, lint } = createTestProject();
+		const skipped = await lint(true);
+
+		await writeToCache(
+			host,
+			configFilePath,
+			{ ...skipped, skipLanguageReports: undefined },
+			cacheLocation,
+		);
+
+		const checked = await lint(false);
+		expect(checked.allFileResults.get(aPath)?.languageReports).toHaveLength(1);
+		expect(checked.cached).toBeUndefined();
+	});
+
 	it("re-lints cached dependents of a changed file", async () => {
 		const { clock, host, lint, visited } = createTestProject();
 		await lint();
@@ -58,7 +97,7 @@ function createTestProject(): {
 	clock: MockInstance<() => number>;
 	globalFilePaths: Set<string>;
 	host: VFSLinterHost;
-	lint: () => Promise<LintResults>;
+	lint: (skipLanguageReports?: boolean) => Promise<LintResults>;
 	visited: string[];
 } {
 	const clock = vi.spyOn(Date, "now").mockReturnValue(1000);
@@ -74,6 +113,9 @@ function createTestProject(): {
 					dependencies: about.filePath === aPath ? [bPath] : [],
 					isGlobalDependency: globalFilePaths.has(about.filePath),
 				}),
+				getLanguageReports: () => [
+					{ kind: "semantic", text: "Language report" },
+				],
 				runFileVisitors({ enter }): void {
 					visited.push(about.filePath);
 					for (const subscription of getFileVisitorSubscriptions(
@@ -124,10 +166,11 @@ function createTestProject(): {
 	host.vfsUpsertFile(bPath, "b1");
 	host.vfsUpsertFile(cPath, "c1");
 
-	async function lint(): Promise<LintResults> {
+	async function lint(skipLanguageReports?: boolean): Promise<LintResults> {
 		using session = await LintSession.create(configDefinition, host);
 		const results = await lintSessionWithCache(session, configFilePath, host, {
 			cacheLocation,
+			skipLanguageReports,
 		});
 		await writeToCache(host, configFilePath, results, cacheLocation);
 		return results;

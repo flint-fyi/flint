@@ -53,6 +53,29 @@ describe(readFromCache, () => {
 		vi.useRealTimers();
 	});
 
+	it.each([true, undefined])(
+		"rejects the entire cache for a normal run when stored skipLanguageReports is %s",
+		async (skipLanguageReports) => {
+			const host = createHostWithCache(
+				{
+					[configFilePath]: 1000,
+					[filePath]: 2000,
+					"package.json": 1000,
+				},
+				{ [filePath]: { timestamp: cacheWriteTime } },
+			);
+			const stored = JSON.parse(
+				host.readFileSync(cacheFilePath) ?? "",
+			) as Record<string, unknown>;
+			host.vfsUpsertFile(
+				cacheFilePath,
+				JSON.stringify({ ...stored, skipLanguageReports }),
+			);
+
+			expect(await read(host, [filePath])).toBeUndefined();
+		},
+	);
+
 	it("keeps a file cached when it has no dependencies", async () => {
 		const host = createHostWithCache(
 			{

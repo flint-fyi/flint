@@ -124,6 +124,7 @@ describe(runConfigFixing, () => {
 	it.each([10, 11])(
 		"verifies final contents after ten writes when convergence needs %d writes",
 		async (limit) => {
+			const skipLanguageReports = limit === 10;
 			getLanguageReports.mockReturnValue([
 				{ kind: "semantic", text: "Language report" },
 			]);
@@ -145,6 +146,7 @@ describe(runConfigFixing, () => {
 						"package.json": Date.now(),
 					},
 					files: { [cachedFilePath]: { timestamp: Date.now() } },
+					skipLanguageReports,
 				}),
 			);
 			const incrementRule = ruleCreator.createRule(language, {
@@ -187,14 +189,16 @@ describe(runConfigFixing, () => {
 					...options,
 					cacheLocation: limit === 10 ? undefined : cacheLocation,
 					ignoreCache: false,
-					skipLanguageReports: limit === 10,
+					skipLanguageReports,
 				},
 			);
 
 			expect(fixingHost.readFileSync(filePath)).toBe("10");
 			expect(results.changed).toEqual(new Set([filePath]));
 			expect(results.allFileResults.get(filePath)?.languageReports).toEqual(
-				limit === 10 ? [] : [{ kind: "semantic", text: "Language report" }],
+				skipLanguageReports
+					? []
+					: [{ kind: "semantic", text: "Language report" }],
 			);
 			expect(
 				results.allFileResults
@@ -212,6 +216,7 @@ describe(runConfigFixing, () => {
 			const cache = cacheStorageSchema.decode(
 				fixingHost.readFileSync(cacheLocation) ?? "",
 			);
+			expect(cache.skipLanguageReports).toBe(skipLanguageReports);
 			expect(
 				cache.files[filePath]?.reports?.map((report) => report.data) ?? [],
 			).toEqual(limit === 10 ? [] : [{ value: "10" }]);
@@ -321,13 +326,17 @@ describe(runConfigFixing, () => {
 	describe("with cached fixes", () => {
 		const cachedAt = 1000;
 
-		async function cacheFixes(): Promise<void> {
+		async function cacheFixes(skipLanguageReports = false): Promise<void> {
 			vi.spyOn(Date, "now").mockReturnValue(cachedAt);
 			getFix.mockReturnValue(fixes);
 			host.vfsUpsertFile(config.filePath, "");
 			host.vfsUpsertFile("package.json", "{}");
 			host.vfsUpsertFile(filePath, "abc");
-			await runConfig(config, host, { cacheLocation, ignoreCache: true });
+			await runConfig(config, host, {
+				cacheLocation,
+				ignoreCache: true,
+				skipLanguageReports,
+			});
 			visit.mockClear();
 			writeFile.mockClear();
 		}
@@ -335,6 +344,29 @@ describe(runConfigFixing, () => {
 		afterEach(() => {
 			vi.restoreAllMocks();
 		});
+
+		it.each([false, true])(
+			"re-lints before fixing when skipLanguageReports changes to %s",
+			async (skipLanguageReports) => {
+				getLanguageReports.mockReturnValue([
+					{ kind: "semantic", text: "Language report" },
+				]);
+				await cacheFixes(!skipLanguageReports);
+
+				const results = await runConfigFixing(config, host, {
+					...options,
+					ignoreCache: false,
+					skipLanguageReports,
+				});
+
+				expect(results.cached).toBeUndefined();
+				expect(visit).toHaveBeenCalledTimes(2);
+				expect(host.readFileSync(filePath)).toBe("aBC");
+				expect(
+					results.allFileResults.get(filePath)?.languageReports,
+				).toHaveLength(skipLanguageReports ? 0 : 1);
+			},
+		);
 
 		it("applies them without re-linting when the file is untouched since caching", async () => {
 			await cacheFixes();
