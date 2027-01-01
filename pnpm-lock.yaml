@@ -1174,6 +1174,9 @@ importers:
       '@flint.fyi/core':
         specifier: workspace:^
         version: link:../core
+      '@flint.fyi/utils':
+        specifier: workspace:^
+        version: link:../utils
       '@types/css-tree':
         specifier: catalog:prod
         version: 3.2.0
