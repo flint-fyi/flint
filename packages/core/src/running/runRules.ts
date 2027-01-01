@@ -58,6 +58,15 @@ export async function runRules(
 			const { reportsByFilePath, rule } = state;
 
 			state.runtime = await rule.setup({
+				getSpellCheckRanges(filePath) {
+					for (const { file } of languageFilesByFilePath.get(filePath) ?? []) {
+						if (file.getSpellCheckRanges) {
+							return file.getSpellCheckRanges();
+						}
+					}
+
+					return undefined;
+				},
 				host,
 				report(ruleReport) {
 					const targetFile =

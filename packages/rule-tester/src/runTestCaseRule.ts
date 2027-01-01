@@ -66,6 +66,7 @@ export async function runTestCaseRule<
 	const reports: FileReport[] = [];
 
 	const ruleRuntime = await rule.setup({
+		getSpellCheckRanges: () => file.getSpellCheckRanges?.(),
 		host: linterHost,
 		report(ruleReport) {
 			const processedReport = processRuleReport(file, rule, ruleReport);

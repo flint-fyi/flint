@@ -29,7 +29,11 @@ describe(createLanguage, () => {
 			messages: {},
 			setup: () => ({ visitors: {} }),
 		});
-		const runtime = await rule.setup({ host, report: vi.fn() });
+		const runtime = await rule.setup({
+			getSpellCheckRanges: vi.fn(),
+			host,
+			report: vi.fn(),
+		});
 
 		runtime?.addFileVisitors?.(file, {});
 		file.runFileVisitors();
@@ -64,7 +68,11 @@ describe(createLanguage, () => {
 			messages: {},
 			setup: () => ({ visitors: { node: vi.fn() } }),
 		});
-		const runtime = await rule.setup({ host, report: vi.fn() });
+		const runtime = await rule.setup({
+			getSpellCheckRanges: vi.fn(),
+			host,
+			report: vi.fn(),
+		});
 
 		expect(() => runtime?.addFileVisitors?.(file, {})).toThrow(
 			'Rule "test" was given a file not created by the First language.',

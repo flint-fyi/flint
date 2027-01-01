@@ -40,7 +40,11 @@ describe("yamlLanguage", () => {
 			messages: {},
 			setup: () => ({ visitors: { root: visitor } }),
 		});
-		const runtime = await rule.setup({ host, report: vi.fn() });
+		const runtime = await rule.setup({
+			getSpellCheckRanges: vi.fn(),
+			host,
+			report: vi.fn(),
+		});
 
 		runtime?.addFileVisitors?.(file, {});
 		file.runFileVisitors();
