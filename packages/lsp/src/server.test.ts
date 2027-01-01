@@ -59,7 +59,7 @@ const mocks = vi.hoisted(() => {
 	const callbacks = new Map<string, (params?: unknown) => unknown>();
 	const lintPasses: Map<string, FinalizedFileResults>[][] = [];
 	const lintChangedFiles = vi.fn(async function (
-		this: { storedResults: Map<string, FinalizedFileResults> },
+		this: Pick<Core.LintSession, "storedResults">,
 		_filePaths: Iterable<string>,
 		options?: LintSessionChangedLintOptions,
 	) {
@@ -76,6 +76,30 @@ const mocks = vi.hoisted(() => {
 		return allResults;
 	});
 	const disposeSession = vi.fn();
+
+	function notUsed(): never {
+		throw new Error("Not used by these tests.");
+	}
+
+	class FakeLintSession implements Core.LintSession {
+		readonly allFilePaths = new Set<string>();
+		fixFiles = notUsed;
+		getResults = notUsed;
+		hasDependents = notUsed;
+		hasFilePath = notUsed;
+		lint = notUsed;
+		lintFiles = notUsed;
+		readonly ruleCount = 0;
+		readonly storedResults = new Map<string, FinalizedFileResults>();
+		[Symbol.dispose] = disposeSession;
+
+		lintChangedFiles(
+			filePaths: Iterable<string>,
+			options?: LintSessionChangedLintOptions,
+		): Promise<Map<string, FinalizedFileResults>> {
+			return lintChangedFiles.call(this, filePaths, options);
+		}
+	}
 
 	function on(name: string) {
 		return (callback: (params?: unknown) => unknown) => {
@@ -112,13 +136,7 @@ const mocks = vi.hoisted(() => {
 		fileTypeSync: vi.fn((): "file" | undefined => "file"),
 		lintChangedFiles,
 		lintPasses,
-		lintSessionCreate: vi.fn(() =>
-			Promise.resolve({
-				lintChangedFiles,
-				storedResults: new Map<string, FinalizedFileResults>(),
-				[Symbol.dispose]: disposeSession,
-			}),
-		),
+		lintSessionCreate: vi.fn(() => Promise.resolve(new FakeLintSession())),
 		validateConfigDefinition: vi.fn<() => string | undefined>(),
 	};
 
@@ -143,8 +161,8 @@ vi.mock("@flint.fyi/core", async (importOriginal) => {
 			vfsUpsertFile: vi.fn(),
 		})),
 		findConfigFileName: vi.fn(() => Promise.resolve(mocks.configFileName)),
+		HostLintSession: { create: mocks.lintSessionCreate },
 		isConfig: vi.fn(() => true),
-		LintSession: { create: mocks.lintSessionCreate },
 		validateConfigDefinition: mocks.validateConfigDefinition,
 	};
 });
