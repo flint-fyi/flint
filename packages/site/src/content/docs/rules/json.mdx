@@ -79,3 +79,13 @@ export default defineConfig({
 Flint's JSON plugin provides the following files selector:
 
 - `all`: `**/*.json`
+
+## Comments and trailing commas
+
+Flint allows comments and trailing commas in files matching these globs:
+
+- `**/.vscode/*.json`
+- `**/jsconfig*.json`
+- `**/tsconfig*.json`
+
+Flint reports both as syntax errors in all other `.json` files.
