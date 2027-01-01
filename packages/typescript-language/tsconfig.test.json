@@ -8,5 +8,8 @@
 		"erasableSyntaxOnly": false
 	},
 	"include": ["src/**/*.test.ts"],
-	"references": [{ "path": "./tsconfig.src.json" }]
+	"references": [
+		{ "path": "../rule-tester/tsconfig.src.json" },
+		{ "path": "./tsconfig.src.json" }
+	]
 }

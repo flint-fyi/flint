@@ -1,24 +1,68 @@
 import {
 	formatReport,
+	getColumnAndLineOfPosition,
 	getPositionOfColumnAndLine,
+	type CharacterReportRange,
+	type LanguageReport,
 	type NormalizedReport,
+	type NormalizedReportRangeObject,
+	type ReportInterpolationData,
+	type SourceFileWithLineMap,
 } from "@flint.fyi/core";
 import { nullThrows } from "@flint.fyi/utils";
 
+interface SnapshotReport {
+	data?: ReportInterpolationData | undefined;
+	message: SnapshotReportMessage;
+	range: NormalizedReportRangeObject;
+}
+
+interface SnapshotReportMessage {
+	primary: string;
+}
+
+/**
+ * Renders source text with each report's range underlined and its message below.
+ * Language reports without a range are listed above the source text.
+ */
 export function createReportSnapshot(
 	sourceText: string,
-	reports: NormalizedReport[],
+	reports: readonly (LanguageReport | NormalizedReport)[],
 ): string {
+	const source = { text: sourceText };
+	const snapshotReports: SnapshotReport[] = [];
+	let header = "";
+
+	for (const report of reports) {
+		if (!("text" in report)) {
+			snapshotReports.push(report);
+		} else if (report.range) {
+			snapshotReports.push({
+				message: { primary: formatLanguageReport(report) },
+				range: normalizeRange(source, report.range),
+			});
+		} else {
+			header += `(no range) ${formatLanguageReport(report)}\n`;
+		}
+	}
+
 	let result = sourceText;
 
-	for (const report of reports.toReversed()) {
+	// Inserting from the end keeps the positions of earlier reports valid.
+	for (const report of snapshotReports
+		.toSorted(
+			(a, b) =>
+				a.range.begin.raw - b.range.begin.raw ||
+				a.range.end.raw - b.range.end.raw,
+		)
+		.toReversed()) {
 		result = createReportSnapshotAt(result, report);
 	}
 
-	return result;
+	return header + result;
 }
 
-function createReportSnapshotAt(sourceText: string, report: NormalizedReport) {
+function createReportSnapshotAt(sourceText: string, report: SnapshotReport) {
 	const { begin, end } = getDisplayedRange(sourceText, report.range);
 	const lineStartIndex = begin.raw - begin.column;
 	const lineEndIndex = getLineBounds(sourceText, end.line).end;
@@ -56,6 +100,10 @@ function createReportSnapshotAt(sourceText: string, report: NormalizedReport) {
 		output.join("\n") +
 		sourceText.slice(lineEndIndex)
 	);
+}
+
+function formatLanguageReport({ code, text }: LanguageReport) {
+	return code === undefined ? text : `${code}: ${text}`;
 }
 
 function getDisplayedRange(
@@ -115,5 +163,15 @@ function getLineBounds(sourceText: string, line: number) {
 		line,
 		start,
 		text: sourceText.slice(start, end),
+	};
+}
+
+function normalizeRange(
+	source: SourceFileWithLineMap,
+	{ begin, end }: CharacterReportRange,
+): NormalizedReportRangeObject {
+	return {
+		begin: getColumnAndLineOfPosition(source, begin),
+		end: getColumnAndLineOfPosition(source, end),
 	};
 }

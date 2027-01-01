@@ -1,6 +1,8 @@
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
+
 import type * as AST from "../types/ast.ts";
 import {
 	extractDirectivesFromTypeScriptFile,
@@ -25,90 +27,35 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 	});
 
 	it("returns parsed directives when there are comment directives", () => {
-		const sourceFile = ts.createSourceFile(
-			"test.ts",
-			`
-                // flint-disable-file a
-                // flint-disable-next-line b
-                // flint-invalid
-            `,
-			ts.ScriptTarget.ESNext,
-			true,
-		) as AST.SourceFile;
+		const sourceFile = createSourceFile(
+			[
+				"// flint-disable-file a",
+				"// flint-disable-next-line b",
+				"// flint-invalid",
+			].join("\n"),
+		);
 
 		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
 
-		expect(actual).toMatchInlineSnapshot(`
+		expect(actual.directives).toMatchObject([
 			{
-			  "directives": [
-			    {
-			      "range": {
-			        "begin": {
-			          "column": 16,
-			          "line": 1,
-			          "raw": 17,
-			        },
-			        "end": {
-			          "column": 39,
-			          "line": 1,
-			          "raw": 40,
-			        },
-			      },
-			      "selections": [
-			        "a",
-			      ],
-			      "type": "disable-file",
-			    },
-			    {
-			      "range": {
-			        "begin": {
-			          "column": 16,
-			          "line": 2,
-			          "raw": 57,
-			        },
-			        "end": {
-			          "column": 44,
-			          "line": 2,
-			          "raw": 85,
-			        },
-			      },
-			      "selections": [
-			        "b",
-			      ],
-			      "type": "disable-next-line",
-			    },
-			  ],
-			  "reports": [
-			    {
-			      "about": {
-			        "id": "commentDirectiveUnknown",
-			      },
-			      "message": {
-			        "primary": "Unknown comment directive type: "invalid".",
-			        "secondary": [
-			          "Flint supports "disable-file", "disable-lines-begin", "disable-lines-end", and "disable-next-line" directive types.",
-			          "Unrecognized directive types are ignored and will not suppress any linting reports.",
-			        ],
-			        "suggestions": [
-			          "Change the directive to one of the supported types.",
-			          "If this comment is not intended as a Flint directive, change the comment so it does not begin with "flint-".",
-			        ],
-			      },
-			      "range": {
-			        "begin": {
-			          "column": 16,
-			          "line": 3,
-			          "raw": 102,
-			        },
-			        "end": {
-			          "column": 32,
-			          "line": 3,
-			          "raw": 118,
-			        },
-			      },
-			    },
-			  ],
-			}
+				range: { begin: { raw: 0 }, end: { raw: 23 } },
+				selections: ["a"],
+				type: "disable-file",
+			},
+			{
+				range: { begin: { raw: 24 }, end: { raw: 52 } },
+				selections: ["b"],
+				type: "disable-next-line",
+			},
+		]);
+		expect(createReportSnapshot(sourceFile.text, actual.reports))
+			.toMatchInlineSnapshot(`
+			// flint-disable-file a
+			// flint-disable-next-line b
+			// flint-invalid
+			~~~~~~~~~~~~~~~~
+			Unknown comment directive type: "invalid".
 		`);
 	});
 
@@ -119,37 +66,12 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 
 		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
 
-		expect(actual.reports).toMatchInlineSnapshot(`
-			[
-			  {
-			    "about": {
-			      "id": "commentDirectiveNoSelection",
-			    },
-			    "message": {
-			      "primary": "Comment directive "disable-next-line" needs to select rule(s).",
-			      "secondary": [
-			        "Comment directives require at least one rule name or wildcard pattern.",
-			        "Without any specified rules, the directive cannot determine what to disable and has no effect.",
-			      ],
-			      "suggestions": [
-			        "Specify one or more rule names or patterns after the directive type, such as "flint-disable-next-line plugin/ruleName".",
-			        "If the directive is no longer needed, remove it.",
-			      ],
-			    },
-			    "range": {
-			      "begin": {
-			        "column": 0,
-			        "line": 0,
-			        "raw": 0,
-			      },
-			      "end": {
-			        "column": 26,
-			        "line": 0,
-			        "raw": 26,
-			      },
-			    },
-			  },
-			]
+		expect(createReportSnapshot(sourceFile.text, actual.reports))
+			.toMatchInlineSnapshot(`
+			// flint-disable-next-line
+			~~~~~~~~~~~~~~~~~~~~~~~~~~
+			Comment directive "disable-next-line" needs to select rule(s).
+			const x = 1;
 		`);
 	});
 
@@ -160,37 +82,12 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 
 		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
 
-		expect(actual.reports).toMatchInlineSnapshot(`
-			[
-			  {
-			    "about": {
-			      "id": "commentDirectiveFileAfterContent",
-			    },
-			    "message": {
-			      "primary": "A "flint-disable-file" comment directive must come before any non-comment contents.",
-			      "secondary": [
-			        "File-level disable directives apply to the entire file and are meant to be placed at the top.",
-			        "Placing them after code can be confusing because it looks like a regional disable rather than a file-wide one.",
-			      ],
-			      "suggestions": [
-			        "Move the "flint-disable-file" directive to the top of the file, before any statements.",
-			        "If you only intended to disable rules for part of the file, use "flint-disable-next-line" or "flint-disable-lines-begin" instead.",
-			      ],
-			    },
-			    "range": {
-			      "begin": {
-			        "column": 0,
-			        "line": 1,
-			        "raw": 13,
-			      },
-			      "end": {
-			        "column": 38,
-			        "line": 1,
-			        "raw": 51,
-			      },
-			    },
-			  },
-			]
+		expect(createReportSnapshot(sourceFile.text, actual.reports))
+			.toMatchInlineSnapshot(`
+			const x = 1;
+			// flint-disable-file ts/noExplicitAny
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			A "flint-disable-file" comment directive must come before any non-comment contents.
 		`);
 	});
 
@@ -205,37 +102,13 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 
 		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
 
-		expect(actual.reports).toMatchInlineSnapshot(`
-			[
-			  {
-			    "about": {
-			      "id": "commentDirectiveAlreadyDisabled",
-			    },
-			    "message": {
-			      "primary": "The selection "ts/noExplicitAny" is already disabled by a previous flint-disable-file comment directive.",
-			      "secondary": [
-			        "Disabling a rule multiple times in the same scope is redundant.",
-			        "Redundant directives add noise and can make it harder to tell which directive is active.",
-			      ],
-			      "suggestions": [
-			        "Remove this redundant directive.",
-			        "If the earlier directive was unintentional, remove or adjust that directive instead.",
-			      ],
-			    },
-			    "range": {
-			      "begin": {
-			        "column": 0,
-			        "line": 1,
-			        "raw": 39,
-			      },
-			      "end": {
-			        "column": 43,
-			        "line": 1,
-			        "raw": 82,
-			      },
-			    },
-			  },
-			]
+		expect(createReportSnapshot(sourceFile.text, actual.reports))
+			.toMatchInlineSnapshot(`
+			// flint-disable-file ts/noExplicitAny
+			// flint-disable-next-line ts/noExplicitAny
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			The selection "ts/noExplicitAny" is already disabled by a previous flint-disable-file comment directive.
+			const x = 1;
 		`);
 	});
 
@@ -246,38 +119,12 @@ describe(parseDirectivesFromTypeScriptFile, () => {
 
 		const actual = parseDirectivesFromTypeScriptFile(sourceFile);
 
-		expect(actual.reports).toMatchInlineSnapshot(`
-			[
-			  {
-			    "about": {
-			      "id": "commentDirectiveNotPreviouslyDisabled",
-			    },
-			    "message": {
-			      "primary": "The selection "ts/noExplicitAny" was not disabled in a previous comment directive.",
-			      "secondary": [
-			        "A "disable-lines-end" directive should only close rule selections previously opened by a "disable-lines-begin" directive.",
-			        "Closing a selection that was never opened has no effect and usually indicates a mismatched rule name or missing begin directive.",
-			      ],
-			      "suggestions": [
-			        "Verify that the rule name matches the one used in the preceding "flint-disable-lines-begin" directive.",
-			        "Add a preceding "flint-disable-lines-begin" directive if one is missing.",
-			        "If the directive is no longer needed, remove it.",
-			      ],
-			    },
-			    "range": {
-			      "begin": {
-			        "column": 0,
-			        "line": 0,
-			        "raw": 0,
-			      },
-			      "end": {
-			        "column": 43,
-			        "line": 0,
-			        "raw": 43,
-			      },
-			    },
-			  },
-			]
+		expect(createReportSnapshot(sourceFile.text, actual.reports))
+			.toMatchInlineSnapshot(`
+			// flint-disable-lines-end ts/noExplicitAny
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			The selection "ts/noExplicitAny" was not disabled in a previous comment directive.
+			const x = 1;
 		`);
 	});
 });

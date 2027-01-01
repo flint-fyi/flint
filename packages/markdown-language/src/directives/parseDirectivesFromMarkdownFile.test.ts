@@ -1,6 +1,8 @@
 import { markdownToMdast } from "satteri";
 import { describe, expect, it } from "vitest";
 
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
+
 import { parseDirectivesFromMarkdownFile } from "./parseDirectivesFromMarkdownFile.ts";
 
 describe(parseDirectivesFromMarkdownFile, () => {
@@ -67,18 +69,10 @@ describe(parseDirectivesFromMarkdownFile, () => {
 			"a heading",
 			"<!-- note -->\n\n# Title\n\n<!-- flint-disable-file a/b -->\n",
 		],
-		[
-			"text in the same paragraph",
-			"<!-- note -->\n\ntext <!-- flint-disable-file a/b -->\n",
-		],
 		["HTML", "<br>\n\n<!-- flint-disable-file a/b -->\n"],
 		[
 			"a comment and HTML on the same line",
 			"<!-- note --><br>\n\n<!-- flint-disable-file a/b -->\n",
-		],
-		[
-			"HTML in the same node",
-			"<div>\n<!-- flint-disable-file a/b -->\n</div>\n",
 		],
 		["HTML on the same line", "<div><!-- flint-disable-file a/b --></div>\n"],
 		[
@@ -97,6 +91,51 @@ describe(parseDirectivesFromMarkdownFile, () => {
 		});
 	});
 
+	it("reports a file directive that follows text in the same paragraph", () => {
+		const sourceText =
+			"<!-- note -->\n\ntext <!-- flint-disable-file a/b -->\n";
+
+		const actual = parseDirectivesFromMarkdownFile(
+			markdownToMdast(sourceText),
+			sourceText,
+		);
+
+		expect(actual.directives).toMatchObject([
+			{ selections: ["a/b"], type: "disable-file" },
+		]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			<!-- note -->
+
+			text <!-- flint-disable-file a/b -->
+			     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			     A "flint-disable-file" comment directive must come before any non-comment contents.
+		`);
+	});
+
+	it("reports the whole HTML node of a file directive that follows HTML in the same node", () => {
+		const sourceText = "<div>\n<!-- flint-disable-file a/b -->\n</div>\n";
+
+		const actual = parseDirectivesFromMarkdownFile(
+			markdownToMdast(sourceText),
+			sourceText,
+		);
+
+		expect(actual.directives).toMatchObject([
+			{ selections: ["a/b"], type: "disable-file" },
+		]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			<div>
+			~~~~~
+			A "flint-disable-file" comment directive must come before any non-comment contents.
+			<!-- flint-disable-file a/b -->
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			</div>
+			~~~~~~
+		`);
+	});
+
 	it("reports a directive without a selection", () => {
 		const sourceText = "<!-- flint-disable-file -->\n\n# Title\n";
 
@@ -105,9 +144,14 @@ describe(parseDirectivesFromMarkdownFile, () => {
 			sourceText,
 		);
 
-		expect(actual).toMatchObject({
-			directives: [],
-			reports: [{ about: { id: "commentDirectiveNoSelection" } }],
-		});
+		expect(actual.directives).toEqual([]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			<!-- flint-disable-file -->
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			Comment directive "disable-file" needs to select rule(s).
+
+			# Title
+		`);
 	});
 });
