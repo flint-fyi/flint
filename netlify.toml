@@ -1,2 +1,8 @@
 [context.deploy-preview.environment]
   SKIP_OG = "true"
+
+# The playground's sandbox loads its worker from an opaque origin.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"

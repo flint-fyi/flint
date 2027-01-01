@@ -31,6 +31,7 @@ const config: ViteUserConfigExport = defineConfig({
 						"cli",
 						"lsp",
 						"performance-testing",
+						"site",
 						"typescript-language",
 					].includes(name),
 					name,

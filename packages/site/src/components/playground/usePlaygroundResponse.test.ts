@@ -1,13 +1,16 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook } from "@testing-library/react";
-import type {
-	PlaygroundFile,
-	PlaygroundWorkerMessage,
-} from "~/playground/types.ts";
+import type { PlaygroundFile } from "~/playground/types.ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FakeWorker } from "./test-utils/FakeWorker.ts";
 import { usePlaygroundResponse } from "./usePlaygroundResponse.ts";
+
+vi.mock("~/playground/SandboxedWorker.ts", async () => {
+	const { FakeWorker } = await import("./test-utils/FakeWorker.ts");
+
+	return { SandboxedWorker: FakeWorker };
+});
 
 const firstFiles: PlaygroundFile[] = [{ code: "first", name: "index.ts" }];
 const secondFiles: PlaygroundFile[] = [{ code: "second", name: "index.ts" }];
@@ -26,7 +29,7 @@ function renderResponse() {
 	});
 }
 
-function send(message: PlaygroundWorkerMessage): void {
+function send(message: unknown): void {
 	act(() => {
 		FakeWorker.latest.send(message);
 	});
@@ -36,13 +39,11 @@ describe(usePlaygroundResponse, () => {
 	beforeEach(() => {
 		FakeWorker.instances = [];
 		vi.useFakeTimers();
-		vi.stubGlobal("Worker", FakeWorker);
 	});
 
 	afterEach(() => {
 		cleanup();
 		vi.useRealTimers();
-		vi.unstubAllGlobals();
 	});
 
 	it("is pending until the worker responds", () => {
@@ -107,12 +108,79 @@ describe(usePlaygroundResponse, () => {
 		expect(FakeWorker.latest.terminate).toHaveBeenCalledOnce();
 	});
 
+	it("doesn't give the worker more time when it says it's ready again", () => {
+		const { result } = renderResponse();
+		advance(250);
+		send({ kind: "ready" });
+		advance(15_000);
+		send({ kind: "ready" });
+		advance(5000);
+
+		expect(result.current.response).toEqual(
+			expect.objectContaining({ error: timeoutError }),
+		);
+	});
+
+	it("stops the worker when it sends an invalid response", () => {
+		const { result } = renderResponse();
+		advance(250);
+		const { id } = FakeWorker.latest.latestRequest;
+		send({ files: { "index.ts": {} }, id, kind: "success" });
+
+		expect(result.current).toEqual({
+			isPending: false,
+			response: expect.objectContaining({
+				error: "The playground's linter sent an invalid response.",
+				kind: "failure",
+			}),
+		});
+		expect(FakeWorker.latest.terminate).toHaveBeenCalledOnce();
+	});
+
 	it("still times out when files change while the worker is stuck", () => {
 		const { rerender, result } = renderResponse();
 		advance(250);
 		send({ kind: "ready" });
 		advance(15_000);
 		rerender({ files: secondFiles });
+		advance(5000);
+
+		expect(result.current.response).toEqual(
+			expect.objectContaining({ error: timeoutError }),
+		);
+	});
+
+	it("times out when the worker gets stuck after responding", () => {
+		const { rerender, result } = renderResponse();
+		advance(250);
+		const { id } = FakeWorker.latest.latestRequest;
+		send({ kind: "ready" });
+		send({ files: {}, id, kind: "success" });
+		rerender({ files: secondFiles });
+		advance(250 + 19_999);
+
+		expect(result.current.isPending).toBe(true);
+
+		advance(1);
+
+		expect(result.current.response).toEqual(
+			expect.objectContaining({ error: timeoutError }),
+		);
+	});
+
+	it("only gives the worker more time for its first response to outdated files", () => {
+		const { rerender, result } = renderResponse();
+		advance(250);
+		const { id } = FakeWorker.latest.latestRequest;
+		send({ kind: "ready" });
+		rerender({ files: secondFiles });
+		advance(15_000);
+		send({ files: {}, id, kind: "success" });
+		advance(15_000);
+
+		expect(result.current).toEqual({ isPending: true, response: undefined });
+
+		send({ files: {}, id, kind: "success" });
 		advance(5000);
 
 		expect(result.current.response).toEqual(

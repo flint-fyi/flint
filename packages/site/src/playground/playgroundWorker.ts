@@ -36,22 +36,21 @@ function lintNextRequest(): void {
 
 	lintPlaygroundFiles(request.files, () => {
 		postWorkerMessage({ kind: "ready" });
-	}).then(
-		(files) => {
+	})
+		.then((files) => {
 			postWorkerMessage({ files, id: request.id, kind: "success" });
-			lintNextRequest();
-		},
-		(error: unknown) => {
+		})
+		.catch((error: unknown) => {
 			postWorkerMessage({
 				error: error instanceof Error ? error.message : String(error),
 				id: request.id,
 				kind: "failure",
 			});
-			lintNextRequest();
-		},
-	);
+		})
+		.finally(lintNextRequest);
 }
 
 function postWorkerMessage(message: PlaygroundWorkerMessage): void {
-	globalThis.postMessage(message);
+	// Chromium replaces deeply nested objects with null when they leave the sandbox.
+	globalThis.postMessage(JSON.stringify(message));
 }

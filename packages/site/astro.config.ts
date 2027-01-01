@@ -256,6 +256,8 @@ export default defineConfig({
 				},
 			},
 		],
+		// The playground's sandbox loads its worker from an opaque origin.
+		preview: { cors: { origin: "null" } },
 		resolve: {
 			alias: {
 				// https://github.com/csstree/csstree/issues/314#issuecomment-3794237969
