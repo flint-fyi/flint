@@ -38,6 +38,7 @@
 	"devDependencies": {
 		"@flint.fyi/build": "workspace:^",
 		"@flint.fyi/core": "workspace:^",
+		"@flint.fyi/rule-tester": "workspace:^",
 		"tsdown": "catalog:dev",
 		"vitest": "catalog:dev"
 	},

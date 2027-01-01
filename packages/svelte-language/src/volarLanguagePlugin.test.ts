@@ -1,6 +1,8 @@
 import { parse } from "svelte/compiler";
 import { describe, expect, it } from "vitest";
 
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
+
 import { errorToLanguageReport } from "./volarLanguagePlugin.ts";
 
 describe("errorToLanguageReport", () => {
@@ -26,18 +28,24 @@ describe("errorToLanguageReport", () => {
 	});
 
 	it("reports loc and range from a real Svelte parse error", () => {
-		// "line1\nline2\n<div" — unclosed <div> tag, error at line 3 col 4 (character offset 16)
+		const sourceText = "line1\nline2\n<div";
 		let parseError: unknown;
 		try {
-			parse("line1\nline2\n<div", { loose: false, modern: true });
+			parse(sourceText, { loose: false, modern: true });
 		} catch (error) {
 			parseError = error;
 		}
 		const result = errorToLanguageReport(parseError);
 
-		expect(result.text).toBe((parseError as { message: string }).message);
-		expect(result.range).toEqual({ begin: 16, end: 16 });
 		expect(result.source).toBe("svelte");
+		expect(createReportSnapshot(sourceText, [result])).toMatchInlineSnapshot(`
+			line1
+			line2
+			<div
+			    
+			    unexpected_eof: Unexpected end of input
+			    https://svelte.dev/e/unexpected_eof
+		`);
 	});
 
 	it("returns fallback text for non-object errors", () => {

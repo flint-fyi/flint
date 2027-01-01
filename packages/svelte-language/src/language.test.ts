@@ -3,6 +3,7 @@ import "./language.ts";
 import { describe, expect, it, vi } from "vitest";
 
 import { createVFSLinterHost, type LinterHost } from "@flint.fyi/core";
+import { createReportSnapshot } from "@flint.fyi/rule-tester";
 import { typescriptLanguage } from "@flint.fyi/typescript-language";
 
 const filePathAbsolute = "/root/a.svelte";
@@ -25,7 +26,7 @@ function collectDirectives(sourceText: string) {
 		sourceText,
 	});
 
-	return { directives: file.directives, reports: file.reports };
+	return { directives: file.directives, reports: file.reports ?? [] };
 }
 
 describe("svelteLanguage", () => {
@@ -52,10 +53,6 @@ describe("svelteLanguage", () => {
 
 	it.each([
 		[
-			"an element",
-			"<!-- note -->\n<p>Text</p>\n<!-- flint-disable-file a/b -->\n",
-		],
-		[
 			"a script",
 			"<!-- note -->\n<script></script>\n<!-- flint-disable-file a/b -->\n",
 		],
@@ -71,12 +68,37 @@ describe("svelteLanguage", () => {
 		});
 	});
 
+	it("reports a file directive that follows an element", () => {
+		const sourceText =
+			"<!-- note -->\n<p>Text</p>\n<!-- flint-disable-file a/b -->\n";
+
+		const actual = collectDirectives(sourceText);
+
+		expect(actual.directives).toMatchObject([
+			{ selections: ["a/b"], type: "disable-file" },
+		]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			<!-- note -->
+			<p>Text</p>
+			<!-- flint-disable-file a/b -->
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			A "flint-disable-file" comment directive must come before any non-comment contents.
+		`);
+	});
+
 	it("reports a directive without a selection", () => {
-		expect(
-			collectDirectives("<!-- flint-disable-file -->\n<p>Text</p>\n"),
-		).toMatchObject({
-			directives: [],
-			reports: [{ about: { id: "commentDirectiveNoSelection" } }],
-		});
+		const sourceText = "<!-- flint-disable-file -->\n<p>Text</p>\n";
+
+		const actual = collectDirectives(sourceText);
+
+		expect(actual.directives).toEqual([]);
+		expect(createReportSnapshot(sourceText, actual.reports))
+			.toMatchInlineSnapshot(`
+			<!-- flint-disable-file -->
+			~~~~~~~~~~~~~~~~~~~~~~~~~~~
+			Comment directive "disable-file" needs to select rule(s).
+			<p>Text</p>
+		`);
 	});
 });
