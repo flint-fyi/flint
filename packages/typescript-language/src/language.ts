@@ -87,7 +87,18 @@ export const typescriptLanguage: Language<
 			TypeScriptFileServices
 		> {
 			log("Opening client file:", data.filePathAbsolute);
-			service.openClientFile(data.filePathAbsolute, data.sourceText);
+			const clientFile = service.openClientFile(
+				data.filePathAbsolute,
+				data.sourceText,
+			);
+
+			log("Opened client file from config file:", clientFile.configFileName);
+			if (clientFile.configFileName === undefined) {
+				throw new Error(
+					`Please include ${data.filePath} in a tsconfig.json file.`,
+				);
+			}
+
 			openClientFilePaths.add(data.filePathAbsolute);
 
 			log("Retrieving client services:", data.filePathAbsolute);
