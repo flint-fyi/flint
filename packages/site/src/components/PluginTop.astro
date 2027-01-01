@@ -9,9 +9,13 @@ export interface Props {
 	pluginId: string;
 }
 
-const { group, plugin } = getPluginData(Astro.props.pluginId);
+const { pluginId } = Astro.props;
+const { group, plugin } = getPluginData(pluginId);
 const npmPackage =
-	group === "core" ? `flint` : `@flint.fyi/plugin-${Astro.props.pluginId}`;
+	group === "core"
+		? "flint"
+		: `@flint.fyi/${pluginId === "flint" ? "plugin-flint" : pluginId}`;
+const packageLink = `[\`${npmPackage}\`](https://npmjs.com/package/${npmPackage})`;
 ---
 
 <div class="plugin-top-main">
@@ -22,8 +26,8 @@ const npmPackage =
 		<InlineMarkdown
 			markdown={
 				group === "core"
-					? `This plugin comes packaged with the [\`${npmPackage}\`](${npmPackage}) npm package.`
-					: `This plugin is provided in a standalone [\`${npmPackage}\`](https://npmjs.com/package/${npmPackage}) npm package.`
+					? `This plugin comes packaged with the ${packageLink} npm package.`
+					: `This plugin is provided in a standalone ${packageLink} npm package.`
 			}
 		/>
 	</p>
