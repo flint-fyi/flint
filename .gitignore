@@ -5,4 +5,4 @@ packages/*/dist
 packages/*/lib
 tsconfig.vitest-temp.json
 /*.tgz
-*.tsbuildinfo
+.vscode/settings.json
