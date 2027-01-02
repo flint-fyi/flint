@@ -621,7 +621,7 @@ function translateRange(
 		serviceEnd,
 		true,
 	)) {
-		if (begin === end) {
+		if (begin === end && serviceBegin !== serviceEnd) {
 			continue;
 		}
 		return { begin, end };
