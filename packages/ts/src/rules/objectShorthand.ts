@@ -105,9 +105,12 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		return {
 			visitors: {
-				PropertyAssignment: (node, { sourceFile }) => {
+				PropertyAssignment: (node, { isGeneratedAssignment, sourceFile }) => {
 					const keyText = getPropertyKeyText(node.name);
-					if (keyText === undefined) {
+					if (
+						keyText === undefined ||
+						isGeneratedAssignment?.(node.initializer)
+					) {
 						return;
 					}
 

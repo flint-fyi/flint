@@ -557,6 +557,16 @@ setVolarCreateFile((data, program, sourceFile) => {
 
 		reports: [...collected.reports, ...reports],
 		services: {
+			isGeneratedAssignment(initializer) {
+				// The initializer's full start is immediately after the `=` or `:`, before any trivia.
+				const operatorStart = initializer.pos - 1;
+				return !map
+					.toSourceRange(operatorStart, initializer.pos, false)
+					.some(
+						([begin, end]) =>
+							sourceText.slice(begin, end) === sourceFile.text[operatorStart],
+					);
+			},
 			program,
 			sourceFile,
 			typeChecker: program.getTypeChecker() as Checker,

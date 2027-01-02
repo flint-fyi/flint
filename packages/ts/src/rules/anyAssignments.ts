@@ -545,8 +545,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						},
 					});
 				},
-				VariableDeclaration: (node, { sourceFile, typeChecker }) => {
-					if (!node.initializer) {
+				VariableDeclaration: (
+					node,
+					{ isGeneratedAssignment, sourceFile, typeChecker },
+				) => {
+					if (!node.initializer || isGeneratedAssignment?.(node.initializer)) {
 						return;
 					}
 
