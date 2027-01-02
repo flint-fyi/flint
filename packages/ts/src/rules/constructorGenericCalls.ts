@@ -101,7 +101,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		function checkNode(
 			node: AST.PropertyDeclaration | AST.VariableDeclaration,
-			{ options, sourceFile }: TypeScriptFileServices & { options: Options },
+			{
+				isGeneratedAssignment,
+				options,
+				sourceFile,
+			}: TypeScriptFileServices & { options: Options },
 		) {
 			const identifier = node.name;
 			const typeAnnotation = node.type;
@@ -109,7 +113,8 @@ export default ruleCreator.createRule(typescriptLanguage, {
 
 			if (
 				initializer?.kind !== SyntaxKind.NewExpression ||
-				initializer.expression.kind !== SyntaxKind.Identifier
+				initializer.expression.kind !== SyntaxKind.Identifier ||
+				isGeneratedAssignment?.(initializer)
 			) {
 				return;
 			}

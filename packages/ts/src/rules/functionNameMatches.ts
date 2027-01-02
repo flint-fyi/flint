@@ -56,10 +56,11 @@ export default ruleCreator.createRule(typescriptLanguage, {
 	setup(context) {
 		return {
 			visitors: {
-				PropertyAssignment: (node, { sourceFile }) => {
+				PropertyAssignment: (node, { isGeneratedAssignment, sourceFile }) => {
 					if (
 						node.initializer.kind !== SyntaxKind.FunctionExpression ||
-						!node.initializer.name
+						!node.initializer.name ||
+						isGeneratedAssignment?.(node.initializer)
 					) {
 						return;
 					}
@@ -107,11 +108,12 @@ export default ruleCreator.createRule(typescriptLanguage, {
 						range: getTSNodeRange(node.initializer.name, sourceFile),
 					});
 				},
-				VariableDeclaration: (node, { sourceFile }) => {
+				VariableDeclaration: (node, { isGeneratedAssignment, sourceFile }) => {
 					if (
 						node.initializer?.kind !== SyntaxKind.FunctionExpression ||
 						!node.initializer.name ||
-						node.name.kind !== SyntaxKind.Identifier
+						node.name.kind !== SyntaxKind.Identifier ||
+						isGeneratedAssignment?.(node.initializer)
 					) {
 						return;
 					}
